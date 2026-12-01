@@ -10,17 +10,47 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-11-28T04:08:52.164Z",
+    "collectedAt": "2026-12-01T11:09:03.562Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10891,
-    "fetchedCount": 1131,
-    "activeCount": 1100,
-    "expiredCount": 31,
+    "availableCount": 10894,
+    "fetchedCount": 1130,
+    "activeCount": 1098,
+    "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-311000000146",
+      "sourceId": "311000000146",
+      "title": "은평구 무료법률상담서비스 제공",
+      "field": "생활안정",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "법률서비스 접근이 취약한 구민 누구나",
+      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 주민을 대상으로 민사, 형사, 가사, 행정 및 생활관련 법률상담 제공",
+      "supportType": "기타(상담)",
+      "supportSummary": "주민생활에서 발생하는 각종 법률문제에 있어 주민의 이익과 권리를 보호하기 위하여 법률상담을 무료로 제공하는 서비스입니다.\n\n민사, 가사, 행정, 형사, 그 밖의 생활법률에 대하여 변호사가 상담서비스를 제공합니다.",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100998&bnefType=all&svcId=311000000146",
+      "onlineUrl": "https://www.ep.go.kr/www/contents.do?key=394",
+      "inquiry": [
+        "기획예산과/02-351-6285"
+      ],
+      "updatedAt": "2026-11-30",
+      "registeredAt": "2022-11-04"
+    },
     {
       "id": "gov-benefit-O00022200004",
       "sourceId": "O00022200004",
@@ -107,35 +137,6 @@
       "registeredAt": "2025-08-27"
     },
     {
-      "id": "gov-benefit-315000000263",
-      "sourceId": "315000000263",
-      "title": "강서 생활민원기동대 서비스",
-      "field": "주거·자립",
-      "provider": "서울특별시 강서구",
-      "providerType": "자치구",
-      "district": "강서구",
-      "userType": "개인||가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 지원대상: 사회적 취약계층 지원\n\n    - 재료비 지원대상자: 국민기초생활보장법에 따른 수급자. 법정차상위계층, 장애정도가 심한 장애인, 한부모가족 지원법에 의한 한부모가족,\n                                      65세이상 독거노인…",
-      "summary": "서울특별시 강서구에서 제공하는 주거·자립 혜택입니다. 사회적 취약계층을 대상으로 혼자서는 해결하기 어려운 생활 속 소규모 주거 불편 사항을 신속하게 해결하기 위한 서비스 지원",
-      "supportType": "현물",
-      "supportSummary": "○ 지원대상: 사회적 취약계층 지원\n\n    - 재료비 지원대상자: 국민기초생활보장법에 따른 수급자. 법정차상위계층, 장애정도가 심한 장애인, 한부모가족 지원법에 의한 한부모가족,\n                                      65세이상 독거노인…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2112702&bnefType=all&svcId=315000000263",
-      "onlineUrl": "https://www.gangseo.seoul.kr",
-      "inquiry": [
-        "02-2600-1104/02-2600-6695"
-      ],
-      "updatedAt": "2026-11-26",
-      "registeredAt": "2023-10-23"
-    },
-    {
       "id": "gov-benefit-300000000108",
       "sourceId": "300000000108",
       "title": "출산장려 건강보험 가입지원",
@@ -162,35 +163,6 @@
       ],
       "updatedAt": "2026-11-26",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-311000000146",
-      "sourceId": "311000000146",
-      "title": "은평구 무료법률상담서비스 제공",
-      "field": "생활안정",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "법률서비스 접근이 취약한 구민 누구나",
-      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 주민을 대상으로 민사, 형사, 가사, 행정 및 생활관련 법률상담 제공",
-      "supportType": "기타(상담)",
-      "supportSummary": "주민생활에서 발생하는 각종 법률문제에 있어 주민의 이익과 권리를 보호하기 위하여 법률상담을 무료로 제공하는 서비스입니다.\n\n민사, 가사, 행정, 형사, 그 밖의 생활법률에 대하여 변호사가 상담서비스를 제공합니다.",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100998&bnefType=all&svcId=311000000146",
-      "onlineUrl": "",
-      "inquiry": [
-        "기획예산과/02-351-6285"
-      ],
-      "updatedAt": "2026-11-25",
-      "registeredAt": "2022-11-04"
     },
     {
       "id": "gov-benefit-315000000297",
@@ -14730,34 +14702,6 @@
       ],
       "updatedAt": "2026-11-04",
       "registeredAt": "2021-11-05"
-    },
-    {
-      "id": "gov-benefit-304000000148",
-      "sourceId": "304000000148",
-      "title": "건강취약자 인플루엔자 예방접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "2026.10.6.(화) ~ 2026.11.30.(월)",
-      "deadlineSortKey": "2026-11-30",
-      "isAlwaysOpen": false,
-      "targetSummary": "광진구민 15 ~ 64세(1962.1.1. ~ 2011.12.31.) 중 심한장애(1~3급), 의료급여수급권자(기초생활보장법)",
-      "summary": "서울특별시 광진구에서 제공하는 보건·의료 혜택입니다. 예방접종을 적기에 실시하여 감염병 발생을 효과적으로 예방하고 인공 면역 획득으로 개인의 건강 및 지역사회를 감염병으로부터 보호하고자 함",
-      "supportType": "서비스(의료)",
-      "supportSummary": "건강취약자(심한장애, 의료급여수급자) 인플루엔자 예방접종 1회 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=803596&bnefType=all&svcId=304000000148",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 건강관리과/02-450-6639"
-      ],
-      "updatedAt": "2026-11-04",
-      "registeredAt": "2021-11-02"
     },
     {
       "id": "gov-benefit-304000000199",

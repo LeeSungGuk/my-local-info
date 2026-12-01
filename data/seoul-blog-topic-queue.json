@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-11-30T12:39:53+09:00",
+  "lastGeneratedAt": "2026-12-01T20:13:20+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -4804,9 +4804,9 @@
         "안전한산책로"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-11-18T12:49:18+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-01T20:13:20+09:00"
     },
     {
       "id": "seoul-free-theme-museums",
