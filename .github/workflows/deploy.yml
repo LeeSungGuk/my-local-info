@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   # ─── 스케줄/수동 실행: 행사/혜택 수집 → 서울 정보글 생성 → 검증 → 커밋 → 배포 ───
-  # 음식점 인허가 데이터는 조회량이 커서 한국시간 매월 1일 또는 수동 실행에서만 수집합니다.
+  # 음식점 인허가 데이터는 조회량이 커서 한국시간 기준 이번 달에 성공한 수집이 없을 때 또는 수동 실행에서만 수집합니다.
   update-and-deploy:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -33,20 +33,14 @@ jobs:
 
       - name: Resolve scheduled sync scope
         id: sync-scope
-        run: |
-          seoul_day="$(TZ=Asia/Seoul date +%d)"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$seoul_day" = "01" ]; then
-            echo "run_food=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run_food=false" >> "$GITHUB_OUTPUT"
-          fi
-          echo "seoul_day=$seoul_day" >> "$GITHUB_OUTPUT"
+        run: node scripts/resolve-food-sync.js
 
       - name: Fetch Seoul events
         run: npm run fetch:seoul-events
         env:
           SEOUL_OPEN_DATA_API_KEY: ${{ secrets.SEOUL_OPEN_DATA_API_KEY }}
           EVENTS_FETCH_FAILURE_MODE: "keep-existing"
+          EVENTS_REQUEST_TIMEOUT_MS: "60000"
 
       - name: Fetch public benefits
         run: npm run fetch:public-benefits
@@ -64,11 +58,10 @@ jobs:
           FOOD_MAX_PLACES_PER_DISTRICT: "12"
           FOOD_FETCH_FAILURE_MODE: "keep-existing"
           FOOD_REQUEST_TIMEOUT_MS: "60000"
-          FOOD_REQUEST_RETRY_COUNT: "3"
 
       - name: Skip Seoul food places
         if: steps.sync-scope.outputs.run_food != 'true'
-        run: echo "일반음식점 데이터는 한국시간 매월 1일 또는 수동 실행에서만 수집합니다."
+        run: echo "이번 달(한국시간) 일반음식점 데이터 수집이 이미 끝나 건너뜁니다."
 
       - name: Generate blog post
         run: node scripts/generate-blog-post.js
