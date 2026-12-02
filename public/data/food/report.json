@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-01T01:24:10.256Z",
+  "generatedAt": "2026-12-02T05:07:08.004Z",
   "source": {
     "provider": "서울 열린데이터광장",
     "dataset": "서울시 일반음식점 인허가 정보",
     "service": "LOCALDATA_072404",
     "officialUrl": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
-    "availableCount": 539837,
-    "fetchedCount": 539837,
-    "activeCount": 120067,
+    "availableCount": 540210,
+    "fetchedCount": 540210,
+    "activeCount": 120113,
     "selectedCount": 300,
     "sampleMode": false,
     "pageSize": 1000,
@@ -18,9 +18,9 @@
   },
   "changes": {
     "previousSelectedCount": 300,
-    "addedCount": 287,
-    "removedCount": 287,
-    "unchangedCount": 13
+    "addedCount": 210,
+    "removedCount": 210,
+    "unchangedCount": 90
   },
   "quality": {
     "averageScore": 69,
@@ -35,46 +35,50 @@
     {
       "name": "종로구",
       "selectedCount": 12,
-      "areaCount": 10,
-      "categoryCount": 4,
+      "areaCount": 9,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "낙원동",
-          "count": 2
-        },
-        {
-          "name": "체부동",
-          "count": 2
-        },
-        {
-          "name": "공평동",
-          "count": 1
-        },
-        {
           "name": "내수동",
+          "count": 2
+        },
+        {
+          "name": "명륜4가",
+          "count": 2
+        },
+        {
+          "name": "삼청동",
+          "count": 2
+        },
+        {
+          "name": "관철동",
           "count": 1
         },
         {
-          "name": "당주동",
+          "name": "낙원동",
           "count": 1
         }
       ],
       "topCategories": [
         {
-          "name": "경양식",
-          "count": 4
-        },
-        {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "분식",
-          "count": 2
+          "name": "경양식",
+          "count": 3
         },
         {
           "name": "일식",
-          "count": 2
+          "count": 3
+        },
+        {
+          "name": "분식",
+          "count": 1
+        },
+        {
+          "name": "중국식",
+          "count": 1
         }
       ],
       "quality": {
@@ -86,8 +90,8 @@
     {
       "name": "중구",
       "selectedCount": 12,
-      "areaCount": 9,
-      "categoryCount": 4,
+      "areaCount": 7,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "신당동",
@@ -95,18 +99,18 @@
         },
         {
           "name": "초동",
-          "count": 2
+          "count": 3
         },
         {
           "name": "남창동",
+          "count": 2
+        },
+        {
+          "name": "장충동1가",
           "count": 1
         },
         {
-          "name": "북창동",
-          "count": 1
-        },
-        {
-          "name": "을지로2가",
+          "name": "태평로2가",
           "count": 1
         }
       ],
@@ -121,7 +125,11 @@
         },
         {
           "name": "경양식",
-          "count": 3
+          "count": 2
+        },
+        {
+          "name": "분식",
+          "count": 1
         },
         {
           "name": "중국식",
@@ -137,15 +145,15 @@
     {
       "name": "용산구",
       "selectedCount": 12,
-      "areaCount": 9,
-      "categoryCount": 4,
+      "areaCount": 8,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "이태원동",
-          "count": 2
+          "name": "한강로2가",
+          "count": 3
         },
         {
-          "name": "한강로2가",
+          "name": "이태원동",
           "count": 2
         },
         {
@@ -153,26 +161,30 @@
           "count": 2
         },
         {
-          "name": "갈월동",
+          "name": "용산동2가",
           "count": 1
         },
         {
-          "name": "용산동2가",
+          "name": "원효로1가",
           "count": 1
         }
       ],
       "topCategories": [
         {
-          "name": "경양식",
-          "count": 4
-        },
-        {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "일식",
+          "name": "경양식",
           "count": 3
+        },
+        {
+          "name": "일식",
+          "count": 2
+        },
+        {
+          "name": "중국식",
+          "count": 2
         },
         {
           "name": "분식",
@@ -188,27 +200,27 @@
     {
       "name": "성동구",
       "selectedCount": 12,
-      "areaCount": 6,
-      "categoryCount": 4,
+      "areaCount": 8,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "도선동",
-          "count": 3
+          "count": 2
         },
         {
           "name": "성수동1가",
-          "count": 3
+          "count": 2
         },
         {
           "name": "성수동2가",
-          "count": 3
+          "count": 2
         },
         {
-          "name": "금호동3가",
-          "count": 1
+          "name": "행당동",
+          "count": 2
         },
         {
-          "name": "마장동",
+          "name": "금호동2가",
           "count": 1
         }
       ],
@@ -223,10 +235,14 @@
         },
         {
           "name": "일식",
-          "count": 3
+          "count": 2
         },
         {
           "name": "분식",
+          "count": 1
+        },
+        {
+          "name": "중국식",
           "count": 1
         }
       ],
@@ -240,27 +256,27 @@
       "name": "광진구",
       "selectedCount": 12,
       "areaCount": 6,
-      "categoryCount": 4,
+      "categoryCount": 5,
       "topAreas": [
+        {
+          "name": "군자동",
+          "count": 3
+        },
         {
           "name": "자양동",
           "count": 3
         },
         {
-          "name": "구의동",
-          "count": 2
-        },
-        {
-          "name": "군자동",
-          "count": 2
-        },
-        {
-          "name": "중곡동",
-          "count": 2
-        },
-        {
           "name": "화양동",
-          "count": 2
+          "count": 3
+        },
+        {
+          "name": "광장동",
+          "count": 1
+        },
+        {
+          "name": "구의동",
+          "count": 1
         }
       ],
       "topCategories": [
@@ -273,12 +289,16 @@
           "count": 3
         },
         {
-          "name": "분식",
+          "name": "일식",
           "count": 3
         },
         {
+          "name": "분식",
+          "count": 1
+        },
+        {
           "name": "중국식",
-          "count": 2
+          "count": 1
         }
       ],
       "quality": {
@@ -290,8 +310,8 @@
     {
       "name": "동대문구",
       "selectedCount": 12,
-      "areaCount": 7,
-      "categoryCount": 4,
+      "areaCount": 8,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "장안동",
@@ -302,15 +322,15 @@
           "count": 3
         },
         {
-          "name": "전농동",
-          "count": 2
-        },
-        {
           "name": "답십리동",
           "count": 1
         },
         {
           "name": "이문동",
+          "count": 1
+        },
+        {
+          "name": "전농동",
           "count": 1
         }
       ],
@@ -329,7 +349,11 @@
         },
         {
           "name": "분식",
-          "count": 2
+          "count": 1
+        },
+        {
+          "name": "식육(숯불구이)",
+          "count": 1
         }
       ],
       "quality": {
@@ -342,26 +366,26 @@
       "name": "중랑구",
       "selectedCount": 12,
       "areaCount": 6,
-      "categoryCount": 6,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "면목동",
           "count": 3
         },
         {
-          "name": "묵동",
+          "name": "중화동",
           "count": 3
+        },
+        {
+          "name": "묵동",
+          "count": 2
         },
         {
           "name": "상봉동",
-          "count": 3
+          "count": 2
         },
         {
           "name": "망우동",
-          "count": 1
-        },
-        {
-          "name": "신내동",
           "count": 1
         }
       ],
@@ -375,15 +399,15 @@
           "count": 4
         },
         {
-          "name": "경양식",
+          "name": "중국식",
+          "count": 2
+        },
+        {
+          "name": "냉면집",
           "count": 1
         },
         {
           "name": "분식",
-          "count": 1
-        },
-        {
-          "name": "일식",
           "count": 1
         }
       ],
@@ -396,23 +420,23 @@
     {
       "name": "성북구",
       "selectedCount": 12,
-      "areaCount": 9,
-      "categoryCount": 6,
+      "areaCount": 10,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "동선동1가",
-          "count": 2
+          "name": "하월곡동",
+          "count": 3
         },
         {
-          "name": "안암동5가",
-          "count": 2
-        },
-        {
-          "name": "정릉동",
-          "count": 2
+          "name": "길음동",
+          "count": 1
         },
         {
           "name": "돈암동",
+          "count": 1
+        },
+        {
+          "name": "동선동1가",
           "count": 1
         },
         {
@@ -422,23 +446,23 @@
       ],
       "topCategories": [
         {
+          "name": "일식",
+          "count": 4
+        },
+        {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "일식",
-          "count": 3
-        },
-        {
-          "name": "중국식",
+          "name": "경양식",
           "count": 2
         },
         {
-          "name": "경양식",
+          "name": "분식",
           "count": 1
         },
         {
-          "name": "분식",
+          "name": "식육(숯불구이)",
           "count": 1
         }
       ],
@@ -452,7 +476,7 @@
       "name": "강북구",
       "selectedCount": 12,
       "areaCount": 4,
-      "categoryCount": 4,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "미아동",
@@ -481,12 +505,16 @@
           "count": 3
         },
         {
-          "name": "분식",
+          "name": "일식",
           "count": 3
         },
         {
-          "name": "일식",
-          "count": 2
+          "name": "분식",
+          "count": 1
+        },
+        {
+          "name": "중국식",
+          "count": 1
         }
       ],
       "quality": {
@@ -499,7 +527,7 @@
       "name": "도봉구",
       "selectedCount": 12,
       "areaCount": 4,
-      "categoryCount": 5,
+      "categoryCount": 6,
       "topAreas": [
         {
           "name": "도봉동",
@@ -528,8 +556,8 @@
           "count": 3
         },
         {
-          "name": "일식",
-          "count": 3
+          "name": "중국식",
+          "count": 2
         },
         {
           "name": "경양식",
@@ -549,7 +577,7 @@
     {
       "name": "노원구",
       "selectedCount": 12,
-      "areaCount": 4,
+      "areaCount": 5,
       "categoryCount": 4,
       "topAreas": [
         {
@@ -561,12 +589,16 @@
           "count": 3
         },
         {
-          "name": "월계동",
+          "name": "중계동",
           "count": 3
         },
         {
-          "name": "중계동",
-          "count": 3
+          "name": "월계동",
+          "count": 2
+        },
+        {
+          "name": "하계동",
+          "count": 1
         }
       ],
       "topCategories": [
@@ -596,28 +628,28 @@
     {
       "name": "은평구",
       "selectedCount": 12,
-      "areaCount": 7,
+      "areaCount": 6,
       "categoryCount": 5,
       "topAreas": [
         {
-          "name": "녹번동",
-          "count": 2
+          "name": "갈현동",
+          "count": 3
         },
         {
           "name": "대조동",
-          "count": 2
-        },
-        {
-          "name": "신사동",
-          "count": 2
-        },
-        {
-          "name": "역촌동",
-          "count": 2
+          "count": 3
         },
         {
           "name": "응암동",
-          "count": 2
+          "count": 3
+        },
+        {
+          "name": "녹번동",
+          "count": 1
+        },
+        {
+          "name": "신사동",
+          "count": 1
         }
       ],
       "topCategories": [
@@ -651,20 +683,16 @@
     {
       "name": "서대문구",
       "selectedCount": 12,
-      "areaCount": 7,
+      "areaCount": 8,
       "categoryCount": 5,
       "topAreas": [
         {
+          "name": "남가좌동",
+          "count": 3
+        },
+        {
           "name": "연희동",
           "count": 3
-        },
-        {
-          "name": "창천동",
-          "count": 3
-        },
-        {
-          "name": "남가좌동",
-          "count": 2
         },
         {
           "name": "대현동",
@@ -672,6 +700,10 @@
         },
         {
           "name": "북가좌동",
+          "count": 1
+        },
+        {
+          "name": "북아현동",
           "count": 1
         }
       ],
@@ -706,19 +738,15 @@
     {
       "name": "마포구",
       "selectedCount": 12,
-      "areaCount": 7,
-      "categoryCount": 5,
+      "areaCount": 8,
+      "categoryCount": 4,
       "topAreas": [
         {
           "name": "서교동",
           "count": 3
         },
         {
-          "name": "동교동",
-          "count": 2
-        },
-        {
-          "name": "망원동",
+          "name": "신수동",
           "count": 2
         },
         {
@@ -726,30 +754,30 @@
           "count": 2
         },
         {
-          "name": "대흥동",
+          "name": "공덕동",
+          "count": 1
+        },
+        {
+          "name": "도화동",
           "count": 1
         }
       ],
       "topCategories": [
+        {
+          "name": "일식",
+          "count": 4
+        },
         {
           "name": "한식",
           "count": 4
         },
         {
           "name": "경양식",
-          "count": 3
-        },
-        {
-          "name": "일식",
           "count": 2
         },
         {
           "name": "중국식",
           "count": 2
-        },
-        {
-          "name": "분식",
-          "count": 1
         }
       ],
       "quality": {
@@ -762,18 +790,18 @@
       "name": "양천구",
       "selectedCount": 12,
       "areaCount": 3,
-      "categoryCount": 6,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "신정동",
-          "count": 6
+          "name": "신월동",
+          "count": 5
         },
         {
           "name": "목동",
-          "count": 3
+          "count": 4
         },
         {
-          "name": "신월동",
+          "name": "신정동",
           "count": 3
         }
       ],
@@ -784,18 +812,18 @@
         },
         {
           "name": "냉면집",
-          "count": 3
+          "count": 2
         },
         {
-          "name": "경양식",
-          "count": 1
-        },
-        {
-          "name": "식육(숯불구이)",
-          "count": 1
+          "name": "분식",
+          "count": 2
         },
         {
           "name": "일식",
+          "count": 2
+        },
+        {
+          "name": "경양식",
           "count": 1
         }
       ],
@@ -808,8 +836,8 @@
     {
       "name": "강서구",
       "selectedCount": 12,
-      "areaCount": 5,
-      "categoryCount": 6,
+      "areaCount": 4,
+      "categoryCount": 5,
       "topAreas": [
         {
           "name": "내발산동",
@@ -820,29 +848,25 @@
           "count": 3
         },
         {
-          "name": "화곡동",
+          "name": "방화동",
           "count": 3
         },
         {
-          "name": "방화동",
-          "count": 2
-        },
-        {
-          "name": "등촌동",
-          "count": 1
+          "name": "화곡동",
+          "count": 3
         }
       ],
       "topCategories": [
+        {
+          "name": "경양식",
+          "count": 4
+        },
         {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "경양식",
-          "count": 3
-        },
-        {
-          "name": "일식",
+          "name": "중국식",
           "count": 2
         },
         {
@@ -850,7 +874,7 @@
           "count": 1
         },
         {
-          "name": "식육(숯불구이)",
+          "name": "일식",
           "count": 1
         }
       ],
@@ -863,50 +887,46 @@
     {
       "name": "구로구",
       "selectedCount": 12,
-      "areaCount": 7,
-      "categoryCount": 5,
+      "areaCount": 5,
+      "categoryCount": 4,
       "topAreas": [
         {
-          "name": "구로동",
+          "name": "개봉동",
           "count": 3
         },
         {
-          "name": "가리봉동",
-          "count": 2
+          "name": "고척동",
+          "count": 3
         },
         {
-          "name": "고척동",
-          "count": 2
+          "name": "구로동",
+          "count": 3
         },
         {
           "name": "오류동",
           "count": 2
         },
         {
-          "name": "개봉동",
+          "name": "신도림동",
           "count": 1
         }
       ],
       "topCategories": [
         {
-          "name": "중국식",
-          "count": 4
-        },
-        {
           "name": "한식",
           "count": 4
         },
         {
+          "name": "식육(숯불구이)",
+          "count": 3
+        },
+        {
+          "name": "중국식",
+          "count": 3
+        },
+        {
           "name": "일식",
           "count": 2
-        },
-        {
-          "name": "경양식",
-          "count": 1
-        },
-        {
-          "name": "분식",
-          "count": 1
         }
       ],
       "quality": {
@@ -919,14 +939,14 @@
       "name": "금천구",
       "selectedCount": 12,
       "areaCount": 4,
-      "categoryCount": 4,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "가산동",
+          "name": "독산동",
           "count": 5
         },
         {
-          "name": "독산동",
+          "name": "가산동",
           "count": 3
         },
         {
@@ -944,16 +964,20 @@
           "count": 5
         },
         {
-          "name": "중국식",
+          "name": "일식",
           "count": 3
         },
         {
-          "name": "분식",
+          "name": "중국식",
           "count": 2
         },
         {
-          "name": "일식",
-          "count": 2
+          "name": "경양식",
+          "count": 1
+        },
+        {
+          "name": "분식",
+          "count": 1
         }
       ],
       "quality": {
@@ -965,7 +989,7 @@
     {
       "name": "영등포구",
       "selectedCount": 12,
-      "areaCount": 8,
+      "areaCount": 9,
       "categoryCount": 5,
       "topAreas": [
         {
@@ -974,10 +998,10 @@
         },
         {
           "name": "여의도동",
-          "count": 3
+          "count": 2
         },
         {
-          "name": "당산동",
+          "name": "당산동1가",
           "count": 1
         },
         {
@@ -991,12 +1015,12 @@
       ],
       "topCategories": [
         {
-          "name": "일식",
+          "name": "한식",
           "count": 4
         },
         {
-          "name": "한식",
-          "count": 4
+          "name": "일식",
+          "count": 3
         },
         {
           "name": "경양식",
@@ -1004,7 +1028,7 @@
         },
         {
           "name": "분식",
-          "count": 1
+          "count": 2
         },
         {
           "name": "중국식",
@@ -1020,7 +1044,7 @@
     {
       "name": "동작구",
       "selectedCount": 12,
-      "areaCount": 5,
+      "areaCount": 6,
       "categoryCount": 4,
       "topAreas": [
         {
@@ -1036,8 +1060,8 @@
           "count": 3
         },
         {
-          "name": "상도동",
-          "count": 2
+          "name": "상가동",
+          "count": 1
         },
         {
           "name": "상도1동",
@@ -1072,14 +1096,14 @@
       "name": "관악구",
       "selectedCount": 12,
       "areaCount": 3,
-      "categoryCount": 4,
+      "categoryCount": 5,
       "topAreas": [
         {
-          "name": "신림동",
+          "name": "봉천동",
           "count": 5
         },
         {
-          "name": "봉천동",
+          "name": "신림동",
           "count": 4
         },
         {
@@ -1090,18 +1114,22 @@
       "topCategories": [
         {
           "name": "한식",
-          "count": 6
-        },
-        {
-          "name": "일식",
-          "count": 3
-        },
-        {
-          "name": "경양식",
-          "count": 2
+          "count": 7
         },
         {
           "name": "중국식",
+          "count": 2
+        },
+        {
+          "name": "경양식",
+          "count": 1
+        },
+        {
+          "name": "분식",
+          "count": 1
+        },
+        {
+          "name": "일식",
           "count": 1
         }
       ],
@@ -1114,46 +1142,38 @@
     {
       "name": "서초구",
       "selectedCount": 12,
-      "areaCount": 6,
-      "categoryCount": 5,
+      "areaCount": 4,
+      "categoryCount": 4,
       "topAreas": [
+        {
+          "name": "반포동",
+          "count": 3
+        },
+        {
+          "name": "방배동",
+          "count": 3
+        },
         {
           "name": "서초동",
           "count": 3
         },
         {
-          "name": "반포동",
-          "count": 2
-        },
-        {
-          "name": "방배동",
-          "count": 2
-        },
-        {
           "name": "양재동",
-          "count": 2
-        },
-        {
-          "name": "잠원동",
-          "count": 2
+          "count": 3
         }
       ],
       "topCategories": [
+        {
+          "name": "경양식",
+          "count": 4
+        },
         {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "경양식",
-          "count": 3
-        },
-        {
           "name": "중국식",
           "count": 3
-        },
-        {
-          "name": "분식",
-          "count": 1
         },
         {
           "name": "식육(숯불구이)",
@@ -1203,12 +1223,12 @@
           "count": 4
         },
         {
-          "name": "일식",
-          "count": 3
+          "name": "분식",
+          "count": 2
         },
         {
-          "name": "중국식",
-          "count": 1
+          "name": "일식",
+          "count": 2
         }
       ],
       "quality": {
@@ -1220,7 +1240,7 @@
     {
       "name": "송파구",
       "selectedCount": 12,
-      "areaCount": 6,
+      "areaCount": 7,
       "categoryCount": 5,
       "topAreas": [
         {
@@ -1228,19 +1248,19 @@
           "count": 3
         },
         {
-          "name": "문정동",
-          "count": 3
-        },
-        {
           "name": "방이동",
           "count": 3
         },
         {
-          "name": "석촌동",
+          "name": "문정동",
+          "count": 2
+        },
+        {
+          "name": "삼전동",
           "count": 1
         },
         {
-          "name": "오금동",
+          "name": "송파동",
           "count": 1
         }
       ],
@@ -1254,15 +1274,15 @@
           "count": 3
         },
         {
-          "name": "일식",
-          "count": 2
-        },
-        {
           "name": "중국식",
-          "count": 2
+          "count": 3
         },
         {
-          "name": "식육(숯불구이)",
+          "name": "경양식",
+          "count": 1
+        },
+        {
+          "name": "일식",
           "count": 1
         }
       ],
@@ -1275,8 +1295,8 @@
     {
       "name": "강동구",
       "selectedCount": 12,
-      "areaCount": 7,
-      "categoryCount": 5,
+      "areaCount": 6,
+      "categoryCount": 4,
       "topAreas": [
         {
           "name": "성내동",
@@ -1287,37 +1307,33 @@
           "count": 3
         },
         {
-          "name": "둔촌동",
+          "name": "길동",
+          "count": 2
+        },
+        {
+          "name": "상일동",
           "count": 2
         },
         {
           "name": "고덕동",
           "count": 1
-        },
-        {
-          "name": "길동",
-          "count": 1
         }
       ],
       "topCategories": [
+        {
+          "name": "분식",
+          "count": 4
+        },
         {
           "name": "한식",
           "count": 4
         },
         {
-          "name": "분식",
+          "name": "경양식",
           "count": 3
         },
         {
-          "name": "경양식",
-          "count": 2
-        },
-        {
           "name": "일식",
-          "count": 2
-        },
-        {
-          "name": "식육(숯불구이)",
           "count": 1
         }
       ],

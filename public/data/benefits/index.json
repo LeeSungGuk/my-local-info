@@ -10,17 +10,77 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-01T11:09:03.562Z",
+    "collectedAt": "2026-12-02T05:06:57.878Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10894,
-    "fetchedCount": 1130,
-    "activeCount": 1098,
+    "availableCount": 10893,
+    "fetchedCount": 1131,
+    "activeCount": 1099,
     "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-308000000268",
+      "sourceId": "308000000268",
+      "title": "임산부 및 배우자, 산후조리원종사자 백일해 예방접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 강북구",
+      "providerType": "자치구",
+      "district": "강북구",
+      "userType": "개인",
+      "deadlineText": "2027.01.01~2039.12.31",
+      "deadlineSortKey": "2039-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 임산부: 임신 27~36주(36주+6일) 또는 분만 후 2개월 이내 강북구민\n○ 배우자: 최근 10년 이내 백일해 접종 이력이 없는 자(거주지 무관)\n  (※ 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\n○ 산후조리원종사자: 최근 10년 이내 백일해 접종…",
+      "summary": "서울특별시 강북구에서 제공하는 보건·의료 혜택입니다. 임산부·배우자·산후조리원 종사자를 대상으로 백일해 무료 예방접종을 실시하여, \n첫 예방접종 전 영아의 백일해 감염을 예방하고 안전한 출산·양육 환경을 조성하고자 합니다.",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 접종대상  \n  - 임산부: 임신 27~36주(36주+6일) 또는 분만 후 2개월 이내 강북구민\n  - 배우자: 최근 10년 이내 백일해 접종 이력이 없는 자(거주지 무관)\n    (※ 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\n  - 산후조리원종사자:…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191321&bnefType=all&svcId=308000000268",
+      "onlineUrl": "",
+      "inquiry": [
+        "강북구보건소 지역보건과/02-901-7678",
+        "강북구보건소 지역보건과/02-901-7786"
+      ],
+      "updatedAt": "2026-12-01",
+      "registeredAt": "2026-11-16"
+    },
+    {
+      "id": "gov-benefit-321000000146",
+      "sourceId": "321000000146",
+      "title": "유축기 대여 서비스",
+      "field": "임신·출산",
+      "provider": "서울특별시 서초구",
+      "providerType": "자치구",
+      "district": "서초구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 서초구 출산 후 3개월 이내 가정",
+      "summary": "서울특별시 서초구에서 제공하는 임신·출산 혜택입니다. 출산 가정의 유축기 구매비 부담 경감\n모유수유 실천을 위한 서초구 출산 가정을 대상으로 유축기 대여",
+      "supportType": "현물",
+      "supportSummary": "○ 유축기 대여\n - 대       상 : 출산 후 3개월 이내 서초구 산모\n - 신청방법 : 건강부모e음 포털사이트 온라인 신청\n - 대여기간 : 1개월(1개월 연장 가능, 최대 2개월)\n - 대여방법 : 직접 방문 수령 / 직접반납 또는 택배반납(★택배비 본인 부…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187116&bnefType=all&svcId=321000000146",
+      "onlineUrl": "https://parents.seocho.go.kr/site/seochobogun/ex/lectureMo/List.do",
+      "inquiry": [
+        "서초구보건소/02-2155-5495",
+        "서초모자보건지소/02-2155-8276",
+        "방배보건지소/02-2155-8154",
+        "양재모자건강센터/02-2155-8135"
+      ],
+      "updatedAt": "2026-12-01",
+      "registeredAt": "2026-08-12"
+    },
     {
       "id": "gov-benefit-311000000146",
       "sourceId": "311000000146",
@@ -11744,37 +11804,6 @@
       ],
       "updatedAt": "2026-11-09",
       "registeredAt": "2026-07-08"
-    },
-    {
-      "id": "gov-benefit-321000000146",
-      "sourceId": "321000000146",
-      "title": "유축기 대여 서비스",
-      "field": "임신·출산",
-      "provider": "서울특별시 서초구",
-      "providerType": "자치구",
-      "district": "서초구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 서초구 출산 후 3개월 이내 가정",
-      "summary": "서울특별시 서초구에서 제공하는 임신·출산 혜택입니다. 출산 가정의 유축기 구매비 부담 경감\n모유수유 실천을 위한 서초구 출산 가정을 대상으로 유축기 대여",
-      "supportType": "현물",
-      "supportSummary": "○ 유축기 대여\n - 대       상 : 출산 후 3개월 이내 서초구 산모\n - 신청방법 : 건강부모e음 포털사이트 온라인 신청\n - 대여기간 : 1개월(1개월 연장 가능, 최대 2개월)\n - 대여방법 : 직접 방문 수령 / 직접반납 또는 택배반납(★택배비 본인 부…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2187116&bnefType=all&svcId=321000000146",
-      "onlineUrl": "https://parents.seocho.go.kr/site/seochobogun/ex/lectureMo/List.do",
-      "inquiry": [
-        "서초구보건소/02-2155-5495",
-        "서초모자보건지소/02-2155-8276",
-        "방배보건지소/02-2155-8154",
-        "양재모자건강센터/02-2155-8135"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2026-08-12"
     },
     {
       "id": "gov-benefit-321000000126",

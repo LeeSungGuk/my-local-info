@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="museum" data-cover-scene="artifact-plinth" data-cover-palette="sea">
+  <title id="cover-title">입장료 부담 없이 알차게 채우는 하루, 도심 속에서 만나는 서울 근현대·생활사 테마 박물관</title>
+  <desc id="cover-desc">유물과 도자기를 놓은 전시대. 분류: 실내대안. 추천 장소: 중구 한국은행 화폐박물관, 종로구 대한민국역사박물관, 종로구 서울역사박물관</desc>
+  <rect width="1600" height="900" fill="#F7F3EB"/>
+  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#DCE8E2"/>
+  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
+  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="250" y="355" width="270" height="145" rx="2" fill="#F7F3EB"/><rect x="610" y="405" width="170" height="95" rx="2" fill="#F7F3EB"/><path d="M321 170H446L430 209Q515 267 453 347H314Q252 267 337 209Z" fill="#67948B" /><path d="M680 299L744 350L706 403L645 350Z" fill="#B48365" /><path d="M300 154L470 154" fill="none" /></g>
+</svg>

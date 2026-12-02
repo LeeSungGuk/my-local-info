@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-01T20:13:20+09:00",
+  "lastGeneratedAt": "2026-12-02T14:25:11+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -4826,9 +4826,9 @@
         "저비용데이트"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-11-26T13:18:47+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-02T14:25:11+09:00"
     },
     {
       "id": "seoul-artisan-grocery-deli-shops",
