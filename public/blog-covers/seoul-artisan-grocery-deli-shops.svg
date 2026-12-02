@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="market" data-cover-scene="market-stall" data-cover-palette="clay">
+  <title id="cover-title">식탁 위 작은 미식 여행, 수제 샤퀴테리와 이국적 식재료가 가득한 서울 그로서리 &amp; 델리 숍</title>
+  <desc id="cover-desc">차양 아래 과일을 진열한 시장 좌판. 분류: 생활취향. 추천 장소: 마포구 망원동 소금집 델리, 용산구 후암동 보마켓 남산점, 성동구 성수동 세스크멘슬</desc>
+  <rect width="1600" height="900" fill="#F7F3EB"/>
+  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#EEDDD0"/>
+  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
+  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M130 205L193 100H805L870 205Z" fill="#B77658" /><rect x="170" y="320" width="660" height="145" rx="4" fill="#F7F3EB"/><rect x="189" y="276" width="122" height="76" rx="4" fill="#68765D"/><circle cx="221" cy="286" r="27" fill="#B77658"/><circle cx="275" cy="286" r="27" fill="#B77658"/><rect x="349" y="276" width="122" height="76" rx="4" fill="#68765D"/><circle cx="381" cy="286" r="27" fill="#B77658"/><circle cx="435" cy="286" r="27" fill="#B77658"/><rect x="509" y="276" width="122" height="76" rx="4" fill="#68765D"/><circle cx="541" cy="286" r="27" fill="#B77658"/><circle cx="595" cy="286" r="27" fill="#B77658"/><rect x="669" y="276" width="122" height="76" rx="4" fill="#68765D"/><circle cx="701" cy="286" r="27" fill="#B77658"/><circle cx="755" cy="286" r="27" fill="#B77658"/><path d="M170 205L170 320" fill="none" /><path d="M830 205L830 320" fill="none" /></g>
+</svg>
