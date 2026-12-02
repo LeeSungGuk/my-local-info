@@ -1,6 +1,13 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("fs");
 const path = require("path");
+const {
+  createFetchError,
+  fetchSeoulOpenApiText,
+  reportCollectionFailure,
+  resolveRequestPolicy,
+  withRetry,
+} = require("./seoul-open-api.js");
 
 const API_BASE = "http://openapi.seoul.go.kr:8088";
 const SERVICE_NAME = "LOCALDATA_072404";
@@ -115,8 +122,7 @@ const MAX_PAGES = Number(process.env.FOOD_MAX_PAGES || 0);
 const MAX_PLACES_PER_DISTRICT = Number(process.env.FOOD_MAX_PLACES_PER_DISTRICT || 12);
 const MAX_PLACES_PER_AREA = Number(process.env.FOOD_MAX_PLACES_PER_AREA || 3);
 const MAX_PLACES_PER_CATEGORY = Number(process.env.FOOD_MAX_PLACES_PER_CATEGORY || 4);
-const REQUEST_TIMEOUT_MS = Number(process.env.FOOD_REQUEST_TIMEOUT_MS || 30000);
-const REQUEST_RETRY_COUNT = Number(process.env.FOOD_REQUEST_RETRY_COUNT || 2);
+const REQUEST_POLICY = resolveRequestPolicy(process.env, "FOOD");
 
 function normalizeText(value) {
   if (value === null || value === undefined) {
@@ -616,44 +622,6 @@ function loadExistingIndex() {
   }
 }
 
-function createFetchError(message, { retryable = false, cause } = {}) {
-  const error = new Error(message);
-  error.retryable = retryable;
-
-  if (cause) {
-    error.cause = cause;
-  }
-
-  return error;
-}
-
-function formatFetchError(error) {
-  const cause = error?.cause;
-  const parts = [error?.message || "알 수 없는 네트워크 오류"];
-
-  if (cause?.code) {
-    parts.push(`code=${cause.code}`);
-  }
-
-  if (cause?.syscall) {
-    parts.push(`syscall=${cause.syscall}`);
-  }
-
-  if (cause?.hostname) {
-    parts.push(`host=${cause.hostname}`);
-  }
-
-  if (cause?.address) {
-    parts.push(`address=${cause.address}`);
-  }
-
-  if (cause?.port) {
-    parts.push(`port=${cause.port}`);
-  }
-
-  return parts.join(" ");
-}
-
 function parseSeoulOpenApiErrorText(responseText) {
   const compactText = String(responseText || "")
     .replace(/\s+/g, " ")
@@ -707,61 +675,14 @@ function parseFoodPayload(responseText) {
   return payload;
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-async function fetchFoodRowsOnce(startIndex, endIndex) {
-  const endpoint = `${API_BASE}/${encodeURIComponent(API_KEY)}/json/${SERVICE_NAME}/${startIndex}/${endIndex}/`;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  let response;
-
-  try {
-    response = await fetch(endpoint, { signal: controller.signal });
-  } catch (error) {
-    throw createFetchError(`서울 Open API 네트워크 오류: ${formatFetchError(error)}`, {
-      retryable: true,
-      cause: error,
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (!response.ok) {
-    throw createFetchError(`서울 Open API HTTP 오류: ${response.status} ${response.statusText}`, {
-      retryable: response.status === 429 || response.status >= 500,
-    });
-  }
-
-  const responseText = await response.text();
-  return parseFoodPayload(responseText);
-}
-
 async function fetchFoodRows(startIndex, endIndex) {
-  let lastError;
+  const endpoint = `${API_BASE}/${encodeURIComponent(API_KEY)}/json/${SERVICE_NAME}/${startIndex}/${endIndex}/`;
 
-  for (let attempt = 1; attempt <= REQUEST_RETRY_COUNT + 1; attempt += 1) {
-    try {
-      return await fetchFoodRowsOnce(startIndex, endIndex);
-    } catch (error) {
-      lastError = error;
-
-      if (!error.retryable || attempt > REQUEST_RETRY_COUNT) {
-        break;
-      }
-
-      console.warn(
-        `⚠️ 서울 Open API 재시도 ${attempt}/${REQUEST_RETRY_COUNT}: ${startIndex}-${endIndex} (${error.message})`
-      );
-      await sleep(1000 * attempt);
-    }
-  }
-
-  throw lastError;
+  return withRetry(
+    async () => parseFoodPayload(await fetchSeoulOpenApiText(endpoint, { timeoutMs: REQUEST_POLICY.timeoutMs })),
+    REQUEST_POLICY,
+    { label: `${startIndex}-${endIndex}` }
+  );
 }
 
 async function main() {
@@ -924,14 +845,22 @@ async function main() {
     const existingIndex = loadExistingIndex();
     const existingItems = Array.isArray(existingIndex?.items) ? existingIndex.items : [];
 
-    if (FETCH_FAILURE_MODE === "keep-existing" && error.retryable && existingItems.length > 0) {
-      console.warn("⚠️ 서울시 먹거리 데이터 수집에 실패해 기존 먹거리 데이터를 유지합니다.");
-      console.warn(`- 실패 원인: ${error.message}`);
-      console.warn(`- 기존 저장 총건수: ${existingItems.length}`);
+    const keepExisting = FETCH_FAILURE_MODE === "keep-existing" && error.retryable && existingItems.length > 0;
+
+    reportCollectionFailure({
+      title: "서울시 먹거리 데이터 수집 실패",
+      details: [
+        `실패 원인: ${error.message}`,
+        keepExisting
+          ? `기존 먹거리 데이터 ${existingItems.length}건을 유지합니다.`
+          : "기존 데이터 유지 조건이 아니어서 수집 단계를 실패로 종료합니다.",
+      ],
+    });
+
+    if (keepExisting) {
       return;
     }
 
-    console.error("❌ 서울시 먹거리 데이터 수집 실패:", error.message);
     process.exit(1);
   }
 }

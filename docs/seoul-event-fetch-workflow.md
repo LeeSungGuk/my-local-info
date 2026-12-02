@@ -77,14 +77,16 @@ EVENTS_DATA_MODE=skip npm run fetch:seoul-events
 
 행사 API 호출에 다음 기준을 추가했다.
 
-- 기본 타임아웃: `EVENTS_REQUEST_TIMEOUT_MS`, 기본값 `30000`
-- 기본 재시도 횟수: `EVENTS_REQUEST_RETRY_COUNT`, 기본값 `2`
-- 재시도 대상: 네트워크 오류, HTTP `429`, HTTP `5xx`
+- 기본 타임아웃: `EVENTS_REQUEST_TIMEOUT_MS`, 기본값 `30000` (운영 workflow는 `60000`). 응답 본문을 다 받을 때까지 적용한다.
+- 기본 재시도 횟수: `EVENTS_REQUEST_RETRY_COUNT`, 기본값 `5`
+- 재시도 간격: `EVENTS_REQUEST_RETRY_BASE_DELAY_MS`(기본 `2000`)부터 두 배씩 늘리고 `EVENTS_REQUEST_RETRY_MAX_DELAY_MS`(기본 `60000`)를 넘지 않는다. 기본값이면 2·4·8·16·32초다.
+- 재시도 대상: 네트워크 오류(`UND_ERR_CONNECT_TIMEOUT` 포함), 응답 시간 초과(abort), HTTP `429`, HTTP `5xx`
+- 먹거리 수집도 같은 공통 모듈(`scripts/seoul-open-api.js`)을 쓰며, 환경변수 접두사만 `FOOD_`로 다르다.
 
 재시도 로그 예시:
 
 ```text
-⚠️ 서울 Open API 재시도 1/2: 1-1000 (...)
+⚠️ 서울 Open API 재시도 1/5: 1-1000 (서울 Open API 네트워크 오류: 응답 시간 초과 (60000ms)), 2000ms 후 다시 시도합니다.
 ```
 
 ### 4. 실패 원인 로그 개선
@@ -135,10 +137,10 @@ EVENTS_FETCH_FAILURE_MODE: "keep-existing"
 로그 예시:
 
 ```text
-⚠️ 서울시 행사 데이터 수집에 실패해 기존 행사 데이터를 유지합니다.
-- 실패 원인: 서울 Open API 네트워크 오류: ...
-- 기존 저장 총건수: 661
+::warning title=서울시 행사 데이터 수집 실패::실패 원인: 서울 Open API 네트워크 오류: ...%0A기존 행사 데이터 661건을 유지합니다.
 ```
+
+같은 내용을 실행 요약(`$GITHUB_STEP_SUMMARY`)에도 적는다. 로컬처럼 이 환경변수가 없으면 요약 기록은 건너뛴다. 유지할 기존 데이터가 없거나 `keep-existing` 모드가 아니면 경고를 남긴 뒤 단계를 실패로 끝낸다.
 
 의도:
 
