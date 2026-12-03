@@ -12,7 +12,7 @@ export default function SearchPage() {
     <div className="site-page min-h-screen pb-16 pt-10 sm:pt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <h1 className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
-          서울시티 검색
+          서울 통합 검색
         </h1>
         <Suspense
           fallback={
