@@ -4,8 +4,6 @@ const test = require("node:test");
 
 const {
   detectIsFree,
-  getTodayInSeoul,
-  isVisibleEventOnDate,
   normalizeEvent,
   parseEventsPayload,
   parseSeoulOpenApiErrorText,
@@ -104,10 +102,6 @@ test("detects paid event fee text even when the source flag says free", () => {
   assert.equal(detectIsFree({ IS_FREE: "", USE_FEE: "무료" }), true);
 });
 
-test("formats today's date in Seoul timezone", () => {
-  assert.equal(getTodayInSeoul(new Date("2026-05-21T15:30:00.000Z")), "2026-05-22");
-});
-
 test("resolves event start date from env or today's date in Seoul", () => {
   assert.equal(
     resolveEventsStartDate({ EVENTS_START_DATE: "2026-04-01" }, new Date("2026-05-21T15:30:00.000Z")),
@@ -116,18 +110,3 @@ test("resolves event start date from env or today's date in Seoul", () => {
   assert.equal(resolveEventsStartDate({}, new Date("2026-05-21T15:30:00.000Z")), "2026-05-22");
 });
 
-test("filters out events that ended before the visibility date", () => {
-  assert.equal(
-    isVisibleEventOnDate({ startDate: "2026-05-20", endDate: "2026-05-21" }, "2026-05-22"),
-    false
-  );
-  assert.equal(
-    isVisibleEventOnDate({ startDate: "2026-05-20", endDate: "2026-05-22" }, "2026-05-22"),
-    true
-  );
-  assert.equal(
-    isVisibleEventOnDate({ startDate: "2026-05-23", endDate: "" }, "2026-05-22"),
-    true
-  );
-  assert.equal(isVisibleEventOnDate({ startDate: "", endDate: "" }, "2026-05-22"), false);
-});

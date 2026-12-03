@@ -2,6 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
+const { getTodayInSeoul, isVisibleEvent } = require("../src/lib/event-visibility.ts");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const POSTS_DIR = path.join(ROOT_DIR, "src", "content", "posts");
@@ -61,15 +62,6 @@ function getLatestTimestamp(values) {
   return values.map(normalizeTimestamp).filter(Boolean).sort().at(-1) || "";
 }
 
-function getTodayInSeoul(date = new Date()) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
-}
-
 function readJsonFile(filePath, fallback) {
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -123,16 +115,6 @@ function formatEventDateLabel(event) {
   return event.startDate || event.endDate || event.dateText || "";
 }
 
-function isEventActive(event, today) {
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveEndDate) {
-    return false;
-  }
-
-  return effectiveEndDate >= today;
-}
-
 function isBenefitActive(benefit, today) {
   if (benefit.isAlwaysOpen) {
     return true;
@@ -177,7 +159,7 @@ function buildEventSearchItem(event, today) {
     startDate: event.startDate || "",
     endDate: event.endDate || "",
     updatedAt: "",
-    isActive: isEventActive(event, today),
+    isActive: isVisibleEvent(event, today),
     isFree: Boolean(event.isFree),
     isExternal: false,
   };

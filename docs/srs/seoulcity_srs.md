@@ -177,7 +177,7 @@
 | REQ-NF-004 | 데이터 수집 스크립트는 API 키와 네트워크 실패를 운영자가 진단할 수 있게 해야 한다. | 12 | Should | Review | 수집 실패 시 원인 범주를 파악할 수 있는 메시지나 로그가 제공된다. |
 | REQ-NF-005 | 민감한 값은 코드와 문서에 노출하지 않아야 한다. | 12 | Must | Inspection | 문서와 예시 출력에 실제 API 키 또는 `.env.local` 값이 없다. |
 | REQ-NF-006 | 주요 페이지는 고유한 title과 description을 가지고, `og:title`·`og:description`·`twitter:title`·`twitter:description`도 같은 값을 써야 한다. 공유 미리보기에는 기본 OG 이미지(1200×630 PNG)와 `twitter:card=summary_large_image`를 쓴다. | 11 | Must | Inspection | 빌드 산출물에서 홈 외 페이지가 홈의 `og:title`을 물려받지 않고, title은 `\| 서울시티`로 끝나며 60자 이하다. 행사 상세의 description에는 일정과 구가 들어간다. |
-| REQ-NF-007 | 사이트맵은 검색에 노출할 canonical URL만 포함해야 한다. | 11 | Must | Inspection | sitemap 항목이 색인 대상 URL로 제한되고, 모든 주소가 끝 슬래시를 포함해 리다이렉트 없이 응답한다. |
+| REQ-NF-007 | 사이트맵은 검색에 노출할 canonical URL만 포함해야 한다. 행사는 빌드 날짜(한국시간) 기준으로 끝나지 않은 것만 넣는다. | 11 | Must | Inspection | sitemap 항목이 색인 대상 URL로 제한되고, 모든 주소가 끝 슬래시를 포함해 리다이렉트 없이 응답한다. sitemap에 빌드 날짜 기준 끝난 행사가 없다. |
 | REQ-NF-008 | `robots.txt`는 sitemap 위치를 제공해야 한다. | 11 | Must | Inspection | robots 응답 또는 파일에서 sitemap 위치를 확인할 수 있다. |
 | REQ-NF-009 | 블로그 상세, 홈, 주요 가이드 페이지의 JSON-LD는 화면에 실제로 보이는 정보와 일치해야 한다. | 11 | Must | Review | 구조화 데이터가 보이는 콘텐츠와 충돌하지 않는다. |
 | REQ-NF-010 | 검색 결과 URL과 필터 쿼리 URL은 별도 색인 정책을 가져야 한다. | 11, 15 | Should | Inspection | 빌드 산출물의 `/search/`가 `noindex, follow`이고 sitemap에 없으며, H1이 하나 있다. 필터 쿼리 URL은 canonical로 원래 목록 주소를 가리킨다. |
@@ -213,7 +213,7 @@
 | REQ-DATA-008 | 챗봇용 검색 데이터는 `public/data/search-index.json` 기준으로 제공되어야 한다. | 9 | Should | Inspection | 챗봇 검색 데이터 파일이 존재하거나 챗봇 범위 변경 시 문서화된다. |
 | REQ-DATA-009 | 데이터는 수집 시각과 출처를 보존해야 한다. | 9 | Must | Inspection | 데이터 인덱스 또는 상세 데이터에서 수집 시각과 출처를 확인할 수 있다. |
 | REQ-DATA-010 | 상세 페이지는 원본 식별자나 공식 링크를 가능한 범위에서 노출해야 한다. | 9, 6.5 | Must | Inspection | 행사·혜택 상세에서 원본 식별자 또는 공식 링크를 확인할 수 있다. |
-| REQ-DATA-011 | 만료된 행사는 목록에서 숨겨야 한다. | 9 | Must | Test | 종료된 행사 데이터가 일반 목록에 노출되지 않는다. |
+| REQ-DATA-011 | 만료된 행사는 목록에서 숨겨야 한다. 종료일(없으면 시작일)이 한국시간 오늘보다 이전이면 끝난 행사이고, 수집 스크립트·검색 색인·화면·사이트맵이 같은 판단 함수(`src/lib/event-visibility.ts`)를 쓴다. 끝난 행사 상세는 수집 때 지워 404가 된다. | 9 | Must | Test | 종료된 행사 데이터가 일반 목록에 노출되지 않는다. 한국시간 자정 경계에서 판단 날짜가 바뀌는 테스트가 있고, 빌드 산출물의 사이트맵과 내부 링크에 빌드 날짜(한국시간) 기준 끝난 행사가 없다. |
 | REQ-DATA-012 | 혜택은 신청기한과 상시신청 여부를 구분해야 한다. | 9 | Must | Inspection | 혜택 데이터 또는 상세에서 기한형과 상시형 정보가 구분된다. |
 | REQ-DATA-013 | 먹거리 데이터는 방문 추천이 아니라 공공데이터 기반 후보로 설명되어야 한다. | 9, 10 | Must | Review | 먹거리 데이터 설명이 추천 순위로 오해되지 않는다. |
 | REQ-DATA-014 | 블로그 글은 `src/content/posts`의 Markdown 정보글을 원천으로 사용해야 한다. | 9, 8.7 | Must | Inspection | 블로그 글이 Markdown 파일로 관리된다. |
