@@ -12,10 +12,18 @@ export const DEFAULT_OG_IMAGE = {
   alt: `${SITE_NAME} | 서울 상황별 나들이 가이드`,
 };
 
+export type SocialImage = {
+  url: string;
+  width?: number;
+  height?: number;
+  alt: string;
+};
+
 type SocialMetadataInput = {
   title: string;
   description: string;
   type?: "website" | "article";
+  image?: SocialImage;
 };
 
 export function withSiteName(pageTitle: string) {
@@ -81,7 +89,12 @@ function findUnclosedOpenings(text: string) {
   return [...unclosed, ...stack.map((open) => open.index)].sort((a, b) => a - b);
 }
 
-export function buildSocialMetadata({ title, description, type = "website" }: SocialMetadataInput): Metadata {
+export function buildSocialMetadata({
+  title,
+  description,
+  type = "website",
+  image = DEFAULT_OG_IMAGE,
+}: SocialMetadataInput): Metadata {
   return {
     openGraph: {
       title,
@@ -90,24 +103,24 @@ export function buildSocialMetadata({ title, description, type = "website" }: So
       siteName: SITE_NAME,
       locale: "ko_KR",
       type,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
   };
 }
 
 // 페이지 title은 레이아웃의 PAGE_TITLE_TEMPLATE으로 브랜드가 붙는다. openGraph·twitter에는 템플릿이 적용되지 않아 직접 붙인다.
-export function buildPageMetadata({ title, description, type }: SocialMetadataInput): Metadata {
+export function buildPageMetadata({ title, description, type, image }: SocialMetadataInput): Metadata {
   const pageTitle = fitPageTitle(title);
 
   return {
     title: pageTitle,
     description,
-    ...buildSocialMetadata({ title: withSiteName(pageTitle), description, type }),
+    ...buildSocialMetadata({ title: withSiteName(pageTitle), description, type, image }),
   };
 }

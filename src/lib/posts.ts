@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import { getVersionedBlogCoverUrl } from "./blog-cover-url.ts";
+import { getBlogCoverPngUrl, getVersionedBlogCoverUrl } from "./blog-cover-url.ts";
 
 const postsDirectory = path.join(process.cwd(), "src/content/posts");
 const publicDirectory = path.join(process.cwd(), "public");
@@ -22,6 +22,7 @@ export interface Post {
   sourceUrl: string;
   sourceNote: string;
   coverImage: string;
+  coverPngImage: string;
   coverAlt: string;
 }
 
@@ -57,6 +58,7 @@ function toPost(fileName: string): Post {
   const sourceId = typeof data.sourceId === "string" ? data.sourceId : "";
   const configuredCoverImage = typeof data.coverImage === "string" ? data.coverImage : "";
   const generatedCoverImage = configuredCoverImage ? "" : getGeneratedCoverImage(sourceId);
+  const coverImage = configuredCoverImage || generatedCoverImage;
 
   return {
     slug,
@@ -73,7 +75,8 @@ function toPost(fileName: string): Post {
     sourceId,
     sourceUrl: typeof data.sourceUrl === "string" ? data.sourceUrl : "",
     sourceNote: typeof data.sourceNote === "string" ? data.sourceNote : "",
-    coverImage: getVersionedBlogCoverUrl(configuredCoverImage || generatedCoverImage, publicDirectory),
+    coverImage: getVersionedBlogCoverUrl(coverImage, publicDirectory),
+    coverPngImage: getBlogCoverPngUrl(coverImage, publicDirectory),
     coverAlt:
       typeof data.coverAlt === "string"
         ? data.coverAlt

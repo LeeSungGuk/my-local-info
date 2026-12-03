@@ -7,7 +7,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { notFound } from "next/navigation";
 import { buildBreadcrumbList, serializeJsonLd, SITE_ORGANIZATION } from "@/lib/json-ld";
-import { absolutePageUrl } from "@/lib/site-config";
+import { absolutePageUrl, SITE_URL } from "@/lib/site-config";
+import { BLOG_COVER_PNG_SIZE } from "@/lib/blog-cover-url";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { remarkBodyHeadings } from "@/lib/markdown-headings";
 import { buildRelatedPostsMap } from "@/lib/related-posts";
@@ -46,6 +47,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: post.title,
     description: post.summary,
     type: "article",
+    ...(post.coverPngImage
+      ? { image: { url: post.coverPngImage, ...BLOG_COVER_PNG_SIZE, alt: post.coverAlt || post.title } }
+      : {}),
   });
 }
 
@@ -76,6 +80,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         datePublished: post.date,
         dateModified: post.updatedAt,
         description: post.summary,
+        ...(post.coverPngImage ? { image: [`${SITE_URL}${post.coverPngImage}`] } : {}),
         author: SITE_ORGANIZATION,
         publisher: SITE_ORGANIZATION,
         url: absolutePageUrl(postPath),

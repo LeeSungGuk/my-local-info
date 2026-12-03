@@ -23,6 +23,7 @@ function makePost(overrides: Partial<Post>): Post {
     sourceUrl: overrides.sourceUrl ?? "",
     sourceNote: overrides.sourceNote ?? "",
     coverImage: overrides.coverImage ?? "",
+    coverPngImage: "",
     coverAlt: overrides.coverAlt ?? "",
   };
 }

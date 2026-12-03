@@ -13,10 +13,9 @@ export type EventJsonLdSource = Pick<
   | "fee"
   | "isFree"
   | "organizer"
-  | "imageUrl"
   | "detailUrl"
   | "summary"
-> & { description?: string };
+> & { description?: string; posterUrl?: string | null };
 
 // fetch-seoul-events.js가 원본 값이 비었을 때 채우는 문구라 실제 장소·주최가 아니다
 const MISSING_VENUE = "장소 정보 없음";
@@ -124,7 +123,8 @@ export function buildEventJsonLd(event: EventJsonLdSource) {
         addressCountry: "KR",
       },
     },
-    ...(event.imageUrl ? { image: [event.imageUrl] } : {}),
+    // 원본 포스터 주소는 검색엔진이 열지 못해 쓰지 않는다. 이 사이트가 받아 둔 포스터가 없으면 image를 뺀다
+    ...(event.posterUrl ? { image: [event.posterUrl] } : {}),
     url,
     description: event.description || event.summary,
     ...(organizer && !UNNAMED_ORGANIZERS.has(organizer)
