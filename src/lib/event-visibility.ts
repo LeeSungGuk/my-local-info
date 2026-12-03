@@ -24,15 +24,10 @@ export function getTodayInSeoul(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+// 행사 노출 기준은 수집 스크립트, 검색 색인, 화면, 사이트맵이 모두 이 함수를 쓴다.
 export function isVisibleEvent(event: EventDateRange, today = getTodayInSeoul()) {
-  const effectiveStartDate = event.startDate || event.endDate;
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveStartDate && !effectiveEndDate) {
-    return false;
-  }
-
-  return (effectiveEndDate || effectiveStartDate) >= today;
+  const lastDay = event.endDate || event.startDate;
+  return Boolean(lastDay) && lastDay >= today;
 }
 
 export function filterVisibleEvents<T extends EventDateRange>(events: T[], today = getTodayInSeoul()) {

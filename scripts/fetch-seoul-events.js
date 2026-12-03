@@ -9,6 +9,7 @@ const {
   resolveRequestPolicy,
   withRetry,
 } = require("./seoul-open-api.js");
+const { getTodayInSeoul, isVisibleEvent } = require("../src/lib/event-visibility.ts");
 
 const API_BASE = "http://openapi.seoul.go.kr:8088";
 const SERVICE_NAME = "culturalEventInfo";
@@ -82,25 +83,6 @@ const START_DATE_FILTER = resolveEventsStartDate(process.env);
 const PAGE_SIZE = Number(process.env.EVENTS_PAGE_SIZE || (SAMPLE_MODE ? 5 : 1000));
 const REQUEST_POLICY = resolveRequestPolicy(process.env, "EVENTS");
 const EVENT_VISIBILITY_DATE = process.env.EVENTS_VISIBLE_ON || getTodayInSeoul();
-
-function getDatePart(formatter, date, type) {
-  return formatter.formatToParts(date).find((part) => part.type === type)?.value || "";
-}
-
-function getTodayInSeoul(date = new Date()) {
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-
-  const year = getDatePart(formatter, date, "year");
-  const month = getDatePart(formatter, date, "month");
-  const day = getDatePart(formatter, date, "day");
-
-  return `${year}-${month}-${day}`;
-}
 
 function resolveEventsStartDate(env = process.env, date = new Date()) {
   const configuredStartDate = String(env.EVENTS_START_DATE || "").trim();
@@ -292,16 +274,6 @@ function isAfterStartDateFilter(event) {
   return event.startDate >= START_DATE_FILTER;
 }
 
-function isVisibleEventOnDate(event, today = EVENT_VISIBILITY_DATE) {
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveEndDate) {
-    return false;
-  }
-
-  return effectiveEndDate >= today;
-}
-
 function parseSeoulOpenApiErrorText(responseText) {
   const compactText = String(responseText || "")
     .replace(/\s+/g, " ")
@@ -398,7 +370,7 @@ async function main() {
       .map((row) => normalizeEvent(row, collectedAt))
       .filter(isAfterStartDateFilter);
     const normalizedEvents = eventsAfterStartDate
-      .filter((event) => isVisibleEventOnDate(event, EVENT_VISIBILITY_DATE))
+      .filter((event) => isVisibleEvent(event, EVENT_VISIBILITY_DATE))
       .sort(sortEvents);
     const expiredByVisibilityCount = eventsAfterStartDate.length - normalizedEvents.length;
 
@@ -495,8 +467,6 @@ module.exports = {
   buildSummaryRecord,
   detectIsFree,
   fetchEvents,
-  getTodayInSeoul,
-  isVisibleEventOnDate,
   normalizeEvent,
   parseEventsPayload,
   parseSeoulOpenApiErrorText,

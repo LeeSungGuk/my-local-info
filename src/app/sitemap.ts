@@ -3,6 +3,7 @@ import { getAllDistricts } from "@/lib/districts";
 import { getAllSituations } from "@/lib/situations";
 import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
+import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
 import { absolutePageUrl } from "@/lib/site-config";
 import { getBlogExtraPageNumbers, getBlogPagePath } from "@/lib/blog-pagination";
@@ -25,6 +26,7 @@ function getLatestDate(values: Array<string | undefined>) {
 
 // lastmod는 실제 콘텐츠 날짜만 쓰고, 근거 날짜가 없는 페이지는 생략한다.
 // 혜택 상세는 공공데이터 원문 위주라 noindex로 두고 사이트맵에서 뺀다 (docs/works/seo_indexing_fixes/plan.md).
+// 끝난 행사는 수집 때 지우지만, 수집 뒤 날짜가 바뀐 빌드에서도 빠지도록 빌드 날짜(한국시간)로 다시 거른다.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [eventsIndex, benefitsIndex] = await Promise.all([
     getEventsIndex(),
@@ -32,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const posts = getAllPosts();
   const events = await Promise.all(
-    eventsIndex.items.map(async (event) => ({
+    filterVisibleEvents(eventsIndex.items, getTodayInSeoul()).map(async (event) => ({
       id: event.id,
       registeredAt: (await getEventById(event.id))?.registeredAt,
     })),
