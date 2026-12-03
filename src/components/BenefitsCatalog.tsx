@@ -44,6 +44,13 @@ function requestAllBenefits() {
 // 필터를 쓰기 전에는 전체 데이터를 받지 않는다. 처음 필터를 쓸 때 공개 JSON을 한 번 받는다.
 function useAllBenefits(enabled: boolean) {
   const [state, setState] = useState<AllBenefits>({ status: "idle" });
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+
+  // 받기에 실패한 뒤 필터를 껐다가 다시 쓰면 새로 받는다.
+  if (enabled !== wasEnabled) {
+    setWasEnabled(enabled);
+    if (!enabled && state.status === "failed") setState({ status: "idle" });
+  }
 
   useEffect(() => {
     if (!enabled || state.status !== "idle") return;
