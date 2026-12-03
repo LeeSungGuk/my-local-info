@@ -2,79 +2,115 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import type { PublicBenefitSummary } from "@/lib/public-benefits";
-import { formatBenefitDeadline, getBenefitHighlight } from "@/lib/benefit-utils";
-import { isMeaningfulFactValue } from "@/lib/detail-facts";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
+import BenefitCardGrid from "@/components/BenefitCardGrid";
+import type { PublicBenefitsIndex, PublicBenefitSummary } from "@/lib/public-benefits";
+import { ALL_DISTRICTS, ALL_FIELDS, buildBenefitCatalog, type BenefitFacets } from "@/lib/benefit-catalog";
+import { sortBenefits } from "@/lib/benefit-utils";
 import { getTodayInSeoul } from "@/lib/event-visibility";
 import { getEndOfWeekInSeoul, isBenefitClosingThisWeek } from "@/lib/home-summary";
 
-const ALL_FIELDS = "전체 분야";
-const ALL_DISTRICTS = "전체 지역";
 const INITIAL_VISIBLE_COUNT = 24;
+const BENEFITS_INDEX_URL = "/data/benefits/index.json";
 const BENEFIT_VIEW_LABELS: Record<string, string> = {
   "closing-this-week": "이번 주 마감 혜택",
 };
 
-export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitSummary[] }) {
+interface BenefitQuery {
+  view: string;
+  district: string;
+}
+
+const EMPTY_QUERY: BenefitQuery = { view: "", district: "" };
+
+type AllBenefits = { status: "idle" } | { status: "failed" } | { status: "ready"; benefits: PublicBenefitSummary[] };
+
+let allBenefitsRequest: Promise<PublicBenefitSummary[]> | null = null;
+
+function requestAllBenefits() {
+  allBenefitsRequest ??= fetch(BENEFITS_INDEX_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`혜택 데이터 응답 ${response.status}`);
+      return response.json() as Promise<PublicBenefitsIndex>;
+    })
+    .then((index) => sortBenefits(index.items))
+    .catch((error: unknown) => {
+      allBenefitsRequest = null;
+      throw error;
+    });
+  return allBenefitsRequest;
+}
+
+// 필터를 쓰기 전에는 전체 데이터를 받지 않는다. 처음 필터를 쓸 때 공개 JSON을 한 번 받는다.
+function useAllBenefits(enabled: boolean) {
+  const [state, setState] = useState<AllBenefits>({ status: "idle" });
+
+  useEffect(() => {
+    if (!enabled || state.status !== "idle") return;
+    let active = true;
+    requestAllBenefits().then(
+      (benefits) => active && setState({ status: "ready", benefits }),
+      () => active && setState({ status: "failed" }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [enabled, state.status]);
+
+  return { state, retry: () => setState({ status: "idle" }) };
+}
+
+// 서버가 그린 목록(children)은 정적 HTML에 들어간다. 주소의 필터 값은 브라우저에서만 읽으므로
+// useSearchParams를 Suspense 안에 두고, 빌드 때는 필터 없는 화면을 fallback으로 그린다.
+export default function BenefitsCatalog({ facets, children }: { facets: BenefitFacets; children: ReactNode }) {
+  const renderCatalog = (query: BenefitQuery) => (
+    <CatalogView query={query} facets={facets}>
+      {children}
+    </CatalogView>
+  );
+
+  return (
+    <Suspense fallback={renderCatalog(EMPTY_QUERY)}>
+      <CatalogWithUrlQuery render={renderCatalog} />
+    </Suspense>
+  );
+}
+
+function CatalogWithUrlQuery({ render }: { render: (query: BenefitQuery) => ReactNode }) {
+  const searchParams = useSearchParams();
+  return render({ view: searchParams.get("view") ?? "", district: searchParams.get("district") ?? "" });
+}
+
+function CatalogView({ query, facets, children }: { query: BenefitQuery; facets: BenefitFacets; children: ReactNode }) {
   const [selectedField, setSelectedField] = useState(ALL_FIELDS);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const searchParams = useSearchParams();
+  const selectedView = BENEFIT_VIEW_LABELS[query.view] ? query.view : "";
+  const isFiltering = Boolean(selectedView || query.district) || selectedField !== ALL_FIELDS;
+  const { state: allBenefits, retry } = useAllBenefits(isFiltering);
   const today = getTodayInSeoul();
   const weekEnd = getEndOfWeekInSeoul(today);
-  const selectedView = searchParams.get("view") || "";
 
-  const baseBenefits = benefits.filter((benefit) => {
-    if (selectedView === "closing-this-week") {
-      return isBenefitClosingThisWeek(benefit, today, weekEnd);
-    }
-
-    return true;
-  });
-
-  const allFields = Array.from(new Set(baseBenefits.map((benefit) => benefit.field))).sort((a, b) =>
-    a.localeCompare(b, "ko"),
-  );
-  const allDistricts = Array.from(new Set(baseBenefits.map((benefit) => benefit.district))).sort((a, b) =>
-    a.localeCompare(b, "ko"),
-  );
-  const districtParam = searchParams.get("district") ?? ALL_DISTRICTS;
-  const selectedDistrict = allDistricts.includes(districtParam) ? districtParam : ALL_DISTRICTS;
-
-  const getFieldCount = (field: string) =>
-    baseBenefits.filter(
-      (benefit) =>
-        (field === ALL_FIELDS || benefit.field === field) &&
-        (selectedDistrict === ALL_DISTRICTS || benefit.district === selectedDistrict),
-    ).length;
-
-  const getDistrictCount = (district: string) =>
-    baseBenefits.filter(
-      (benefit) =>
-        (district === ALL_DISTRICTS || benefit.district === district) &&
-        (selectedField === ALL_FIELDS || benefit.field === selectedField),
-    ).length;
-
-  const filteredByField =
-    selectedField === ALL_FIELDS ? baseBenefits : baseBenefits.filter((benefit) => benefit.field === selectedField);
-  const filteredBenefits =
-    selectedDistrict === ALL_DISTRICTS
-      ? filteredByField
-      : filteredByField.filter((benefit) => benefit.district === selectedDistrict);
-  const visibleBenefits = filteredBenefits.slice(0, visibleCount);
-  const hasMoreBenefits = filteredBenefits.length > visibleCount;
+  const catalog =
+    isFiltering && allBenefits.status === "ready"
+      ? buildBenefitCatalog(
+          selectedView === "closing-this-week"
+            ? allBenefits.benefits.filter((benefit) => isBenefitClosingThisWeek(benefit, today, weekEnd))
+            : allBenefits.benefits,
+          { field: selectedField, district: query.district },
+        )
+      : null;
+  const shownFacets = catalog ?? facets;
+  const selectedDistrict =
+    catalog?.district ??
+    (facets.districts.some((option) => option.label === query.district) ? query.district : ALL_DISTRICTS);
+  const resultCount = catalog ? catalog.results.length : isFiltering ? null : facets.total;
+  const resultCountLabel = resultCount === null ? "불러오는 중" : `${resultCount}건`;
   const mobileFilterSummary = [
     BENEFIT_VIEW_LABELS[selectedView] ?? "전체 혜택",
-    selectedField === ALL_FIELDS ? "전체 분야" : selectedField,
-    selectedDistrict === ALL_DISTRICTS ? "전체 지역" : selectedDistrict,
+    selectedField,
+    selectedDistrict,
   ].join(" · ");
-
-  const getDisplayedFieldCount = (field: string) =>
-    selectedField === field ? filteredBenefits.length : getFieldCount(field);
-
-  const getDisplayedDistrictCount = (district: string) =>
-    selectedDistrict === district ? filteredBenefits.length : getDistrictCount(district);
 
   function selectField(field: string) {
     setSelectedField(field);
@@ -106,9 +142,9 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
             </p>
           </div>
           <div className="text-sm text-gray-500">
-            {selectedField === ALL_FIELDS && selectedDistrict === ALL_DISTRICTS
-              ? `전체 ${baseBenefits.length}건`
-              : `${filteredBenefits.length}건`}
+            {selectedField === ALL_FIELDS && selectedDistrict === ALL_DISTRICTS && resultCount !== null
+              ? `전체 ${shownFacets.total}건`
+              : resultCountLabel}
           </div>
         </div>
 
@@ -124,18 +160,12 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
         <div className="mt-6">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">분야</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <FilterChip
-              label={ALL_FIELDS}
-              count={getDisplayedFieldCount(ALL_FIELDS)}
-              isActive={selectedField === ALL_FIELDS}
-              onClick={selectField}
-            />
-            {allFields.map((field) => (
+            {shownFacets.fields.map((option) => (
               <FilterChip
-                key={field}
-                label={field}
-                count={getDisplayedFieldCount(field)}
-                isActive={selectedField === field}
+                key={option.label}
+                label={option.label}
+                count={option.count}
+                isActive={selectedField === option.label}
                 onClick={selectField}
               />
             ))}
@@ -145,18 +175,12 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
         <div className="mt-6">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">지역</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <FilterChip
-              label={ALL_DISTRICTS}
-              count={getDisplayedDistrictCount(ALL_DISTRICTS)}
-              isActive={selectedDistrict === ALL_DISTRICTS}
-              onClick={selectDistrict}
-            />
-            {allDistricts.map((district) => (
+            {shownFacets.districts.map((option) => (
               <FilterChip
-                key={district}
-                label={district}
-                count={getDisplayedDistrictCount(district)}
-                isActive={selectedDistrict === district}
+                key={option.label}
+                label={option.label}
+                count={option.count}
+                isActive={selectedDistrict === option.label}
                 onClick={selectDistrict}
               />
             ))}
@@ -166,6 +190,85 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
         <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
           분야와 지역을 함께 좁히면 생활에 맞는 혜택을 더 빠르게 찾을 수 있습니다.
         </div>
+      </>
+    );
+  }
+
+  function renderResults() {
+    if (!isFiltering) {
+      return children;
+    }
+
+    if (allBenefits.status === "failed") {
+      return (
+        <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-gray-900">혜택 목록을 불러오지 못했습니다.</p>
+          <p className="mt-2 text-sm text-gray-600">잠시 후 다시 시도해 주세요.</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-50"
+          >
+            다시 불러오기
+          </button>
+        </div>
+      );
+    }
+
+    if (!catalog) {
+      return (
+        <div className="rounded-2xl border border-blue-100 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-gray-900">혜택 목록을 불러오는 중입니다.</p>
+          <p className="mt-2 text-sm text-gray-600">선택한 조건에 맞는 혜택을 찾고 있습니다.</p>
+        </div>
+      );
+    }
+
+    if (catalog.results.length === 0 && selectedView === "closing-this-week" && catalog.total === 0) {
+      return (
+        <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-gray-900">이번 주({weekEnd}까지) 마감되는 혜택이 없습니다.</p>
+          <p className="mt-2 text-sm text-gray-600">
+            마감일이 정해진 혜택이 많지 않습니다. 전체 혜택에서 상시 신청할 수 있는 혜택을 확인해 보세요.
+          </p>
+          <Link
+            href="/benefits"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-50"
+          >
+            전체 혜택 보기
+          </Link>
+        </div>
+      );
+    }
+
+    if (catalog.results.length === 0) {
+      return (
+        <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-gray-900">선택한 조건에 맞는 혜택이 없습니다.</p>
+          <p className="mt-2 text-sm text-gray-600">다른 분야나 지역을 선택해 주세요.</p>
+        </div>
+      );
+    }
+
+    const visibleBenefits = catalog.results.slice(0, visibleCount);
+
+    return (
+      <>
+        <BenefitCardGrid benefits={visibleBenefits} />
+        {catalog.results.length > visibleCount ? (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + INITIAL_VISIBLE_COUNT)}
+              className="inline-flex items-center rounded-full border border-blue-200 bg-white px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition-colors hover:bg-blue-50"
+            >
+              혜택 더 보기
+              <span className="ml-2 text-slate-400">
+                {visibleBenefits.length}/{catalog.results.length}
+              </span>
+            </button>
+          </div>
+        ) : null}
       </>
     );
   }
@@ -182,7 +285,7 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
           <div>
             <p className="text-sm font-semibold text-slate-900">혜택 필터</p>
             <p className="mt-1 text-xs text-slate-500">
-              {mobileFilterSummary} · {filteredBenefits.length}건
+              {mobileFilterSummary} · {resultCountLabel}
             </p>
           </div>
           <span className="text-sm font-semibold text-blue-700">
@@ -203,102 +306,12 @@ export default function BenefitsCatalog({ benefits }: { benefits: PublicBenefitS
       <div>
         <div className="mb-5 flex items-center justify-between">
           <p className="text-sm text-slate-500">
-            {selectedField === ALL_FIELDS ? "전체 분야" : selectedField} ·{" "}
-            {selectedDistrict === ALL_DISTRICTS ? "전체 지역" : selectedDistrict}
+            {selectedField} · {selectedDistrict}
           </p>
-          <p className="text-sm text-slate-500">{filteredBenefits.length}건</p>
+          <p className="text-sm text-slate-500">{resultCountLabel}</p>
         </div>
 
-        {filteredBenefits.length === 0 && selectedView === "closing-this-week" && baseBenefits.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
-            <p className="text-lg font-semibold text-gray-900">이번 주({weekEnd}까지) 마감되는 혜택이 없습니다.</p>
-            <p className="mt-2 text-sm text-gray-600">
-              마감일이 정해진 혜택이 많지 않습니다. 전체 혜택에서 상시 신청할 수 있는 혜택을 확인해 보세요.
-            </p>
-            <Link
-              href="/benefits"
-              className="mt-6 inline-flex min-h-11 items-center rounded-full border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-50"
-            >
-              전체 혜택 보기
-            </Link>
-          </div>
-        ) : filteredBenefits.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
-            <p className="text-lg font-semibold text-gray-900">선택한 조건에 맞는 혜택이 없습니다.</p>
-            <p className="mt-2 text-sm text-gray-600">다른 분야나 지역을 선택해 주세요.</p>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-2">
-              {visibleBenefits.map((benefit, index) => (
-                <article
-                  key={benefit.id}
-                  className={`${index >= 4 ? "deferred-card " : ""}overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(64,48,31,0.08)]`}
-                >
-                  <div className="h-px bg-slate-200" />
-                  <div className="p-6">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                        {benefit.field}
-                      </span>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                        {benefit.district}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 line-clamp-2 text-xl font-bold leading-snug text-slate-900">
-                      {benefit.title}
-                    </h3>
-
-                    <p className="mt-2 text-sm font-medium text-slate-500">{benefit.provider}</p>
-
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
-                      {getBenefitHighlight(benefit)}
-                    </p>
-
-                    <dl className="mt-5 space-y-1 border-t border-slate-200 pt-4 text-sm text-slate-700">
-                      <div className="flex gap-2">
-                        <dt className="shrink-0 font-semibold text-slate-500">신청 기간</dt>
-                        <dd>{formatBenefitDeadline(benefit)}</dd>
-                      </div>
-                      {isMeaningfulFactValue(benefit.receptionAgency) ? (
-                        <div className="flex gap-2">
-                          <dt className="shrink-0 font-semibold text-slate-500">접수 기관</dt>
-                          <dd>{benefit.receptionAgency}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
-
-                    <Link
-                      href={`/benefits/${benefit.id}`}
-                      className="mt-6 inline-flex items-center text-sm font-semibold text-blue-700 transition-colors hover:text-blue-800"
-                    >
-                      자세히 보기
-                      <svg aria-hidden="true" className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {hasMoreBenefits ? (
-              <div className="mt-8 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((count) => count + INITIAL_VISIBLE_COUNT)}
-                  className="inline-flex items-center rounded-full border border-blue-200 bg-white px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition-colors hover:bg-blue-50"
-                >
-                  혜택 더 보기
-                  <span className="ml-2 text-slate-400">
-                    {visibleBenefits.length}/{filteredBenefits.length}
-                  </span>
-                </button>
-              </div>
-            ) : null}
-          </>
-        )}
+        {renderResults()}
       </div>
     </div>
   );
