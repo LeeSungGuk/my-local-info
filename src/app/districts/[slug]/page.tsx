@@ -12,10 +12,10 @@ import {
 } from "@/lib/districts";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { sortBenefits } from "@/lib/benefit-utils";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { buildBreadcrumbList, serializeJsonLd } from "@/lib/json-ld";
 import { getDistrictFoodHref, getFoodIntentsByDistrict } from "@/lib/food";
 import { getAllPosts, type Post } from "@/lib/posts";
-import { SITE_URL } from "@/lib/site-config";
+import { absolutePageUrl } from "@/lib/site-config";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { getBenefitsIndex } from "@/lib/public-benefits";
 import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib/district-map";
@@ -446,7 +446,7 @@ function normalizeText(value: string) {
 }
 
 function getStructuredData(district: DistrictGuide) {
-  const url = `${SITE_URL}/districts/${district.slug}`;
+  const path = `/districts/${district.slug}`;
 
   return {
     "@context": "https://schema.org",
@@ -454,32 +454,14 @@ function getStructuredData(district: DistrictGuide) {
       {
         "@type": "WebPage",
         name: `${district.name} 가이드`,
-        url,
+        url: absolutePageUrl(path),
         description: district.summary,
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "홈",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "구별 가이드",
-            item: `${SITE_URL}/districts`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: district.name,
-            item: url,
-          },
-        ],
-      },
+      buildBreadcrumbList([
+        { name: "홈", path: "/" },
+        { name: "구별 가이드", path: "/districts" },
+        { name: district.name, path },
+      ]),
     ],
   };
 }

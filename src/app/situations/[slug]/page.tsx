@@ -10,10 +10,8 @@ import {
   type SituationAccent,
 } from "@/lib/situations";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { SITE_URL } from "@/lib/site-config";
+import { absolutePageUrl } from "@/lib/site-config";
 import { buildPageMetadata } from "@/lib/page-metadata";
-
-const siteUrl = SITE_URL;
 
 interface PageProps {
   params: Promise<{
@@ -92,11 +90,11 @@ export default async function SituationPage({ params }: PageProps) {
     "@type": "CollectionPage",
     name: situation.title,
     description: situation.summary,
-    url: `${siteUrl}${situation.href}`,
+    url: absolutePageUrl(situation.href),
     hasPart: relatedPosts.map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
-      url: `${siteUrl}/blog/${post.slug}`,
+      url: absolutePageUrl(`/blog/${post.slug}`),
       datePublished: post.date,
     })),
   };

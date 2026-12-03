@@ -4,7 +4,7 @@ import { getAllSituations } from "@/lib/situations";
 import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
-import { SITE_URL } from "@/lib/site-config";
+import { absolutePageUrl } from "@/lib/site-config";
 
 export const dynamic = "force-static";
 
@@ -13,9 +13,8 @@ interface SitemapPage {
   lastModified?: string;
 }
 
-// next.config.ts의 trailingSlash: true와 같은 주소여야 308 없이 canonical과 일치한다
 function toSitemapEntry({ path, lastModified }: SitemapPage): MetadataRoute.Sitemap[number] {
-  const url = `${SITE_URL}${path.endsWith("/") ? path : `${path}/`}`;
+  const url = absolutePageUrl(path);
   return lastModified ? { url, lastModified } : { url };
 }
 

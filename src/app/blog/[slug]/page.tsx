@@ -6,12 +6,10 @@ import { getPostBySlug, getAllPosts } from "@/lib/posts";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { notFound } from "next/navigation";
-import { serializeJsonLd } from "@/lib/json-ld";
-import { SITE_URL } from "@/lib/site-config";
+import { buildBreadcrumbList, serializeJsonLd, SITE_ORGANIZATION } from "@/lib/json-ld";
+import { absolutePageUrl } from "@/lib/site-config";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
-const siteUrl = SITE_URL;
-const siteName = "서울시 생활 정보";
 const blogAdSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG?.trim() ?? "";
 
 function getSourceHostLabel(url: string) {
@@ -64,6 +62,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const hasSourceLink = Boolean(post.sourceUrl);
   const sourceHostLabel = getSourceHostLabel(post.sourceUrl);
+  const postPath = `/blog/${post.slug}`;
   const blogStructuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,40 +72,16 @@ export default async function BlogPostPage({ params }: PageProps) {
         datePublished: post.date,
         dateModified: post.updatedAt,
         description: post.summary,
-        author: {
-          "@type": "Organization",
-          name: siteName,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: siteName,
-          url: siteUrl,
-        },
-        mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
+        author: SITE_ORGANIZATION,
+        publisher: SITE_ORGANIZATION,
+        url: absolutePageUrl(postPath),
+        mainEntityOfPage: absolutePageUrl(postPath),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "홈",
-            item: siteUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "블로그",
-            item: `${siteUrl}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: post.title,
-            item: `${siteUrl}/blog/${post.slug}`,
-          },
-        ],
-      },
+      buildBreadcrumbList([
+        { name: "홈", path: "/" },
+        { name: "블로그", path: "/blog" },
+        { name: post.title, path: postPath },
+      ]),
     ],
   };
 

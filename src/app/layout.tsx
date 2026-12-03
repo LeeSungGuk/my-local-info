@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import FloatingChatbot from "@/components/FloatingChatbot";
 import { getNormalizedAdSenseId, shouldRenderAdSenseScript } from "@/lib/adsense-config";
 import { getNormalizedGaId, shouldRenderGaScript } from "@/lib/ga-config";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { buildSiteStructuredData, serializeJsonLd } from "@/lib/json-ld";
 import { buildSocialMetadata, PAGE_TITLE_TEMPLATE } from "@/lib/page-metadata";
 import { SITE_URL } from "@/lib/site-config";
 import chatData from "../../chat-data.json";
@@ -22,13 +22,7 @@ const shouldLoadAdSenseScript = shouldRenderAdSenseScript({
   adSenseId,
   enabledFlag: process.env.NEXT_PUBLIC_ADSENSE_ENABLED,
 });
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "서울시티",
-  url: siteUrl,
-  description: homeDescription,
-};
+const siteStructuredData = buildSiteStructuredData(homeDescription);
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -119,7 +113,7 @@ gtag("config", ${JSON.stringify(gaId)});
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteStructuredData) }}
         />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-slate-950 focus:px-5 focus:py-3 focus:text-white">본문 바로가기</a>
         <Header />

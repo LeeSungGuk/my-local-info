@@ -19,9 +19,8 @@ import { getHomeSummaryMetrics } from "@/lib/home-summary";
 import { pickFeaturedBenefits } from "@/lib/benefit-utils";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { SITE_URL } from "@/lib/site-config";
+import { absolutePageUrl } from "@/lib/site-config";
 
-const siteUrl = SITE_URL;
 const homeAdSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() ?? "";
 
 export default async function Home() {
@@ -63,7 +62,7 @@ export default async function Home() {
         startDate: event.startDate,
         endDate: event.endDate || event.startDate,
         description: event.summary,
-        url: `${siteUrl}/events/${event.id}`,
+        url: absolutePageUrl(`/events/${event.id}`),
         location: {
           "@type": "Place",
           name: event.venue,
@@ -79,7 +78,7 @@ export default async function Home() {
         "@type": "GovernmentService",
         name: benefit.title,
         description: benefit.summary,
-        url: `${siteUrl}/benefits/${benefit.id}`,
+        url: absolutePageUrl(`/benefits/${benefit.id}`),
         provider: {
           "@type": "GovernmentOrganization",
           name: benefit.provider,
