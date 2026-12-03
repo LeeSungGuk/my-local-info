@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 const contactEmail = "jin3137@gmail.com";
 const contactEmailHref = `mailto:${contactEmail}`;
 const correctionUrl = "https://github.com/LeeSungGuk/my-local-info/issues";
 
-export const metadata: Metadata = {
-  title: "서비스 안내 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "서비스 안내",
   description:
     "서울시티의 데이터 출처, 업데이트 기준, 콘텐츠 면책, 정정 요청 절차를 안내합니다.",
-};
+});
 
 export default function NoticePage() {
   return (

@@ -1,11 +1,13 @@
+import type { Metadata } from "next";
 import EventsCatalog from "@/components/EventsCatalog";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { getAllEvents } from "@/lib/seoul-events";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata = {
-  title: "서울시 행사·축제 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "서울시 행사·축제",
   description: "서울 열린데이터광장의 서울시 문화행사 정보를 기준으로 서울 전역의 행사와 축제를 확인하세요.",
-};
+});
 
 export default async function EventsPage() {
   const today = getTodayInSeoul();

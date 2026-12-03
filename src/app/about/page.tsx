@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "소개",
   description:
     "서울 나들이, 산책, 가족 외출, 무료·저비용 코스 선택을 돕는 사이트 운영 목적을 안내합니다.",
-};
+});
 
 export default function AboutPage() {
   return (

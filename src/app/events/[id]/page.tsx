@@ -7,6 +7,7 @@ import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
 import { getEventInterpretationSections } from "@/lib/detail-interpretation";
 import { buildKakaoMapSearchUrl } from "@/lib/food";
 import { formatEventPeriod, getAllEvents, getEventById } from "@/lib/seoul-events";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 export async function generateStaticParams() {
   const events = await getAllEvents();
@@ -27,10 +28,10 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
-    title: `${event.title} | 서울시티`,
-    description: event.summary,
-  };
+  return buildPageMetadata({
+    title: event.title,
+    description: `${formatEventPeriod(event)} · ${event.summary}`,
+  });
 }
 
 export default async function EventDetailPage({

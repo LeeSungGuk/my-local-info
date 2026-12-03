@@ -11,12 +11,13 @@ import {
   getFoodDistrictOverviews,
   getFoodIndex,
 } from "@/lib/food";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "서울 구별 먹거리 가이드 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "서울 구별 먹거리 가이드",
   description:
     "서울 주요 구별로 식사하기 좋은 권역과 카카오맵 검색 링크를 정리합니다.",
-};
+});
 
 export default async function FoodPage() {
   const intents = getAllFoodIntents();

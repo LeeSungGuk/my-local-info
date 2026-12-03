@@ -1,15 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import BenefitsCatalog from "@/components/BenefitsCatalog";
 import { getTodayInSeoul } from "@/lib/event-visibility";
 import { getEndOfWeekInSeoul, isBenefitClosingThisWeek } from "@/lib/home-summary";
 import { getAllBenefits } from "@/lib/public-benefits";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata = {
-  title: "서울시 지원금·혜택 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "서울시 지원금·혜택",
   description:
     "공공데이터포털 대한민국 공공서비스(혜택) 정보를 기준으로 서울시와 자치구, 서울 공공기관 혜택을 확인하세요.",
-};
+});
 
 export default async function BenefitsPage() {
   const benefits = await getAllBenefits();

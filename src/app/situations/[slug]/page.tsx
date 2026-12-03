@@ -11,6 +11,7 @@ import {
 } from "@/lib/situations";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_URL } from "@/lib/site-config";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 const siteUrl = SITE_URL;
 
@@ -64,16 +65,10 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
-    title: `${situation.title} | 서울시티`,
+  return buildPageMetadata({
+    title: situation.title,
     description: situation.summary,
-    openGraph: {
-      title: `${situation.title} | 서울시티`,
-      description: situation.summary,
-      url: "./",
-      type: "website",
-    },
-  };
+  });
 }
 
 export default async function SituationPage({ params }: PageProps) {

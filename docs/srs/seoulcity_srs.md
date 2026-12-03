@@ -175,7 +175,7 @@
 | REQ-NF-003 | 외부 API 키가 없어도 일반 개발과 정적 페이지 확인은 가능해야 한다. | 12 | Must | Test | API 키 없이 로컬 페이지 렌더링과 정적 콘텐츠 확인이 가능하다. |
 | REQ-NF-004 | 데이터 수집 스크립트는 API 키와 네트워크 실패를 운영자가 진단할 수 있게 해야 한다. | 12 | Should | Review | 수집 실패 시 원인 범주를 파악할 수 있는 메시지나 로그가 제공된다. |
 | REQ-NF-005 | 민감한 값은 코드와 문서에 노출하지 않아야 한다. | 12 | Must | Inspection | 문서와 예시 출력에 실제 API 키 또는 `.env.local` 값이 없다. |
-| REQ-NF-006 | 주요 페이지는 고유한 title과 description을 가져야 한다. | 11 | Must | Inspection | 홈, 주요 목록, 상세, 가이드, 블로그 페이지의 메타데이터가 중복 없이 설정된다. |
+| REQ-NF-006 | 주요 페이지는 고유한 title과 description을 가지고, `og:title`·`og:description`·`twitter:title`·`twitter:description`도 같은 값을 써야 한다. 공유 미리보기에는 기본 OG 이미지(1200×630 PNG)와 `twitter:card=summary_large_image`를 쓴다. | 11 | Must | Inspection | 빌드 산출물에서 홈 외 페이지가 홈의 `og:title`을 물려받지 않고, title은 `\| 서울시티`로 끝나며 60자 이하다. 행사 상세의 description에는 일정과 구가 들어간다. |
 | REQ-NF-007 | 사이트맵은 검색에 노출할 canonical URL만 포함해야 한다. | 11 | Must | Inspection | sitemap 항목이 색인 대상 URL로 제한되고, 모든 주소가 끝 슬래시를 포함해 리다이렉트 없이 응답한다. |
 | REQ-NF-008 | `robots.txt`는 sitemap 위치를 제공해야 한다. | 11 | Must | Inspection | robots 응답 또는 파일에서 sitemap 위치를 확인할 수 있다. |
 | REQ-NF-009 | 블로그 상세, 홈, 주요 가이드 페이지의 JSON-LD는 화면에 실제로 보이는 정보와 일치해야 한다. | 11 | Must | Review | 구조화 데이터가 보이는 콘텐츠와 충돌하지 않는다. |
@@ -436,7 +436,7 @@ erDiagram
 | REQ-NF-003 | API 키 없는 일반 확인 | 12 | PRD | 개발 가능성 | Must | Test |  |
 | REQ-NF-004 | 수집 실패 진단 | 12 | PRD | 운영 진단 | Should | Review |  |
 | REQ-NF-005 | 민감값 비노출 | 12 | PRD | 보안 | Must | Inspection |  |
-| REQ-NF-006 | 고유 메타데이터 | 11 | PRD | SEO | Must | Inspection |  |
+| REQ-NF-006 | 고유 메타데이터·공유 미리보기 | 11 | PRD, `docs/seo/2026-12-03` 원인 A | SEO | Must | Inspection | 2026-12-03 OG·Twitter·기본 이미지·title 템플릿 보완 |
 | REQ-NF-007 | canonical sitemap | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-008 | robots sitemap 위치 | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-009 | JSON-LD 표시 정보 일치 | 11 | PRD | 신뢰 | Must | Review |  |
