@@ -195,7 +195,7 @@
 | REQ-IF-003 | 먹거리 인터페이스는 상세 가이드가 없는 구를 카카오맵 검색 같은 외부 검색으로 연결할 수 있어야 한다. | 8.4 | Must | Test | 외부 링크가 안전한 속성으로 열리고 사용자가 외부 이동임을 인지할 수 있다. |
 | REQ-IF-004 | 통합 검색 인터페이스는 검색어, 유형, 지역, 현재 참고 가능 여부를 사용자가 조작할 수 있게 해야 한다. | 8.8 | Must | Test | 검색 UI에서 입력과 필터 조합이 가능하다. |
 | REQ-IF-005 | 문의 및 정정 요청 인터페이스는 개인정보 관련 요청과 공개 오류 제보의 차이를 안내해야 한다. | 8.9 | Must | Review | 정정 요청 화면에 개인정보 주의와 공개 제보 기준이 구분되어 있다. |
-| REQ-IF-006 | SEO 인터페이스는 sitemap, robots, JSON-LD를 통해 검색 엔진에 노출 정책과 구조화 정보를 제공해야 한다. | 11 | Must | Inspection | sitemap, robots, JSON-LD가 PRD의 신뢰·SEO 요구와 일치한다. |
+| REQ-IF-006 | SEO 인터페이스는 sitemap, robots, JSON-LD를 통해 검색 엔진에 노출 정책과 구조화 정보를 제공해야 한다. JSON-LD는 사이트 이름 `서울시티`와 끝 슬래시를 붙인 절대 주소를 공통 모듈에서 가져다 쓴다. 모든 페이지에 Organization(이름, 주소, 로고, GitHub 저장소)과 WebSite(`/search/?q=` SearchAction)를 넣고, 블로그 글의 author·publisher는 이 Organization이다. | 11 | Must | Inspection | sitemap, robots, JSON-LD가 PRD의 신뢰·SEO 요구와 일치한다. 빌드 산출물의 JSON-LD 안 사이트 페이지 주소가 모두 끝 슬래시로 끝나고, "서울시 생활 정보" 같은 다른 사이트 이름이 없다. |
 | REQ-IF-007 | 챗봇 인터페이스는 서울 정보 도우미 목적을 벗어나지 않도록 공식 확인 필요성을 보존해야 한다. | 7, 10 | Should | Review | 챗봇 UI 또는 응답 정책이 공식 확인 안내를 훼손하지 않는다. |
 
 ## 9. Data Requirements
@@ -451,7 +451,7 @@ erDiagram
 | REQ-IF-003 | 카카오맵 외부 연결 | 8.4 | PRD | 먹거리 탐색 | Must | Test |  |
 | REQ-IF-004 | 검색 입력·필터 UI | 8.8 | PRD | 통합 검색 | Must | Test |  |
 | REQ-IF-005 | 문의·정정 UI | 8.9 | PRD | 정정 요청 | Must | Review |  |
-| REQ-IF-006 | SEO 인터페이스 | 11 | PRD | 검색 노출 | Must | Inspection |  |
+| REQ-IF-006 | SEO 인터페이스 | 11 | PRD, `docs/seo/2026-12-03` 원인 B | 검색 노출 | Must | Inspection | 2026-12-03 JSON-LD 공통 모듈·Organization·SearchAction 보완(4단계) |
 | REQ-IF-007 | 챗봇 인터페이스 | 7, 10 | PRD | 보조 안내 | Should | Review |  |
 | REQ-DATA-001 | 행사 원천 | 9 | PRD | 데이터 신뢰 | Must | Inspection |  |
 | REQ-DATA-002 | 행사 저장 구조 | 9 | PRD | 데이터 운영 | Must | Inspection |  |
