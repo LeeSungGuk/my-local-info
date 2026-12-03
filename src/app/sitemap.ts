@@ -6,7 +6,7 @@ import { getBenefitsIndex } from "@/lib/public-benefits";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
 import { absolutePageUrl } from "@/lib/site-config";
-import { getBlogExtraPageNumbers, getBlogPagePath } from "@/lib/blog-pagination";
+import { BLOG_LIST_PAGES, getExtraPageNumbers, getListPagePath } from "@/lib/list-pagination";
 
 export const dynamic = "force-static";
 
@@ -53,8 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { path: "/blog", lastModified: blogLastModified },
     // 새 글이 올라오면 모든 목록 페이지의 글이 한 칸씩 밀리므로 최신 글 날짜를 쓴다.
-    ...getBlogExtraPageNumbers(posts.length).map((page) => ({
-      path: getBlogPagePath(page),
+    ...getExtraPageNumbers(BLOG_LIST_PAGES, posts.length).map((page) => ({
+      path: getListPagePath(BLOG_LIST_PAGES, page),
       lastModified: blogLastModified,
     })),
     { path: "/events", lastModified: eventsLastModified },

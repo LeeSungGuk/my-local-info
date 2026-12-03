@@ -1,17 +1,17 @@
 import BlogPostList from "@/components/BlogPostList";
 import { getAllPosts } from "@/lib/posts";
-import { buildBlogListMetadata, getBlogPageCount, getBlogPagePosts } from "@/lib/blog-pagination";
+import { BLOG_LIST_PAGES, buildListPageMetadata, getListPageItems, getPageCount } from "@/lib/list-pagination";
 
-export const metadata = buildBlogListMetadata(1);
+export const metadata = buildListPageMetadata(BLOG_LIST_PAGES, 1);
 
 export default function BlogListPage() {
   const posts = getAllPosts();
   return (
     <BlogPostList
-      posts={getBlogPagePosts(posts, 1)}
+      posts={getListPageItems(BLOG_LIST_PAGES, posts, 1)}
       totalCount={posts.length}
       currentPage={1}
-      pageCount={getBlogPageCount(posts.length)}
+      pageCount={getPageCount(BLOG_LIST_PAGES, posts.length)}
     />
   );
 }
