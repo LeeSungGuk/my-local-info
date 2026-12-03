@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
 import { getBlogCardTitle } from "@/lib/blog-card-title";
-import { getBlogPagePath, getPaginationItems } from "@/lib/blog-pagination";
+import ListPagination from "@/components/ListPagination";
+import { BLOG_LIST_PAGES } from "@/lib/list-pagination";
 
 interface BlogPostListProps {
   posts: Post[];
@@ -57,38 +58,8 @@ export default function BlogPostList({ posts, totalCount, currentPage, pageCount
             ))}
           </div>
         )}
-        {pageCount > 1 ? <BlogPagination currentPage={currentPage} pageCount={pageCount} /> : null}
+        {pageCount > 1 ? <ListPagination list={BLOG_LIST_PAGES} currentPage={currentPage} pageCount={pageCount} label="블로그 목록 페이지" /> : null}
       </div>
     </div>
-  );
-}
-
-const pageLinkClass = "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors";
-
-function BlogPagination({ currentPage, pageCount }: { currentPage: number; pageCount: number }) {
-  return (
-    <nav aria-label="블로그 목록 페이지" className="mt-16 flex flex-wrap items-center justify-center gap-2">
-      {currentPage > 1 ? (
-        <Link href={getBlogPagePath(currentPage - 1)} rel="prev" className={`${pageLinkClass} text-sky-700 hover:bg-sky-50`}>
-          <span aria-hidden="true">←</span>&nbsp;이전
-        </Link>
-      ) : null}
-      {getPaginationItems(currentPage, pageCount).map((item) =>
-        item.type === "gap" ? (
-          <span key={item.key} aria-hidden="true" className="px-1 text-slate-400">…</span>
-        ) : item.page === currentPage ? (
-          <span key={item.page} aria-current="page" className={`${pageLinkClass} bg-sky-700 text-white`}>{item.page}</span>
-        ) : (
-          <Link key={item.page} href={getBlogPagePath(item.page)} aria-label={`${item.page}페이지`} className={`${pageLinkClass} text-slate-600 hover:bg-sky-50 hover:text-sky-700`}>
-            {item.page}
-          </Link>
-        ),
-      )}
-      {currentPage < pageCount ? (
-        <Link href={getBlogPagePath(currentPage + 1)} rel="next" className={`${pageLinkClass} text-sky-700 hover:bg-sky-50`}>
-          다음&nbsp;<span aria-hidden="true">→</span>
-        </Link>
-      ) : null}
-    </nav>
   );
 }
