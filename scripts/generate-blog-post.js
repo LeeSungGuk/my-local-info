@@ -532,7 +532,7 @@ function appendOfficialSourceLinks(body, officialPlaceLinks) {
     (source) => `- [${escapeMarkdownLinkLabel(source.label)}](${source.url})`
   );
 
-  return `${normalizedBody}\n\n### 공식 확인 링크\n${linkLines.join("\n")}`;
+  return `${normalizedBody}\n\n## 공식 확인 링크\n${linkLines.join("\n")}`;
 }
 
 function getExistingPosts() {
@@ -653,7 +653,7 @@ ${JSON.stringify(topic, null, 2)}
 - 반드시 아래 키만 포함한다: title, summary, body, filename
 - title: 서울 블로그에 어울리는 제목 문자열
 - summary: 한 줄 요약 문자열
-- body: 900자 이상 서울 생활 정보 블로그 본문 markdown 문자열. 소제목 포함.
+- body: 900자 이상 서울 생활 정보 블로그 본문 markdown 문자열. 소제목 포함. 글 제목이 H1이므로 소제목은 ##(H2)부터 쓰고 단계를 건너뛰지 않는다.
 - filename: ${today}-keyword 형식 문자열. 키워드는 영문 소문자와 하이픈만 사용한다.
 - tags, category, date, sourceId 같은 frontmatter는 출력하지 않는다.
 
@@ -661,7 +661,7 @@ ${JSON.stringify(topic, null, 2)}
 {
   "title": "서울 블로그 제목",
   "summary": "한 줄 요약",
-  "body": "첫 문단\\n\\n### 소제목\\n본문",
+  "body": "첫 문단\\n\\n## 소제목\\n본문",
   "filename": "${today}-example-slug"
 }`;
 

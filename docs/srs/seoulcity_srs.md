@@ -139,9 +139,10 @@
 
 | ID | Requirement statement | Source PRD section | Priority | Verification method | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| REQ-FUNC-022 | 사용자는 Markdown 기반 서울 생활 정보 블로그 목록을 볼 수 있어야 한다. | 7, 8.7 | Must | Test | 블로그 목록에서 공개 기준을 만족한 글이 표시된다. |
+| REQ-FUNC-022 | 사용자는 Markdown 기반 서울 생활 정보 블로그 목록을 볼 수 있어야 한다. 목록은 최신순으로 페이지당 24편씩 나누고, 1페이지는 `/blog/`, 2페이지부터는 `/blog/page/N/` 정적 주소를 쓴다. 각 목록 페이지는 이전·다음 링크와 페이지 번호를 두고, 자기 주소를 canonical로 가지며 사이트맵에 들어간다. | 7, 8.7, 11 | Must | Test | 블로그 목록에서 공개 기준을 만족한 글이 표시된다. 빌드 산출물에서 목록 페이지마다 글 24편 이하, 자기 주소 canonical, 사이트맵 항목이 있다. `/blog/?page=2` 같은 쿼리 주소는 `/blog/` canonical로 모인다. |
 | REQ-FUNC-023 | 블로그 상세는 작성일, 최종 업데이트, 카테고리, 태그를 표시해야 한다. | 8.7 | Must | Inspection | 블로그 상세 헤더에서 네 가지 메타데이터를 확인할 수 있다. |
 | REQ-FUNC-024 | 블로그 상세는 AI 활용 안내와 공식 확인 안내를 표시해야 한다. | 8.7, 10 | Must | Review | 블로그 상세 하단 또는 관련 영역에 AI 활용과 공식 확인 필요성이 안내된다. |
+| REQ-FUNC-035 | 블로그 상세는 하단에 관련 글 4편을 보여야 한다. 관련 글은 빌드 시점에 제목·요약·태그의 같은 구, 같은 상황, 같은 태그가 많이 겹치는 순으로 고르고, 겹침이 같으면 링크를 덜 받은 글과 최신 글을 먼저 고른다. 본문 제목은 H2부터 시작하고 단계를 건너뛰지 않게 그린다. | 8.7, 11 | Should | Test | 빌드 산출물에서 목록 페이지를 빼고도 다른 페이지의 링크를 받지 못하는 글이 0편이다. 글 H1 다음 본문 제목이 H3로 건너뛰는 글이 0편이다. |
 
 ### 6.7 통합 검색
 
@@ -418,7 +419,7 @@ erDiagram
 | REQ-FUNC-019 | 구별 공식 링크 | 8.5, 6.5 | PRD | 공식 확인 | Must | Inspection |  |
 | REQ-FUNC-020 | 상황별 페이지 | 8.6, 6.2 | PRD | 상황별 코스 | Must | Test |  |
 | REQ-FUNC-021 | 상황별 판단 기준 | 8.6 | PRD | 상황별 코스 | Must | Inspection |  |
-| REQ-FUNC-022 | 블로그 목록 | 7, 8.7 | PRD | 정보글 탐색 | Must | Test |  |
+| REQ-FUNC-022 | 블로그 목록 | 7, 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Must | Test | 2026-12-03 페이지당 24편 페이지네이션(7단계) |
 | REQ-FUNC-023 | 블로그 메타데이터 | 8.7 | PRD | 글 신뢰 확인 | Must | Inspection |  |
 | REQ-FUNC-024 | AI·공식 확인 안내 | 8.7, 10 | PRD | 글 신뢰 확인 | Must | Review |  |
 | REQ-FUNC-025 | 통합 검색 | 8.8, 6.4 | PRD | 통합 검색 | Must | Test |  |
@@ -431,6 +432,7 @@ erDiagram
 | REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-033 | 혜택 목록 지역 주소 필터 | 8.3, 8.1 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-034 | 검색 군더더기 단어 제외·일부 단어 결과 | 8.8, 6.4 | PRD, works `design_critique_fixes` | 통합 검색 | Should | Test | 2026-11-02 추가, 로컬 구현 |
+| REQ-FUNC-035 | 블로그 관련 글·본문 제목 단계 | 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Should | Test | 2026-12-03 추가(7단계) |
 | REQ-NF-001 | 정적 배포 유지 | 4, 12 | PRD | 안정 운영 | Must | Analysis |  |
 | REQ-NF-002 | 검색 인덱스 선행 생성 | 12 | PRD | 검색 운영 | Must | Test |  |
 | REQ-NF-003 | API 키 없는 일반 확인 | 12 | PRD | 개발 가능성 | Must | Test |  |

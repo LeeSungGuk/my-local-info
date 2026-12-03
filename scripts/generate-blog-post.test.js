@@ -341,6 +341,26 @@ test("generateBlogPost sends a JSON schema and rejects truncated Gemini response
   ]);
 });
 
+test("generateBlogPost asks for body headings that start at H2", async () => {
+  let prompt = "";
+
+  await assert.rejects(() =>
+    generateBlogPost(
+      { id: "seoul-traditional-tea-and-calm", titleHint: "서울 전통찻집에서 조용히 쉬는 법", tags: ["서울찻집"] },
+      "2026-04-16",
+      {
+        async fetchImpl(_url, options) {
+          prompt = JSON.parse(options.body).contents[0].parts[0].text;
+          return { ok: true, async json() { return { candidates: [] }; } };
+        },
+      }
+    )
+  );
+
+  assert.match(prompt, /\\n## 소제목\\n/);
+  assert.doesNotMatch(prompt, /###/);
+});
+
 test("generateBlogPost retries retryable Gemini API failures before succeeding", async () => {
   let requestCount = 0;
   const retryDelays = [];
@@ -527,7 +547,7 @@ test("appendOfficialSourceLinks adds a source section only when links are availa
     },
   ]);
 
-  assert.match(withLinks, /### 공식 확인 링크/);
+  assert.match(withLinks, /^## 공식 확인 링크$/m);
   assert.match(withLinks, /\[서울도서관 이용안내\]\(https:\/\/lib\.seoul\.go\.kr\/main\/useInfo\)/);
   assert.equal(appendOfficialSourceLinks(body, []), body);
 });
@@ -571,7 +591,7 @@ test("createGeneratedPostMarkdown appends official links and source note from to
     parsed.data.sourceNote,
     "본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다."
   );
-  assert.match(parsed.content, /### 공식 확인 링크/);
+  assert.match(parsed.content, /^## 공식 확인 링크$/m);
   assert.match(parsed.content, /서울도서관 이용안내/);
   assert.match(parsed.content, /청계천 공식 안내/);
   assert.equal(parsed.content.includes("없는 장소"), false);

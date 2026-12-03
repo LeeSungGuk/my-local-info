@@ -9,6 +9,9 @@ import { notFound } from "next/navigation";
 import { buildBreadcrumbList, serializeJsonLd, SITE_ORGANIZATION } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { remarkBodyHeadings } from "@/lib/markdown-headings";
+import { buildRelatedPostsMap } from "@/lib/related-posts";
+import { getBlogCardTitle } from "@/lib/blog-card-title";
 
 const blogAdSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_BLOG?.trim() ?? "";
 
@@ -60,6 +63,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound();
   }
 
+  const relatedPosts = buildRelatedPostsMap(getAllPosts()).get(post.slug) ?? [];
   const hasSourceLink = Boolean(post.sourceUrl);
   const sourceHostLabel = getSourceHostLabel(post.sourceUrl);
   const postPath = `/blog/${post.slug}`;
@@ -173,7 +177,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           
           {/* 본문 콘텐츠 */}
           <div className="prose prose-lg max-w-none rounded-[2rem] border border-sky-100 bg-white/90 p-5 shadow-soft sm:p-8 backdrop-blur-sm prose-headings:text-slate-900 prose-a:text-sky-600 hover:prose-a:text-sky-700 md:p-12">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown remarkPlugins={[remarkGfm, remarkBodyHeadings]}>
               {post.content}
             </ReactMarkdown>
           </div>
@@ -216,7 +220,32 @@ export default async function BlogPostPage({ params }: PageProps) {
               )}
             </div>
           </div>
-          
+
+          {relatedPosts.length > 0 ? (
+            <section aria-labelledby="related-posts-title" className="mt-16">
+              <h2 id="related-posts-title" className="text-2xl font-extrabold text-slate-950">
+                관련 글
+              </h2>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {relatedPosts.map((relatedPost) => (
+                  <Link
+                    key={relatedPost.slug}
+                    href={`/blog/${relatedPost.slug}`}
+                    className="rounded-2xl border border-sky-100 bg-sky-50/40 p-5 transition-colors hover:border-sky-200 hover:bg-sky-50"
+                  >
+                    <p className="text-xs font-bold text-sky-700">{relatedPost.date}</p>
+                    <h3 className="mt-2 line-clamp-2 text-lg font-bold text-slate-950">
+                      {getBlogCardTitle(relatedPost)}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                      {relatedPost.summary}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <div className="mt-16 border-t border-sky-100 pt-10 text-center">
              <Link
                 href="/blog"

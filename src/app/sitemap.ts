@@ -5,6 +5,7 @@ import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
 import { absolutePageUrl } from "@/lib/site-config";
+import { getBlogExtraPageNumbers, getBlogPagePath } from "@/lib/blog-pagination";
 
 export const dynamic = "force-static";
 
@@ -49,6 +50,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: getLatestDate([blogLastModified, eventsLastModified, benefitsLastModified]),
     },
     { path: "/blog", lastModified: blogLastModified },
+    // 새 글이 올라오면 모든 목록 페이지의 글이 한 칸씩 밀리므로 최신 글 날짜를 쓴다.
+    ...getBlogExtraPageNumbers(posts.length).map((page) => ({
+      path: getBlogPagePath(page),
+      lastModified: blogLastModified,
+    })),
     { path: "/events", lastModified: eventsLastModified },
     { path: "/benefits", lastModified: benefitsLastModified },
     { path: "/districts" },
