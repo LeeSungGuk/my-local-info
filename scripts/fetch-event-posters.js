@@ -26,6 +26,8 @@ const POSTER_REQUEST_POLICY = { timeoutMs: 15000, retryCount: 3, baseDelayMs: 10
 const POSTER_HOSTS = new Set(["culture.seoul.go.kr"]);
 const MAX_POSTER_BYTES = 15 * 1024 * 1024;
 const CONCURRENCY = 6;
+// 응답을 하나도 받지 못한 요청이 이만큼 이어지면 원본 서버가 이 러너를 막은 것으로 보고 그 실행의 나머지 요청을 건너뛴다.
+const UNREACHABLE_AFTER = 3;
 const EVENT_ID = /^[A-Za-z0-9_-]+$/;
 const IMAGE_TYPES = [
   { ext: "jpg", matches: (bytes) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff },
@@ -46,12 +48,20 @@ function parsePosterUrl(imageUrl) {
   }
 }
 
-async function downloadPoster(url, { timeoutMs, fetchImpl }) {
+async function downloadPoster(url, { timeoutMs, fetchImpl, signal }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetchImpl(url, { signal: controller.signal });
+    let response;
+    try {
+      response = await fetchImpl(url, { signal: AbortSignal.any([controller.signal, signal]) });
+    } catch (error) {
+      const reason = controller.signal.aborted ? `연결 시간 초과 (${timeoutMs}ms)` : formatFetchError(error);
+      const unreachable = createFetchError(`원본 서버 연결 실패: ${reason}`, { retryable: true, cause: error });
+      unreachable.unreachable = true;
+      throw unreachable;
+    }
 
     if (!response.ok) {
       throw createFetchError(`HTTP ${response.status}`, {
@@ -131,7 +141,34 @@ async function fetchEventPosters({
   const events = filterVisibleEvents(Array.isArray(index.items) ? index.items : [], today);
   const previous = readEventPosterManifest(publicDir);
   const manifest = {};
-  const result = { events: events.length, downloaded: 0, reused: 0, noImage: 0, failed: [], removed: 0 };
+  const result = { events: events.length, downloaded: 0, reused: 0, noImage: 0, failed: [], skipped: 0, removed: 0 };
+  const origin = { failuresInARow: 0, reason: "", giveUp: new AbortController() };
+  const unreachableFailures = [];
+  const skippedError = () => {
+    const error = createFetchError("원본 서버 연결 실패로 건너뜀");
+    error.unreachable = true;
+    return error;
+  };
+
+  const attemptDownload = async (url) => {
+    if (origin.giveUp.signal.aborted) {
+      throw skippedError();
+    }
+
+    try {
+      const bytes = await downloadPoster(url, { timeoutMs: policy.timeoutMs, fetchImpl, signal: origin.giveUp.signal });
+      origin.failuresInARow = 0;
+      return bytes;
+    } catch (error) {
+      if (!error.unreachable) {
+        origin.failuresInARow = 0;
+      } else if (!origin.giveUp.signal.aborted && ++origin.failuresInARow >= UNREACHABLE_AFTER) {
+        origin.reason = error.message;
+        origin.giveUp.abort();
+      }
+      throw origin.giveUp.signal.aborted ? skippedError() : error;
+    }
+  };
 
   fs.mkdirSync(directory, { recursive: true });
 
@@ -150,7 +187,7 @@ async function fetchEventPosters({
     }
 
     try {
-      const bytes = await withRetry(() => downloadPoster(sourceUrl, { timeoutMs: policy.timeoutMs, fetchImpl }), policy, {
+      const bytes = await withRetry(() => attemptDownload(sourceUrl), policy, {
         subject: "행사 포스터",
         label: event.id,
         log: warn,
@@ -162,9 +199,15 @@ async function fetchEventPosters({
       manifest[event.id] = { sourceUrl: event.imageUrl, file, width, height };
       result.downloaded += 1;
     } catch (error) {
-      result.failed.push({ id: event.id, reason: error.message });
+      (error.unreachable ? unreachableFailures : result.failed).push({ id: event.id, reason: error.message });
     }
   });
+
+  if (origin.giveUp.signal.aborted) {
+    result.skipped = unreachableFailures.length;
+  } else {
+    result.failed.push(...unreachableFailures);
+  }
 
   const sortedManifest = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
   writeFileAtomic(manifestPath, `${JSON.stringify(sortedManifest, null, 2)}\n`);
@@ -179,9 +222,22 @@ async function fetchEventPosters({
 
   log(
     `행사 포스터: 대상 행사 ${result.events}개, 받은 포스터 ${result.downloaded + result.reused}개 ` +
-      `(새로 받음 ${result.downloaded}, 캐시 ${result.reused}), 못 받은 포스터 ${result.failed.length}개, ` +
+      `(새로 받음 ${result.downloaded}, 캐시 ${result.reused}), 못 받은 포스터 ${result.failed.length + result.skipped}개` +
+      `${result.skipped > 0 ? ` (원본 서버 연결 실패로 건너뜀 ${result.skipped})` : ""}, ` +
       `원본 이미지 없음 ${result.noImage}개, 지운 파일 ${result.removed}개`
   );
+
+  if (result.skipped > 0) {
+    reportCollectionFailure(
+      {
+        title: "행사 포스터 원본 서버에 연결하지 못했습니다",
+        details: [
+          `원본 서버 연결 실패로 ${result.skipped}건 건너뜀 (원인: ${origin.reason}). 그 행사의 JSON-LD image를 빼고, 캐시에 있는 포스터는 그대로 씁니다.`,
+        ],
+      },
+      { env, log }
+    );
+  }
 
   if (result.failed.length > 0) {
     reportCollectionFailure(
@@ -197,10 +253,15 @@ async function fetchEventPosters({
 }
 
 if (require.main === module) {
-  fetchEventPosters().catch((error) => {
-    // 포스터는 검색 결과 보조 정보라 실패해도 빌드를 멈추지 않는다. 목록 파일이 없으면 모든 행사에서 image가 빠진다.
-    console.warn(`::warning title=행사 포스터를 받지 못했습니다::${error.message}`);
-  });
+  fetchEventPosters()
+    .catch((error) => {
+      // 포스터는 검색 결과 보조 정보라 실패해도 빌드를 멈추지 않는다. 목록 파일이 없으면 모든 행사에서 image가 빠진다.
+      console.warn(`::warning title=행사 포스터를 받지 못했습니다::${error.message}`);
+    })
+    .finally(() => {
+      // fetch(undici)는 막힌 서버에 연결을 하나씩 10초씩 시도하고, abort한 요청의 연결 시도도 끝까지 남긴다. 할 일은 끝났으니 기다리지 않는다.
+      process.stdout.write("", () => process.stderr.write("", () => process.exit(0)));
+    });
 }
 
 module.exports = { fetchEventPosters };
