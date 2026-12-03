@@ -19,6 +19,7 @@ function makePost(slug: string, overrides: Partial<Post> = {}): Post {
     sourceUrl: "",
     sourceNote: "",
     coverImage: "",
+    coverPngImage: "",
     coverAlt: "",
   };
 }

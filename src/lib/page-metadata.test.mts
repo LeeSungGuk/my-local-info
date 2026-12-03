@@ -39,6 +39,14 @@ test("social metadata uses the default 1200x630 image with a large twitter card"
   assert.equal(metadata.openGraph?.siteName, "서울시티");
 });
 
+test("a page image replaces the default image in openGraph and twitter", () => {
+  const image = { url: "/blog-covers/sample.png?v=abc", width: 1200, height: 630, alt: "커버" };
+  const metadata = buildPageMetadata({ title: "글", description: "설명", type: "article", image });
+
+  assert.deepEqual(metadata.openGraph?.images, [image]);
+  assert.deepEqual(metadata.twitter?.images, [image]);
+});
+
 test("default og image file exists as a 1200x630 PNG", () => {
   const file = fs.readFileSync(path.join(process.cwd(), "public", DEFAULT_OG_IMAGE.url));
 

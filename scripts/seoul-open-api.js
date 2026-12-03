@@ -17,18 +17,12 @@ function readNonNegativeNumber(value, fallback) {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
-function resolveRequestPolicy(env, prefix) {
+function resolveRequestPolicy(env, prefix, defaults = DEFAULT_REQUEST_POLICY) {
   return {
-    timeoutMs: readNonNegativeNumber(env[`${prefix}_REQUEST_TIMEOUT_MS`], DEFAULT_REQUEST_POLICY.timeoutMs),
-    retryCount: readNonNegativeNumber(env[`${prefix}_REQUEST_RETRY_COUNT`], DEFAULT_REQUEST_POLICY.retryCount),
-    baseDelayMs: readNonNegativeNumber(
-      env[`${prefix}_REQUEST_RETRY_BASE_DELAY_MS`],
-      DEFAULT_REQUEST_POLICY.baseDelayMs
-    ),
-    maxDelayMs: readNonNegativeNumber(
-      env[`${prefix}_REQUEST_RETRY_MAX_DELAY_MS`],
-      DEFAULT_REQUEST_POLICY.maxDelayMs
-    ),
+    timeoutMs: readNonNegativeNumber(env[`${prefix}_REQUEST_TIMEOUT_MS`], defaults.timeoutMs),
+    retryCount: readNonNegativeNumber(env[`${prefix}_REQUEST_RETRY_COUNT`], defaults.retryCount),
+    baseDelayMs: readNonNegativeNumber(env[`${prefix}_REQUEST_RETRY_BASE_DELAY_MS`], defaults.baseDelayMs),
+    maxDelayMs: readNonNegativeNumber(env[`${prefix}_REQUEST_RETRY_MAX_DELAY_MS`], defaults.maxDelayMs),
   };
 }
 
@@ -104,7 +98,7 @@ async function fetchSeoulOpenApiText(endpoint, { timeoutMs, fetchImpl = fetch })
   }
 }
 
-async function withRetry(task, policy, { label = "", wait = sleep, log = console.warn } = {}) {
+async function withRetry(task, policy, { label = "", subject = "서울 Open API", wait = sleep, log = console.warn } = {}) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await task();
@@ -115,7 +109,7 @@ async function withRetry(task, policy, { label = "", wait = sleep, log = console
 
       const delayMs = getRetryDelayMs(attempt, policy);
       log(
-        `⚠️ 서울 Open API 재시도 ${attempt}/${policy.retryCount}${label ? `: ${label}` : ""} (${error.message}), ${delayMs}ms 후 다시 시도합니다.`
+        `⚠️ ${subject} 재시도 ${attempt}/${policy.retryCount}${label ? `: ${label}` : ""} (${error.message}), ${delayMs}ms 후 다시 시도합니다.`
       );
       await wait(delayMs);
     }

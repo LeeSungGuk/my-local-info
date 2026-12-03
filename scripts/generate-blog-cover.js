@@ -2,6 +2,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const sharp = require("sharp");
+const { BLOG_COVER_PNG_SIZE } = require("../src/lib/blog-cover-url.ts");
 const { CATALOG_VERSION, renderScene } = require("./blog-cover-catalog");
 const { hash, selectCoverDesign, readCoverDesign } = require("./blog-cover-selection");
 const topicMap = require("./blog-cover-topic-map");
@@ -61,6 +63,10 @@ function createBlogCoverSvg(topic, options = {}) {
   ${markup}
 </svg>`;
 }
+// 검색엔진·SNS 미리보기는 SVG를 받지 않아 1200×630 PNG를 따로 만든다. 1600×900 커버의 위아래를 같은 폭으로 잘라 비율을 맞춘다.
+function renderBlogCoverPng(svg) {
+    return sharp(Buffer.from(svg)).resize(BLOG_COVER_PNG_SIZE.width, BLOG_COVER_PNG_SIZE.height, { fit: "cover" }).png({ compressionLevel: 9 }).toBuffer();
+}
 function isManagedCover(svg, topic) {
     const known = Object.hasOwn(topicMap, topic.id || "") ? topicMap[topic.id] : null;
     if (known?.legacyHash === hash(svg))
@@ -119,4 +125,4 @@ function ensureTopicCoverAsset(topic, options = {}) {
     }
     return { coverImage, coverAlt };
 }
-module.exports = { createBlogCoverSvg, ensureTopicCoverAsset, escapeXml, normalizeCoverImagePath, getPublicFilePath, isManagedCover, readExistingAssignments };
+module.exports = { renderBlogCoverPng, createBlogCoverSvg, ensureTopicCoverAsset, escapeXml, normalizeCoverImagePath, getPublicFilePath, isManagedCover, readExistingAssignments };

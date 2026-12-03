@@ -6,7 +6,7 @@ export function getVersionedBlogCoverUrl(
   coverImage: string,
   publicDirectory = path.join(process.cwd(), "public"),
 ): string {
-  const match = /^\/blog-covers\/([A-Za-z0-9_-]+\.svg)(?:\?([^#]*))?(#.*)?$/.exec(coverImage);
+  const match = /^\/blog-covers\/([A-Za-z0-9_-]+\.(?:svg|png))(?:\?([^#]*))?(#.*)?$/.exec(coverImage);
 
   if (!match) {
     return coverImage;
@@ -28,4 +28,21 @@ export function getVersionedBlogCoverUrl(
   } catch {
     return coverImage;
   }
+}
+
+// 검색엔진·SNS 미리보기용 PNG다. scripts/build-blog-cover-pngs.js가 빌드 때 SVG 커버에서 만든다.
+export const BLOG_COVER_PNG_SIZE = { width: 1200, height: 630 };
+
+export function getBlogCoverPngUrl(
+  coverImage: string,
+  publicDirectory = path.join(process.cwd(), "public"),
+): string {
+  const match = /^\/blog-covers\/([A-Za-z0-9_-]+)\.svg(?:[?#].*)?$/.exec(coverImage);
+
+  if (!match) {
+    return "";
+  }
+
+  const pngUrl = getVersionedBlogCoverUrl(`/blog-covers/${match[1]}.png`, publicDirectory);
+  return pngUrl.includes("?v=") ? pngUrl : "";
 }

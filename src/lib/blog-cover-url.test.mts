@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { getVersionedBlogCoverUrl } from "./blog-cover-url.ts";
+import { getBlogCoverPngUrl, getVersionedBlogCoverUrl } from "./blog-cover-url.ts";
 import { getAllPosts, getPostBySlug } from "./posts.ts";
 
 function createFixture() {
@@ -99,4 +99,18 @@ test("list and detail loaders version both configured and fallback covers consis
   }
 
   assert.ok(fallbackCount > 0, "the existing fallback cover must also be checked");
+});
+
+test("the share image is the versioned PNG next to an SVG cover, and empty without one", (t) => {
+  const { directory, covers } = createFixture();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+  assert.equal(getBlogCoverPngUrl("/blog-covers/sample.svg?v=old", directory), "");
+
+  fs.writeFileSync(path.join(covers, "sample.png"), "png bytes");
+  assert.match(getBlogCoverPngUrl("/blog-covers/sample.svg?v=old", directory), /^\/blog-covers\/sample\.png\?v=[a-f0-9]{12}$/);
+
+  for (const value of ["", "/custom/sample.svg", "https://example.test/blog-covers/sample.svg", "/blog-covers/sample.png"]) {
+    assert.equal(getBlogCoverPngUrl(value, directory), "", value);
+  }
 });

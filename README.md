@@ -106,7 +106,7 @@ npm run dev                 # 개발 서버 실행
 npm run lint                # ESLint 검사
 npm test                    # Node test runner 기반 테스트
 npm run build:search-index  # 통합 검색 인덱스 생성
-npm run build               # 검색 인덱스 생성 후 Next.js 정적 빌드
+npm run build               # 검색 인덱스, 블로그 커버 PNG, 행사 포스터를 준비한 뒤 Next.js 정적 빌드
 ```
 
 ## 데이터 수집 명령
@@ -160,6 +160,11 @@ npm run build
 npx wrangler pages deploy out --project-name=my-local-info
 ```
 
+`npm run build`는 Next.js 빌드 전에 공유·검색용 이미지를 준비합니다. 두 폴더 모두 git에 넣지 않습니다(`.gitignore`).
+
+- `npm run build:blog-cover-pngs`: `public/blog-covers`의 SVG 커버마다 1200×630 PNG를 만듭니다. 블로그 글의 `og:image`·`twitter:image`·BlogPosting `image`가 이 PNG를 씁니다. 화면의 커버는 SVG 그대로입니다.
+- `npm run build:event-posters`: 지금 보이는 행사의 포스터를 서울문화포털에서 받아 `public/event-posters`에 둡니다. 행사 Event JSON-LD `image`와 행사 상세 `og:image`가 이 주소를 씁니다. 원본 주소는 검색엔진이 열지 못해 쓰지 않습니다. 받지 못한 행사는 JSON-LD에서 `image`를 빼고 `og:image`는 기본 이미지를 씁니다. 받지 못해도 빌드는 계속되고, 못 받은 수를 빌드 로그와 Actions 경고에 남깁니다. 이미 받은 포스터는 다시 받지 않고, 끝난 행사의 포스터는 지웁니다.
+
 응답 헤더는 `public/_headers`에서 정합니다. 빌드할 때 `out/_headers`로 복사되고 Cloudflare Pages가 정적 응답에 적용합니다. `/api/chat` 같은 Functions 응답에는 적용되지 않습니다.
 
 - 모든 경로: HSTS(`max-age=15552000; includeSubDomains`, preload 없음), `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`
@@ -172,6 +177,7 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포
 - 매일 UTC 22:30, 한국시간 오전 7:30: 행사·혜택 수집, 블로그 글 생성, lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋, Cloudflare Pages 배포. 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
 - 서울 열린데이터광장 호출은 네트워크 오류, 응답 시간 초과, HTTP `429`·`5xx`에서 최대 5회까지 2초부터 두 배씩(최대 60초) 늘려 재시도합니다. 끝내 실패하면 기존 데이터를 유지하고 Actions 경고와 실행 요약(Step Summary)에 원인을 남깁니다.
+- 행사 포스터 폴더(`public/event-posters`)는 Actions 캐시로 다음 실행에 이어 씁니다. 포스터 요청은 네트워크 오류, 응답 시간 초과, HTTP `429`·`5xx`에서 최대 3회까지 1초부터 두 배씩(최대 8초) 늘려 재시도합니다(`EVENT_POSTERS_REQUEST_*`로 바꿀 수 있음).
 - 수동 실행: 먹거리를 포함해 같은 수집·생성·배포 흐름 실행
 
 워크플로우 파일은 `.github/workflows/deploy.yml`입니다.
