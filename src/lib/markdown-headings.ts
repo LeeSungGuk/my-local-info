@@ -10,16 +10,25 @@ function collectHeadings(nodes: RootContent[], headings: Heading[]) {
   return headings;
 }
 
-// 글 제목이 H1이므로 본문 제목은 H2부터 시작한다. 본문에 쓰인 단계를 얕은 순서대로 H2, H3…로
-// 다시 매겨서 기존 글의 "### 소제목"이나 본문 속 "#"도 단계를 건너뛰지 않게 한다.
+// 글 제목이 H1이므로 본문 제목은 H2부터 시작한다. 문서 순서대로 앞선 제목과 비교해 단계를 다시 매겨서,
+// 기존 글의 "### 소제목"이나 본문 속 "#", 끝에 붙은 "## 공식 확인 링크"가 섞여도 단계를 건너뛰지 않게 한다.
 export function remarkBodyHeadings() {
   return (tree: Root) => {
-    const headings = collectHeadings(tree.children, []);
-    const depths = [...new Set(headings.map((heading) => heading.depth))].sort((a, b) => a - b);
+    const open: { source: number; rendered: number }[] = [];
 
-    for (const heading of headings) {
-      const depth = FIRST_BODY_HEADING_DEPTH + depths.indexOf(heading.depth);
-      heading.depth = Math.min(depth, 6) as Heading["depth"];
+    for (const heading of collectHeadings(tree.children, [])) {
+      while (open.length > 0 && open.at(-1)!.source > heading.depth) open.pop();
+
+      const parent = open.at(-1);
+      const rendered = !parent
+        ? FIRST_BODY_HEADING_DEPTH
+        : parent.source === heading.depth
+          ? parent.rendered
+          : Math.min(parent.rendered + 1, 6);
+
+      if (parent?.source === heading.depth) open.pop();
+      open.push({ source: heading.depth, rendered });
+      heading.depth = rendered as Heading["depth"];
     }
   };
 }

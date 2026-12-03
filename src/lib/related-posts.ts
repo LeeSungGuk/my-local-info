@@ -15,22 +15,24 @@ function normalizeKeyword(value: string) {
 }
 
 // 동네 이름은 그 구로 묶는다. 구 이름은 25개 구 전체, 동네 이름은 구별 가이드가 있는 구만 안다.
-const DISTRICT_ALIASES: ReadonlyArray<[alias: string, district: string]> = [
-  ...SEOUL_DISTRICT_TILES.map(({ name }): [string, string] => [normalizeKeyword(name), name]),
+// 낱말 첫머리에서만 찾는다. 공백을 지우고 찾으면 "그 중 구체적"이 중구로, "서울 숲속"이 서울숲으로 잡힌다.
+const DISTRICT_PATTERNS: ReadonlyArray<[pattern: RegExp, district: string]> = [
+  ...SEOUL_DISTRICT_TILES.map(({ name }): [string, string] => [name, name]),
   ...getAllDistricts().flatMap((district) =>
-    district.nearbyAreas.map((area): [string, string] => [normalizeKeyword(area), district.name]),
+    district.nearbyAreas.map((area): [string, string] => [area, district.name]),
   ),
-];
+].map(([alias, district]) => [new RegExp(`(?:^|[^가-힣]|서울)${alias}`), district]);
 
 const SITUATIONS = getAllSituations();
 
 // 본문은 여러 구의 장소를 함께 소개해서 주제를 흐리므로 제목·요약·태그만 본다.
 function getTopics(post: Post): Set<string> {
-  const text = normalizeKeyword([post.title, post.summary, ...post.tags].join(" "));
+  const rawText = [post.title, post.summary, ...post.tags].join(" ");
+  const text = normalizeKeyword(rawText);
   const topics = new Set<string>();
 
-  for (const [alias, district] of DISTRICT_ALIASES) {
-    if (text.includes(alias)) topics.add(`district:${district}`);
+  for (const [pattern, district] of DISTRICT_PATTERNS) {
+    if (pattern.test(rawText)) topics.add(`district:${district}`);
   }
 
   for (const situation of SITUATIONS) {

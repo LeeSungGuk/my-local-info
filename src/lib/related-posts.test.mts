@@ -35,6 +35,16 @@ test("같은 구 글을 먼저 고르고, 동네 이름도 그 구로 본다", (
   assert.equal(relatedSlugs(posts, "source", 1)[0], "same-district");
 });
 
+test("공백을 넘어 이어진 글자는 구 이름으로 보지 않는다", () => {
+  const posts = [
+    makePost("source", { title: "중구 정동길 산책" }),
+    makePost("latest", { title: "서울 노포 탐방", date: "2026-06-01" }),
+    makePost("false-match", { title: "그 중 구체적인 서울 숲속 도서관", date: "2026-04-01" }),
+    makePost("tag-match", { title: "서울 골목", tags: ["서울중구"], date: "2026-03-01" }),
+  ];
+  assert.deepEqual(relatedSlugs(posts, "source", 1), ["tag-match"]);
+});
+
 test("같은 상황 글을 고른다", () => {
   const posts = [
     makePost("source", { summary: "비 오는 날 가기 좋은 서울 실내 공간" }),
