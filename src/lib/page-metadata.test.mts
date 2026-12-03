@@ -103,3 +103,11 @@ test("an unclosed bracket near the start is removed instead of emptying the titl
   assert.ok(fitted.startsWith("서울 겨울 축제"), fitted);
   assert.ok(withSiteName(fitted).length <= MAX_FULL_TITLE_LENGTH);
 });
+
+test("an opening bracket skipped by another pair's closer is not left dangling", () => {
+  const crossed = fitPageTitle("[서울 문화재단 기획 《겨울 특별전 ] 서울 시민과 함께하는 겨울 음악회와 전시 해설 프로그램 안내");
+  assert.ok(!hasUnbalancedBrackets(crossed), crossed);
+
+  const late = fitPageTitle("서울 시민과 함께하는 겨울 음악회 [서울 문화재단 기획 《겨울 특별전 ] 전시 해설 프로그램 안내");
+  assert.equal(late, "서울 시민과 함께하는 겨울 음악회…");
+});
