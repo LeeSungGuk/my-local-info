@@ -179,7 +179,7 @@
 | REQ-NF-007 | 사이트맵은 검색에 노출할 canonical URL만 포함해야 한다. | 11 | Must | Inspection | sitemap 항목이 색인 대상 URL로 제한되고, 모든 주소가 끝 슬래시를 포함해 리다이렉트 없이 응답한다. |
 | REQ-NF-008 | `robots.txt`는 sitemap 위치를 제공해야 한다. | 11 | Must | Inspection | robots 응답 또는 파일에서 sitemap 위치를 확인할 수 있다. |
 | REQ-NF-009 | 블로그 상세, 홈, 주요 가이드 페이지의 JSON-LD는 화면에 실제로 보이는 정보와 일치해야 한다. | 11 | Must | Review | 구조화 데이터가 보이는 콘텐츠와 충돌하지 않는다. |
-| REQ-NF-010 | 검색 결과 URL과 필터 쿼리 URL은 별도 색인 정책을 가져야 한다. | 11, 15 | Should | Review | 색인 여부가 문서 또는 구현 정책으로 확인 가능하다. |
+| REQ-NF-010 | 검색 결과 URL과 필터 쿼리 URL은 별도 색인 정책을 가져야 한다. | 11, 15 | Should | Inspection | 빌드 산출물의 `/search/`가 `noindex, follow`이고 sitemap에 없으며, H1이 하나 있다. 필터 쿼리 URL은 canonical로 원래 목록 주소를 가리킨다. |
 | REQ-NF-011 | UI 문구는 한국어를 기본으로 유지해야 한다. | 10 | Must | Review | 사용자에게 보이는 핵심 UI 문구가 자연스러운 한국어로 제공된다. |
 | REQ-NF-012 | 공공정보는 과장하지 않고 참고용 안내로 표현해야 한다. | 10 | Must | Review | 공공 데이터 기반 정보가 확정적 추천이나 법적 안내처럼 표현되지 않는다. |
 | REQ-NF-013 | 모든 페이지는 자기 주소를 가리키는 canonical과 `og:url`을 가져야 한다. | 11 | Must | Inspection | 빌드 산출물의 페이지 canonical과 `og:url`이 끝 슬래시를 포함한 자기 주소이고, 필터 쿼리 URL은 원래 목록 주소를 가리킨다. |
@@ -440,7 +440,7 @@ erDiagram
 | REQ-NF-007 | canonical sitemap | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-008 | robots sitemap 위치 | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-009 | JSON-LD 표시 정보 일치 | 11 | PRD | 신뢰 | Must | Review |  |
-| REQ-NF-010 | 검색 URL 색인 정책 | 11, 15 | PRD | SEO | Should | Review | 열린 질문과 연결. 필터 쿼리 URL은 canonical로 원래 주소 지정(2026-11-05, works `seo_indexing_fixes`) |
+| REQ-NF-010 | 검색 URL 색인 정책 | 11, 15 | PRD | SEO | Should | Inspection | 필터 쿼리 URL은 canonical로 원래 주소 지정(2026-11-05, works `seo_indexing_fixes`). `/search/` 전체 noindex로 열린 질문 정리(2026-12-03, `docs/seo/2026-12-03/root-cause-analysis.md` 3단계) |
 | REQ-NF-011 | 한국어 UI | 10 | PRD | 콘텐츠 톤 | Must | Review |  |
 | REQ-NF-012 | 공공정보 참고 표현 | 10 | PRD | 안전 표현 | Must | Review |  |
 | REQ-NF-013 | 페이지별 canonical·og:url | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
@@ -501,7 +501,6 @@ erDiagram
 ## 15. Open Questions
 
 - 서울 25개 구 전체에 대해 내부 구별 가이드를 제공할 것인가?
-- 검색 결과 URL을 색인하지 않을 것인지, 일부 랜딩 검색만 색인할 것인지 결정해야 합니다.
 - 챗봇은 블로그 기반 안내만 유지할 것인지, 행사·혜택·먹거리 검색까지 확장할 것인지 결정해야 합니다.
 - 블로그는 보조 콘텐츠로 둘 것인지, SEO 유입의 핵심 채널로 키울 것인지 결정해야 합니다.
 - 데이터 최신성 경고를 어떤 기준으로 사용자에게 노출할지 결정해야 합니다.
