@@ -5,7 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
 import { getEventInterpretationSections } from "@/lib/detail-interpretation";
+import { buildEventJsonLd } from "@/lib/event-json-ld";
 import { buildKakaoMapSearchUrl } from "@/lib/food";
+import { serializeJsonLd } from "@/lib/json-ld";
 import { formatEventPeriod, getAllEvents, getEventById } from "@/lib/seoul-events";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -67,9 +69,18 @@ export default async function EventDetailPage({
     detailUrl: event.detailUrl,
     organizerUrl: event.organizerUrl,
   });
+  const eventStructuredData = buildEventJsonLd(event);
 
   return (
     <div className="site-page min-h-screen">
+      {eventStructuredData ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd({ "@context": "https://schema.org", ...eventStructuredData }),
+          }}
+        />
+      ) : null}
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
         <Link
           href="/events"
