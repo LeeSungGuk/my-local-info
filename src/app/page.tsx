@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Script from "next/script";
 import AdBanner from "@/components/AdBanner";
 import HomeSituationSection from "@/components/HomeSituationSection";
 import HomeRecommendedPostsSection from "@/components/HomeRecommendedPostsSection";
@@ -18,6 +17,7 @@ import { getAllEvents, getEventsIndex } from "@/lib/seoul-events";
 import { getHomeSummaryMetrics } from "@/lib/home-summary";
 import { pickFeaturedBenefits } from "@/lib/benefit-utils";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
+import { buildEventJsonLd } from "@/lib/event-json-ld";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 
@@ -56,24 +56,7 @@ export default async function Home() {
   const homeStructuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      ...featuredEvents.map((event) => ({
-        "@type": "Event",
-        name: event.title,
-        startDate: event.startDate,
-        endDate: event.endDate || event.startDate,
-        description: event.summary,
-        url: absolutePageUrl(`/events/${event.id}`),
-        location: {
-          "@type": "Place",
-          name: event.venue,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: event.district,
-            addressRegion: "서울특별시",
-            addressCountry: "KR",
-          },
-        },
-      })),
+      ...featuredEvents.flatMap((event) => buildEventJsonLd(event) ?? []),
       ...featuredBenefits.map((benefit) => ({
         "@type": "GovernmentService",
         name: benefit.title,
@@ -191,8 +174,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <Script
-        id="home-structured-data"
+      <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeStructuredData) }}
       />
