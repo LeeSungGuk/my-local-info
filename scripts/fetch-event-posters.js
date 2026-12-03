@@ -203,4 +203,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { fetchEventPosters, parsePosterUrl };
+module.exports = { fetchEventPosters };
