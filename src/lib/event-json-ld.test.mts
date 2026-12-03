@@ -29,7 +29,12 @@ function findMissingFields(event: NonNullable<ReturnType<typeof buildEventJsonLd
   }
   if (!nonEmpty(event.description)) missing.push("description");
   if (!/^https:\/\/seoulcities\.net\/events\/[^/]+\/$/.test(event.url ?? "")) missing.push("url");
-  if (event.offers && (!/^\d+$/.test(event.offers.price) || event.offers.priceCurrency !== "KRW")) {
+  if (
+    event.offers &&
+    (!/^\d+$/.test(event.offers.price) ||
+      event.offers.priceCurrency !== "KRW" ||
+      !event.offers.url.startsWith("https://"))
+  ) {
     missing.push("offers");
   }
   if (event.organizer && !nonEmpty(event.organizer.name)) missing.push("organizer.name");
@@ -49,6 +54,7 @@ const baseEvent: EventJsonLdSource = {
   isFree: false,
   organizer: "서울문화재단",
   imageUrl: "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=abc&thumb=Y",
+  detailUrl: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160341&menuNo=200008",
   summary: "영등포구 · 영등포아트홀에서 열리는 콘서트 행사입니다.",
 };
 
@@ -83,7 +89,12 @@ test("event json-ld carries required and recommended rich result fields", () => 
     url: "https://seoulcities.net/events/seoul-event-1/",
     description: "영등포구 · 영등포아트홀에서 열리는 콘서트 행사입니다.",
     organizer: { "@type": "Organization", name: "서울문화재단" },
-    offers: { "@type": "Offer", price: "50000", priceCurrency: "KRW" },
+    offers: {
+      "@type": "Offer",
+      price: "50000",
+      priceCurrency: "KRW",
+      url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160341&menuNo=200008",
+    },
   });
 });
 
@@ -131,8 +142,33 @@ test("event price is read only when the fee text is one certain amount", () => {
     "@type": "Offer",
     price: "0",
     priceCurrency: "KRW",
+    url: baseEvent.detailUrl,
   });
   assert.equal("offers" in build({ fee: "R석 70,000원 S석 50,000원" }), false);
+});
+
+test("offer url is the official https detail page, else this site's event page", () => {
+  assert.equal(
+    build({ detailUrl: " https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=1 " }).offers?.url,
+    "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=1",
+  );
+
+  const fallbacks = [
+    "",
+    "  ",
+    "http://culture.seoul.go.kr/view.do?cultcode=1",
+    "culture.seoul.go.kr/view.do",
+    "https://",
+    "https://localhost/x",
+    "javascript:alert(1)",
+  ];
+  for (const detailUrl of fallbacks) {
+    assert.equal(
+      build({ detailUrl }).offers?.url,
+      "https://seoulcities.net/events/seoul-event-1/",
+      `fallback for "${detailUrl}"`,
+    );
+  }
 });
 
 test("event json-ld leaves out placeholder organizer, district, and image values", () => {
