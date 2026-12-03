@@ -14,6 +14,7 @@ export type EventJsonLdSource = Pick<
   | "isFree"
   | "organizer"
   | "imageUrl"
+  | "detailUrl"
   | "summary"
 > & { description?: string };
 
@@ -84,6 +85,16 @@ export function parseEventPrice(event: Pick<EventJsonLdSource, "fee" | "isFree">
   return null;
 }
 
+// 원본 링크는 https 절대 주소일 때만 믿는다. http나 깨진 값은 https로 바꿔도 열린다는 보장이 없어 쓰지 않는다
+function parseOfficialUrl(detailUrl: string): string | null {
+  try {
+    const url = new URL(detailUrl.trim());
+    return url.protocol === "https:" && url.hostname.includes(".") ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function buildEventJsonLd(event: EventJsonLdSource) {
   const venue = event.venue.trim();
   if (!event.title || !event.startDate || !venue || venue === MISSING_VENUE) {
@@ -121,6 +132,13 @@ export function buildEventJsonLd(event: EventJsonLdSource) {
       : {}),
     ...(price === null
       ? {}
-      : { offers: { "@type": "Offer", price, priceCurrency: "KRW" } }),
+      : {
+          offers: {
+            "@type": "Offer",
+            price,
+            priceCurrency: "KRW",
+            url: parseOfficialUrl(event.detailUrl) ?? url,
+          },
+        }),
   };
 }
