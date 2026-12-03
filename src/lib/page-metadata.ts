@@ -32,9 +32,50 @@ export function fitPageTitle(title: string) {
   const cut = normalized.slice(0, MAX_PAGE_TITLE_LENGTH - 1);
   const lastSpace = cut.lastIndexOf(" ");
   // 단어 중간에서 자르지 않되, 공백이 너무 앞에 있으면 글자 단위로 자른다.
-  const head = lastSpace >= MAX_PAGE_TITLE_LENGTH / 2 ? cut.slice(0, lastSpace) : cut;
+  let head = lastSpace >= MAX_PAGE_TITLE_LENGTH / 2 ? cut.slice(0, lastSpace) : cut;
 
-  return `${head.replace(/[\s([{<〈《「『【·,:|―–-]+$/u, "")}…`;
+  const unclosed = findUnclosedOpenings(head);
+  if (unclosed.length > 0) {
+    // 닫히지 않은 괄호 앞에서 자른다. 괄호가 맨 앞 근처라 남는 글이 너무 짧으면 그 괄호 문자만 뺀다.
+    head = unclosed[0] >= MAX_PAGE_TITLE_LENGTH / 3
+      ? head.slice(0, unclosed[0])
+      : head.split("").filter((_, index) => !unclosed.includes(index)).join("");
+  }
+
+  return `${head.replace(/[\s·,:|―–-]+$/u, "")}…`;
+}
+
+const BRACKET_PAIRS: Record<string, string> = {
+  "(": ")",
+  "[": "]",
+  "{": "}",
+  "<": ">",
+  "〈": "〉",
+  "《": "》",
+  "「": "」",
+  "『": "』",
+  "【": "】",
+  "〔": "〕",
+  "（": "）",
+  "［": "］",
+};
+const CLOSING_BRACKETS = new Set(Object.values(BRACKET_PAIRS));
+
+function findUnclosedOpenings(text: string) {
+  const stack: { char: string; index: number }[] = [];
+
+  text.split("").forEach((char, index) => {
+    if (char in BRACKET_PAIRS) {
+      stack.push({ char, index });
+    } else if (CLOSING_BRACKETS.has(char)) {
+      const openIndex = stack.findLastIndex((open) => BRACKET_PAIRS[open.char] === char);
+      if (openIndex >= 0) {
+        stack.splice(openIndex);
+      }
+    }
+  });
+
+  return stack.map((open) => open.index);
 }
 
 export function buildSocialMetadata({ title, description, type = "website" }: SocialMetadataInput): Metadata {

@@ -70,3 +70,36 @@ test("titles without spaces are cut by characters and drop a dangling bracket", 
   assert.ok(withSiteName(fitted).length <= MAX_FULL_TITLE_LENGTH);
   assert.equal(fitted, `${"가".repeat(51)}…`);
 });
+
+const UNBALANCED_PAIRS: Record<string, string> = { "(": ")", "[": "]", "<": ">", "〈": "〉", "《": "》", "「": "」", "『": "』", "【": "】" };
+
+function hasUnbalancedBrackets(text: string) {
+  const stack: string[] = [];
+  for (const char of text) {
+    if (char in UNBALANCED_PAIRS) stack.push(UNBALANCED_PAIRS[char]);
+    else if (Object.values(UNBALANCED_PAIRS).includes(char) && stack.pop() !== char) return true;
+  }
+  return stack.length > 0;
+}
+
+test("shortened titles cut before a bracket they cannot close", () => {
+  const fitted = fitPageTitle("[서초문화재단] 2026서리풀 어울림 콘서트 [바이올리니스트 김지선의 겨울 이야기와 함께하는 가족 음악회]");
+
+  assert.equal(fitted, "[서초문화재단] 2026서리풀 어울림 콘서트…");
+  assert.ok(!hasUnbalancedBrackets(fitted));
+});
+
+test("shortened titles keep closed brackets and drop the unclosed one", () => {
+  const fitted = fitPageTitle(longEventTitle);
+
+  assert.equal(fitted, "[서울시립 북서울미술관] 《보편타당한 당신 ― 심이다은》 전시 연계 워크숍…");
+  assert.ok(!hasUnbalancedBrackets(fitted));
+});
+
+test("an unclosed bracket near the start is removed instead of emptying the title", () => {
+  const fitted = fitPageTitle(`「${"서울 겨울 축제 ".repeat(8)}」`);
+
+  assert.ok(!hasUnbalancedBrackets(fitted), fitted);
+  assert.ok(fitted.startsWith("서울 겨울 축제"), fitted);
+  assert.ok(withSiteName(fitted).length <= MAX_FULL_TITLE_LENGTH);
+});
