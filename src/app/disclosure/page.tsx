@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "광고·분석 고지 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "광고·분석 고지",
   description:
     "서울시티의 제휴 링크, 광고, 분석 도구 사용 현황과 향후 활성화 시 반영 기준을 안내합니다.",
-};
+});
 
 export default function DisclosurePage() {
   return (

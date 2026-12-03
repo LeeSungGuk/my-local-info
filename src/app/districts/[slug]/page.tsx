@@ -19,6 +19,7 @@ import { SITE_URL } from "@/lib/site-config";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { getBenefitsIndex } from "@/lib/public-benefits";
 import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib/district-map";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 interface PageProps {
   params: Promise<{
@@ -43,16 +44,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return {
-    title: `${district.name} 가이드 | 서울시티`,
+  return buildPageMetadata({
+    title: `${district.name} 가이드`,
     description: `${district.name}의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${district.summary}`,
-    openGraph: {
-      title: `${district.name} 가이드 | 서울시티`,
-      description: district.summary,
-      url: "./",
-      type: "website",
-    },
-  };
+  });
 }
 
 export default async function DistrictDetailPage({ params }: PageProps) {

@@ -16,6 +16,7 @@ import {
   getFoodIntentsByDistrict,
   getFoodPlacesByDistrictSlug,
 } from "@/lib/food";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 interface PageProps {
   params: Promise<{
@@ -38,10 +39,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return {
-    title: `${district.name} 먹거리 가이드 | 서울시티`,
+  return buildPageMetadata({
+    title: `${district.name} 먹거리 가이드`,
     description: `${district.name} 나들이 동선에 맞는 식사 권역과 카카오맵 검색 링크를 확인하세요.`,
-  };
+  });
 }
 
 export default async function DistrictFoodPage({ params }: PageProps) {

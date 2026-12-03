@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 const contactEmail = "jin3137@gmail.com";
 const contactEmailHref = `mailto:${contactEmail}`;
 const correctionUrl = "https://github.com/LeeSungGuk/my-local-info/issues";
 
-export const metadata: Metadata = {
-  title: "개인정보처리방침 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "개인정보처리방침",
   description:
     "서울시티 서비스의 개인정보 처리 범위와 기술 로그 처리, 외부 제휴 링크 및 인프라 사용 기준을 안내합니다.",
-};
+});
 
 export default function PrivacyPage() {
   return (

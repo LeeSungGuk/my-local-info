@@ -7,10 +7,14 @@ import FloatingChatbot from "@/components/FloatingChatbot";
 import { getNormalizedAdSenseId, shouldRenderAdSenseScript } from "@/lib/adsense-config";
 import { getNormalizedGaId, shouldRenderGaScript } from "@/lib/ga-config";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { buildSocialMetadata, PAGE_TITLE_TEMPLATE } from "@/lib/page-metadata";
 import { SITE_URL } from "@/lib/site-config";
 import chatData from "../../chat-data.json";
 
 const siteUrl = SITE_URL;
+const homeTitle = "서울시티 | 서울 상황별 나들이 가이드";
+const homeDescription =
+  "아이와 갈 곳, 비 오는 날, 무료·저비용 코스처럼 상황별로 서울 나들이 장소와 공식 정보를 정리합니다.";
 const gaId = getNormalizedGaId(process.env.NEXT_PUBLIC_GA_ID);
 const shouldLoadGaScript = shouldRenderGaScript(gaId);
 const adSenseId = getNormalizedAdSenseId(process.env.NEXT_PUBLIC_ADSENSE_ID);
@@ -23,8 +27,7 @@ const websiteSchema = {
   "@type": "WebSite",
   name: "서울시티",
   url: siteUrl,
-  description:
-    "아이와 갈 곳, 비 오는 날, 무료·저비용 코스처럼 상황별로 서울 나들이 장소와 공식 정보를 정리합니다.",
+  description: homeDescription,
 };
 
 const geistSans = Geist({
@@ -53,22 +56,17 @@ const notoSerifKr = Noto_Serif_KR({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "서울시티 | 서울 상황별 나들이 가이드",
-  description:
-    "아이와 갈 곳, 비 오는 날, 무료·저비용 코스처럼 상황별로 서울 나들이 장소와 공식 정보를 정리합니다.",
+  title: {
+    default: homeTitle,
+    template: PAGE_TITLE_TEMPLATE,
+  },
+  description: homeDescription,
   // "./"는 Next.js가 각 페이지 경로로 풀고 trailingSlash를 붙인다. 쿼리 주소(?view=)도 원래 주소를 가리킨다.
   alternates: {
     canonical: "./",
   },
-  openGraph: {
-    title: "서울시티 | 서울 상황별 나들이 가이드",
-    description:
-      "아이와 갈 곳, 비 오는 날, 무료·저비용 코스처럼 상황별로 서울 나들이 장소와 공식 정보를 정리합니다.",
-    url: "./",
-    siteName: "서울시티",
-    locale: "ko_KR",
-    type: "website",
-  },
+  // 페이지가 자기 값을 주지 않으면 이 홈 값을 그대로 물려받는다. 페이지는 buildPageMetadata를 쓴다.
+  ...buildSocialMetadata({ title: homeTitle, description: homeDescription }),
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: ["/favicon.svg"],

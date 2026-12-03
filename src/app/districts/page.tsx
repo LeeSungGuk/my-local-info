@@ -6,12 +6,13 @@ import { getAllDistricts } from "@/lib/districts";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { getBenefitsIndex } from "@/lib/public-benefits";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
-  title: "서울 구별 가이드 | 서울시티",
+export const metadata: Metadata = buildPageMetadata({
+  title: "서울 구별 가이드",
   description:
     "종로구, 마포구, 성동구, 강남구 등 서울 주요 구별로 가볼 만한 권역, 상황별 코스, 최신 행사와 혜택을 정리합니다.",
-};
+});
 
 export default async function DistrictsPage() {
   const [eventsIndex, benefitsIndex] = await Promise.all([

@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { notFound } from "next/navigation";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { SITE_URL } from "@/lib/site-config";
+import { buildPageMetadata } from "@/lib/page-metadata";
 
 const siteUrl = SITE_URL;
 const siteName = "서울시 생활 정보";
@@ -40,16 +41,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return {
+  return buildPageMetadata({
     title: post.title,
     description: post.summary,
-    openGraph: {
-      title: post.title,
-      description: post.summary,
-      url: "./",
-      type: "article",
-    },
-  };
+    type: "article",
+  });
 }
 
 interface PageProps {
