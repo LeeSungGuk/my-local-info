@@ -10,9 +10,9 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-02T05:06:57.878Z",
+    "collectedAt": "2026-12-03T21:43:25.130Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10893,
+    "availableCount": 10900,
     "fetchedCount": 1131,
     "activeCount": 1099,
     "expiredCount": 32,
@@ -22,9 +22,295 @@
   },
   "items": [
     {
+      "id": "gov-benefit-304000000108",
+      "sourceId": "304000000108",
+      "title": "첫돌(출산)축하금 지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "출생일 기준 1년 경과 후 6개월 이내",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "2025. 1. 1.이후 출생아로 출생일 포함하여 지원일까지 계속하여 동일세대로 광진구 거주하고 있는 부모 또는 보호자",
+      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 2025. 1. 1.이후 출생아, 1년 뒤 첫돌축하금 신청.",
+      "supportType": "이용권",
+      "supportSummary": "첫돌축하금 지원\n지원연령 : 2025. 1. 1.이후 출생아\n지원대상 : 출생일 포함하여 지원일까지 계속하여 동일세대로 광진구에 거주하고 있는 부모 또는 보호자\n신청방법 : 출생일 기준 1년 경과 후 6개월 이내 동주민센터 방문 접수\n지원내용 : 첫째 둘째 셋째 10…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001591&bnefType=all&svcId=304000000108",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 가정복지과/02-450-7079"
+      ],
+      "updatedAt": "2026-12-04",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-324000000105",
+      "sourceId": "324000000105",
+      "title": "배움나눔사업",
+      "field": "보육·교육",
+      "provider": "서울특별시 강동구",
+      "providerType": "자치구",
+      "district": "강동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 관내 법정 저소득 가정\n- 교육급여 수급자, 법정 한부모가정, 초중고학생교육비 지원 대상자",
+      "summary": "서울특별시 강동구에서 제공하는 보육·교육 혜택입니다. 저소득가정 청소년에게 학원 수강권 및 교재비 지원",
+      "supportType": "이용권",
+      "supportSummary": "○ 저소득가정 청소년에게 학원 수강권 및 교재비 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001534&bnefType=all&svcId=324000000105",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-3425-5643"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-320000000104",
+      "sourceId": "320000000104",
+      "title": "만성감염병 관리(결핵, 성병 등)",
+      "field": "보건·의료",
+      "provider": "서울특별시 관악구",
+      "providerType": "자치구",
+      "district": "관악구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 지역사회 주민\n\n○ 고등학교 2,3학년 학생",
+      "summary": "서울특별시 관악구에서 제공하는 보건·의료 혜택입니다. 감염병 예방 및 환자관리를 통한 질병 확산 방지",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 감염병관리실 운영 및 내소자 관리\n   (결핵, 성병 검진 및 관리)\n \n○ 학생 이동검진 등 질병 조기발견 사업 \n\n○ 만성감염병 예방교육 및  홍보",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001492&bnefType=all&svcId=320000000104",
+      "onlineUrl": "",
+      "inquiry": [
+        "보건행정과/02-879-7172"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-320000000119",
+      "sourceId": "320000000119",
+      "title": "관악구 국가보훈대상자 보훈수당",
+      "field": "생활안정",
+      "provider": "서울특별시 관악구",
+      "providerType": "자치구",
+      "district": "관악구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 보훈예우수당\n   - 지급대상: 관악구에 거주하는 국가유공자 본인 및 선순위 유족\n   - 지 급 액: 월 8만원\n   - 지급방법: 지급대상자 본인 실명의 계좌입금\n\n○ 배우자복지수당\n   - 지급대상: 관악구에 거주하는 사망한 참전유공자의 배우자\n   - 지…",
+      "summary": "서울특별시 관악구에서 제공하는 생활안정 혜택입니다. 국가유공자 및 선순위유족에게 매월 25일 보훈수당 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 보훈예우수당\n   - 지급대상: 관악구에 거주하는 국가유공자 본인 및 선순위 유족\n   - 지 급 액: 월 8만원\n   - 지급방법: 지급대상자 본인 실명의 계좌입금\n\n○ 배우자복지수당\n   - 지급대상: 관악구에 거주하는 사망한 참전유공자의 배우자 (보훈예우수당…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110221&bnefType=all&svcId=320000000119",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-879-5854"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2023-08-23"
+    },
+    {
+      "id": "gov-benefit-320000000105",
+      "sourceId": "320000000105",
+      "title": "임산부 서비스 지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 관악구",
+      "providerType": "자치구",
+      "district": "관악구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 관내 임신 가정 및 임산부",
+      "summary": "서울특별시 관악구에서 제공하는 임신·출산 혜택입니다. 임산부 건강관리 서비스 제공",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 임산부 초기검사(~12주), 태아 기형아검사(10~18주)\n○ 엽산제 지원(~12주), 철분제 지원(16~40주)\n○ 유축기 대여(대여기간:40일)\n○ 임산부자동차 표지 발급(~분만후 6개월)\n○ 임신체험복 대여(1주일)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001493&bnefType=all&svcId=320000000105",
+      "onlineUrl": "https://www.gwanak.go.kr/site/health/reservationHealth/reservationHealthView.do?riIdx=RI000103",
+      "inquiry": [
+        "지역보건과/02-879-7156"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-304000000238",
+      "sourceId": "304000000238",
+      "title": "임신부 운동교실 지원 서비스",
+      "field": "임신·출산",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상하반기 2기 운영(기수별 8~10회차 운영)",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "광진구민 임신부(교육시작일 기준 16주~28주)",
+      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 임신 기간 중 발생할 수 있는 신체적.정신적 불편을 완화하고, 안전한 출산과 빠른 산후회복을 돕는데 목적",
+      "supportType": "서비스(의료)",
+      "supportSummary": "- 매트,소도구를 이용한 스트레칭 및 저강도 근력 운동\n- 임신주기별 운동방법, 임신부 운동의 필요성,운동효과\n- 임신부가 피해야 할 운동 및 주의사항",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186917&bnefType=all&svcId=304000000238",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 건강관리과/02-450-1774"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2026-08-06"
+    },
+    {
+      "id": "gov-benefit-316000000153",
+      "sourceId": "316000000153",
+      "title": "아동·청소년 심리지원서비스",
+      "field": "보육·교육",
+      "provider": "서울특별시 구로구",
+      "providerType": "자치구",
+      "district": "구로구",
+      "userType": "개인",
+      "deadlineText": "정기모집 연 1회, 수시모집 연 1~2회",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년",
+      "summary": "서울특별시 구로구에서 제공하는 보육·교육 혜택입니다. 아동·청소년들이 겪고 있는 심리적·정서적 문제 해결을 위한 맞춤형 상담치료비를 지원하여, 아동과 청소년의 건강한 성장을 도모하고자 함",
+      "supportType": "이용권",
+      "supportSummary": "○ 서비스내용 : 심리상담, 언어프로그램, 놀이심리(상담)프로그램, 인지학습프로그램, 미술심리(상담)프로그램, 음악심리(상담)프로그램, 감각통합프로그램, 심리운동프로그램 \n\n○ 서비스금액 (월18만원) \n - 정부지원금(1인/월) : 1등급 182,000원 / 2등급…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168017&bnefType=all&svcId=316000000153",
+      "onlineUrl": "",
+      "inquiry": [
+        "아동청소년과/02-860-2916"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2025-11-26"
+    },
+    {
+      "id": "gov-benefit-316000000165",
+      "sourceId": "316000000165",
+      "title": "아동·청소년 정서발달지원서비스",
+      "field": "보육·교육",
+      "provider": "서울특별시 구로구",
+      "providerType": "자치구",
+      "district": "구로구",
+      "userType": "개인",
+      "deadlineText": "정기모집 연 1회, 수시모집 연 1~2회",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년",
+      "summary": "서울특별시 구로구에서 제공하는 보육·교육 혜택입니다. 아동·청소년들이 겪고 있는 심리적·정서적 문제 해결을 위한 맞춤형 악기치료(관현악기), 예술심리치료를 지원하여, 아동과 청소년의 건강한 성장을 도모하고자 함",
+      "supportType": "이용권",
+      "supportSummary": "○ 서비스내용 : 악기교육(관현악기), 정서프로그램\n○ 서비스금액 (월20만원) \n - 정부지원금(1인/월) : 1등급 180,000원 / 2등급 160,000원 / \n - 본인부담금(1인/월) : 1등급 20,000원   / 2등급 40,000원   /  \n\n○ 제…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191020&bnefType=all&svcId=316000000165",
+      "onlineUrl": "",
+      "inquiry": [
+        "아동청소년과/02-860-2916"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2026-11-03"
+    },
+    {
+      "id": "gov-benefit-312000000125",
+      "sourceId": "312000000125",
+      "title": "임신축하금 지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 서대문구",
+      "providerType": "자치구",
+      "district": "서대문구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\n   - 소득, 재산 기준 없음\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
+      "summary": "서울특별시 서대문구에서 제공하는 임신·출산 혜택입니다. 출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
+      "supportType": "현금",
+      "supportSummary": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
+      "onlineUrl": "",
+      "inquiry": [
+        "서대문구보건소 임신출산상담실/02-330-3818",
+        "서대문구보건소 임신출산상담실/02-330-1785"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2023-06-21"
+    },
+    {
+      "id": "gov-benefit-323000000108",
+      "sourceId": "323000000108",
+      "title": "(송파구)장애인 이동기기 수리비 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 송파구",
+      "providerType": "자치구",
+      "district": "송파구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 등록 일반/수급자/차상위 장애인중에서 이동기기(전동휠체어, 수동휠체어, 전동스쿠터) 사용하는 자",
+      "summary": "서울특별시 송파구에서 제공하는 보건·의료 혜택입니다. 송파구에 주민등록을 두고 실제 거주하는 장애인 중 이동기기를 수리하여 비용이 발생한 사람 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 일반 등록장애인에게 이동기기 수리비 연 20만원 지원\n\n○ 수급자/차상위 등록장애인에게 이동기기 수리비 연 30만원 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001723&bnefType=all&svcId=323000000108",
+      "onlineUrl": "",
+      "inquiry": [
+        "주민장애인복지과/0221475007"
+      ],
+      "updatedAt": "2026-12-03",
+      "registeredAt": "2021-09-23"
+    },
+    {
       "id": "gov-benefit-308000000268",
       "sourceId": "308000000268",
-      "title": "임산부 및 배우자, 산후조리원종사자 백일해 예방접종 지원",
+      "title": "강북구 임산부 및 배우자, 산후조리원종사자 백일해 예방접종 지원",
       "field": "보건·의료",
       "provider": "서울특별시 강북구",
       "providerType": "자치구",
@@ -33,10 +319,10 @@
       "deadlineText": "2027.01.01~2039.12.31",
       "deadlineSortKey": "2039-12-31",
       "isAlwaysOpen": false,
-      "targetSummary": "○ 임산부: 임신 27~36주(36주+6일) 또는 분만 후 2개월 이내 강북구민\n○ 배우자: 최근 10년 이내 백일해 접종 이력이 없는 자(거주지 무관)\n  (※ 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\n○ 산후조리원종사자: 최근 10년 이내 백일해 접종…",
+      "targetSummary": "-  임신부: 강북구에 주민등록을 둔 임신 27~36주(36주+6일) 임신부\n-  산모: 강북구에 주민등록을 둔 분만 후 2개월 이내 산모로 임신 중 백일해 예방접종을 하지 않은 자\n-  배우자: 지원 대상 임산부의 배우자로 최근 10년 이내 백일해 접종 이력이 없는…",
       "summary": "서울특별시 강북구에서 제공하는 보건·의료 혜택입니다. 임산부·배우자·산후조리원 종사자를 대상으로 백일해 무료 예방접종을 실시하여, \n첫 예방접종 전 영아의 백일해 감염을 예방하고 안전한 출산·양육 환경을 조성하고자 합니다.",
       "supportType": "서비스(의료)",
-      "supportSummary": "○ 접종대상  \n  - 임산부: 임신 27~36주(36주+6일) 또는 분만 후 2개월 이내 강북구민\n  - 배우자: 최근 10년 이내 백일해 접종 이력이 없는 자(거주지 무관)\n    (※ 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\n  - 산후조리원종사자:…",
+      "supportSummary": "○ 접종대상  \n-  임신부: 강북구에 주민등록을 둔 임신 27~36주(36주+6일) 임신부\n-  산모: 강북구에 주민등록을 둔 분만 후 2개월 이내 산모로 임신 중 백일해 예방접종을 하지 않은 자\n-  배우자: 지원 대상 임산부의 배우자로 최근 10년 이내 백일해…",
       "receptionAgency": "접수기관 정보 없음",
       "applicationMethodTypes": [
         "방문신청"
@@ -47,8 +333,167 @@
         "강북구보건소 지역보건과/02-901-7678",
         "강북구보건소 지역보건과/02-901-7786"
       ],
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "registeredAt": "2026-11-16"
+    },
+    {
+      "id": "gov-benefit-308000000120",
+      "sourceId": "308000000120",
+      "title": "저소득 주민 국민건강보험료 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 강북구",
+      "providerType": "자치구",
+      "district": "강북구",
+      "userType": "가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 소득인정액이 기준중위소득 50%이하 및 건강보험료(장기요양보험료 포함) 지역가입자의 부과액이 22,800원 이하",
+      "summary": "서울특별시 강북구에서 제공하는 보건·의료 혜택입니다. 저소득주민에게 건강보험료 지원",
+      "supportType": "현금(보험)",
+      "supportSummary": "○ 지원대상 : 건강보험 지역가입자의 월 보험료가 22,800원 이하인 가구 중 소득인정액이 기준중위소득 50% 이하인 가구\n\n○ 지원내용 : 구에서 공단으로 건강보험료 대납",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003995&bnefType=all&svcId=308000000120",
+      "onlineUrl": "",
+      "inquiry": [
+        "생활보장과/02-901-6625"
+      ],
+      "updatedAt": "2026-12-02",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-O00023800002",
+      "sourceId": "O00023800002",
+      "title": "부설주차장 이용요금 감면(해누리타운)",
+      "field": "생활안정",
+      "provider": "양천구시설관리공단",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "장애인, 국가유공상이자, 경차, 친환경차, 다둥이행복카드소자자, 모범납세자 등",
+      "summary": "양천구시설관리공단에서 제공하는 생활안정 혜택입니다. 사회적 취약계층 지원, 친환경자동차 활성화 등을 위한 해누리타운 부설주차장 이용요금 감면",
+      "supportType": "시설이용",
+      "supportSummary": "○ 100% 감면(모범납세자, 민방위·예비군 참석자)\n○ 80% 감면(장애인. 국가유공상이자, 고엽제, 양천구의사상자, 참전유공자, 독립유공자, 장기복무제대군인)\n○ 50% 감면(경차, 친환경차, 다둥이)\n○ 30% 감면(양천구장기기증자)\n○ 20% 감면(양천구병역명…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001325&bnefType=all&svcId=O00023800002",
+      "onlineUrl": "",
+      "inquiry": [
+        "양천구시설관리공단/02-2061-3417"
+      ],
+      "updatedAt": "2026-12-02",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-314000000103",
+      "sourceId": "314000000103",
+      "title": "양천구 국가보훈대상자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2620-4602"
+      ],
+      "updatedAt": "2026-12-02",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-314000000256",
+      "sourceId": "314000000256",
+      "title": "전입세대 생활용품 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "전입신고한 날부터 3개월 이내",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "타 지자치에서 양천구에 신규 전입한 세대\n(세대 편입, 합가 / 1년 이내 다시 양천구로 전입하는 경우 등 제외)",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 양천구 신규 전입세대 생활용품 지원 (세대편입 불가)",
+      "supportType": "현물",
+      "supportSummary": "양천구 신규 전입세대 생활용품 지원 (세대편입 불가)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161826&bnefType=all&svcId=314000000256",
+      "onlineUrl": "https://www.yangcheon.go.kr/site/yangcheon/login/Login.do?reUrl=/site/yangcheon/foffice/ex/moveingift/moveinGiftRegFrm.do",
+      "inquiry": [
+        "목1동 주민센터/02-2620-3952",
+        "목2동 주민센터/02-2620-3965",
+        "목3동 주민센터/02-2620-3998",
+        "목4동 주민센터/02-2620-4012",
+        "목5동 주민센터/02-2620-4029",
+        "신월1동 주민센터/02-2620-4057",
+        "신월2동 주민센터/02-2620-4075",
+        "신월3동 주민센터/02-2620-4099",
+        "신월4동 주민센터/02-2620-4117",
+        "신월5동 주민센터/02-2620-4134",
+        "신월6동 주민센터/02-2620-4156",
+        "신월7동 주민센터/02-2620-4179",
+        "신정1동 주민센터/02-2620-4206",
+        "신정2동 주민센터/02-2620-4217",
+        "신정3동 주민센터/02-2620-4240",
+        "신정4동 주민센터/02-2620-4270",
+        "신정6동 주민센터/02-2620-4291",
+        "신정7동 주민센터/02-2620-4311"
+      ],
+      "updatedAt": "2026-12-02",
+      "registeredAt": "2025-10-28"
+    },
+    {
+      "id": "gov-benefit-314000000253",
+      "sourceId": "314000000253",
+      "title": "양천구민 무료법률상담 안내",
+      "field": "행정·안전",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울특별시 양천구에 주소 또는 거소를 둔 주민",
+      "summary": "서울특별시 양천구에서 제공하는 행정·안전 혜택입니다. 주민생활에서 발생하는 각종 법률문제에 있어 주민의 권리를 보호하고 전문분야의 법률상담을 통하여\n주민에게 양질의 법률서비스 제공",
+      "supportType": "기타(상담)",
+      "supportSummary": "○ 상담분야 및 일정 \n - 법률(변호사) : 매주 월요일 10:00~12:00, 14:00~16:00 (공휴일 제외)\n                           매주 화요일 10:00~12:00(공휴일 제외)\n - 세무(세무사) : 매주 화요일 14:00~16…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160616&bnefType=all&svcId=314000000253",
+      "onlineUrl": "https://www.yangcheon.go.kr/site/yangcheon/01/10104020100002016081013.jsp",
+      "inquiry": [
+        "기획예산과/02-2620-3188"
+      ],
+      "updatedAt": "2026-12-02",
+      "registeredAt": "2025-10-20"
     },
     {
       "id": "gov-benefit-321000000146",
@@ -6452,34 +6897,6 @@
       "registeredAt": "2025-12-12"
     },
     {
-      "id": "gov-benefit-320000000121",
-      "sourceId": "320000000121",
-      "title": "국가보훈대상자 사망위로금",
-      "field": "생활안정",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "사망 후 1년 이내 신청가능",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "- 지급대상: 보훈대상자 유족\n- 지급액: 20만원",
-      "summary": "서울특별시 관악구에서 제공하는 생활안정 혜택입니다. (구)국가보훈대상자 사망위로금 지급, (시)국가유공자 사망조의금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ (구)사망위로금 지급\n   - 관악구에 1년 이상 거주한 국가보훈대상자 사망시 유족에서 사망위로금 지급\n   - 지 급 액 : 20만원\n   - 지급시기 : 신청서 접수 후 2주 이내\n   - 사망후 1년 이내 신청 가능\n\n○ (시) 국가유공자 사망조의금 지급…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110223&bnefType=all&svcId=320000000121",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/879-5854"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2023-08-23"
-    },
-    {
       "id": "gov-benefit-304000000239",
       "sourceId": "304000000239",
       "title": "1인가구 자기돌봄 역량강화(상담)지원",
@@ -7305,52 +7722,6 @@
       "registeredAt": "2025-11-20"
     },
     {
-      "id": "gov-benefit-314000000256",
-      "sourceId": "314000000256",
-      "title": "전입세대 생활용품 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "전입신고한 날부터 3개월 이내",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "타 지자치에서 양천구에 신규 전입한 세대\n(세대 편입, 합가 / 1년 이내 다시 양천구로 전입하는 경우 등 제외)",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 양천구 신규 전입세대 생활용품 지원 (세대편입 불가)",
-      "supportType": "현물",
-      "supportSummary": "양천구 신규 전입세대 생활용품 지원 (세대편입 불가)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161826&bnefType=all&svcId=314000000256",
-      "onlineUrl": "https://www.yangcheon.go.kr/site/yangcheon/login/Login.do?reUrl=/site/yangcheon/foffice/ex/moveingift/moveinGiftRegFrm.do",
-      "inquiry": [
-        "목1동 주민센터/02-2620-3952",
-        "목2동 주민센터/02-2620-3965",
-        "목3동 주민센터/02-2620-3998",
-        "목4동 주민센터/02-2620-4012",
-        "목5동 주민센터/02-2620-4029",
-        "신월1동 주민센터/02-2620-4057",
-        "신월2동 주민센터/02-2620-4075",
-        "신월3동 주민센터/02-2620-4099",
-        "신월4동 주민센터/02-2620-4117",
-        "신월5동 주민센터/02-2620-4134",
-        "신월6동 주민센터/02-2620-4156",
-        "신월7동 주민센터/02-2620-4179",
-        "신정1동 주민센터/02-2620-4206",
-        "신정2동 주민센터/02-2620-4217",
-        "신정3동 주민센터/02-2620-4240",
-        "신정4동 주민센터/02-2620-4270",
-        "신정6동 주민센터/02-2620-4291",
-        "신정7동 주민센터/02-2620-4311"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2025-10-28"
-    },
-    {
       "id": "gov-benefit-318000000121",
       "sourceId": "318000000121",
       "title": "보건소 금연클리닉 지원",
@@ -7812,34 +8183,6 @@
       "registeredAt": "2022-07-15"
     },
     {
-      "id": "gov-benefit-308000000120",
-      "sourceId": "308000000120",
-      "title": "저소득 주민 국민건강보험료 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 강북구",
-      "providerType": "자치구",
-      "district": "강북구",
-      "userType": "가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 소득인정액이 기준중위소득 50%이하 및 건강보험료(장기요양보험료 포함) 지역가입자의 부과액이 22,800원 이하",
-      "summary": "서울특별시 강북구에서 제공하는 보건·의료 혜택입니다. 저소득주민에게 건강보험료 지원",
-      "supportType": "현금(보험)",
-      "supportSummary": "○ 지원대상 : 건강보험 지역가입자의 월 보험료가 22,800원 이하인 가구 중 소득인정액이 기준중위소득 50% 이하인 가구\n\n○ 지원내용 : 구에서 공단으로 건강보험료 대납",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1003995&bnefType=all&svcId=308000000120",
-      "onlineUrl": "",
-      "inquiry": [
-        "생활보장과/02-901-6625"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-315000000108",
       "sourceId": "315000000108",
       "title": "저소득시민 명절위문품비 지원",
@@ -8179,34 +8522,6 @@
       ],
       "updatedAt": "2026-11-10",
       "registeredAt": "2022-04-27"
-    },
-    {
-      "id": "gov-benefit-304000000238",
-      "sourceId": "304000000238",
-      "title": "임신부 운동교실 지원 서비스",
-      "field": "임신·출산",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상하반기 2기 운영(기수별 8~10회차 운영)",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "광진구민 임신부(교육시작일 기준 16주~28주)",
-      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 임신 기간 중 발생할 수 있는 신체적.정신적 불편을 완화하고, 안전한 출산과 빠른 산후회복을 돕는데 목적",
-      "supportType": "서비스(의료)",
-      "supportSummary": "- 매트,소도구를 이용한 스트레칭 및 저강도 근력 운동\n- 임신주기별 운동방법, 임신부 운동의 필요성,운동효과\n- 임신부가 피해야 할 운동 및 주의사항",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186917&bnefType=all&svcId=304000000238",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 건강관리과/02-450-1774"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2026-08-06"
     },
     {
       "id": "gov-benefit-304000000246",
@@ -9805,62 +10120,6 @@
       "registeredAt": "2022-11-02"
     },
     {
-      "id": "gov-benefit-324000000105",
-      "sourceId": "324000000105",
-      "title": "배움나눔사업",
-      "field": "보육·교육",
-      "provider": "서울특별시 강동구",
-      "providerType": "자치구",
-      "district": "강동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 관내 법정 저소득 가정\n- 교육급여 수급자, 법정 한부모가정, 초중고학생교육비 지원 대상자",
-      "summary": "서울특별시 강동구에서 제공하는 보육·교육 혜택입니다. 저소득가정 청소년에게 학원 수강권 및 교재비 지원",
-      "supportType": "이용권",
-      "supportSummary": "○ 저소득가정 청소년에게 학원 수강권 및 교재비 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001534&bnefType=all&svcId=324000000105",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-3425-5643"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-320000000104",
-      "sourceId": "320000000104",
-      "title": "만성감염병 관리(결핵, 성병 등)",
-      "field": "보건·의료",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 지역사회 주민\n\n○ 고등학교 2,3학년 학생",
-      "summary": "서울특별시 관악구에서 제공하는 보건·의료 혜택입니다. 감염병 예방 및 환자관리를 통한 질병 확산 방지",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 감염병관리실 운영 및 내소자 관리\n   (결핵, 성병 검진 및 관리)\n \n○ 학생 이동검진 등 질병 조기발견 사업 \n\n○ 만성감염병 예방교육 및  홍보",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001492&bnefType=all&svcId=320000000104",
-      "onlineUrl": "",
-      "inquiry": [
-        "보건행정과/02-879-7172"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-320000000318",
       "sourceId": "320000000318",
       "title": "관악구 국내 입양가정 입양축하금 지원",
@@ -9972,35 +10231,6 @@
       ],
       "updatedAt": "2026-11-09",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-320000000119",
-      "sourceId": "320000000119",
-      "title": "관악구 국가보훈대상자 보훈수당",
-      "field": "생활안정",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 보훈예우수당\n   - 지급대상: 관악구에 거주하는 국가유공자 본인 및 선순위 유족\n   - 지 급 액: 월 8만원\n   - 지급방법: 지급대상자 본인 실명의 계좌입금\n\n○ 배우자복지수당\n   - 지급대상: 관악구에 거주하는 사망한 참전유공자의 배우자\n   - 지…",
-      "summary": "서울특별시 관악구에서 제공하는 생활안정 혜택입니다. 국가유공자 및 선순위유족에게 매월 25일 보훈수당 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 보훈예우수당\n   - 지급대상: 관악구에 거주하는 국가유공자 본인 및 선순위 유족\n   - 지 급 액: 월 8만원\n   - 지급방법: 지급대상자 본인 실명의 계좌입금\n\n○ 배우자복지수당\n   - 지급대상: 관악구에 거주하는 사망한 참전유공자의 배우자 (보훈예우수당…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110221&bnefType=all&svcId=320000000119",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-879-5854"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2023-08-23"
     },
     {
       "id": "gov-benefit-320000000313",
@@ -10115,35 +10345,6 @@
       ],
       "updatedAt": "2026-11-09",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-320000000105",
-      "sourceId": "320000000105",
-      "title": "임산부 서비스 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 관내 임신 가정 및 임산부",
-      "summary": "서울특별시 관악구에서 제공하는 임신·출산 혜택입니다. 임산부 건강관리 서비스 제공",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 임산부 초기검사(~12주), 태아 기형아검사(10~18주)\n○ 엽산제 지원(~12주), 철분제 지원(16~40주)\n○ 유축기 대여(대여기간:40일)\n○ 임산부자동차 표지 발급(~분만후 6개월)\n○ 임신체험복 대여(1주일)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001493&bnefType=all&svcId=320000000105",
-      "onlineUrl": "https://www.gwanak.go.kr/site/health/reservationHealth/reservationHealthView.do?riIdx=RI000103",
-      "inquiry": [
-        "지역보건과/02-879-7156"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-320000000115",
@@ -11295,34 +11496,6 @@
       "registeredAt": "2021-10-27"
     },
     {
-      "id": "gov-benefit-316000000165",
-      "sourceId": "316000000165",
-      "title": "아동·청소년 정서발달지원서비스",
-      "field": "보육·교육",
-      "provider": "서울특별시 구로구",
-      "providerType": "자치구",
-      "district": "구로구",
-      "userType": "개인",
-      "deadlineText": "정기모집 연 1회, 수시모집 연 1~2회",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 소득인정액이 기준 중위소득 140%이하 가정의 만 6세 ~ 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년",
-      "summary": "서울특별시 구로구에서 제공하는 보육·교육 혜택입니다. 아동·청소년들이 겪고 있는 심리적·정서적 문제 해결을 위한 맞춤형 악기치료(관현악기), 예술심리치료를 지원하여, 아동과 청소년의 건강한 성장을 도모하고자 함",
-      "supportType": "이용권",
-      "supportSummary": "○ 서비스내용 : 악기교육(관현악기), 정서프로그램\n○ 서비스금액 (월20만원) \n - 정부지원금(1인/월) : 1등급 180,000원 / 2등급 160,000원 / \n - 본인부담금(1인/월) : 1등급 20,000원   / 2등급 40,000원   /  \n\n○ 제…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2191020&bnefType=all&svcId=316000000165",
-      "onlineUrl": "",
-      "inquiry": [
-        "아동청소년과/02-860-2916"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2026-11-03"
-    },
-    {
       "id": "gov-benefit-316000000156",
       "sourceId": "316000000156",
       "title": "학교 밖 청소년 검정고시 합격축하금 지원",
@@ -11920,34 +12093,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-323000000108",
-      "sourceId": "323000000108",
-      "title": "(송파구)장애인 이동기기 수리비 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 송파구",
-      "providerType": "자치구",
-      "district": "송파구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 등록 일반/수급자/차상위 장애인중에서 이동기기(전동휠체어, 수동휠체어, 전동스쿠터) 사용하는 자",
-      "summary": "서울특별시 송파구에서 제공하는 보건·의료 혜택입니다. 송파구에 주민등록을 두고 실제 거주하는 장애인 중 이동기기를 수리하여 비용이 발생한 사람 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 일반 등록장애인에게 이동기기 수리비 연 20만원 지원\n\n○ 수급자/차상위 등록장애인에게 이동기기 수리비 연 30만원 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001723&bnefType=all&svcId=323000000108",
-      "onlineUrl": "",
-      "inquiry": [
-        "주민장애인복지과/0221475007"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-323000000107",
       "sourceId": "323000000107",
       "title": "(송파구)참전유공자 사망위로금 지원",
@@ -11971,35 +12116,6 @@
       "onlineUrl": "",
       "inquiry": [
         "복지정책과/02-2147-2686"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-314000000103",
-      "sourceId": "314000000103",
-      "title": "양천구 국가보훈대상자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2620-4602"
       ],
       "updatedAt": "2026-11-09",
       "registeredAt": "2021-09-23"
@@ -13132,62 +13248,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2022-04-12"
-    },
-    {
-      "id": "gov-benefit-O00023800002",
-      "sourceId": "O00023800002",
-      "title": "부설주차장 이용요금 감면(해누리타운)",
-      "field": "생활안정",
-      "provider": "양천구시설관리공단",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "장애인, 국가유공상이자, 경차, 친환경차, 다둥이행복카드소자자, 모범납세자 등",
-      "summary": "양천구시설관리공단에서 제공하는 생활안정 혜택입니다. 사회적 취약계층 지원, 친환경자동차 활성화 등을 위한 해누리타운 부설주차장 이용요금 감면",
-      "supportType": "시설이용",
-      "supportSummary": "○ 100% 감면(모범납세자, 민방위·예비군 참석자)\n○ 80% 감면(장애인. 국가유공상이자, 고엽제, 양천구의사상자, 참전유공자, 독립유공자, 장기복무제대군인)\n○ 50% 감면(경차, 친환경차, 다둥이)\n○ 30% 감면(양천구장기기증자)\n○ 20% 감면(양천구병역명…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2001325&bnefType=all&svcId=O00023800002",
-      "onlineUrl": "",
-      "inquiry": [
-        "양천구시설관리공단/02-2061-3417"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-314000000253",
-      "sourceId": "314000000253",
-      "title": "양천구민 무료법률상담 안내",
-      "field": "행정·안전",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울특별시 양천구에 주소 또는 거소를 둔 주민",
-      "summary": "서울특별시 양천구에서 제공하는 행정·안전 혜택입니다. 주민생활에서 발생하는 각종 법률문제에 있어 주민의 권리를 보호하고 전문분야의 법률상담을 통하여\n주민에게 양질의 법률서비스 제공",
-      "supportType": "기타(상담)",
-      "supportSummary": "○ 상담분야 및 일정 \n - 법률(변호사) : 매주 월요일 10:00~12:00, 14:00~16:00 (공휴일 제외)\n                           매주 화요일 10:00~12:00(공휴일 제외)\n - 세무(세무사) : 매주 화요일 14:00~16…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160616&bnefType=all&svcId=314000000253",
-      "onlineUrl": "https://www.yangcheon.go.kr/site/yangcheon/01/10104020100002016081013.jsp",
-      "inquiry": [
-        "기획예산과/02-2620-3188"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-10-20"
     },
     {
       "id": "gov-benefit-318000000409",
@@ -15701,34 +15761,6 @@
       ],
       "updatedAt": "2026-11-03",
       "registeredAt": "2025-11-28"
-    },
-    {
-      "id": "gov-benefit-316000000153",
-      "sourceId": "316000000153",
-      "title": "아동·청소년 심리지원서비스",
-      "field": "보육·교육",
-      "provider": "서울특별시 구로구",
-      "providerType": "자치구",
-      "district": "구로구",
-      "userType": "개인",
-      "deadlineText": "정기모집 연 1회, 수시모집 연 1~2회",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 소득인정액이 기준 중위소득 160%이하 가정의 만 18세 이하 아동·청소년 또는 고등학교에 재학중인 청소년",
-      "summary": "서울특별시 구로구에서 제공하는 보육·교육 혜택입니다. 아동·청소년들이 겪고 있는 심리적·정서적 문제 해결을 위한 맞춤형 상담치료비를 지원하여, 아동과 청소년의 건강한 성장을 도모하고자 함",
-      "supportType": "이용권",
-      "supportSummary": "○ 서비스내용 : 심리상담, 언어프로그램, 놀이심리(상담)프로그램, 인지학습프로그램, 미술심리(상담)프로그램, 음악심리(상담)프로그램, 감각통합프로그램, 심리운동프로그램 \n\n○ 서비스금액 (월18만원) \n - 정부지원금(1인/월) : 1등급 182,000원 / 2등급…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168017&bnefType=all&svcId=316000000153",
-      "onlineUrl": "",
-      "inquiry": [
-        "아동청소년과/02-860-2916"
-      ],
-      "updatedAt": "2026-11-03",
-      "registeredAt": "2025-11-26"
     },
     {
       "id": "gov-benefit-316000000143",
@@ -24229,37 +24261,6 @@
       ],
       "updatedAt": "2026-10-21",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-312000000125",
-      "sourceId": "312000000125",
-      "title": "임신축하금 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 서대문구",
-      "providerType": "자치구",
-      "district": "서대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\n   - 소득, 재산 기준 없음\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
-      "summary": "서울특별시 서대문구에서 제공하는 임신·출산 혜택입니다. 출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
-      "supportType": "현금",
-      "supportSummary": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
-      "onlineUrl": "",
-      "inquiry": [
-        "서대문구보건소 임신출산상담실/02-330-3818",
-        "서대문구보건소 임신출산상담실/02-330-1785"
-      ],
-      "updatedAt": "2026-10-21",
-      "registeredAt": "2023-06-21"
     },
     {
       "id": "gov-benefit-312000000103",
