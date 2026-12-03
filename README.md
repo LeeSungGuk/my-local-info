@@ -160,6 +160,13 @@ npm run build
 npx wrangler pages deploy out --project-name=my-local-info
 ```
 
+응답 헤더는 `public/_headers`에서 정합니다. 빌드할 때 `out/_headers`로 복사되고 Cloudflare Pages가 정적 응답에 적용합니다. `/api/chat` 같은 Functions 응답에는 적용되지 않습니다.
+
+- 모든 경로: HSTS(`max-age=15552000; includeSubDomains`, preload 없음), `X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy: frame-ancestors 'self'`
+- `/_next/static/*`: `Cache-Control: public, max-age=31536000, immutable`
+- HTML·데이터·공개 파일 캐시는 Cloudflare 기본값을 유지합니다. 전체 CSP는 GA·AdSense 허용 목록을 정한 뒤 추가합니다.
+- 기대값은 `scripts/cloudflare-headers.test.js`가 확인합니다.
+
 GitHub Actions는 다음 흐름으로 동작합니다.
 
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포
