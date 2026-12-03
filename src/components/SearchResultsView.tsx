@@ -256,20 +256,17 @@ export default function SearchResultsView() {
   return (
     <>
       <header className={hasQuery ? "mb-5" : "mb-10"}>
-        <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
-          서울 통합 검색
-        </span>
         {hasQuery ? (
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
             검색 결과를 먼저 보여주고, 필요한 경우 아래 필터로 더 좁힐 수 있습니다.
           </p>
         ) : (
           <>
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+            <p className="mt-5 text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
               서울의 행사, 혜택, 먹거리와 정보글을
               <br />
               한 번에 찾아보세요
-            </h1>
+            </p>
             <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
               검색어 하나로 여러 영역을 함께 살펴보고, 지역과 유형 필터로 더 빠르게 좁힐 수 있습니다.
             </p>
