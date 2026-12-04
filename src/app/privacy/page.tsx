@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { PREVIOUS_PRIVACY_POLICY, PRIVACY_POLICY_EFFECTIVE_DATE } from "@/lib/privacy-policy";
 
 const contactEmail = "jin3137@gmail.com";
 const contactEmailHref = `mailto:${contactEmail}`;
 const correctionUrl = "https://github.com/LeeSungGuk/my-local-info/issues";
-const effectiveDate = "2026-12-04";
 const gaOptOutUrl = "https://tools.google.com/dlpage/gaoptout";
 const pendingValue = "확인 후 기재";
 
@@ -66,10 +66,10 @@ export default function PrivacyPage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-2 text-sm text-slate-500">
             <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">
-              시행일 {effectiveDate}
+              시행일 {PRIVACY_POLICY_EFFECTIVE_DATE}
             </span>
             <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">
-              최종 기준일 {effectiveDate}
+              최종 기준일 {PRIVACY_POLICY_EFFECTIVE_DATE}
             </span>
           </div>
         </div>
@@ -213,6 +213,25 @@ export default function PrivacyPage() {
             </Link>
             에서 안내합니다.
           </div>
+        </PolicySection>
+
+        <PolicySection
+          title="8. 개인정보처리방침의 변경"
+          description={`이 개인정보처리방침은 ${PRIVACY_POLICY_EFFECTIVE_DATE}부터 적용됩니다.`}
+        >
+          <p className="text-sm leading-7 text-slate-600 sm:text-base">
+            이전의 개인정보처리방침은 아래에서 확인할 수 있습니다.
+          </p>
+          <ul className="mt-3 space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
+            <li>
+              <Link
+                href={PREVIOUS_PRIVACY_POLICY.path}
+                className="font-semibold text-sky-700 underline underline-offset-4"
+              >
+                {PREVIOUS_PRIVACY_POLICY.startDate} ~ {PREVIOUS_PRIVACY_POLICY.endDate} 적용
+              </Link>
+            </li>
+          </ul>
         </PolicySection>
       </section>
     </div>
