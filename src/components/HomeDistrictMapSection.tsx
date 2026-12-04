@@ -9,7 +9,6 @@ import {
   getMetricStep,
   summarizeEventsByDistrict,
   type DistrictEventSummary,
-  type DistrictLinks,
   type DistrictMapEntry,
   type DistrictMapEvent,
   type DistrictMapMetric,
@@ -127,7 +126,7 @@ export default function HomeDistrictMapSection({
                   onClick={() => setSelectedName(entry.name)}
                   aria-pressed={isSelected}
                   aria-label={`${entry.name}, ${metricLabel} ${value === null ? "확인 중" : `${value}개`}${
-                    entry.guideSlug ? ", 구별 가이드 있음" : ""
+                    entry.hasGuide ? ", 구별 가이드 있음" : ""
                   }`}
                   style={{ gridRow: entry.row, gridColumn: entry.col }}
                   className={`relative flex aspect-square flex-col items-center justify-center rounded-xl transition-colors ${
@@ -136,7 +135,7 @@ export default function HomeDistrictMapSection({
                 >
                   <span className="text-[13px] font-bold leading-tight sm:text-sm">{shortDistrictName(entry.name)}</span>
                   <span className="text-xs font-medium tabular-nums sm:text-sm">{value ?? "·"}</span>
-                  {entry.guideSlug ? (
+                  {entry.hasGuide ? (
                     <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-cyan-600 ring-2 ring-white/80" />
                   ) : null}
                 </button>
@@ -213,12 +212,6 @@ function Stat({ label, value, note }: { label: string; value: number | null; not
 const SECONDARY_LINK_CLASS =
   "flex min-h-11 flex-1 basis-40 items-center justify-between gap-2 whitespace-nowrap rounded-full border border-slate-200 px-4 text-sm font-medium text-slate-700 transition-colors hover:border-sky-300 hover:text-sky-700";
 
-const PRIMARY_LABELS: Record<DistrictLinks["primary"]["kind"], (name: string) => string> = {
-  guide: (name) => `${name} 가이드 보기`,
-  events: (name) => `${name} 행사 보기`,
-  benefits: (name) => `${name} 혜택 보기`,
-};
-
 function DistrictPanel({
   entry,
   events,
@@ -231,15 +224,15 @@ function DistrictPanel({
 }) {
   const links = getDistrictLinks(entry, events?.visibleCount ?? 0);
   const secondaryLinks = [
-    links.events && links.primary.kind !== "events" ? { href: links.events, label: `행사 ${events?.visibleCount}개` } : null,
-    links.primary.kind !== "benefits" ? { href: links.benefits, label: `혜택 ${entry.benefitCount}개` } : null,
+    links.events ? { href: links.events, label: `행사 ${events?.visibleCount}개` } : null,
+    { href: links.benefits, label: `혜택 ${entry.benefitCount}개` },
   ].filter((link) => link !== null);
 
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <h3 className="text-2xl font-extrabold tracking-tight text-slate-950">{entry.name}</h3>
-        {entry.guideSlug ? (
+        {entry.hasGuide ? (
           <span className="rounded-full bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-700">구별 가이드 있음</span>
         ) : (
           <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">가이드 준비 중</span>
@@ -289,10 +282,10 @@ function DistrictPanel({
 
       <div className="grid gap-2">
         <Link
-          href={links.primary.href}
+          href={links.page}
           className="flex min-h-12 items-center justify-between rounded-full bg-slate-950 px-5 text-sm font-bold text-white transition-colors hover:bg-slate-800"
         >
-          {PRIMARY_LABELS[links.primary.kind](entry.name)} <span aria-hidden="true">→</span>
+          {entry.hasGuide ? `${entry.name} 가이드 보기` : `${entry.name} 행사·혜택 보기`} <span aria-hidden="true">→</span>
         </Link>
         <div className="flex flex-wrap gap-2">
           {secondaryLinks.map((link) => (

@@ -51,9 +51,9 @@ docs                    운영·SEO 관련 보조 문서
 | `/benefits` | 지원금·혜택 목록 |
 | `/benefits/[id]` | 혜택 상세 |
 | `/food` | 서울 구별 먹거리 가이드 |
-| `/districts` | 구별 가이드 목록 |
-| `/districts/[slug]` | 구별 상세 가이드 |
-| `/districts/[slug]/food` | 구별 먹거리 상세 가이드 |
+| `/districts` | 서울 25개 구 목록(가이드 10개 구 + 행사·혜택 구 페이지 15개 구) |
+| `/districts/[slug]` | 구 페이지. 가이드가 있는 10개 구는 상세 가이드, 나머지 15개 구는 다가오는 행사·분야별 혜택(`noindex, follow`) |
+| `/districts/[slug]/food` | 구별 먹거리 상세 가이드(가이드가 있는 10개 구) |
 | `/situations/[slug]` | 아이와, 비 오는 날, 무료·저비용 같은 상황별 가이드 |
 | `/search` | 통합 검색 |
 | `/blog` | 서울 생활 정보글 목록 |

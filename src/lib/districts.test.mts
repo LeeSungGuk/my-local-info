@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getGuidedDistrictBySlug, getGuidedDistricts, SEOUL_DISTRICTS } from "./districts.ts";
+import {
+  getDistrictBySlug,
+  getDistrictPageCopy,
+  getGuidedDistrictBySlug,
+  getGuidedDistricts,
+  isIndexedDistrict,
+  SEOUL_DISTRICTS,
+} from "./districts.ts";
 
 test("lists all 25 Seoul districts once, one per cell of a 5x5 tile grid", () => {
   const slugs = SEOUL_DISTRICTS.map((district) => district.slug);
@@ -86,4 +93,29 @@ test("finds a guided district by slug and not a district without a guide", () =>
   assert.equal(getGuidedDistrictBySlug("mapo")?.name, "마포구");
   assert.equal(getGuidedDistrictBySlug("gwanak"), null);
   assert.equal(getGuidedDistrictBySlug("unknown"), null);
+});
+
+test("finds every district by slug, with or without a guide", () => {
+  for (const district of SEOUL_DISTRICTS) {
+    assert.equal(getDistrictBySlug(district.slug), district);
+  }
+  assert.equal(getDistrictBySlug("unknown"), null);
+});
+
+test("indexes only the ten guided districts until the hub criteria apply", () => {
+  const indexed = SEOUL_DISTRICTS.filter(isIndexedDistrict).map((district) => district.slug);
+
+  assert.deepEqual(new Set(indexed), new Set(getGuidedDistricts().map((district) => district.slug)));
+  assert.equal(SEOUL_DISTRICTS.filter((district) => !isIndexedDistrict(district)).length, 15);
+});
+
+test("titles a district without a guide by its events and benefits, and keeps guided copy", () => {
+  const gwanak = getDistrictPageCopy(getDistrictBySlug("gwanak")!);
+  const mapo = getDistrictPageCopy(getDistrictBySlug("mapo")!);
+
+  assert.equal(gwanak.title, "관악구 행사·생활 혜택");
+  assert.equal(gwanak.heading, "관악구 행사·생활 혜택");
+  assert.match(gwanak.description, /관악구/);
+  assert.equal(mapo.title, "마포구 가이드");
+  assert.equal(mapo.heading, getGuidedDistrictBySlug("mapo")?.guide.headline);
 });

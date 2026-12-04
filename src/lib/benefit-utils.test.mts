@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getBenefitHighlight,
+  groupBenefitsByField,
   pickFeaturedBenefits,
   type BenefitHighlightShape,
   type FeaturedBenefitShape,
@@ -76,4 +77,24 @@ test("featured benefits fill remaining slots when variety runs out", () => {
   ];
 
   assert.deepEqual(pickFeaturedBenefits(benefits, 4).map((benefit) => benefit.id), ["a", "b"]);
+});
+
+test("groups benefits by field, largest field first, keeping order inside a field", () => {
+  const groups = groupBenefitsByField([
+    { id: "a", field: "보건·의료" },
+    { id: "b", field: "생활안정" },
+    { id: "c", field: "보건·의료" },
+    { id: "d", field: "문화·환경" },
+    { id: "e", field: "" },
+  ]);
+
+  assert.deepEqual(
+    groups.map(({ field, items }) => [field, items.map((item) => item.id)]),
+    [
+      ["보건·의료", ["a", "c"]],
+      ["기타", ["e"]],
+      ["문화·환경", ["d"]],
+      ["생활안정", ["b"]],
+    ],
+  );
 });

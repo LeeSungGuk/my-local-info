@@ -93,3 +93,22 @@ export function pickFeaturedBenefits<T extends FeaturedBenefitShape>(benefits: T
 
   return picked;
 }
+
+export interface BenefitFieldGroup<T> {
+  field: string;
+  items: T[];
+}
+
+// 많은 분야부터, 수가 같으면 분야 이름순. 분야 안의 순서는 입력 순서를 지킨다.
+export function groupBenefitsByField<T extends { field: string }>(benefits: T[]): BenefitFieldGroup<T>[] {
+  const groups = new Map<string, T[]>();
+
+  for (const benefit of benefits) {
+    const field = benefit.field || "기타";
+    groups.set(field, [...(groups.get(field) ?? []), benefit]);
+  }
+
+  return [...groups]
+    .map(([field, items]) => ({ field, items }))
+    .sort((a, b) => b.items.length - a.items.length || a.field.localeCompare(b.field, "ko"));
+}

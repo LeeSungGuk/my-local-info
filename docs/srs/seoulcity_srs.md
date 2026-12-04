@@ -95,7 +95,7 @@
 | REQ-FUNC-002 | 홈은 상단에서 행사, 혜택, 먹거리, 블로그를 함께 찾는 통합 검색 입력창을 제공해야 한다. | 8.1, 6.4 | Must | Test | 홈에서 검색어를 입력해 통합 검색 결과 화면으로 이동할 수 있다. |
 | REQ-FUNC-003 | 홈은 상황별 코스, 추천 글, 오늘의 서울 요약, 행사·혜택 하이라이트를 표시해야 한다. | 8.1, 7 | Must | Inspection | 홈에 네 영역이 모두 표시되고 각 영역이 관련 탐색 경로로 연결된다. |
 | REQ-FUNC-004 | 홈은 오늘 진행 중인 행사, 무료 행사, 실내 추천, 이번 주 마감 혜택처럼 빠른 탐색 단서를 제공해야 한다. | 6.1 | Should | Review | 사용자가 홈에서 오늘 또는 이번 주 기준으로 볼 만한 정보를 찾을 수 있다. |
-| REQ-FUNC-032 | 홈은 서울 25개 구 타일 지도를 제공하고, 선택한 구의 행사·혜택·먹거리 수와 대표 행사, 구별 가이드 또는 구 필터 목록 링크를 표시해야 한다. | 8.1, 6.3 | Should | Test | 홈에서 구를 고르면 해당 구의 요약과 링크가 표시되며, 수치와 링크 규칙이 [홈 구별 타일 지도 명세](../works/home_district_tile_map/spec.md)와 일치한다. |
+| REQ-FUNC-032 | 홈은 서울 25개 구 타일 지도를 제공하고, 선택한 구의 행사·혜택·먹거리 수와 대표 행사, 구 페이지와 구 필터 목록 링크를 표시해야 한다. | 8.1, 6.3 | Should | Test | 홈에서 구를 고르면 해당 구의 요약과 링크가 표시되며, 수치와 링크 규칙이 [홈 구별 타일 지도 명세](../works/home_district_tile_map/spec.md)와 일치한다. |
 
 ### 6.2 행사
 
@@ -129,9 +129,10 @@
 
 | ID | Requirement statement | Source PRD section | Priority | Verification method | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| REQ-FUNC-017 | 구별 가이드는 주요 권역과 반나절 코스 예시를 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 구별 상세에서 권역 설명과 코스 예시를 확인할 수 있다. |
+| REQ-FUNC-017 | 구별 가이드는 주요 권역과 반나절 코스 예시를 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 손으로 쓴 가이드가 있는 10개 구의 상세에서 권역 설명과 코스 예시를 확인할 수 있다. 가이드가 없는 구는 REQ-FUNC-036를 따른다. |
 | REQ-FUNC-018 | 구별 가이드는 해당 구와 연결되는 행사, 혜택, 블로그 글, 먹거리 정보를 함께 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 구별 상세에서 관련 정보 묶음이 함께 표시된다. 행사·혜택은 `district`가 해당 구와 같은 항목만 보여주고, 상단 수치는 전체 개수이며, 서울 전체 대상 혜택은 수와 목록 링크를 따로 안내한다([디자인 검사 후속 개선 명세](../works/design_critique_fixes/spec.md)). |
-| REQ-FUNC-019 | 구별 가이드는 구별 공식 확인 링크를 제공해야 한다. | 8.5, 6.5 | Must | Inspection | 구별 상세에서 공식 확인 링크가 보인다. 구청 링크는 25개 구 목록(`src/lib/districts.ts` `SEOUL_DISTRICTS`)의 구청 홈페이지 주소를 쓰고, 목록에는 curl 최종 응답 200을 확인한 주소만 둔다([SEO 10단계 구 허브 계획](../works/district_hubs/plan.md)). |
+| REQ-FUNC-019 | 구 페이지는 구별 공식 확인 링크를 제공해야 한다. | 8.5, 6.5 | Must | Inspection | 25개 구 페이지 모두에서 공식 확인 링크가 보인다. 구청 링크는 25개 구 목록(`src/lib/districts.ts` `SEOUL_DISTRICTS`)의 구청 홈페이지 주소를 쓰고, 목록에는 curl 최종 응답 200을 확인한 주소만 둔다([SEO 10단계 구 허브 계획](../works/district_hubs/plan.md)). |
+| REQ-FUNC-036 | 서울 25개 구 모두 `/districts/{slug}/` 구 페이지를 가져야 하고, 가이드가 없는 구의 페이지는 다가오는 행사, 분야별로 묶은 구 혜택 전체, 구청 링크를 보여야 한다. | 8.5, 6.3, 11 | Must | Inspection | 빌드 산출물에 구 페이지 25개가 있다. 가이드가 없는 15개 구는 H1 "{구} 행사·생활 혜택", title "{구} 행사·생활 혜택 \| 서울시티", canonical은 자기 주소, `noindex, follow`이고 사이트맵에 없으며, JSON-LD는 WebPage와 BreadcrumbList만 둔다. 먹거리 하위 페이지는 가이드가 있는 10개 구만 둔다. `/districts/` 목록은 25개 구를 모두 링크한다. 색인 기준(혜택 20건 이상, 소개 문장)은 [SEO 10단계 계획](../seo/2026-12-04/district-hubs-plan.md) 3-1절을 따르며 PR 5에서 적용한다. |
 | REQ-FUNC-020 | 상황별 가이드는 아이와, 비 오는 날, 무료·저비용 같은 상황별 페이지를 제공해야 한다. | 8.6, 6.2 | Must | Test | 각 상황별 페이지가 접근 가능하다. |
 | REQ-FUNC-021 | 상황별 페이지는 판단 기준, 체크리스트, 관련 글, 통합 검색 링크를 포함해야 한다. | 8.6 | Must | Inspection | 상황별 상세에서 네 요소가 모두 표시된다. |
 
@@ -416,7 +417,8 @@ erDiagram
 | REQ-FUNC-016 | 먹거리 후보 안내 | 8.4, 9, 10 | PRD | 신뢰 표현 | Must | Review |  |
 | REQ-FUNC-017 | 구별 권역·코스 | 8.5, 6.3 | PRD | 구별 탐색 | Must | Inspection |  |
 | REQ-FUNC-018 | 구별 연결 정보 | 8.5, 6.3 | PRD, works `design_critique_fixes` | 정보 비교 | Must | Inspection | 2026-11-02 구 이름 일치·전체 개수 기준 추가, 로컬 구현 |
-| REQ-FUNC-019 | 구별 공식 링크 | 8.5, 6.5 | PRD, works `district_hubs` | 공식 확인 | Must | Inspection | 2026-12-04 25개 구 구청 주소를 한 목록으로 정리(SEO 10단계 PR 1) |
+| REQ-FUNC-019 | 구별 공식 링크 | 8.5, 6.5 | PRD, works `district_hubs` | 공식 확인 | Must | Inspection | 2026-12-04 25개 구 구청 주소를 한 목록으로 정리(SEO 10단계 PR 1). 2026-12-04 25개 구 페이지로 넓힘(PR 2) |
+| REQ-FUNC-036 | 25개 구 페이지와 허브 | 8.5, 6.3, 11 | PRD, works `district_hubs` | 구별 탐색, SEO | Must | Inspection | 2026-12-04 추가(SEO 10단계 PR 2). 가이드 없는 15개 구 `noindex, follow` |
 | REQ-FUNC-020 | 상황별 페이지 | 8.6, 6.2 | PRD | 상황별 코스 | Must | Test |  |
 | REQ-FUNC-021 | 상황별 판단 기준 | 8.6 | PRD | 상황별 코스 | Must | Inspection |  |
 | REQ-FUNC-022 | 블로그 목록 | 7, 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Must | Test | 2026-12-03 페이지당 24편 페이지네이션(7단계) |
@@ -429,7 +431,7 @@ erDiagram
 | REQ-FUNC-029 | 정정 요청 구분 | 8.9 | PRD | 정정 요청 | Must | Review |  |
 | REQ-FUNC-030 | 서울 정보 챗봇 | 7 | PRD | 보조 안내 | Should | Test | 범위는 PRD 15의 열린 질문과 함께 관리 |
 | REQ-FUNC-031 | 챗봇 공식 확인 보존 | 7, 10 | PRD | 안전 안내 | Must | Review |  |
-| REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1) |
+| REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1). 2026-12-04 모든 구의 주요 버튼을 구 페이지로 바꿈(PR 2) |
 | REQ-FUNC-033 | 혜택 목록 지역 주소 필터 | 8.3, 8.1 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-034 | 검색 군더더기 단어 제외·일부 단어 결과 | 8.8, 6.4 | PRD, works `design_critique_fixes` | 통합 검색 | Should | Test | 2026-11-02 추가, 로컬 구현 |
 | REQ-FUNC-035 | 블로그 관련 글·본문 제목 단계 | 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Should | Test | 2026-12-03 추가(7단계) |

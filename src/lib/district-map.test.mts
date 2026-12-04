@@ -29,9 +29,10 @@ function makeEvent(overrides: Partial<DistrictMapEvent>): DistrictMapEvent {
 function makeEntry(overrides: Partial<DistrictMapEntry>): DistrictMapEntry {
   return {
     name: overrides.name ?? "종로구",
+    slug: overrides.slug ?? "jongno",
     row: overrides.row ?? 2,
     col: overrides.col ?? 3,
-    guideSlug: overrides.guideSlug ?? null,
+    hasGuide: overrides.hasGuide ?? false,
     benefitCount: overrides.benefitCount ?? 0,
     food: overrides.food ?? { href: "/districts/jongno/food", isExternal: false, placeCount: 12 },
   };
@@ -57,13 +58,15 @@ test("district entries count district benefits only and keep food links", () => 
 
   assert.equal(entries.length, 25);
   assert.equal(byName.get("종로구")?.benefitCount, 2);
-  assert.equal(byName.get("종로구")?.guideSlug, "jongno");
+  assert.equal(byName.get("종로구")?.slug, "jongno");
+  assert.equal(byName.get("종로구")?.hasGuide, true);
   assert.deepEqual(byName.get("종로구")?.food, { href: "/districts/jongno/food", isExternal: false, placeCount: 12 });
   assert.equal(byName.get("관악구")?.benefitCount, 1);
-  assert.equal(byName.get("관악구")?.guideSlug, null);
+  assert.equal(byName.get("관악구")?.slug, "gwanak");
+  assert.equal(byName.get("관악구")?.hasGuide, false);
   assert.equal(byName.get("관악구")?.food.isExternal, true);
   assert.equal(byName.get("강남구")?.benefitCount, 0);
-  assert.equal(byName.get("강남구")?.guideSlug, "gangnam");
+  assert.equal(byName.get("강남구")?.hasGuide, true);
 });
 
 test("district entries follow the tile grid row by row", async () => {
@@ -151,29 +154,42 @@ test("metric steps follow the spec ranges", () => {
 });
 
 test("guide districts link to their guide and filtered lists", () => {
-  const links = getDistrictLinks(makeEntry({ name: "종로구", guideSlug: "jongno", benefitCount: 58 }), 11);
+  const links = getDistrictLinks(makeEntry({ name: "종로구", slug: "jongno", hasGuide: true, benefitCount: 58 }), 11);
 
-  assert.deepEqual(links.primary, { kind: "guide", href: "/districts/jongno" });
+  assert.equal(links.page, "/districts/jongno");
   assert.equal(links.events, `/events?district=${encodeURIComponent("종로구")}`);
   assert.equal(links.benefits, `/benefits?district=${encodeURIComponent("종로구")}`);
   assert.deepEqual(links.food, { href: "/districts/jongno/food", isExternal: false });
 });
 
-test("districts without a guide lead with the event list when they have events", () => {
+test("districts without a guide also lead with their district page", () => {
   const links = getDistrictLinks(
-    makeEntry({ name: "구로구", food: { href: "https://map.kakao.com/?q=구로구", isExternal: true, placeCount: 12 } }),
+    makeEntry({ name: "구로구", slug: "guro", food: { href: "https://map.kakao.com/?q=구로구", isExternal: true, placeCount: 12 } }),
     5,
   );
 
-  assert.deepEqual(links.primary, { kind: "events", href: `/events?district=${encodeURIComponent("구로구")}` });
+  assert.equal(links.page, "/districts/guro");
   assert.equal(links.events, `/events?district=${encodeURIComponent("구로구")}`);
+  assert.equal(links.benefits, `/benefits?district=${encodeURIComponent("구로구")}`);
   assert.deepEqual(links.food, { href: "https://map.kakao.com/?q=구로구", isExternal: true });
 });
 
-test("districts without a guide or events lead with benefits and drop the event list link", () => {
-  const links = getDistrictLinks(makeEntry({ name: "관악구" }), 0);
+test("every district on the map links to a district page that the route builds", () => {
+  const entries = buildDistrictMapEntries({
+    districts: SEOUL_DISTRICTS,
+    benefits: [],
+    foodOverviews: SEOUL_DISTRICTS.map(({ name }) => ({ name, href: "#", linkType: "map" as const, placeCount: 12 })),
+  });
+  const pages = new Set(entries.map((entry) => getDistrictLinks(entry, 0).page));
 
-  assert.deepEqual(links.primary, { kind: "benefits", href: `/benefits?district=${encodeURIComponent("관악구")}` });
+  assert.deepEqual(pages, new Set(SEOUL_DISTRICTS.map((district) => `/districts/${district.slug}`)));
+  assert.equal(entries.filter((entry) => entry.hasGuide).length, 10);
+});
+
+test("districts without events drop the event list link", () => {
+  const links = getDistrictLinks(makeEntry({ name: "관악구", slug: "gwanak" }), 0);
+
+  assert.equal(links.page, "/districts/gwanak");
   assert.equal(links.events, null);
 });
 
