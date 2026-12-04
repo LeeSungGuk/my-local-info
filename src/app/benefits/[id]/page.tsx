@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DetailFacts from "@/components/detail/DetailFacts";
+import DistrictChip from "@/components/detail/DistrictChip";
 import { formatKstDateTime } from "@/lib/detail-facts";
 import { getBenefitInterpretationSections } from "@/lib/detail-interpretation";
 import { formatBenefitDeadline, getBenefitHighlight } from "@/lib/benefit-utils";
@@ -89,9 +90,7 @@ export default async function BenefitDetailPage({
               <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">
                 {benefit.field}
               </span>
-              <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600">
-                {benefit.district}
-              </span>
+              <DistrictChip name={benefit.district} />
               <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600">
                 {benefit.providerType}
               </span>

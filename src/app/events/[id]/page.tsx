@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EventPoster from "@/components/design/EventPoster";
 import DetailFacts from "@/components/detail/DetailFacts";
+import DistrictChip from "@/components/detail/DistrictChip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
@@ -99,9 +100,7 @@ export default async function EventDetailPage({
               <span className="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
                 {event.category}
               </span>
-              <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600">
-                {event.district}
-              </span>
+              <DistrictChip name={event.district} />
               <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600">
                 {event.isFree ? "무료" : "유료"}
               </span>

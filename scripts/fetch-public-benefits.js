@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("fs");
 const path = require("path");
+const { SEOUL_DISTRICTS } = require("../src/lib/districts.ts");
 
 const API_BASE = "https://api.odcloud.kr/api/gov24/v3";
 const BENEFITS_DIR = path.join(__dirname, "..", "public", "data", "benefits");
@@ -8,33 +9,8 @@ const ITEMS_DIR = path.join(BENEFITS_DIR, "items");
 const OFFICIAL_URL = "https://www.data.go.kr/data/15113968/openapi.do";
 const ENV_FILE_PATH = path.join(__dirname, "..", ".env.local");
 const PAGE_SIZE = 1000;
-const DISTRICT_NAMES = [
-  "종로구",
-  "중구",
-  "용산구",
-  "성동구",
-  "광진구",
-  "동대문구",
-  "중랑구",
-  "성북구",
-  "강북구",
-  "도봉구",
-  "노원구",
-  "은평구",
-  "서대문구",
-  "마포구",
-  "양천구",
-  "강서구",
-  "구로구",
-  "금천구",
-  "영등포구",
-  "동작구",
-  "관악구",
-  "서초구",
-  "강남구",
-  "송파구",
-  "강동구",
-];
+const DISTRICT_NAMES = SEOUL_DISTRICTS.map(({ name }) => name);
+const DISTRICT_PATTERN = new RegExp(`(${DISTRICT_NAMES.join("|")})`);
 const SEOUL_DISTRICT_ORG_PATTERN = new RegExp(
   `^(?:재단법인)?(?:${DISTRICT_NAMES.join("|")})(?:도시관리공단|시설관리공단|미래교육재단|장학재단|문화재단)$`
 );
@@ -181,9 +157,7 @@ function extractDistrict(provider) {
     return explicitDistrictMatch[1];
   }
 
-  const districtMatch = normalized.match(
-    /(종로구|중구|용산구|성동구|광진구|동대문구|중랑구|성북구|강북구|도봉구|노원구|은평구|서대문구|마포구|양천구|강서구|구로구|금천구|영등포구|동작구|관악구|서초구|강남구|송파구|강동구)/
-  );
+  const districtMatch = normalized.match(DISTRICT_PATTERN);
 
   if (districtMatch) {
     return districtMatch[1];

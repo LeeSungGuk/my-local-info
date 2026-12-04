@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Post } from "./posts.ts";
-import { buildRelatedPostsMap } from "./related-posts.ts";
+import { buildRelatedPostsMap, getDistrictRelatedPosts } from "./related-posts.ts";
 
 function makePost(slug: string, overrides: Partial<Post> = {}): Post {
   return {
@@ -12,7 +12,7 @@ function makePost(slug: string, overrides: Partial<Post> = {}): Post {
     summary: overrides.summary ?? "",
     category: "정보",
     tags: overrides.tags ?? [],
-    content: "",
+    content: overrides.content ?? "",
     region: "서울",
     sourceType: "정보글",
     sourceId: overrides.sourceId ?? slug,
@@ -99,3 +99,31 @@ test("입력 순서가 달라도 같은 결과를 낸다", () => {
     Object.fromEntries([...map].map(([slug, picks]) => [slug, picks.map((pick) => pick.slug)]));
   assert.deepEqual(asSlugs(buildRelatedPostsMap(posts)), asSlugs(buildRelatedPostsMap([...posts].reverse())));
 });
+
+const districtSlugs = (name: string, posts: Post[]) =>
+  getDistrictRelatedPosts(name, posts).map((post) => post.slug);
+
+test("구 페이지 관련 글은 구 이름이 낱말 첫머리에 있는 글만 고른다", () => {
+  const posts = [
+    makePost("focus", { summary: "카페 눈치 없이 집중하기 좋은 라운지", date: "2026-06-01" }),
+    makePost("spaced", { title: "그 중 구체적인 서울 산책", date: "2026-06-01" }),
+    makePost("neighborhood-only", { title: "명동 야경 산책", date: "2026-06-01" }),
+    makePost("body", { content: "예를 들어 중구 정동길은 걷기 좋다." }),
+    makePost("glued", { content: "서울중구 문화재단 프로그램" }),
+  ];
+
+  assert.deepEqual(districtSlugs("중구", posts), ["body", "glued"]);
+});
+
+test("구 페이지 관련 글은 제목·요약·태그 언급, 본문 언급 수, 최신 순으로 고르고 3개까지 보인다", () => {
+  const posts = [
+    makePost("body-once-new", { content: "강서구 서울식물원", date: "2026-07-01" }),
+    makePost("body-twice", { content: "강서구 서울식물원과 강서구 허준박물관", date: "2026-05-01" }),
+    makePost("tag", { tags: ["강서구"], date: "2026-04-01" }),
+    makePost("body-once-old", { content: "강서구 마곡", date: "2026-03-01" }),
+    makePost("other", { content: "양천구 안양천", date: "2026-08-01" }),
+  ];
+
+  assert.deepEqual(districtSlugs("강서구", posts), ["tag", "body-twice", "body-once-new"]);
+});
+

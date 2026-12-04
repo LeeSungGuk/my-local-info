@@ -7,7 +7,7 @@ import DistrictSourceNotice from "@/components/districts/DistrictSourceNotice";
 import {
   getDistrictBySlug,
   getDistrictPageCopy,
-  getGuidedDistricts,
+  getNeighborDistricts,
   isIndexedDistrict,
   SEOUL_DISTRICTS,
   type District,
@@ -17,7 +17,8 @@ import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/l
 import { formatBenefitDeadline, groupBenefitsByField, sortBenefits } from "@/lib/benefit-utils";
 import { buildBreadcrumbList, serializeJsonLd } from "@/lib/json-ld";
 import { getDistrictFoodHref, getFoodIntentsByDistrict } from "@/lib/food";
-import { getAllPosts, type Post } from "@/lib/posts";
+import { getAllPosts } from "@/lib/posts";
+import { getDistrictRelatedPosts } from "@/lib/related-posts";
 import { absolutePageUrl } from "@/lib/site-config";
 import { getEventsIndex, type SeoulEventSummary } from "@/lib/seoul-events";
 import { getBenefitsIndex, type PublicBenefitSummary } from "@/lib/public-benefits";
@@ -76,10 +77,8 @@ export default async function DistrictDetailPage({ params }: PageProps) {
   const allDistrictBenefits = sortBenefits(filterByDistrict(benefitsIndex.items, district.name));
   const districtBenefits = allDistrictBenefits.slice(0, 4);
   const seoulWideBenefitCount = benefitsIndex.items.filter(isSeoulWideBenefit).length;
-  const relatedPosts = getRelatedPosts(district, posts);
-  const otherDistricts = getGuidedDistricts()
-    .filter((item) => item.slug !== district.slug)
-    .slice(0, 4);
+  const relatedPosts = getDistrictRelatedPosts(district.name, posts);
+  const otherDistricts = getNeighborDistricts(district);
   const copy = getDistrictPageCopy(district);
   const structuredData = getStructuredData(district, copy.title, district.guide?.summary ?? copy.description);
   const officialLinks = [{ label: `${district.name}청`, url: district.officeUrl }];
@@ -354,7 +353,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               >
                 <p className="font-bold text-slate-950">{item.name}</p>
                 <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-600">
-                  {item.guide.summary}
+                  {item.guide?.summary ?? item.intro}
                 </p>
               </Link>
             ))}
@@ -524,33 +523,6 @@ function EmptyState({ title, text }: { title: string; text: string }) {
       <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
     </div>
   );
-}
-
-function getRelatedPosts(district: District, posts: Post[]) {
-  const terms = [
-    ...getDistrictTerms(district),
-    ...(district.guide?.bestFor ?? []).map(normalizeText),
-    ...(district.guide?.keywords ?? []).map(normalizeText),
-  ];
-
-  return posts
-    .filter((post) => {
-      const haystack = normalizeText(
-        [post.title, post.summary, post.category, ...post.tags].join(" ")
-      );
-      return terms.some((term) => haystack.includes(term));
-    })
-    .slice(0, 3);
-}
-
-function getDistrictTerms(district: District) {
-  return [district.name, district.name.replace(/구$/, ""), ...(district.guide?.nearbyAreas ?? [])]
-    .map(normalizeText)
-    .filter(Boolean);
-}
-
-function normalizeText(value: string) {
-  return value.replace(/\s+/g, "").toLowerCase();
 }
 
 function getStructuredData(district: District, name: string, description: string) {

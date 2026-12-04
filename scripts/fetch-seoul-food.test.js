@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const assert = require("node:assert/strict");
 const test = require("node:test");
+const { SEOUL_DISTRICTS } = require("../src/lib/districts.ts");
 
 const {
   buildFoodCollectionReport,
@@ -127,6 +128,12 @@ test("extracts Seoul district names from addresses", () => {
   assert.equal(extractDistrict("서울특별시 영등포구 여의대방로 1"), "영등포구");
   assert.equal(extractDistrict("서울특별시 서대문구 연희로 1"), "서대문구");
   assert.equal(extractDistrict("주소 정보 없음"), "서울특별시");
+});
+
+test("extracts each of the 25 Seoul districts from an address", () => {
+  for (const { name } of SEOUL_DISTRICTS) {
+    assert.equal(extractDistrict(`서울특별시 ${name} 세종대로 1`), name);
+  }
 });
 
 test("scores stable dining candidates above temporary or unclear places", () => {

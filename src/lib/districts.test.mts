@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  getDistrictByName,
   getDistrictBySlug,
   getDistrictPageCopy,
   getGuidedDistrictBySlug,
   getGuidedDistricts,
+  getNeighborDistricts,
   isIndexedDistrict,
   SEOUL_DISTRICTS,
 } from "./districts.ts";
@@ -101,6 +103,54 @@ test("finds every district by slug, with or without a guide", () => {
     assert.equal(getDistrictBySlug(district.slug), district);
   }
   assert.equal(getDistrictBySlug("unknown"), null);
+});
+
+test("keeps the Seoul administrative order that the data collection scripts read", () => {
+  assert.deepEqual(
+    SEOUL_DISTRICTS.map((district) => district.name),
+    [
+      "종로구", "중구", "용산구", "성동구", "광진구", "동대문구", "중랑구", "성북구", "강북구",
+      "도봉구", "노원구", "은평구", "서대문구", "마포구", "양천구", "강서구", "구로구", "금천구",
+      "영등포구", "동작구", "관악구", "서초구", "강남구", "송파구", "강동구",
+    ],
+  );
+});
+
+test("finds a district by its exact name and nothing for other region values", () => {
+  for (const district of SEOUL_DISTRICTS) {
+    assert.equal(getDistrictByName(district.name), district);
+  }
+  for (const name of ["서울특별시", "", "중", "부산 중구", "수원시 장안구"]) {
+    assert.equal(getDistrictByName(name), null, name);
+  }
+});
+
+test("links each district to the districts next to it on the 5x5 tile grid", () => {
+  const neighborNames = (slug: string) =>
+    getNeighborDistricts(getDistrictBySlug(slug)!).map((district) => district.name);
+
+  assert.deepEqual(neighborNames("jung"), ["성북구", "마포구", "성동구", "용산구"]);
+  assert.deepEqual(neighborNames("eunpyeong"), ["종로구", "강서구"]);
+  assert.deepEqual(neighborNames("dobong"), ["강북구", "노원구", "동대문구"]);
+  assert.deepEqual(neighborNames("songpa"), ["광진구", "서초구"]);
+});
+
+test("spreads neighbor links evenly: every district gets 2 to 4, and links go both ways", () => {
+  const inbound = new Map(SEOUL_DISTRICTS.map((district) => [district.slug, 0]));
+
+  for (const district of SEOUL_DISTRICTS) {
+    for (const neighbor of getNeighborDistricts(district)) {
+      assert.notEqual(neighbor, district);
+      assert.ok(getNeighborDistricts(neighbor).includes(district), `${neighbor.name} links back to ${district.name}`);
+      inbound.set(neighbor.slug, inbound.get(neighbor.slug)! + 1);
+    }
+  }
+
+  const counts = [...inbound.values()].sort((a, b) => a - b);
+  assert.equal(counts[0], 2);
+  assert.equal(counts[12], 3);
+  assert.equal(counts[24], 4);
+  assert.equal(counts.filter((count) => count === 2).length, 4);
 });
 
 test("indexes only the ten guided districts until the hub criteria apply", () => {

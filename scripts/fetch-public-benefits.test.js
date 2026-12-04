@@ -2,11 +2,25 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
+const { SEOUL_DISTRICTS } = require("../src/lib/districts.ts");
 const {
+  extractDistrict,
   fetchPagedDataset,
   formatFetchError,
+  isSeoulProvider,
   resolvePublicBenefitsApiConfig,
 } = require("./fetch-public-benefits.js");
+
+test("maps a Seoul district provider to its district and other providers to Seoul", () => {
+  for (const { name } of SEOUL_DISTRICTS) {
+    assert.equal(extractDistrict(`서울특별시 ${name}`), name);
+    assert.equal(extractDistrict(`${name}시설관리공단`), name);
+    assert.equal(isSeoulProvider(`${name}도시관리공단`), true);
+  }
+  assert.equal(extractDistrict("서울특별시"), "서울특별시");
+  assert.equal(extractDistrict("서울특별시 서울시설공단"), "서울특별시");
+  assert.equal(isSeoulProvider("부산광역시 강서구"), false);
+});
 
 test("supports keep-existing mode for temporary public benefits fetch failures", () => {
   const defaultConfig = resolvePublicBenefitsApiConfig({

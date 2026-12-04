@@ -20,7 +20,11 @@ const DISTRICT_PATTERNS: ReadonlyArray<[pattern: RegExp, district: string]> = [
   ...getGuidedDistricts().flatMap((district) =>
     district.guide.nearbyAreas.map((area): [string, string] => [area, district.name]),
   ),
-].map(([alias, district]) => [new RegExp(`(?:^|[^가-힣]|서울)${alias}`), district]);
+].map(([alias, district]) => [districtPattern(alias), district]);
+
+function districtPattern(alias: string, flags = "") {
+  return new RegExp(`(?:^|[^가-힣]|서울)${alias}`, flags);
+}
 
 const SITUATIONS = getAllSituations();
 
@@ -80,4 +84,35 @@ export function buildRelatedPostsMap(posts: Post[], count = RELATED_POST_COUNT):
   }
 
   return related;
+}
+
+export const DISTRICT_RELATED_POST_COUNT = 3;
+
+// 구 페이지의 관련 글. 블로그 관련 글과 같은 낱말 첫머리 규칙으로 구 이름을 찾되 본문까지 본다.
+// 여러 구를 섞은 목록형 글은 본문에서 그 구 장소를 한 줄 소개하는 경우가 많아서다.
+// 제목·요약·태그에 구 이름이 있는 글을 먼저, 그다음 본문 언급이 많은 글, 최신 글 순으로 고른다.
+export function getDistrictRelatedPosts(
+  districtName: string,
+  posts: Post[],
+  count = DISTRICT_RELATED_POST_COUNT,
+): Post[] {
+  const pattern = districtPattern(districtName, "g");
+  const countMentions = (text: string) => text.match(pattern)?.length ?? 0;
+
+  return posts
+    .map((post) => ({
+      post,
+      inMeta: countMentions([post.title, post.summary, ...post.tags].join(" ")) > 0,
+      inBody: countMentions(post.content),
+    }))
+    .filter(({ inMeta, inBody }) => inMeta || inBody > 0)
+    .sort(
+      (a, b) =>
+        Number(b.inMeta) - Number(a.inMeta) ||
+        b.inBody - a.inBody ||
+        b.post.date.localeCompare(a.post.date) ||
+        a.post.slug.localeCompare(b.post.slug),
+    )
+    .slice(0, count)
+    .map(({ post }) => post);
 }
