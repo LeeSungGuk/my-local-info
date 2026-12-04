@@ -537,3 +537,37 @@ export function getGuidedDistricts(): GuidedDistrict[] {
 export function getGuidedDistrictBySlug(slug: string): GuidedDistrict | null {
   return guidedDistricts.find((district) => district.slug === slug) ?? null;
 }
+
+export function getDistrictBySlug(slug: string): District | null {
+  return SEOUL_DISTRICTS.find((district) => district.slug === slug) ?? null;
+}
+
+// 가이드가 없는 구는 색인 기준(혜택 20건 이상, 소개 문장)을 적용하기 전까지 noindex, follow로 두고 사이트맵에서 뺀다.
+// docs/seo/2026-12-04/district-hubs-plan.md 3-1절
+export function isIndexedDistrict(district: District): boolean {
+  return isGuided(district);
+}
+
+export interface DistrictPageCopy {
+  title: string;
+  heading: string;
+  description: string;
+}
+
+export function getDistrictPageCopy(district: District): DistrictPageCopy {
+  if (isGuided(district)) {
+    return {
+      title: `${district.name} 가이드`,
+      heading: district.guide.headline,
+      description: `${district.name}의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${district.guide.summary}`,
+    };
+  }
+
+  const heading = `${district.name} 행사·생활 혜택`;
+
+  return {
+    title: heading,
+    heading,
+    description: `${district.name}에서 열리는 다가오는 행사와 ${district.name}가 제공하는 생활 혜택을 분야별로 모았습니다.`,
+  };
+}

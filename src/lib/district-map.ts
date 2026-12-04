@@ -1,4 +1,4 @@
-import type { District, GuideDistrictSlug } from "./districts.ts";
+import type { District } from "./districts.ts";
 import type { FoodDistrictOverview } from "./food.ts";
 import type { PublicBenefitSummary } from "./public-benefits.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
@@ -44,9 +44,10 @@ export function getMetricLegend(metric: DistrictMapMetric): string[] {
 
 export interface DistrictMapEntry {
   name: string;
+  slug: string;
   row: number;
   col: number;
-  guideSlug: GuideDistrictSlug | null;
+  hasGuide: boolean;
   benefitCount: number;
   food: { href: string; isExternal: boolean; placeCount: number };
 }
@@ -78,9 +79,10 @@ export function buildDistrictMapEntries({
 
     return {
       name: district.name,
+      slug: district.slug,
       row: district.row,
       col: district.col,
-      guideSlug: district.guide ? district.slug : null,
+      hasGuide: district.guide !== undefined,
       benefitCount: benefitCounts.get(district.name) ?? 0,
       food: { href: food.href, isExternal: food.linkType === "map", placeCount: food.placeCount },
     };
@@ -141,7 +143,7 @@ export function isSeoulWideBenefit(benefit: Pick<PublicBenefitSummary, "district
 }
 
 export interface DistrictLinks {
-  primary: { kind: "guide" | "events" | "benefits"; href: string };
+  page: string;
   events: string | null;
   benefits: string;
   food: { href: string; isExternal: boolean };
@@ -149,18 +151,11 @@ export interface DistrictLinks {
 
 export function getDistrictLinks(entry: DistrictMapEntry, visibleEventCount: number): DistrictLinks {
   const district = encodeURIComponent(entry.name);
-  const events = visibleEventCount > 0 ? `/events?district=${district}` : null;
-  const benefits = `/benefits?district=${district}`;
-  const primary: DistrictLinks["primary"] = entry.guideSlug
-    ? { kind: "guide", href: `/districts/${entry.guideSlug}` }
-    : events
-      ? { kind: "events", href: events }
-      : { kind: "benefits", href: benefits };
 
   return {
-    primary,
-    events,
-    benefits,
+    page: `/districts/${entry.slug}`,
+    events: visibleEventCount > 0 ? `/events?district=${district}` : null,
+    benefits: `/benefits?district=${district}`,
     food: { href: entry.food.href, isExternal: entry.food.isExternal },
   };
 }
