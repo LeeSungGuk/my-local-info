@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("fs");
 const path = require("path");
+const { SEOUL_DISTRICTS } = require("../src/lib/districts.ts");
 const {
   createFetchError,
   fetchSeoulOpenApiText,
@@ -16,33 +17,8 @@ const ITEMS_DIR = path.join(FOOD_DIR, "items");
 const REPORT_PATH = path.join(FOOD_DIR, "report.json");
 const OFFICIAL_URL = "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do";
 const ENV_FILE_PATH = path.join(__dirname, "..", ".env.local");
-const DISTRICT_NAMES = [
-  "종로구",
-  "중구",
-  "용산구",
-  "성동구",
-  "광진구",
-  "동대문구",
-  "중랑구",
-  "성북구",
-  "강북구",
-  "도봉구",
-  "노원구",
-  "은평구",
-  "서대문구",
-  "마포구",
-  "양천구",
-  "강서구",
-  "구로구",
-  "금천구",
-  "영등포구",
-  "동작구",
-  "관악구",
-  "서초구",
-  "강남구",
-  "송파구",
-  "강동구",
-];
+const DISTRICT_NAMES = SEOUL_DISTRICTS.map(({ name }) => name);
+const DISTRICT_PATTERN = new RegExp(`(${DISTRICT_NAMES.join("|")})`);
 const MEAL_CATEGORY_KEYWORDS = ["한식", "중국식", "일식", "경양식", "분식", "냉면", "식육", "회집"];
 const LOWER_PRIORITY_CATEGORY_KEYWORDS = [
   "기타",
@@ -167,9 +143,7 @@ function createFoodId(sourceId) {
 
 function extractDistrict(address) {
   const normalized = normalizeText(address);
-  const districtMatch = normalized.match(
-    /(종로구|중구|용산구|성동구|광진구|동대문구|중랑구|성북구|강북구|도봉구|노원구|은평구|서대문구|마포구|양천구|강서구|구로구|금천구|영등포구|동작구|관악구|서초구|강남구|송파구|강동구)/
-  );
+  const districtMatch = normalized.match(DISTRICT_PATTERN);
 
   return districtMatch?.[1] || "서울특별시";
 }

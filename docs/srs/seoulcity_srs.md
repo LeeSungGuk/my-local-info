@@ -130,9 +130,9 @@
 | ID | Requirement statement | Source PRD section | Priority | Verification method | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
 | REQ-FUNC-017 | 구별 가이드는 주요 권역과 반나절 코스 예시를 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 손으로 쓴 가이드가 있는 10개 구의 상세에서 권역 설명과 코스 예시를 확인할 수 있다. 가이드가 없는 구는 REQ-FUNC-036를 따른다. |
-| REQ-FUNC-018 | 구별 가이드는 해당 구와 연결되는 행사, 혜택, 블로그 글, 먹거리 정보를 함께 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 구별 상세에서 관련 정보 묶음이 함께 표시된다. 행사·혜택은 `district`가 해당 구와 같은 항목만 보여주고, 상단 수치는 전체 개수이며, 서울 전체 대상 혜택은 수와 목록 링크를 따로 안내한다([디자인 검사 후속 개선 명세](../works/design_critique_fixes/spec.md)). |
+| REQ-FUNC-018 | 구별 가이드는 해당 구와 연결되는 행사, 혜택, 블로그 글, 먹거리 정보를 함께 제공해야 한다. | 8.5, 6.3 | Must | Inspection | 구별 상세에서 관련 정보 묶음이 함께 표시된다. 행사·혜택은 `district`가 해당 구와 같은 항목만 보여주고, 상단 수치는 전체 개수이며, 서울 전체 대상 혜택은 수와 목록 링크를 따로 안내한다([디자인 검사 후속 개선 명세](../works/design_critique_fixes/spec.md)). 관련 블로그 글은 구 이름이 낱말 첫머리(`(?:^|[^가-힣]|서울){구 이름}`)에 나오는 글만 고르고 본문까지 보며, 제목·요약·태그 언급, 본문 언급 수, 최신 순으로 3편까지 보인다(`getDistrictRelatedPosts`). |
 | REQ-FUNC-019 | 구 페이지는 구별 공식 확인 링크를 제공해야 한다. | 8.5, 6.5 | Must | Inspection | 25개 구 페이지 모두에서 공식 확인 링크가 보인다. 구청 링크는 25개 구 목록(`src/lib/districts.ts` `SEOUL_DISTRICTS`)의 구청 홈페이지 주소를 쓰고, 목록에는 curl 최종 응답 200을 확인한 주소만 둔다([SEO 10단계 구 허브 계획](../works/district_hubs/plan.md)). |
-| REQ-FUNC-036 | 서울 25개 구 모두 `/districts/{slug}/` 구 페이지를 가져야 하고, 가이드가 없는 구의 페이지는 소개 문장, 다가오는 행사, 분야별로 묶은 구 혜택 전체, 구청 링크를 보여야 한다. | 8.5, 6.3, 11 | Must | Inspection | 빌드 산출물에 구 페이지 25개가 있다. 가이드가 없는 15개 구는 H1 "{구} 행사·생활 혜택", title "{구} 행사·생활 혜택 \| 서울시티", canonical은 자기 주소, `noindex, follow`이고 사이트맵에 없으며, JSON-LD는 WebPage와 BreadcrumbList만 둔다. H1 아래에 주인이 검토한 사실 위주 소개 문장(1~2문장, 문장마다 그 구 이름)을 보이며, 문장과 출처는 [구 소개 문장과 출처](../works/district_hubs/intros.md)와 같고 빌드 때 생성하지 않는다. 먹거리 하위 페이지는 가이드가 있는 10개 구만 둔다. `/districts/` 목록은 25개 구를 모두 링크한다. 색인 기준(혜택 20건 이상, 소개 문장)은 [SEO 10단계 계획](../seo/2026-12-04/district-hubs-plan.md) 3-1절을 따르며 PR 5에서 적용한다. |
+| REQ-FUNC-036 | 서울 25개 구 모두 `/districts/{slug}/` 구 페이지를 가져야 하고, 가이드가 없는 구의 페이지는 소개 문장, 다가오는 행사, 분야별로 묶은 구 혜택 전체, 구청 링크를 보여야 한다. | 8.5, 6.3, 11 | Must | Inspection | 빌드 산출물에 구 페이지 25개가 있다. 가이드가 없는 15개 구는 H1 "{구} 행사·생활 혜택", title "{구} 행사·생활 혜택 \| 서울시티", canonical은 자기 주소, `noindex, follow`이고 사이트맵에 없으며, JSON-LD는 WebPage와 BreadcrumbList만 둔다. H1 아래에 주인이 검토한 사실 위주 소개 문장(1~2문장, 문장마다 그 구 이름)을 보이며, 문장과 출처는 [구 소개 문장과 출처](../works/district_hubs/intros.md)와 같고 빌드 때 생성하지 않는다. 먹거리 하위 페이지는 가이드가 있는 10개 구만 둔다. `/districts/` 목록은 25개 구를 모두 링크한다. 구 페이지의 "다른 구"는 5×5 타일 배치에서 상하좌우로 맞닿은 구(2~4개)를 링크하고, 행사·혜택 상세의 구 이름은 25개 구 이름일 때 그 구 페이지로 링크한다("서울특별시" 등은 글자만). 색인 기준(혜택 20건 이상, 소개 문장)은 [SEO 10단계 계획](../seo/2026-12-04/district-hubs-plan.md) 3-1절을 따르며 PR 5에서 적용한다. |
 | REQ-FUNC-020 | 상황별 가이드는 아이와, 비 오는 날, 무료·저비용 같은 상황별 페이지를 제공해야 한다. | 8.6, 6.2 | Must | Test | 각 상황별 페이지가 접근 가능하다. |
 | REQ-FUNC-021 | 상황별 페이지는 판단 기준, 체크리스트, 관련 글, 통합 검색 링크를 포함해야 한다. | 8.6 | Must | Inspection | 상황별 상세에서 네 요소가 모두 표시된다. |
 
@@ -416,9 +416,9 @@ erDiagram
 | REQ-FUNC-015 | 카카오맵 검색 연결 | 8.4 | PRD | 외부 검색 연결 | Must | Test |  |
 | REQ-FUNC-016 | 먹거리 후보 안내 | 8.4, 9, 10 | PRD | 신뢰 표현 | Must | Review |  |
 | REQ-FUNC-017 | 구별 권역·코스 | 8.5, 6.3 | PRD | 구별 탐색 | Must | Inspection |  |
-| REQ-FUNC-018 | 구별 연결 정보 | 8.5, 6.3 | PRD, works `design_critique_fixes` | 정보 비교 | Must | Inspection | 2026-11-02 구 이름 일치·전체 개수 기준 추가, 로컬 구현 |
+| REQ-FUNC-018 | 구별 연결 정보 | 8.5, 6.3 | PRD, works `design_critique_fixes`, `district_hubs` | 정보 비교 | Must | Inspection | 2026-11-02 구 이름 일치·전체 개수 기준 추가, 로컬 구현. 2026-12-04 관련 글을 구 이름 낱말 첫머리 규칙으로 바꿈(SEO 10단계 PR 4) |
 | REQ-FUNC-019 | 구별 공식 링크 | 8.5, 6.5 | PRD, works `district_hubs` | 공식 확인 | Must | Inspection | 2026-12-04 25개 구 구청 주소를 한 목록으로 정리(SEO 10단계 PR 1). 2026-12-04 25개 구 페이지로 넓힘(PR 2) |
-| REQ-FUNC-036 | 25개 구 페이지와 허브 | 8.5, 6.3, 11 | PRD, works `district_hubs` | 구별 탐색, SEO | Must | Inspection | 2026-12-04 추가(SEO 10단계 PR 2). 가이드 없는 15개 구 `noindex, follow`. 2026-12-04 소개 문장 15개 추가(PR 3) |
+| REQ-FUNC-036 | 25개 구 페이지와 허브 | 8.5, 6.3, 11 | PRD, works `district_hubs` | 구별 탐색, SEO | Must | Inspection | 2026-12-04 추가(SEO 10단계 PR 2). 가이드 없는 15개 구 `noindex, follow`. 2026-12-04 소개 문장 15개 추가(PR 3). 2026-12-04 이웃 구 링크, 행사·혜택 상세의 구 이름 링크(PR 4) |
 | REQ-FUNC-020 | 상황별 페이지 | 8.6, 6.2 | PRD | 상황별 코스 | Must | Test |  |
 | REQ-FUNC-021 | 상황별 판단 기준 | 8.6 | PRD | 상황별 코스 | Must | Inspection |  |
 | REQ-FUNC-022 | 블로그 목록 | 7, 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Must | Test | 2026-12-03 페이지당 24편 페이지네이션(7단계) |

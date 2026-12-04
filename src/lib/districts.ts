@@ -1,4 +1,4 @@
-// 구별 가이드 목록과 구 페이지의 "다른 구" 링크가 이 순서를 쓴다.
+// 구별 가이드 목록이 이 순서를 쓴다.
 const GUIDE_DISTRICT_SLUGS = [
   "jongno",
   "jung",
@@ -576,6 +576,18 @@ export function getGuidedDistrictBySlug(slug: string): GuidedDistrict | null {
 
 export function getDistrictBySlug(slug: string): District | null {
   return SEOUL_DISTRICTS.find((district) => district.slug === slug) ?? null;
+}
+
+export function getDistrictByName(name: string): District | null {
+  return SEOUL_DISTRICTS.find((district) => district.name === name) ?? null;
+}
+
+// 구 페이지의 "다른 구" 링크. 5×5 타일 배치에서 상하좌우로 맞닿은 구를 행·열 순서로 돌려준다.
+// 25칸이 모두 차 있어서 모서리 구는 2개, 가장자리 구는 3개, 안쪽 구는 4개이고, 링크를 주고받는 수가 같다.
+export function getNeighborDistricts(district: District): District[] {
+  return SEOUL_DISTRICTS.filter(
+    (other) => Math.abs(other.row - district.row) + Math.abs(other.col - district.col) === 1,
+  ).sort((a, b) => a.row - b.row || a.col - b.col);
 }
 
 // 가이드가 없는 구는 색인 기준(혜택 20건 이상, 소개 문장)을 적용하기 전까지 noindex, follow로 두고 사이트맵에서 뺀다.
