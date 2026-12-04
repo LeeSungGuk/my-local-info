@@ -1,14 +1,35 @@
-export type DistrictSlug =
-  | "jongno"
-  | "jung"
-  | "mapo"
-  | "seongdong"
-  | "yongsan"
-  | "gangnam"
-  | "songpa"
-  | "yeongdeungpo"
-  | "seodaemun"
-  | "gwangjin";
+// 구별 가이드 목록과 구 페이지의 "다른 구" 링크가 이 순서를 쓴다.
+const GUIDE_DISTRICT_SLUGS = [
+  "jongno",
+  "jung",
+  "mapo",
+  "seongdong",
+  "yongsan",
+  "gangnam",
+  "songpa",
+  "yeongdeungpo",
+  "seodaemun",
+  "gwangjin",
+] as const;
+
+export type GuideDistrictSlug = (typeof GUIDE_DISTRICT_SLUGS)[number];
+
+type HubDistrictSlug =
+  | "dongdaemun"
+  | "jungnang"
+  | "seongbuk"
+  | "gangbuk"
+  | "dobong"
+  | "nowon"
+  | "eunpyeong"
+  | "yangcheon"
+  | "gangseo"
+  | "guro"
+  | "geumcheon"
+  | "dongjak"
+  | "gwanak"
+  | "seocho"
+  | "gangdong";
 
 export interface DistrictSituation {
   label: string;
@@ -22,14 +43,7 @@ export interface DistrictRoute {
   description: string;
 }
 
-export interface DistrictOfficialLink {
-  label: string;
-  url: string;
-}
-
 export interface DistrictGuide {
-  slug: DistrictSlug;
-  name: string;
   headline: string;
   summary: string;
   bestFor: string[];
@@ -38,13 +52,30 @@ export interface DistrictGuide {
   editorialIntro: string;
   recommendedSituations: DistrictSituation[];
   halfDayRoutes: DistrictRoute[];
-  officialLinks: DistrictOfficialLink[];
 }
 
-const districts: DistrictGuide[] = [
-  {
-    slug: "jongno",
-    name: "종로구",
+interface DistrictBase {
+  name: string;
+  // 홈 타일 지도의 5×5 칸. 구 중심점과 칸 사이 거리 합이 가장 작은 배치다(docs/works/home_district_tile_map/spec.md 4절).
+  row: number;
+  col: number;
+  officeUrl: string;
+}
+
+export interface GuidedDistrict extends DistrictBase {
+  slug: GuideDistrictSlug;
+  guide: DistrictGuide;
+}
+
+interface HubDistrict extends DistrictBase {
+  slug: HubDistrictSlug;
+  guide?: undefined;
+}
+
+export type District = GuidedDistrict | HubDistrict;
+
+const guides: Record<GuideDistrictSlug, DistrictGuide> = {
+  jongno: {
     headline: "궁궐, 전시, 골목 산책을 한 번에 고르기 좋은 도심 구",
     summary:
       "경복궁과 창덕궁, 서촌, 인사동, 대학로처럼 역사와 문화가 가까운 권역입니다.",
@@ -90,11 +121,8 @@ const districts: DistrictGuide[] = [
           "공연이나 전시 전후로 걷기 좋은 코스입니다. 언덕길이 있으므로 부모님이나 아이와 갈 때는 체력과 날씨를 먼저 보세요.",
       },
     ],
-    officialLinks: [{ label: "종로구청", url: "https://www.jongno.go.kr" }],
   },
-  {
-    slug: "jung",
-    name: "중구",
+  jung: {
     headline: "명동, 남산, 덕수궁을 묶어 도심 이동을 줄이기 좋은 구",
     summary:
       "서울역, 명동, 정동, 남산이 가까워 짧은 시간 안에 도심형 코스를 만들기 좋습니다.",
@@ -134,11 +162,8 @@ const districts: DistrictGuide[] = [
           "쇼핑보다 산책과 전망을 중심으로 잡으면 과하게 붐비는 시간을 피할 수 있습니다. 야경 목적이라면 해가 지는 시간을 기준으로 이동하세요.",
       },
     ],
-    officialLinks: [{ label: "중구청", url: "https://www.junggu.seoul.kr" }],
   },
-  {
-    slug: "mapo",
-    name: "마포구",
+  mapo: {
     headline: "한강, 시장, 골목 상권을 함께 고르기 좋은 서북권 구",
     summary:
       "망원, 연남, 홍대, 상암, 한강공원이 가까워 취향별로 분위기가 달라집니다.",
@@ -178,11 +203,8 @@ const districts: DistrictGuide[] = [
           "카페와 식사를 중심으로 움직이는 코스입니다. 조용한 시간을 원하면 주말 오후보다 평일 낮이나 이른 저녁이 낫습니다.",
       },
     ],
-    officialLinks: [{ label: "마포구청", url: "https://www.mapo.go.kr" }],
   },
-  {
-    slug: "seongdong",
-    name: "성동구",
+  seongdong: {
     headline: "서울숲과 성수동을 중심으로 산책과 전시를 섞기 좋은 구",
     summary:
       "서울숲, 성수동, 왕십리, 뚝섬 권역을 활용해 짧은 산책과 실내 일정을 만들기 좋습니다.",
@@ -222,11 +244,8 @@ const districts: DistrictGuide[] = [
           "환승 접근성이 중요한 사람에게 무난합니다. 아이나 부모님과 이동할 때는 역에서 목적지까지의 도보 거리를 먼저 확인하세요.",
       },
     ],
-    officialLinks: [{ label: "성동구청", url: "https://www.sd.go.kr" }],
   },
-  {
-    slug: "yongsan",
-    name: "용산구",
+  yongsan: {
     headline: "박물관, 한강, 남산권을 함께 고르기 좋은 중앙권 구",
     summary:
       "국립중앙박물관, 용산가족공원, 이태원, 한남, 한강 접근성이 강한 구입니다.",
@@ -266,11 +285,8 @@ const districts: DistrictGuide[] = [
           "골목과 식사를 중심으로 움직이는 코스입니다. 언덕과 계단이 있는 구간이 있어 편한 신발이 좋습니다.",
       },
     ],
-    officialLinks: [{ label: "용산구청", url: "https://www.yongsan.go.kr" }],
   },
-  {
-    slug: "gangnam",
-    name: "강남구",
+  gangnam: {
     headline: "실내, 쇼핑, 전시, 교통 접근성을 우선할 때 보기 좋은 구",
     summary:
       "코엑스, 압구정, 신사, 역삼 권역을 중심으로 날씨 영향을 덜 받는 일정을 만들기 쉽습니다.",
@@ -310,11 +326,8 @@ const districts: DistrictGuide[] = [
           "카페와 쇼핑을 중심으로 하는 코스입니다. 걷는 목적보다 쉬어가는 장소를 미리 잡는 편이 만족도가 높습니다.",
       },
     ],
-    officialLinks: [{ label: "강남구청", url: "https://www.gangnam.go.kr" }],
   },
-  {
-    slug: "songpa",
-    name: "송파구",
+  songpa: {
     headline: "석촌호수, 잠실, 올림픽공원을 중심으로 가족 나들이에 강한 구",
     summary:
       "잠실, 석촌호수, 방이, 올림픽공원 권역을 활용해 산책과 실내 대안을 같이 잡기 좋습니다.",
@@ -354,11 +367,8 @@ const districts: DistrictGuide[] = [
           "걷는 시간이 긴 코스입니다. 부모님과 함께라면 중간 휴식 지점을 정하고 무리하지 않는 동선으로 잡는 편이 좋습니다.",
       },
     ],
-    officialLinks: [{ label: "송파구청", url: "https://www.songpa.go.kr" }],
   },
-  {
-    slug: "yeongdeungpo",
-    name: "영등포구",
+  yeongdeungpo: {
     headline: "여의도, 한강, 실내 쇼핑을 함께 보기 좋은 서남권 구",
     summary:
       "여의도공원, 한강공원, 문래, 타임스퀘어 권역을 상황별로 나눠 쓰기 좋습니다.",
@@ -398,11 +408,8 @@ const districts: DistrictGuide[] = [
           "골목 구경과 실내 체류를 함께 잡는 코스입니다. 비가 오면 실내 비중을 늘리면 됩니다.",
       },
     ],
-    officialLinks: [{ label: "영등포구청", url: "https://www.ydp.go.kr" }],
   },
-  {
-    slug: "seodaemun",
-    name: "서대문구",
+  seodaemun: {
     headline: "신촌, 연희, 안산 자락을 묶어 가볍게 걷기 좋은 구",
     summary:
       "신촌, 연희동, 홍제, 안산 권역을 통해 대학가와 숲길 분위기를 함께 고를 수 있습니다.",
@@ -442,11 +449,8 @@ const districts: DistrictGuide[] = [
           "식사와 카페 선택지가 많아 가볍게 움직이기 좋습니다. 붐비는 시간에는 메인 거리보다 주변 골목을 활용하세요.",
       },
     ],
-    officialLinks: [{ label: "서대문구청", url: "https://www.sdm.go.kr" }],
   },
-  {
-    slug: "gwangjin",
-    name: "광진구",
+  gwangjin: {
     headline: "어린이대공원, 한강, 건대입구를 함께 고르기 좋은 동북권 구",
     summary:
       "어린이대공원, 아차산, 뚝섬한강공원, 건대입구가 가까워 가족과 젊은 방문자 모두에게 선택지가 있습니다.",
@@ -486,18 +490,50 @@ const districts: DistrictGuide[] = [
           "걷는 목적이 분명한 날에 좋습니다. 산길과 강변 산책은 피로도가 다르므로 한 번에 모두 넣기보다 날씨와 체력에 맞게 줄이세요.",
       },
     ],
-    officialLinks: [{ label: "광진구청", url: "https://www.gwangjin.go.kr" }],
   },
+};
+
+// 서울시 행정 순서. 먹거리 목록(/food)이 이 순서로 25개 구를 보인다.
+export const SEOUL_DISTRICTS: readonly District[] = [
+  { slug: "jongno", name: "종로구", row: 1, col: 2, officeUrl: "https://www.jongno.go.kr", guide: guides.jongno },
+  { slug: "jung", name: "중구", row: 3, col: 3, officeUrl: "https://www.junggu.seoul.kr", guide: guides.jung },
+  { slug: "yongsan", name: "용산구", row: 4, col: 3, officeUrl: "https://www.yongsan.go.kr", guide: guides.yongsan },
+  { slug: "seongdong", name: "성동구", row: 3, col: 4, officeUrl: "https://www.sd.go.kr", guide: guides.seongdong },
+  { slug: "gwangjin", name: "광진구", row: 4, col: 5, officeUrl: "https://www.gwangjin.go.kr", guide: guides.gwangjin },
+  { slug: "dongdaemun", name: "동대문구", row: 2, col: 4, officeUrl: "https://www.ddm.go.kr" },
+  { slug: "jungnang", name: "중랑구", row: 2, col: 5, officeUrl: "https://www.jungnang.go.kr" },
+  { slug: "seongbuk", name: "성북구", row: 2, col: 3, officeUrl: "https://www.sb.go.kr" },
+  { slug: "gangbuk", name: "강북구", row: 1, col: 3, officeUrl: "https://www.gangbuk.go.kr" },
+  { slug: "dobong", name: "도봉구", row: 1, col: 4, officeUrl: "https://www.dobong.go.kr" },
+  { slug: "nowon", name: "노원구", row: 1, col: 5, officeUrl: "https://www.nowon.kr" },
+  { slug: "eunpyeong", name: "은평구", row: 1, col: 1, officeUrl: "https://www.ep.go.kr" },
+  { slug: "seodaemun", name: "서대문구", row: 2, col: 2, officeUrl: "https://www.sdm.go.kr", guide: guides.seodaemun },
+  { slug: "mapo", name: "마포구", row: 3, col: 2, officeUrl: "https://www.mapo.go.kr", guide: guides.mapo },
+  { slug: "yangcheon", name: "양천구", row: 3, col: 1, officeUrl: "https://www.yangcheon.go.kr" },
+  { slug: "gangseo", name: "강서구", row: 2, col: 1, officeUrl: "https://www.gangseo.seoul.kr" },
+  { slug: "guro", name: "구로구", row: 4, col: 1, officeUrl: "https://www.guro.go.kr" },
+  { slug: "geumcheon", name: "금천구", row: 5, col: 1, officeUrl: "https://www.geumcheon.go.kr" },
+  { slug: "yeongdeungpo", name: "영등포구", row: 4, col: 2, officeUrl: "https://www.ydp.go.kr", guide: guides.yeongdeungpo },
+  { slug: "dongjak", name: "동작구", row: 5, col: 3, officeUrl: "https://www.dongjak.go.kr" },
+  { slug: "gwanak", name: "관악구", row: 5, col: 2, officeUrl: "https://www.gwanak.go.kr" },
+  { slug: "seocho", name: "서초구", row: 5, col: 4, officeUrl: "https://www.seocho.go.kr" },
+  { slug: "gangnam", name: "강남구", row: 4, col: 4, officeUrl: "https://www.gangnam.go.kr", guide: guides.gangnam },
+  { slug: "songpa", name: "송파구", row: 5, col: 5, officeUrl: "https://www.songpa.go.kr", guide: guides.songpa },
+  { slug: "gangdong", name: "강동구", row: 3, col: 5, officeUrl: "https://www.gangdong.go.kr" },
 ];
 
-export function getAllDistricts(): DistrictGuide[] {
-  return [...districts];
+function isGuided(district: District): district is GuidedDistrict {
+  return district.guide !== undefined;
 }
 
-export function getDistrictBySlug(slug: string): DistrictGuide | null {
-  return districts.find((district) => district.slug === slug) ?? null;
+const guidedDistricts = SEOUL_DISTRICTS.filter(isGuided).sort(
+  (a, b) => GUIDE_DISTRICT_SLUGS.indexOf(a.slug) - GUIDE_DISTRICT_SLUGS.indexOf(b.slug),
+);
+
+export function getGuidedDistricts(): GuidedDistrict[] {
+  return [...guidedDistricts];
 }
 
-export function getDistrictSlugs(): DistrictSlug[] {
-  return districts.map((district) => district.slug);
+export function getGuidedDistrictBySlug(slug: string): GuidedDistrict | null {
+  return guidedDistricts.find((district) => district.slug === slug) ?? null;
 }

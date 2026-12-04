@@ -6,11 +6,11 @@ import {
   getDistrictLinks,
   getMetricStep,
   isSeoulWideBenefit,
-  SEOUL_DISTRICT_TILES,
   summarizeEventsByDistrict,
   type DistrictMapEntry,
   type DistrictMapEvent,
 } from "./district-map.ts";
+import { SEOUL_DISTRICTS } from "./districts.ts";
 import { filterVisibleEvents } from "./event-visibility.ts";
 import { getFoodDistrictOverviews } from "./food.ts";
 
@@ -37,46 +37,19 @@ function makeEntry(overrides: Partial<DistrictMapEntry>): DistrictMapEntry {
   };
 }
 
-test("tile map fills a 5x5 square with every Seoul district food overview, one per cell", async () => {
-  const overviews = await getFoodDistrictOverviews();
-  const tileNames = SEOUL_DISTRICT_TILES.map((tile) => tile.name);
-  const cells = SEOUL_DISTRICT_TILES.map((tile) => `${tile.row}:${tile.col}`);
-
-  assert.equal(SEOUL_DISTRICT_TILES.length, 25);
-  assert.deepEqual([...tileNames].sort(), overviews.map((overview) => overview.name).sort());
-  assert.equal(new Set(cells).size, 25);
-  for (const tile of SEOUL_DISTRICT_TILES) {
-    assert.ok(tile.row >= 1 && tile.row <= 5, `${tile.name} row in range`);
-    assert.ok(tile.col >= 1 && tile.col <= 5, `${tile.name} col in range`);
-  }
-});
-
-test("tile map keeps the spec layout for corner districts", () => {
-  const positionOf = (name: string) => {
-    const tile = SEOUL_DISTRICT_TILES.find((candidate) => candidate.name === name);
-    return tile ? [tile.row, tile.col] : null;
-  };
-
-  assert.deepEqual(positionOf("은평구"), [1, 1]);
-  assert.deepEqual(positionOf("노원구"), [1, 5]);
-  assert.deepEqual(positionOf("금천구"), [5, 1]);
-  assert.deepEqual(positionOf("송파구"), [5, 5]);
-  assert.deepEqual(positionOf("중구"), [3, 3]);
-});
-
 test("district entries count district benefits only and keep food links", () => {
   const entries = buildDistrictMapEntries({
-    guides: [{ name: "종로구", slug: "jongno" }],
+    districts: SEOUL_DISTRICTS,
     benefits: [
       { district: "종로구" },
       { district: "종로구" },
       { district: "서울특별시" },
       { district: "관악구" },
     ],
-    foodOverviews: SEOUL_DISTRICT_TILES.map((tile) => ({
-      name: tile.name,
-      href: tile.name === "종로구" ? "/districts/jongno/food" : `https://map.kakao.com/?q=${tile.name}`,
-      linkType: tile.name === "종로구" ? ("guide" as const) : ("map" as const),
+    foodOverviews: SEOUL_DISTRICTS.map(({ name }) => ({
+      name,
+      href: name === "종로구" ? "/districts/jongno/food" : `https://map.kakao.com/?q=${name}`,
+      linkType: name === "종로구" ? ("guide" as const) : ("map" as const),
       placeCount: 12,
     })),
   });
@@ -90,11 +63,34 @@ test("district entries count district benefits only and keep food links", () => 
   assert.equal(byName.get("관악구")?.guideSlug, null);
   assert.equal(byName.get("관악구")?.food.isExternal, true);
   assert.equal(byName.get("강남구")?.benefitCount, 0);
+  assert.equal(byName.get("강남구")?.guideSlug, "gangnam");
+});
+
+test("district entries follow the tile grid row by row", async () => {
+  const entries = buildDistrictMapEntries({
+    districts: SEOUL_DISTRICTS,
+    benefits: [],
+    foodOverviews: await getFoodDistrictOverviews(),
+  });
+
+  assert.deepEqual(
+    entries.slice(0, 6).map((entry) => [entry.name, entry.row, entry.col]),
+    [
+      ["은평구", 1, 1],
+      ["종로구", 1, 2],
+      ["강북구", 1, 3],
+      ["도봉구", 1, 4],
+      ["노원구", 1, 5],
+      ["강서구", 2, 1],
+    ],
+  );
+  const last = entries.at(-1);
+  assert.deepEqual([last?.name, last?.row, last?.col], ["송파구", 5, 5]);
 });
 
 test("district entries fail when a district has no food overview", () => {
   assert.throws(() =>
-    buildDistrictMapEntries({ guides: [], benefits: [], foodOverviews: [] }),
+    buildDistrictMapEntries({ districts: SEOUL_DISTRICTS, benefits: [], foodOverviews: [] }),
   );
 });
 
@@ -193,7 +189,11 @@ test("district content keeps only items whose district is exactly that district"
 
 test("district pages count benefits and events the same way as the tile map", async () => {
   const benefits = [{ district: "마포구" }, { district: "마포구" }, { district: "서울특별시" }, { district: "강북구" }];
-  const entries = buildDistrictMapEntries({ guides: [], benefits, foodOverviews: await getFoodDistrictOverviews() });
+  const entries = buildDistrictMapEntries({
+    districts: SEOUL_DISTRICTS,
+    benefits,
+    foodOverviews: await getFoodDistrictOverviews(),
+  });
   const today = "2026-11-02";
   const events = [
     makeEvent({ id: "jung-1", district: "중구", startDate: "2026-11-01", endDate: "2026-11-30", isFree: true }),

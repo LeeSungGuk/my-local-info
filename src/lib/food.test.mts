@@ -51,6 +51,8 @@ test("builds food district overviews for every Seoul district", async () => {
 
   assert.equal(districts.length, 25);
   assert.equal(districts.filter((district) => district.hasGuide).length, 10);
+  assert.deepEqual(districts.slice(0, 4).map((district) => district.name), ["종로구", "중구", "용산구", "성동구"]);
+  assert.equal(districts.at(-1)?.name, "강동구");
 
   const jongno = districts.find((district) => district.name === "종로구");
   assert.equal(jongno?.href, "/districts/jongno/food");

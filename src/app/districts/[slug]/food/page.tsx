@@ -5,11 +5,7 @@ import FoodGuideCover from "@/components/design/FoodGuideCover";
 import FoodIntentCard from "@/components/food/FoodIntentCard";
 import FoodPlaceCard from "@/components/food/FoodPlaceCard";
 import FoodSourceNotice from "@/components/food/FoodSourceNotice";
-import {
-  getAllDistricts,
-  getDistrictBySlug,
-  getDistrictSlugs,
-} from "@/lib/districts";
+import { getGuidedDistrictBySlug, getGuidedDistricts } from "@/lib/districts";
 import {
   getFoodDistrictEditorialBySlug,
   getFoodIndex,
@@ -28,12 +24,12 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getDistrictSlugs().map((slug) => ({ slug }));
+  return getGuidedDistricts().map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const district = getDistrictBySlug(slug);
+  const district = getGuidedDistrictBySlug(slug);
 
   if (!district) {
     return {};
@@ -47,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function DistrictFoodPage({ params }: PageProps) {
   const { slug } = await params;
-  const district = getDistrictBySlug(slug);
+  const district = getGuidedDistrictBySlug(slug);
 
   if (!district) {
     notFound();
@@ -57,7 +53,7 @@ export default async function DistrictFoodPage({ params }: PageProps) {
   const editorial = getFoodDistrictEditorialBySlug(slug);
   const foodIndex = await getFoodIndex();
   const places = await getFoodPlacesByDistrictSlug(slug);
-  const otherDistricts = getAllDistricts()
+  const otherDistricts = getGuidedDistricts()
     .filter((item) => item.slug !== district.slug)
     .slice(0, 4);
 
@@ -75,7 +71,7 @@ export default async function DistrictFoodPage({ params }: PageProps) {
           <h1 id="district-food-title" className="food-district-title">
             {district.name}에서,<br /><span className="hero-gradient">산책과 한 끼.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-sm leading-8 text-slate-600 sm:text-base">{district.summary}</p>
+          <p className="mt-6 max-w-xl text-sm leading-8 text-slate-600 sm:text-base">{district.guide.summary}</p>
           <p className="mt-2 max-w-xl text-sm leading-8 text-slate-500">
             나들이 동선에 맞는 식사 권역을 살펴보고,{" "}<br className="hidden sm:block" />
             카카오맵에서 가게 정보를 확인해 보세요.
@@ -86,7 +82,7 @@ export default async function DistrictFoodPage({ params }: PageProps) {
           </div>
         </div>
         <div className="food-district-cover">
-          <FoodGuideCover districtSlug={district.slug} districtName={district.name} area={editorial?.routeHints[0] || district.nearbyAreas.join(" · ")} />
+          <FoodGuideCover districtSlug={district.slug} districtName={district.name} area={editorial?.routeHints[0] || district.guide.nearbyAreas.join(" · ")} />
         </div>
       </section>
 
@@ -161,7 +157,7 @@ export default async function DistrictFoodPage({ params }: PageProps) {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {otherDistricts.map((item) => (
             <Link key={item.slug} href={`/districts/${item.slug}/food`} className="editorial-card group">
-              <FoodGuideCover districtSlug={item.slug} districtName={item.name} area={item.nearbyAreas[0]} />
+              <FoodGuideCover districtSlug={item.slug} districtName={item.name} area={item.guide.nearbyAreas[0]} />
               <div className="mt-4 flex min-h-11 items-center justify-between text-sm font-bold text-slate-700 group-hover:text-sky-800">
                 {item.name}<span aria-hidden="true">→</span>
               </div>

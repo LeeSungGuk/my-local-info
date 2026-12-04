@@ -8,7 +8,7 @@ import HomeSeoulSummary from "@/components/HomeSeoulSummary";
 import HomeHero from "@/components/HomeHero";
 import HomeDistrictMapSection from "@/components/HomeDistrictMapSection";
 import { getAllPosts } from "@/lib/posts";
-import { getAllDistricts } from "@/lib/districts";
+import { SEOUL_DISTRICTS } from "@/lib/districts";
 import { buildDistrictMapEntries, isSeoulWideBenefit } from "@/lib/district-map";
 import { getFoodDistrictOverviews } from "@/lib/food";
 import { getAllSituations } from "@/lib/situations";
@@ -33,7 +33,7 @@ export default async function Home() {
     getFoodDistrictOverviews(),
   ]);
   const districtMapEntries = buildDistrictMapEntries({
-    guides: getAllDistricts(),
+    districts: SEOUL_DISTRICTS,
     benefits: allBenefits,
     foodOverviews,
   });

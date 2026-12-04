@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { DistrictGuide } from "@/lib/districts";
+import type { GuidedDistrict } from "@/lib/districts";
 
-export default function DistrictCard({ district }: { district: DistrictGuide }) {
+export default function DistrictCard({ district }: { district: GuidedDistrict }) {
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-sky-100 bg-white/85 p-6 shadow-soft backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-[0_20px_48px_rgba(56,189,248,0.14)]">
       <div className="flex items-start justify-between gap-4">
@@ -12,19 +12,19 @@ export default function DistrictCard({ district }: { district: DistrictGuide }) 
           </h2>
         </div>
         <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">
-          {district.nearbyAreas[0]}
+          {district.guide.nearbyAreas[0]}
         </span>
       </div>
 
       <p className="mt-4 text-base font-semibold leading-relaxed text-slate-800">
-        {district.headline}
+        {district.guide.headline}
       </p>
       <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">
-        {district.summary}
+        {district.guide.summary}
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        {district.bestFor.map((label) => (
+        {district.guide.bestFor.map((label) => (
           <span
             key={label}
             className="rounded-full border border-sky-100 bg-sky-50/70 px-3 py-1 text-xs font-semibold text-sky-700"
@@ -39,7 +39,7 @@ export default function DistrictCard({ district }: { district: DistrictGuide }) 
           주요 권역
         </p>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          {district.nearbyAreas.join(" · ")}
+          {district.guide.nearbyAreas.join(" · ")}
         </p>
       </div>
 
