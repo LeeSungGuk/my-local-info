@@ -6,9 +6,9 @@ import DistrictMiniEventCard from "@/components/districts/DistrictMiniEventCard"
 import DistrictSourceNotice from "@/components/districts/DistrictSourceNotice";
 import {
   getDistrictBySlug,
+  getDistrictIndexVerdicts,
   getDistrictPageCopy,
   getNeighborDistricts,
-  isIndexedDistrict,
   SEOUL_DISTRICTS,
   type District,
   type GuidedDistrict,
@@ -50,8 +50,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { title, description } = getDistrictPageCopy(district);
   const metadata = buildPageMetadata({ title, description });
+  const { items } = await getBenefitsIndex();
+  const verdict = getDistrictIndexVerdicts(items).find((candidate) => candidate.district === district);
 
-  return isIndexedDistrict(district) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+  return verdict?.indexed ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function DistrictDetailPage({ params }: PageProps) {

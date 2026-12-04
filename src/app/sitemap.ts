@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getGuidedDistricts, isIndexedDistrict, SEOUL_DISTRICTS } from "@/lib/districts";
+import {
+  getDistrictIndexVerdicts,
+  getDistrictSitemapPaths,
+  HUB_INDEX_MIN_BENEFITS,
+  type DistrictIndexVerdict,
+} from "@/lib/districts";
 import { getAllSituations } from "@/lib/situations";
 import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
@@ -24,6 +29,20 @@ function getLatestDate(values: Array<string | undefined>) {
   return values.filter((value): value is string => Boolean(value)).sort().at(-1);
 }
 
+// 기준선 근처(20~24건) 구는 데이터가 조금만 줄어도 noindex로 바뀌므로 로그에 따로 표시한다.
+function logDistrictVerdicts(verdicts: DistrictIndexVerdict[]) {
+  const lines = verdicts.map(({ district, benefitCount, indexed }) => {
+    const nearThreshold =
+      !district.guide && benefitCount >= HUB_INDEX_MIN_BENEFITS && benefitCount < HUB_INDEX_MIN_BENEFITS + 5;
+    return `  ${district.name} ${district.slug} ${district.guide ? "가이드" : "허브"} 혜택 ${benefitCount}건 ${indexed ? "index" : "noindex"}${nearThreshold ? " (기준선 근처)" : ""}`;
+  });
+  const indexedCount = verdicts.filter(({ indexed }) => indexed).length;
+
+  console.log(
+    `[district-index] 구 페이지 색인 판정 (가이드 없는 구 기준: 혜택 ${HUB_INDEX_MIN_BENEFITS}건 이상 + 소개 문장) index ${indexedCount} / noindex ${verdicts.length - indexedCount}\n${lines.join("\n")}`,
+  );
+}
+
 // lastmod는 실제 콘텐츠 날짜만 쓰고, 근거 날짜가 없는 페이지는 생략한다.
 // 혜택 상세는 공공데이터 원문 위주라 noindex로 두고 사이트맵에서 뺀다 (docs/works/seo_indexing_fixes/plan.md).
 // 끝난 행사는 수집 때 지우지만, 수집 뒤 날짜가 바뀐 빌드에서도 빠지도록 빌드 날짜(한국시간)로 다시 거른다.
@@ -39,6 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       registeredAt: (await getEventById(event.id))?.registeredAt,
     })),
   );
+
+  const districtVerdicts = getDistrictIndexVerdicts(benefitsIndex.items);
+  logDistrictVerdicts(districtVerdicts);
 
   const blogLastModified = getLatestDate(posts.map((post) => post.updatedAt || post.date));
   const eventsLastModified = getLatestDate(events.map((event) => event.registeredAt));
@@ -64,10 +86,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: getListPagePath(BENEFIT_LIST_PAGES, page),
       lastModified: benefitsLastModified,
     })),
-    { path: "/districts" },
     { path: "/food" },
-    ...SEOUL_DISTRICTS.filter(isIndexedDistrict).map((district) => ({ path: `/districts/${district.slug}` })),
-    ...getGuidedDistricts().map((district) => ({ path: `/districts/${district.slug}/food` })),
+    ...getDistrictSitemapPaths(districtVerdicts).map((path) => ({ path })),
     ...getAllSituations().map((situation) => ({ path: situation.href })),
     ...events.map((event) => ({
       path: `/events/${event.id}`,
