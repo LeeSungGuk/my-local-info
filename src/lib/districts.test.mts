@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { getGuidedDistrictBySlug, getGuidedDistricts, SEOUL_DISTRICTS } from "./districts.ts";
+
+test("lists all 25 Seoul districts once, one per cell of a 5x5 tile grid", () => {
+  const slugs = SEOUL_DISTRICTS.map((district) => district.slug);
+  const names = SEOUL_DISTRICTS.map((district) => district.name);
+  const cells = SEOUL_DISTRICTS.map((district) => `${district.row}:${district.col}`);
+
+  assert.equal(SEOUL_DISTRICTS.length, 25);
+  assert.equal(new Set(slugs).size, 25);
+  assert.equal(new Set(names).size, 25);
+  assert.equal(new Set(cells).size, 25);
+  for (const district of SEOUL_DISTRICTS) {
+    assert.match(district.name, /구$/, `${district.slug} name ends with 구`);
+    assert.ok(district.row >= 1 && district.row <= 5, `${district.name} row in range`);
+    assert.ok(district.col >= 1 && district.col <= 5, `${district.name} col in range`);
+  }
+});
+
+test("keeps the tile layout for corner and center districts", () => {
+  const positionOf = (name: string) => {
+    const district = SEOUL_DISTRICTS.find((candidate) => candidate.name === name);
+    return district ? [district.row, district.col] : null;
+  };
+
+  assert.deepEqual(positionOf("은평구"), [1, 1]);
+  assert.deepEqual(positionOf("노원구"), [1, 5]);
+  assert.deepEqual(positionOf("금천구"), [5, 1]);
+  assert.deepEqual(positionOf("송파구"), [5, 5]);
+  assert.deepEqual(positionOf("중구"), [3, 3]);
+});
+
+test("uses the planned slugs for districts without a guide", () => {
+  const hubs = SEOUL_DISTRICTS.filter((district) => !district.guide);
+
+  assert.deepEqual(new Map(hubs.map((district) => [district.slug, district.name])), new Map([
+    ["dongdaemun", "동대문구"],
+    ["jungnang", "중랑구"],
+    ["seongbuk", "성북구"],
+    ["gangbuk", "강북구"],
+    ["dobong", "도봉구"],
+    ["nowon", "노원구"],
+    ["eunpyeong", "은평구"],
+    ["yangcheon", "양천구"],
+    ["gangseo", "강서구"],
+    ["guro", "구로구"],
+    ["geumcheon", "금천구"],
+    ["dongjak", "동작구"],
+    ["gwanak", "관악구"],
+    ["seocho", "서초구"],
+    ["gangdong", "강동구"],
+  ]));
+});
+
+test("gives every district an https district office address", () => {
+  for (const district of SEOUL_DISTRICTS) {
+    const url = new URL(district.officeUrl);
+    assert.equal(url.protocol, "https:", `${district.name} office url is https`);
+  }
+  assert.equal(new Set(SEOUL_DISTRICTS.map((district) => district.officeUrl)).size, 25);
+});
+
+test("returns the ten guided districts in their editorial order", () => {
+  const guided = getGuidedDistricts();
+
+  assert.deepEqual(guided.map((district) => district.slug), [
+    "jongno",
+    "jung",
+    "mapo",
+    "seongdong",
+    "yongsan",
+    "gangnam",
+    "songpa",
+    "yeongdeungpo",
+    "seodaemun",
+    "gwangjin",
+  ]);
+  for (const district of guided) {
+    assert.ok(district.guide.headline.length > 0, `${district.name} has a headline`);
+    assert.ok(district.guide.nearbyAreas.length > 0, `${district.name} has nearby areas`);
+  }
+});
+
+test("finds a guided district by slug and not a district without a guide", () => {
+  assert.equal(getGuidedDistrictBySlug("mapo")?.name, "마포구");
+  assert.equal(getGuidedDistrictBySlug("gwanak"), null);
+  assert.equal(getGuidedDistrictBySlug("unknown"), null);
+});

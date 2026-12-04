@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import DistrictCard from "@/components/districts/DistrictCard";
 import DistrictSourceNotice from "@/components/districts/DistrictSourceNotice";
-import { getAllDistricts } from "@/lib/districts";
+import { getGuidedDistricts } from "@/lib/districts";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { getBenefitsIndex } from "@/lib/public-benefits";
@@ -19,7 +19,7 @@ export default async function DistrictsPage() {
     getEventsIndex(),
     getBenefitsIndex(),
   ]);
-  const districts = getAllDistricts();
+  const districts = getGuidedDistricts();
   const visibleEventCount = filterVisibleEvents(eventsIndex.items, getTodayInSeoul()).length;
 
   return (

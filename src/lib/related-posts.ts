@@ -1,6 +1,5 @@
 import type { Post } from "./posts.ts";
-import { SEOUL_DISTRICT_TILES } from "./district-map.ts";
-import { getAllDistricts } from "./districts.ts";
+import { getGuidedDistricts, SEOUL_DISTRICTS } from "./districts.ts";
 import { getAllSituations } from "./situations.ts";
 
 export const RELATED_POST_COUNT = 4;
@@ -17,9 +16,9 @@ function normalizeKeyword(value: string) {
 // 동네 이름은 그 구로 묶는다. 구 이름은 25개 구 전체, 동네 이름은 구별 가이드가 있는 구만 안다.
 // 낱말 첫머리에서만 찾는다. 공백을 지우고 찾으면 "그 중 구체적"이 중구로, "서울 숲속"이 서울숲으로 잡힌다.
 const DISTRICT_PATTERNS: ReadonlyArray<[pattern: RegExp, district: string]> = [
-  ...SEOUL_DISTRICT_TILES.map(({ name }): [string, string] => [name, name]),
-  ...getAllDistricts().flatMap((district) =>
-    district.nearbyAreas.map((area): [string, string] => [area, district.name]),
+  ...SEOUL_DISTRICTS.map(({ name }): [string, string] => [name, name]),
+  ...getGuidedDistricts().flatMap((district) =>
+    district.guide.nearbyAreas.map((area): [string, string] => [area, district.name]),
   ),
 ].map(([alias, district]) => [new RegExp(`(?:^|[^가-힣]|서울)${alias}`), district]);
 

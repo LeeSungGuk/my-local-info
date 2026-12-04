@@ -4,12 +4,7 @@ import { notFound } from "next/navigation";
 import DistrictMiniBenefitCard from "@/components/districts/DistrictMiniBenefitCard";
 import DistrictMiniEventCard from "@/components/districts/DistrictMiniEventCard";
 import DistrictSourceNotice from "@/components/districts/DistrictSourceNotice";
-import {
-  getAllDistricts,
-  getDistrictBySlug,
-  getDistrictSlugs,
-  type DistrictGuide,
-} from "@/lib/districts";
+import { getGuidedDistrictBySlug, getGuidedDistricts, type GuidedDistrict } from "@/lib/districts";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { sortBenefits } from "@/lib/benefit-utils";
 import { buildBreadcrumbList, serializeJsonLd } from "@/lib/json-ld";
@@ -31,14 +26,14 @@ export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getDistrictSlugs().map((slug) => ({
+  return getGuidedDistricts().map(({ slug }) => ({
     slug,
   }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const district = getDistrictBySlug(slug);
+  const district = getGuidedDistrictBySlug(slug);
 
   if (!district) {
     return {};
@@ -46,13 +41,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return buildPageMetadata({
     title: `${district.name} 가이드`,
-    description: `${district.name}의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${district.summary}`,
+    description: `${district.name}의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${district.guide.summary}`,
   });
 }
 
 export default async function DistrictDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const district = getDistrictBySlug(slug);
+  const district = getGuidedDistrictBySlug(slug);
 
   if (!district) {
     notFound();
@@ -75,10 +70,11 @@ export default async function DistrictDetailPage({ params }: PageProps) {
   const seoulWideBenefitCount = benefitsIndex.items.filter(isSeoulWideBenefit).length;
   const relatedPosts = getRelatedPosts(district, posts);
   const foodIntents = getFoodIntentsByDistrict(district.slug).slice(0, 2);
-  const otherDistricts = getAllDistricts()
+  const otherDistricts = getGuidedDistricts()
     .filter((item) => item.slug !== district.slug)
     .slice(0, 4);
   const structuredData = getStructuredData(district);
+  const officialLinks = [{ label: `${district.name}청`, url: district.officeUrl }];
 
   return (
     <div className="site-page min-h-screen">
@@ -104,14 +100,14 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               {district.name} 로컬 가이드
             </span>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
-              {district.headline}
+              {district.guide.headline}
             </h1>
             <p className="mt-5 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">
-              {district.editorialIntro}
+              {district.guide.editorialIntro}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              {district.bestFor.map((label) => (
+              {district.guide.bestFor.map((label) => (
                 <span
                   key={label}
                   className="rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700"
@@ -169,7 +165,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                 함께 묶기 좋은 권역
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
-                {district.nearbyAreas.map((area) => (
+                {district.guide.nearbyAreas.map((area) => (
                   <Link
                     key={area}
                     href={`/search?q=${encodeURIComponent(`서울 ${area}`)}`}
@@ -186,7 +182,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                 상황별로 바로 보기
               </h2>
               <div className="mt-4 space-y-3">
-                {district.recommendedSituations.map((situation) => (
+                {district.guide.recommendedSituations.map((situation) => (
                   <Link
                     key={situation.label}
                     href={situation.href}
@@ -212,7 +208,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               반나절 코스 예시
             </h2>
             <div className="mt-6 space-y-4">
-              {district.halfDayRoutes.map((route) => (
+              {district.guide.halfDayRoutes.map((route) => (
                 <article
                   key={route.title}
                   className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-5"
@@ -306,7 +302,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                 공식 확인 링크
               </h2>
               <div className="mt-4 space-y-3">
-                {district.officialLinks.map((link) => (
+                {officialLinks.map((link) => (
                   <a
                     key={link.url}
                     href={link.url}
@@ -388,7 +384,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               >
                 <p className="font-bold text-slate-950">{item.name}</p>
                 <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-600">
-                  {item.summary}
+                  {item.guide.summary}
                 </p>
               </Link>
             ))}
@@ -418,11 +414,11 @@ function EmptyState({ title, text }: { title: string; text: string }) {
   );
 }
 
-function getRelatedPosts(district: DistrictGuide, posts: Post[]) {
+function getRelatedPosts(district: GuidedDistrict, posts: Post[]) {
   const terms = [
     ...getDistrictTerms(district),
-    ...district.bestFor.map(normalizeText),
-    ...district.keywords.map(normalizeText),
+    ...district.guide.bestFor.map(normalizeText),
+    ...district.guide.keywords.map(normalizeText),
   ];
 
   return posts
@@ -435,8 +431,8 @@ function getRelatedPosts(district: DistrictGuide, posts: Post[]) {
     .slice(0, 3);
 }
 
-function getDistrictTerms(district: DistrictGuide) {
-  return [district.name, district.name.replace(/구$/, ""), ...district.nearbyAreas]
+function getDistrictTerms(district: GuidedDistrict) {
+  return [district.name, district.name.replace(/구$/, ""), ...district.guide.nearbyAreas]
     .map(normalizeText)
     .filter(Boolean);
 }
@@ -445,7 +441,7 @@ function normalizeText(value: string) {
   return value.replace(/\s+/g, "").toLowerCase();
 }
 
-function getStructuredData(district: DistrictGuide) {
+function getStructuredData(district: GuidedDistrict) {
   const path = `/districts/${district.slug}`;
 
   return {
@@ -455,7 +451,7 @@ function getStructuredData(district: DistrictGuide) {
         "@type": "WebPage",
         name: `${district.name} 가이드`,
         url: absolutePageUrl(path),
-        description: district.summary,
+        description: district.guide.summary,
       },
       buildBreadcrumbList([
         { name: "홈", path: "/" },

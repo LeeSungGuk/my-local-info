@@ -1,6 +1,6 @@
-import type { DistrictSlug } from "@/lib/districts";
+import type { GuideDistrictSlug } from "@/lib/districts";
 
-const covers: Record<DistrictSlug, { tone: string; art: "bowl" | "cup" | "picnic"; number: string }> = {
+const covers: Record<GuideDistrictSlug, { tone: string; art: "bowl" | "cup" | "picnic"; number: string }> = {
   jongno: { tone: "peach", art: "bowl", number: "01" },
   jung: { tone: "lavender", art: "cup", number: "02" },
   mapo: { tone: "sage", art: "picnic", number: "03" },
@@ -18,7 +18,7 @@ export default function FoodGuideCover({
   districtName,
   area,
 }: {
-  districtSlug: DistrictSlug;
+  districtSlug: GuideDistrictSlug;
   districtName: string;
   area: string;
 }) {

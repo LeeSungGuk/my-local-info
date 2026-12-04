@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAllDistricts } from "@/lib/districts";
+import { getGuidedDistricts } from "@/lib/districts";
 import { getAllSituations } from "@/lib/situations";
 import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
@@ -66,8 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { path: "/districts" },
     { path: "/food" },
-    ...getAllDistricts().map((district) => ({ path: `/districts/${district.slug}` })),
-    ...getAllDistricts().map((district) => ({ path: `/districts/${district.slug}/food` })),
+    ...getGuidedDistricts().map((district) => ({ path: `/districts/${district.slug}` })),
+    ...getGuidedDistricts().map((district) => ({ path: `/districts/${district.slug}/food` })),
     ...getAllSituations().map((situation) => ({ path: situation.href })),
     ...events.map((event) => ({
       path: `/events/${event.id}`,

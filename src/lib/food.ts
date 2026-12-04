@@ -1,14 +1,10 @@
 import { promises as fs } from "fs";
 import path from "path";
-import {
-  getAllDistricts,
-  type DistrictGuide,
-  type DistrictSlug,
-} from "./districts.ts";
+import { SEOUL_DISTRICTS, type GuidedDistrict, type GuideDistrictSlug } from "./districts.ts";
 
 export interface FoodIntent {
   id: string;
-  districtSlug: DistrictSlug;
+  districtSlug: GuideDistrictSlug;
   districtName: string;
   title: string;
   area: string;
@@ -71,7 +67,7 @@ export interface FoodIndex {
 
 export interface FoodDistrictOverview {
   name: string;
-  slug?: DistrictSlug;
+  slug?: GuideDistrictSlug;
   href: string;
   linkType: "guide" | "map";
   hasGuide: boolean;
@@ -80,7 +76,7 @@ export interface FoodDistrictOverview {
 }
 
 export interface FoodDistrictEditorial {
-  districtSlug: DistrictSlug;
+  districtSlug: GuideDistrictSlug;
   districtName: string;
   title: string;
   description: string;
@@ -89,33 +85,6 @@ export interface FoodDistrictEditorial {
 
 const foodDataDir = path.join(process.cwd(), "public", "data", "food");
 
-const seoulFoodDistrictNames = [
-  "종로구",
-  "중구",
-  "용산구",
-  "성동구",
-  "광진구",
-  "동대문구",
-  "중랑구",
-  "성북구",
-  "강북구",
-  "도봉구",
-  "노원구",
-  "은평구",
-  "서대문구",
-  "마포구",
-  "양천구",
-  "강서구",
-  "구로구",
-  "금천구",
-  "영등포구",
-  "동작구",
-  "관악구",
-  "서초구",
-  "강남구",
-  "송파구",
-  "강동구",
-];
 const mealCategoryKeywords = ["한식", "중국식", "일식", "경양식", "분식", "냉면", "식육", "회집"];
 const lowerPriorityCategoryKeywords = [
   "기타",
@@ -381,7 +350,7 @@ export function getFoodPlaceQualityScore(place: FoodPlace) {
     score += 5;
   }
 
-  if (seoulFoodDistrictNames.includes(place.district)) {
+  if (SEOUL_DISTRICTS.some((district) => district.name === place.district)) {
     score += 8;
   }
 
@@ -571,7 +540,7 @@ export async function getFoodPlacesByDistrictName(districtName: string): Promise
 }
 
 export async function getFoodPlacesByDistrictSlug(slug: string): Promise<FoodPlace[]> {
-  const district = getAllDistricts().find((item) => item.slug === slug);
+  const district = SEOUL_DISTRICTS.find((item) => item.slug === slug);
 
   if (!district) {
     return [];
@@ -587,9 +556,6 @@ export function getFoodPlaceMapSearchUrl(place: FoodPlace) {
 export async function getFoodDistrictOverviews(): Promise<FoodDistrictOverview[]> {
   const index = await getFoodIndex();
   const placeCounts = new Map<string, number>();
-  const districtGuidesByName = new Map(
-    getAllDistricts().map((district) => [district.name, district])
-  );
   const editorialsByName = new Map(
     foodDistrictEditorials.map((editorial) => [editorial.districtName, editorial])
   );
@@ -598,11 +564,11 @@ export async function getFoodDistrictOverviews(): Promise<FoodDistrictOverview[]
     placeCounts.set(place.district, (placeCounts.get(place.district) || 0) + 1);
   }
 
-  return seoulFoodDistrictNames.map((name) => {
-    const district = districtGuidesByName.get(name);
+  return SEOUL_DISTRICTS.map((district) => {
+    const { name } = district;
     const editorial = editorialsByName.get(name);
 
-    if (district) {
+    if (district.guide) {
       return {
         name,
         slug: district.slug,
@@ -640,11 +606,6 @@ export function getFoodIntentsByDistrict(slug: string): FoodIntent[] {
   return foodIntents.filter((intent) => intent.districtSlug === slug);
 }
 
-export function getDistrictFoodHref(district: Pick<DistrictGuide, "slug">) {
+export function getDistrictFoodHref(district: Pick<GuidedDistrict, "slug">) {
   return `/districts/${district.slug}/food`;
-}
-
-export function getDistrictsWithFood() {
-  const slugs = new Set(foodIntents.map((intent) => intent.districtSlug));
-  return getAllDistricts().filter((district) => slugs.has(district.slug));
 }

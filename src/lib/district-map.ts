@@ -1,4 +1,4 @@
-import type { DistrictGuide, DistrictSlug } from "./districts.ts";
+import type { District, GuideDistrictSlug } from "./districts.ts";
 import type { FoodDistrictOverview } from "./food.ts";
 import type { PublicBenefitSummary } from "./public-benefits.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
@@ -6,41 +6,6 @@ import { filterVisibleEvents, sortEventsByStartDate } from "./event-visibility.t
 
 export type DistrictMapMetric = "benefits" | "events" | "free";
 export type MetricStep = 0 | 1 | 2 | 3 | 4;
-
-export interface DistrictTile {
-  name: string;
-  row: number;
-  col: number;
-}
-
-// 구 중심점과 칸 사이 거리 합이 가장 작은 5×5 배치 (docs/works/home_district_tile_map/spec.md 4절)
-export const SEOUL_DISTRICT_TILES: readonly DistrictTile[] = [
-  { name: "은평구", row: 1, col: 1 },
-  { name: "종로구", row: 1, col: 2 },
-  { name: "강북구", row: 1, col: 3 },
-  { name: "도봉구", row: 1, col: 4 },
-  { name: "노원구", row: 1, col: 5 },
-  { name: "강서구", row: 2, col: 1 },
-  { name: "서대문구", row: 2, col: 2 },
-  { name: "성북구", row: 2, col: 3 },
-  { name: "동대문구", row: 2, col: 4 },
-  { name: "중랑구", row: 2, col: 5 },
-  { name: "양천구", row: 3, col: 1 },
-  { name: "마포구", row: 3, col: 2 },
-  { name: "중구", row: 3, col: 3 },
-  { name: "성동구", row: 3, col: 4 },
-  { name: "강동구", row: 3, col: 5 },
-  { name: "구로구", row: 4, col: 1 },
-  { name: "영등포구", row: 4, col: 2 },
-  { name: "용산구", row: 4, col: 3 },
-  { name: "강남구", row: 4, col: 4 },
-  { name: "광진구", row: 4, col: 5 },
-  { name: "금천구", row: 5, col: 1 },
-  { name: "관악구", row: 5, col: 2 },
-  { name: "동작구", row: 5, col: 3 },
-  { name: "서초구", row: 5, col: 4 },
-  { name: "송파구", row: 5, col: 5 },
-];
 
 type StepLowerBounds = readonly [0, number, number, number, number];
 
@@ -81,21 +46,20 @@ export interface DistrictMapEntry {
   name: string;
   row: number;
   col: number;
-  guideSlug: DistrictSlug | null;
+  guideSlug: GuideDistrictSlug | null;
   benefitCount: number;
   food: { href: string; isExternal: boolean; placeCount: number };
 }
 
 export function buildDistrictMapEntries({
-  guides,
+  districts,
   benefits,
   foodOverviews,
 }: {
-  guides: Pick<DistrictGuide, "name" | "slug">[];
+  districts: readonly District[];
   benefits: Pick<PublicBenefitSummary, "district">[];
   foodOverviews: Pick<FoodDistrictOverview, "name" | "href" | "linkType" | "placeCount">[];
 }): DistrictMapEntry[] {
-  const guideSlugs = new Map(guides.map((guide) => [guide.name, guide.slug]));
   const foodByName = new Map(foodOverviews.map((overview) => [overview.name, overview]));
   const benefitCounts = new Map<string, number>();
 
@@ -103,17 +67,21 @@ export function buildDistrictMapEntries({
     benefitCounts.set(benefit.district, (benefitCounts.get(benefit.district) ?? 0) + 1);
   }
 
-  return SEOUL_DISTRICT_TILES.map((tile) => {
-    const food = foodByName.get(tile.name);
+  const tileOrder = [...districts].sort((a, b) => a.row - b.row || a.col - b.col);
+
+  return tileOrder.map((district) => {
+    const food = foodByName.get(district.name);
 
     if (!food) {
-      throw new Error(`먹거리 개요에 ${tile.name} 항목이 없습니다.`);
+      throw new Error(`먹거리 개요에 ${district.name} 항목이 없습니다.`);
     }
 
     return {
-      ...tile,
-      guideSlug: guideSlugs.get(tile.name) ?? null,
-      benefitCount: benefitCounts.get(tile.name) ?? 0,
+      name: district.name,
+      row: district.row,
+      col: district.col,
+      guideSlug: district.guide ? district.slug : null,
+      benefitCount: benefitCounts.get(district.name) ?? 0,
       food: { href: food.href, isExternal: food.linkType === "map", placeCount: food.placeCount },
     };
   });
