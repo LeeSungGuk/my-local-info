@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   getDistrictBySlug,
@@ -118,4 +119,32 @@ test("titles a district without a guide by its events and benefits, and keeps gu
   assert.match(gwanak.description, /관악구/);
   assert.equal(mapo.title, "마포구 가이드");
   assert.equal(mapo.heading, getGuidedDistrictBySlug("mapo")?.guide.headline);
+});
+
+test("gives every district without a guide a one- or two-sentence intro that names the district", () => {
+  const hubs = SEOUL_DISTRICTS.filter((district) => !district.guide);
+
+  assert.equal(hubs.length, 15);
+  for (const district of hubs) {
+    const intro = district.intro ?? "";
+    const sentences = intro.split(/(?<=다\.)\s*/).filter(Boolean);
+
+    assert.ok(intro.length >= 100 && intro.length <= 150, `${district.name} intro is 100-150 chars (${intro.length})`);
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, `${district.name} intro has 1-2 sentences`);
+    for (const sentence of sentences) {
+      assert.ok(sentence.includes(district.name), `${district.name} named in "${sentence}"`);
+    }
+  }
+  assert.equal(new Set(hubs.map((district) => district.intro)).size, 15);
+});
+
+test("keeps each intro identical to the approved sentence in the sources document", () => {
+  const doc = readFileSync(new URL("../../docs/works/district_hubs/intros.md", import.meta.url), "utf8");
+  const approved = new Map(
+    [...doc.matchAll(/^\| \S+ \| `([a-z]+)` \| ([^|]+) \| \d+ \|/gm)].map(([, slug, intro]) => [slug, intro]),
+  );
+  const hubs = SEOUL_DISTRICTS.filter((district) => !district.guide);
+
+  assert.equal(approved.size, 15);
+  assert.deepEqual(new Map(hubs.map((district) => [district.slug, district.intro])), approved);
 });

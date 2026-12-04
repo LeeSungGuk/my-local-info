@@ -65,11 +65,13 @@ interface DistrictBase {
 export interface GuidedDistrict extends DistrictBase {
   slug: GuideDistrictSlug;
   guide: DistrictGuide;
+  intro?: undefined;
 }
 
 interface HubDistrict extends DistrictBase {
   slug: HubDistrictSlug;
   guide?: undefined;
+  intro: string;
 }
 
 export type District = GuidedDistrict | HubDistrict;
@@ -493,6 +495,40 @@ const guides: Record<GuideDistrictSlug, DistrictGuide> = {
   },
 };
 
+// 가이드가 없는 구의 소개 문장. 주인이 검토한 확정본이고 사실별 출처는 docs/works/district_hubs/intros.md에 있다.
+const hubIntros: Record<HubDistrictSlug, string> = {
+  dongdaemun:
+    "동대문구는 서울 동부에 있으며 동쪽으로 중랑천을 사이에 두고 중랑구와 맞닿아 있습니다. 동대문구에는 청량리역과 경동시장, 홍릉수목원이 있고 경희대·한국외대·서울시립대 캠퍼스가 있습니다.",
+  jungnang:
+    "중랑구는 서울 동북부에 있으며 서쪽으로 중랑천을 사이에 두고 동대문구와 맞닿은 주거 지역입니다. 중랑구에는 용마산과 망우산, 봉화산 같은 녹지와 망우동의 망우역사문화공원이 있습니다.",
+  seongbuk:
+    "성북구는 이름처럼 옛 도성의 북쪽에 있으며 북서쪽에 북한산이 있고 정릉천과 성북천이 흐릅니다. 성북구에는 정릉과 간송미술관, 성북동 길상사가 있고 고려대·국민대 같은 대학이 있습니다.",
+  gangbuk:
+    "강북구는 서울 동북부에 있으며 동쪽은 도봉구·노원구, 서쪽은 경기도 고양시, 북쪽은 양주시와 맞닿아 있습니다. 강북구에는 북한산과 수유동의 국립4·19민주묘지, 북서울꿈의숲이 있습니다.",
+  dobong:
+    "도봉구는 서울 북쪽 끝에 있으며 북쪽으로 경기도 의정부시와 맞닿아 있고 동쪽 저지대로 중랑천이 흐릅니다. 도봉구에는 도봉산과 서울창포원, 쌍문동을 배경으로 한 둘리뮤지엄이 있습니다.",
+  nowon:
+    "노원구는 서울 동북부에 있으며 동쪽은 경기도 구리시·남양주시, 북쪽은 의정부시와 맞닿아 있습니다. 노원구에는 수락산과 불암산, 태릉, 서울시립과학관이 있고 도봉구와의 사이로 중랑천이 흐릅니다.",
+  eunpyeong:
+    "은평구는 서울 서북부에 있으며 북쪽과 서쪽으로 경기도 고양시와 맞닿아 있습니다. 은평구에는 북한산 자락 진관동의 은평한옥마을과 진관사가 있고, 불광동에서 시작하는 불광천이 흐릅니다.",
+  yangcheon:
+    "양천구는 서울 남서부에 있으며 동쪽으로 안양천을 사이에 두고 영등포구와 맞닿아 있습니다. 양천구는 목동·신정동·신월동으로 이뤄져 있고, 목동의 파리공원과 신월동의 서서울호수공원이 있습니다.",
+  gangseo:
+    "강서구는 서울 서쪽 끝에 있으며 북쪽은 한강, 서쪽은 경기도 김포시, 남쪽은 양천구와 맞닿아 있습니다. 강서구에는 공항동의 김포국제공항과 마곡지구의 서울식물원, 허준박물관이 있습니다.",
+  guro:
+    "구로구는 서울 남서쪽 끝에 있으며 서쪽은 경기도 부천시, 남쪽은 광명시와 맞닿아 있습니다. 구로구에는 구로디지털단지와 고척스카이돔, 항동의 푸른수목원이 있고 안양천과 도림천이 흐릅니다.",
+  geumcheon:
+    "금천구는 서울 서남부에 있으며 서쪽은 경기도 광명시, 남쪽은 안양시와 맞닿아 있습니다. 금천구에는 서울디지털산업단지(G밸리)의 가산디지털단지와 호암산이 있고, 서쪽 경계를 따라 안양천이 흐릅니다.",
+  dongjak:
+    "동작구는 한강 남쪽에 있으며 북쪽으로 한강을 사이에 두고 용산구와 맞닿아 있습니다. 동작구에는 국립서울현충원과 노량진수산시장, 보라매공원이 있고 중앙대·숭실대 같은 대학이 있습니다.",
+  gwanak:
+    "관악구는 서울 서남부에 있으며 남쪽으로 관악산을 경계로 경기도 안양시·과천시와 맞닿아 있습니다. 관악구에는 서울대학교와 강감찬이 태어난 낙성대가 있고, 관악산에서 시작한 도림천이 흐릅니다.",
+  seocho:
+    "서초구는 서울 정남쪽에 있으며 북쪽은 한강, 동쪽은 강남구, 남쪽은 경기도 과천시·성남시와 맞닿아 있습니다. 서초구에는 예술의전당과 국립국악원, 국립중앙도서관, 서울고속버스터미널이 있습니다.",
+  gangdong:
+    "강동구는 서울 동쪽 끝에 있으며 동쪽으로 경기도 하남시, 남쪽으로 송파구와 맞닿아 있습니다. 강동구에는 신석기 시대 집터가 남은 암사동 유적과 길동생태공원, 일자산, 강동아트센터가 있습니다.",
+};
+
 // 서울시 행정 순서. 먹거리 목록(/food)이 이 순서로 25개 구를 보인다.
 export const SEOUL_DISTRICTS: readonly District[] = [
   { slug: "jongno", name: "종로구", row: 1, col: 2, officeUrl: "https://www.jongno.go.kr", guide: guides.jongno },
@@ -500,26 +536,26 @@ export const SEOUL_DISTRICTS: readonly District[] = [
   { slug: "yongsan", name: "용산구", row: 4, col: 3, officeUrl: "https://www.yongsan.go.kr", guide: guides.yongsan },
   { slug: "seongdong", name: "성동구", row: 3, col: 4, officeUrl: "https://www.sd.go.kr", guide: guides.seongdong },
   { slug: "gwangjin", name: "광진구", row: 4, col: 5, officeUrl: "https://www.gwangjin.go.kr", guide: guides.gwangjin },
-  { slug: "dongdaemun", name: "동대문구", row: 2, col: 4, officeUrl: "https://www.ddm.go.kr" },
-  { slug: "jungnang", name: "중랑구", row: 2, col: 5, officeUrl: "https://www.jungnang.go.kr" },
-  { slug: "seongbuk", name: "성북구", row: 2, col: 3, officeUrl: "https://www.sb.go.kr" },
-  { slug: "gangbuk", name: "강북구", row: 1, col: 3, officeUrl: "https://www.gangbuk.go.kr" },
-  { slug: "dobong", name: "도봉구", row: 1, col: 4, officeUrl: "https://www.dobong.go.kr" },
-  { slug: "nowon", name: "노원구", row: 1, col: 5, officeUrl: "https://www.nowon.kr" },
-  { slug: "eunpyeong", name: "은평구", row: 1, col: 1, officeUrl: "https://www.ep.go.kr" },
+  { slug: "dongdaemun", name: "동대문구", row: 2, col: 4, officeUrl: "https://www.ddm.go.kr", intro: hubIntros.dongdaemun },
+  { slug: "jungnang", name: "중랑구", row: 2, col: 5, officeUrl: "https://www.jungnang.go.kr", intro: hubIntros.jungnang },
+  { slug: "seongbuk", name: "성북구", row: 2, col: 3, officeUrl: "https://www.sb.go.kr", intro: hubIntros.seongbuk },
+  { slug: "gangbuk", name: "강북구", row: 1, col: 3, officeUrl: "https://www.gangbuk.go.kr", intro: hubIntros.gangbuk },
+  { slug: "dobong", name: "도봉구", row: 1, col: 4, officeUrl: "https://www.dobong.go.kr", intro: hubIntros.dobong },
+  { slug: "nowon", name: "노원구", row: 1, col: 5, officeUrl: "https://www.nowon.kr", intro: hubIntros.nowon },
+  { slug: "eunpyeong", name: "은평구", row: 1, col: 1, officeUrl: "https://www.ep.go.kr", intro: hubIntros.eunpyeong },
   { slug: "seodaemun", name: "서대문구", row: 2, col: 2, officeUrl: "https://www.sdm.go.kr", guide: guides.seodaemun },
   { slug: "mapo", name: "마포구", row: 3, col: 2, officeUrl: "https://www.mapo.go.kr", guide: guides.mapo },
-  { slug: "yangcheon", name: "양천구", row: 3, col: 1, officeUrl: "https://www.yangcheon.go.kr" },
-  { slug: "gangseo", name: "강서구", row: 2, col: 1, officeUrl: "https://www.gangseo.seoul.kr" },
-  { slug: "guro", name: "구로구", row: 4, col: 1, officeUrl: "https://www.guro.go.kr" },
-  { slug: "geumcheon", name: "금천구", row: 5, col: 1, officeUrl: "https://www.geumcheon.go.kr" },
+  { slug: "yangcheon", name: "양천구", row: 3, col: 1, officeUrl: "https://www.yangcheon.go.kr", intro: hubIntros.yangcheon },
+  { slug: "gangseo", name: "강서구", row: 2, col: 1, officeUrl: "https://www.gangseo.seoul.kr", intro: hubIntros.gangseo },
+  { slug: "guro", name: "구로구", row: 4, col: 1, officeUrl: "https://www.guro.go.kr", intro: hubIntros.guro },
+  { slug: "geumcheon", name: "금천구", row: 5, col: 1, officeUrl: "https://www.geumcheon.go.kr", intro: hubIntros.geumcheon },
   { slug: "yeongdeungpo", name: "영등포구", row: 4, col: 2, officeUrl: "https://www.ydp.go.kr", guide: guides.yeongdeungpo },
-  { slug: "dongjak", name: "동작구", row: 5, col: 3, officeUrl: "https://www.dongjak.go.kr" },
-  { slug: "gwanak", name: "관악구", row: 5, col: 2, officeUrl: "https://www.gwanak.go.kr" },
-  { slug: "seocho", name: "서초구", row: 5, col: 4, officeUrl: "https://www.seocho.go.kr" },
+  { slug: "dongjak", name: "동작구", row: 5, col: 3, officeUrl: "https://www.dongjak.go.kr", intro: hubIntros.dongjak },
+  { slug: "gwanak", name: "관악구", row: 5, col: 2, officeUrl: "https://www.gwanak.go.kr", intro: hubIntros.gwanak },
+  { slug: "seocho", name: "서초구", row: 5, col: 4, officeUrl: "https://www.seocho.go.kr", intro: hubIntros.seocho },
   { slug: "gangnam", name: "강남구", row: 4, col: 4, officeUrl: "https://www.gangnam.go.kr", guide: guides.gangnam },
   { slug: "songpa", name: "송파구", row: 5, col: 5, officeUrl: "https://www.songpa.go.kr", guide: guides.songpa },
-  { slug: "gangdong", name: "강동구", row: 3, col: 5, officeUrl: "https://www.gangdong.go.kr" },
+  { slug: "gangdong", name: "강동구", row: 3, col: 5, officeUrl: "https://www.gangdong.go.kr", intro: hubIntros.gangdong },
 ];
 
 function isGuided(district: District): district is GuidedDistrict {

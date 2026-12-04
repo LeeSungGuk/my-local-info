@@ -127,7 +127,9 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                   ))}
                 </div>
               </>
-            ) : null}
+            ) : (
+              <p className="mt-5 max-w-3xl text-base leading-8 text-slate-600 sm:text-lg">{district.intro}</p>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
