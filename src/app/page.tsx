@@ -18,7 +18,6 @@ import { getHomeSummaryMetrics } from "@/lib/home-summary";
 import { pickFeaturedBenefits } from "@/lib/benefit-utils";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { buildEventJsonLd } from "@/lib/event-json-ld";
-import { getEventPosterUrl } from "@/lib/event-poster";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 
@@ -57,7 +56,7 @@ export default async function Home() {
   const homeStructuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      ...featuredEvents.flatMap((event) => buildEventJsonLd({ ...event, posterUrl: getEventPosterUrl(event) }) ?? []),
+      ...featuredEvents.flatMap((event) => buildEventJsonLd(event) ?? []),
       ...featuredBenefits.map((benefit) => ({
         "@type": "GovernmentService",
         name: benefit.title,

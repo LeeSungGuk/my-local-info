@@ -5,15 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "test": "node --test src/lib/*.test.mts scripts/*.test.js",
-    "build": "npm run build:search-index && npm run build:blog-cover-pngs && npm run build:event-posters && next build",
+    "build": "npm run build:search-index && npm run build:blog-cover-pngs && next build",
     "start": "next start",
     "lint": "eslint",
     "fetch:seoul-events": "node scripts/fetch-seoul-events.js",
     "fetch:seoul-food": "node scripts/fetch-seoul-food.js",
     "fetch:public-benefits": "node scripts/fetch-public-benefits.js",
     "build:search-index": "node scripts/build-search-index.js",
-    "build:blog-cover-pngs": "node scripts/build-blog-cover-pngs.js",
-    "build:event-posters": "node scripts/fetch-event-posters.js"
+    "build:blog-cover-pngs": "node scripts/build-blog-cover-pngs.js"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",
