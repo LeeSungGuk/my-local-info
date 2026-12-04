@@ -105,3 +105,88 @@ test("cached posters are reused, and posters of ended or changed events are dele
   await fetchEventPosters({ ...quiet, publicDir, fetchImpl: fakeFetch({}).fetchImpl });
   assert.deepEqual(fs.readdirSync(path.join(publicDir, "event-posters")), ["manifest.json"]);
 });
+
+const connectTimeout = () => new TypeError("fetch failed", { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } });
+
+test("an unreachable origin is given up after a few connection failures, keeping cached posters and cleaning up ended events", async (t) => {
+  const bytes = await jpeg();
+  const image = () => new Response(bytes, { headers: { "content-type": "image/jpeg" } });
+  const ids = Array.from({ length: 20 }, (_, i) => `seoul-event-${i}`);
+  const publicDir = fixture(t, [event("seoul-event-cached"), event("seoul-event-ended")]);
+  await fetchEventPosters({
+    ...quiet,
+    publicDir,
+    fetchImpl: fakeFetch({ [imageUrl("seoul-event-cached")]: image, [imageUrl("seoul-event-ended")]: image }).fetchImpl,
+  });
+  const cached = readManifest(publicDir)["seoul-event-cached"];
+  fs.writeFileSync(
+    path.join(publicDir, "data", "events", "index.json"),
+    JSON.stringify({
+      items: [
+        event("seoul-event-cached"),
+        event("seoul-event-ended", { startDate: "2026-11-01", endDate: "2026-12-02" }),
+        ...ids.map((id) => event(id)),
+      ],
+    }),
+  );
+  const { fetchImpl, calls } = fakeFetch(Object.fromEntries(ids.map((id) => [imageUrl(id), connectTimeout])));
+  const lines = [];
+
+  const result = await fetchEventPosters({ ...quiet, publicDir, fetchImpl, log: (line) => lines.push(line) });
+
+  assert.ok(calls.length <= 6, `only the first wave reaches the network (${calls.length} calls)`);
+  assert.deepEqual([result.reused, result.downloaded, result.skipped, result.failed.length], [1, 0, 20, 0]);
+  assert.deepEqual(readManifest(publicDir), { "seoul-event-cached": cached });
+  assert.deepEqual(fs.readdirSync(path.join(publicDir, "event-posters")).sort(), ["manifest.json", cached.file].sort());
+  assert.ok(lines.some((line) => line.includes("못 받은 포스터 20개 (원본 서버 연결 실패로 건너뜀 20)")));
+  assert.ok(
+    lines.some((line) => line.startsWith("::warning title=행사 포스터 원본 서버에 연결하지 못했습니다::원본 서버 연결 실패로 20건 건너뜀")),
+  );
+  assert.ok(lines.some((line) => line.includes("(원인: 원본 서버 연결 실패: fetch failed code=UND_ERR_CONNECT_TIMEOUT)")), "the cause is reported");
+});
+
+test("a stalled connection that hits the request timeout counts as unreachable and ends quickly", async (t) => {
+  const ids = Array.from({ length: 30 }, (_, i) => `seoul-event-${i}`);
+  const publicDir = fixture(t, ids.map((id) => event(id)));
+  const stalled = (url, { signal }) =>
+    new Promise((_, reject) => signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+
+  const started = Date.now();
+  const result = await fetchEventPosters({
+    ...quiet,
+    publicDir,
+    fetchImpl: stalled,
+    env: { EVENT_POSTERS_REQUEST_TIMEOUT_MS: "50" },
+  });
+
+  assert.ok(Date.now() - started < 1000, `finished in ${Date.now() - started}ms`);
+  assert.deepEqual([result.skipped, result.failed.length], [30, 0]);
+});
+
+test("giving up aborts requests that are still waiting to connect", async (t) => {
+  const ids = Array.from({ length: 30 }, (_, i) => `seoul-event-${i}`);
+  const publicDir = fixture(t, ids.map((id) => event(id)));
+  const refused = new Set(ids.slice(3, 6));
+  const fetchImpl = (url, { signal }) =>
+    [...refused].some((id) => url === imageUrl(id))
+      ? Promise.reject(connectTimeout())
+      : new Promise((_, reject) => signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+
+  const started = Date.now();
+  const result = await fetchEventPosters({ ...quiet, publicDir, fetchImpl });
+
+  assert.ok(Date.now() - started < 1000, `finished in ${Date.now() - started}ms despite the 15s request timeout`);
+  assert.deepEqual([result.skipped, result.failed.length], [30, 0]);
+});
+
+test("HTTP errors come from a reachable origin, so they never trigger giving up", async (t) => {
+  const ids = Array.from({ length: 12 }, (_, i) => `seoul-event-${i}`);
+  const publicDir = fixture(t, ids.map((id) => event(id)));
+  const { fetchImpl, calls } = fakeFetch({});
+
+  const result = await fetchEventPosters({ ...quiet, publicDir, fetchImpl });
+
+  assert.equal(calls.length, 12, "every 404 is requested once");
+  assert.deepEqual([result.skipped, result.failed.length], [0, 12]);
+  assert.ok(result.failed.every(({ reason }) => reason === "HTTP 404"));
+});
