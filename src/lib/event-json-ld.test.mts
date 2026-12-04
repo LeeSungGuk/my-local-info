@@ -53,7 +53,6 @@ const baseEvent: EventJsonLdSource = {
   fee: "전석 50,000원",
   isFree: false,
   organizer: "서울문화재단",
-  posterUrl: "https://seoulcities.net/event-posters/seoul-event-1-0123456789.jpg",
   detailUrl: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160341&menuNo=200008",
   summary: "영등포구 · 영등포아트홀에서 열리는 콘서트 행사입니다.",
 };
@@ -85,7 +84,6 @@ test("event json-ld carries required and recommended rich result fields", () => 
         addressCountry: "KR",
       },
     },
-    image: ["https://seoulcities.net/event-posters/seoul-event-1-0123456789.jpg"],
     url: "https://seoulcities.net/events/seoul-event-1/",
     description: "영등포구 · 영등포아트홀에서 열리는 콘서트 행사입니다.",
     organizer: { "@type": "Organization", name: "서울문화재단" },
@@ -171,21 +169,19 @@ test("offer url is the official https detail page, else this site's event page",
   }
 });
 
-test("event json-ld leaves out placeholder organizer, district, and image values", () => {
-  const event = build({ organizer: "기타", district: "서울특별시", posterUrl: null });
+test("event json-ld leaves out placeholder organizer and district values", () => {
+  const event = build({ organizer: "기타", district: "서울특별시" });
 
   assert.equal("organizer" in event, false);
-  assert.equal("image" in event, false);
   assert.equal("addressLocality" in event.location.address, false);
   assert.equal("organizer" in build({ organizer: "주최 정보 없음" }), false);
   assert.equal(build({ description: "원문 설명" }).description, "원문 설명");
   assert.deepEqual(findMissingFields(event), []);
 });
 
-test("event json-ld never points image at the original poster host search engines cannot open", () => {
+test("event json-ld has no image even when the event has a poster", () => {
   const event = buildEventJsonLd({
     ...baseEvent,
-    posterUrl: undefined,
     imageUrl: "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=abc&thumb=Y",
   } as EventJsonLdSource);
 
@@ -208,6 +204,7 @@ test("every stored event builds json-ld without missing rich result fields", () 
     const event = buildEventJsonLd(JSON.parse(readFileSync(new URL(file, itemsDir), "utf8")));
     if (event) {
       assert.deepEqual(findMissingFields(event), [], file);
+      assert.equal("image" in event, false, file);
     }
   }
 });

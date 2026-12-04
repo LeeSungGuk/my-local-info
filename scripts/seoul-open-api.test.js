@@ -46,12 +46,9 @@ test("defaults to more retries than before and reads per-script overrides", () =
     { timeoutMs: 60000, retryCount: 0, baseDelayMs: 500, maxDelayMs: DEFAULT_REQUEST_POLICY.maxDelayMs }
   );
 
-  const posterDefaults = { timeoutMs: 15000, retryCount: 3, baseDelayMs: 1000, maxDelayMs: 8000 };
-  assert.deepEqual(resolveRequestPolicy({}, "EVENT_POSTERS", posterDefaults), posterDefaults);
-  assert.equal(
-    resolveRequestPolicy({ EVENT_POSTERS_REQUEST_RETRY_COUNT: "1" }, "EVENT_POSTERS", posterDefaults).retryCount,
-    1
-  );
+  const customDefaults = { timeoutMs: 15000, retryCount: 3, baseDelayMs: 1000, maxDelayMs: 8000 };
+  assert.deepEqual(resolveRequestPolicy({}, "CUSTOM", customDefaults), customDefaults);
+  assert.equal(resolveRequestPolicy({ CUSTOM_REQUEST_RETRY_COUNT: "1" }, "CUSTOM", customDefaults).retryCount, 1);
 });
 
 test("retries retryable errors with exponential backoff until the task succeeds", async () => {

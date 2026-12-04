@@ -20,9 +20,8 @@
 # production
 /build
 
-# build-time images (scripts/build-blog-cover-pngs.js, scripts/fetch-event-posters.js)
+# build-time images (scripts/build-blog-cover-pngs.js)
 /public/blog-covers/*.png
-/public/event-posters/
 
 # misc
 .DS_Store

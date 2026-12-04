@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
 import { getEventInterpretationSections } from "@/lib/detail-interpretation";
 import { buildEventJsonLd } from "@/lib/event-json-ld";
-import { getEventPoster, getEventPosterUrl } from "@/lib/event-poster";
 import { buildKakaoMapSearchUrl } from "@/lib/food";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { formatEventPeriod, getAllEvents, getEventById } from "@/lib/seoul-events";
@@ -31,14 +30,9 @@ export async function generateMetadata({
     return {};
   }
 
-  const poster = getEventPoster(event);
-
   return buildPageMetadata({
     title: event.title,
     description: `${formatEventPeriod(event)} · ${event.summary}`,
-    ...(poster
-      ? { image: { url: poster.path, width: poster.width, height: poster.height, alt: `${event.title} 포스터` } }
-      : {}),
   });
 }
 
@@ -75,7 +69,7 @@ export default async function EventDetailPage({
     detailUrl: event.detailUrl,
     organizerUrl: event.organizerUrl,
   });
-  const eventStructuredData = buildEventJsonLd({ ...event, posterUrl: getEventPosterUrl(event) });
+  const eventStructuredData = buildEventJsonLd(event);
 
   return (
     <div className="site-page min-h-screen">
