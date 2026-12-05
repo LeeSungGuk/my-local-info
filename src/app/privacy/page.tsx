@@ -1,43 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { PREVIOUS_PRIVACY_POLICY, PRIVACY_POLICY_EFFECTIVE_DATE } from "@/lib/privacy-policy";
+import {
+  GA_CROSS_BORDER_TRANSFER,
+  PENDING_POLICY_VALUE,
+  PREVIOUS_PRIVACY_POLICY,
+  PRIVACY_POLICY_EFFECTIVE_DATE,
+} from "@/lib/privacy-policy";
 
 const contactEmail = "jin3137@gmail.com";
 const contactEmailHref = `mailto:${contactEmail}`;
 const correctionUrl = "https://github.com/LeeSungGuk/my-local-info/issues";
 const gaOptOutUrl = "https://tools.google.com/dlpage/gaoptout";
-const pendingValue = "확인 후 기재";
-
-const gaTransfer: { label: string; value: string }[] = [
-  { label: "국외 이전의 근거", value: pendingValue },
-  {
-    label: "이전되는 정보",
-    value:
-      "방문한 페이지 주소와 제목, 직전에 본 페이지 주소(유입 경로), 방문 시각, IP 주소와 이를 바탕으로 추정한 대략적인 지역, 기기·브라우저·운영체제 종류, 화면 해상도, 언어 설정, 쿠키에 저장된 방문자 구분 값",
-  },
-  {
-    label: "이전되는 국가",
-    value:
-      "Google은 전 세계에 서버를 두고 있어 이용자가 사는 나라 밖의 서버에서 정보를 처리할 수 있다고 밝히고 있습니다. 특정 국가는 공개하지 않습니다.",
-  },
-  {
-    label: "이전 시기와 방법",
-    value:
-      "이용자가 서울시티 페이지를 열 때마다 브라우저가 Google 서버로 인터넷을 통해 전송합니다.",
-  },
-  {
-    label: "이전받는 자",
-    value: "Google LLC (개인정보 문의: googlekrsupport@google.com)",
-  },
-  { label: "이용 목적", value: "방문 통계와 이용 흐름 분석" },
-  { label: "보유·이용 기간", value: pendingValue },
-  {
-    label: "거부 방법과 효과",
-    value:
-      "브라우저 설정에서 쿠키를 차단하거나 Google 애널리틱스 차단 브라우저 부가기능을 설치하면 전송을 막을 수 있습니다. 거부해도 서울시티의 모든 페이지를 그대로 이용할 수 있습니다.",
-  },
-];
 
 export const metadata: Metadata = buildPageMetadata({
   title: "개인정보처리방침",
@@ -123,7 +97,7 @@ export default function PrivacyPage() {
           description="서울시티는 2026-04-17부터 모든 페이지에 Google Analytics 4(GA4) 태그를 넣어 방문 통계를 모으고 있습니다. 이 과정에서 아래 정보가 Google로 전송되며, 국외 서버에서 처리될 수 있습니다."
         >
           <dl className="divide-y divide-slate-100 text-sm leading-7 sm:text-base">
-            {gaTransfer.map((item) => (
+            {GA_CROSS_BORDER_TRANSFER.map((item) => (
               <div key={item.label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
                 <dt className="font-semibold text-slate-800">{item.label}</dt>
                 <dd className="text-slate-600">{item.value}</dd>
@@ -183,7 +157,23 @@ export default function PrivacyPage() {
               에서 함께 확인할 수 있습니다.
             </li>
           </ul>
-          <div className="mt-5 rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-sm leading-6 text-slate-700">
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700">
+            <p className="font-semibold text-slate-900">개인정보 보호책임자</p>
+            <dl className="mt-2 grid grid-cols-[4rem_1fr] gap-x-4 gap-y-1">
+              <dt className="text-slate-500">성명</dt>
+              <dd>{PENDING_POLICY_VALUE}</dd>
+              <dt className="text-slate-500">이메일</dt>
+              <dd>
+                <a
+                  href={contactEmailHref}
+                  className="font-semibold text-sky-700 underline underline-offset-4"
+                >
+                  {contactEmail}
+                </a>
+              </dd>
+            </dl>
+          </div>
+          <div className="mt-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-sm leading-6 text-slate-700">
             운영 이메일:{" "}
             <a
               href={contactEmailHref}
