@@ -16,6 +16,7 @@ import {
   SEASON_HUBS,
   type OfficialSource,
   type SeasonHub,
+  type SpotCopy,
 } from "@/lib/season-hubs";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { absolutePageUrl } from "@/lib/site-config";
@@ -124,6 +125,17 @@ export default async function SeasonHubPage({ params }: PageProps) {
           </p>
         </section>
 
+        {hub.spots ? (
+          <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+            <h2 className="text-2xl font-extrabold text-slate-950">{hub.spots.heading}</h2>
+            <ul className="mt-5 divide-y divide-slate-100">
+              {copy.spots.map((spot) => (
+                <SpotItem key={spot.name} spot={spot} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-extrabold text-slate-950">공식 누리집</h2>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -187,6 +199,26 @@ function FactRow({ label, text, sources }: { label: string; text: string; source
         <SourceLinks sources={sources} />
       </dd>
     </div>
+  );
+}
+
+function SpotItem({ spot }: { spot: SpotCopy }) {
+  const district = getDistrictBySlug(spot.districtSlug);
+
+  return (
+    <li className="py-4">
+      <h3 className="text-lg font-bold leading-7 text-slate-950">{spot.name}</h3>
+      <p className="mt-1 text-base leading-7 text-slate-700">{spot.text}</p>
+      <SourceLinks sources={spot.sources} />
+      {district ? (
+        <Link
+          href={`/districts/${district.slug}`}
+          className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-sky-700 hover:text-sky-900"
+        >
+          {district.name} 행사·혜택 보기
+        </Link>
+      ) : null}
+    </li>
   );
 }
 
