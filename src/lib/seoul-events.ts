@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { applyEventFieldOverrides } from "@/lib/event-overrides";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
+import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
 
 export interface SeoulEventsSource {
   provider: string;
@@ -14,7 +14,7 @@ export interface SeoulEventsSource {
   availableCount: number;
   fetchedCount: number;
   sampleMode: boolean;
-  startDateFilter?: string;
+  visibleOn?: string;
 }
 
 export interface SeoulEventSummary {
@@ -70,7 +70,6 @@ const emptyIndex: SeoulEventsIndex = {
     availableCount: 0,
     fetchedCount: 0,
     sampleMode: false,
-    startDateFilter: "2026-01-01",
   },
   items: [],
 };
@@ -96,7 +95,7 @@ export async function getAllEvents(): Promise<SeoulEventSummary[]> {
 
 export async function getVisibleEvents(today = getTodayInSeoul()): Promise<SeoulEventSummary[]> {
   const events = await getAllEvents();
-  return sortEventsByStartDate(filterVisibleEvents(events, today));
+  return sortEventsForListing(filterVisibleEvents(events, today), today);
 }
 
 export async function getFeaturedEvents(limit = 6): Promise<SeoulEventSummary[]> {
