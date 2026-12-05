@@ -14,6 +14,7 @@ import {
   getSeasonHubPath,
   getSeasonHubStatus,
   SEASON_HUBS,
+  type HubLink,
   type OfficialSource,
   type SeasonHub,
 } from "@/lib/season-hubs";
@@ -135,6 +136,7 @@ export default async function SeasonHubPage({ params }: PageProps) {
               </a>
             ))}
           </div>
+          <LinkAnnouncements links={hub.officialLinks} />
         </section>
 
         <section className="mt-8 rounded-3xl border border-sky-100 bg-white p-6 shadow-soft sm:p-8">
@@ -176,6 +178,33 @@ function SourceLinks({ sources }: { sources: OfficialSource[] }) {
       ))}
     </p>
   );
+}
+
+function LinkAnnouncements({ links }: { links: HubLink[] }) {
+  const byVia = new Map<string, { via: OfficialSource; labels: string[] }>();
+  for (const { label, via } of links) {
+    if (via) {
+      const group = byVia.get(via.url) ?? { via, labels: [] };
+      group.labels.push(label);
+      byVia.set(via.url, group);
+    }
+  }
+
+  return [...byVia.values()].map(({ via, labels }) => (
+    <p key={via.url} className="mt-4 text-xs leading-5 text-slate-500">
+      {labels.join("·")} 주소는{" "}
+      <a
+        href={via.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-2 hover:text-sky-700"
+      >
+        {via.label}
+        <span className="sr-only">(새 창)</span>
+      </a>
+      에서 안내한 링크입니다.
+    </p>
+  ));
 }
 
 function FactRow({ label, text, sources }: { label: string; text: string; sources: OfficialSource[] }) {

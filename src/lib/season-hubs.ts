@@ -14,6 +14,11 @@ export interface HubFact extends SourcedText {
   label: string;
 }
 
+// 공식 도메인 밖의 링크(네이버 예약, 인스타그램)는 그 링크를 안내한 공식 페이지를 via로 함께 둔다.
+export interface HubLink extends OfficialSource {
+  via?: OfficialSource;
+}
+
 export interface HubParagraph extends SourcedText {
   // 종료 뒤에 text 대신 보이는 과거형 문단. 다음 해 일정은 추측해 쓰지 않는다.
   endedText: string;
@@ -43,7 +48,7 @@ export interface SeasonHub {
   relatedEventIds: string[];
   intro: HubParagraph[];
   facts: HubFact[];
-  officialLinks: OfficialSource[];
+  officialLinks: HubLink[];
 }
 
 export type SeasonHubStatus = "upcoming" | "ongoing" | "ended";
@@ -54,7 +59,7 @@ export const SEASON_HUB_STATUS_LABELS: Record<SeasonHubStatus, string> = {
   ended: "종료",
 };
 
-// 2026-12-05에 직접 열어 대조한 공식 페이지. 확인 기록은 docs/works/season_hubs/spec.md 5절.
+// 2026-12-05에 직접 열어 대조한 공식 페이지. 확인 기록은 docs/works/season_hubs/spec.md 5·10절.
 const SOURCES = {
   lanternAbout: { label: "서울빛초롱축제 소개", url: "https://www.stolantern.com/itc/lantern/about?menuId=2" },
   lanternLocation: { label: "서울빛초롱축제 오시는 길", url: "https://www.stolantern.com/itc/lantern/location?menuId=3" },
@@ -66,6 +71,9 @@ const SOURCES = {
   winterPrograms: { label: "서울윈터페스티벌 세부 축제", url: "https://winterfestival.co.kr/program-festivals" },
   winter2026News: { label: "내 손안에 서울 2026-11-25", url: "https://mediahub.seoul.go.kr/archives/2020167" },
   winter2025News: { label: "내 손안에 서울 2025-11-24", url: "https://mediahub.seoul.go.kr/archives/2016289" },
+  winter2026Culture: { label: "서울시 2026 서울윈터페스티벌 안내", url: "https://news.seoul.go.kr/culture/archives/535603" },
+  skatingPress: { label: "서울시 보도자료 2026-11-29", url: "https://www.seoul.go.kr/news/news_report.do?nttNo=471245" },
+  skatingNews: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
 } satisfies Record<string, OfficialSource>;
 
 export const SEASON_HUBS: readonly SeasonHub[] = [
@@ -200,6 +208,90 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     officialLinks: [
       { label: "광화문 마켓 공식 누리집", url: SOURCES.marketAbout.url },
       { label: "2026 서울윈터페스티벌", url: SOURCES.winterPrograms.url },
+    ],
+  },
+  {
+    slug: "seoul-plaza-skating-rink",
+    name: "2026-2027 서울광장 스케이트장",
+    title: "2026 서울광장 스케이트장 운영시간·예약·이용료 1,000원",
+    heading: "2026-2027 서울광장 스케이트장: 운영시간과 예약 방법",
+    description:
+      "2026-2027 서울광장 스케이트장은 12월 18일부터 2027년 2월 9일까지 열립니다. 이용료는 1시간 1,000원이고 스케이트화 대여가 포함됩니다. 금·토는 다음 날 0시 30분까지 운영합니다. 예약 방법과 운영시간을 정리했습니다.",
+    period: {
+      startDate: "2026-12-18",
+      endDate: "2027-02-09",
+      note: "54일",
+      sources: [SOURCES.skatingPress, SOURCES.skatingNews, SOURCES.winter2026Culture],
+    },
+    place: "서울시청 앞 서울광장",
+    checkedAt: "2026-12-05",
+    districtSlug: "jung",
+    eventId: "seoul-event-159961",
+    relatedEventIds: ["seoul-event-159958", "seoul-event-159960", "seoul-event-160015", "seoul-event-160365"],
+    intro: [
+      {
+        text: "서울광장 스케이트장은 서울시청 앞 서울광장에 겨울마다 여는 야외 스케이트장입니다. 2026-2027 시즌은 2026년 12월 18일(금)부터 2027년 2월 9일(화)까지 54일 동안 열립니다. 이용료는 1회 1시간 1,000원이고 스케이트화와 헬멧, 무릎보호대 대여가 포함됩니다. 2004년 처음 열었을 때와 같은 값이고, 개장일은 무료입니다.",
+        endedText:
+          "서울광장 스케이트장은 서울시청 앞 서울광장에 겨울마다 열려 온 야외 스케이트장입니다. 2026-2027 시즌은 2026년 12월 18일(금)부터 2027년 2월 9일(화)까지 54일 동안 열렸습니다. 이용료는 1회 1시간 1,000원이었고 스케이트화와 헬멧, 무릎보호대 대여가 포함됐습니다. 2004년 처음 열었을 때와 같은 값이었습니다.",
+        sources: [SOURCES.skatingPress, SOURCES.skatingNews],
+      },
+      {
+        text: "올해는 밤 운영이 길어졌습니다. 일요일부터 목요일까지는 10시부터 21시 30분까지, 금요일과 토요일은 다음 날 0시 30분까지 엽니다. 성탄전야(12월 24일)와 송년제야(12월 31일)에는 다음 날 새벽 1시까지 엽니다. 덕수궁 쪽을 열린 공간으로 꾸며 빙판에서 덕수궁을 볼 수 있고, 주출입구는 남측 시청 교차로 쪽입니다.",
+        endedText:
+          "2026-2027 시즌에는 밤 운영이 길어졌습니다. 일요일부터 목요일까지는 10시부터 21시 30분까지, 금요일과 토요일은 다음 날 0시 30분까지 열었고, 성탄전야(12월 24일)와 송년제야(12월 31일)에는 다음 날 새벽 1시까지 열었습니다. 덕수궁 쪽을 열린 공간으로 꾸며 빙판에서 덕수궁을 볼 수 있게 했고, 주출입구는 남측 시청 교차로 방향으로 옮겼습니다.",
+        sources: [SOURCES.skatingPress, SOURCES.skatingNews],
+      },
+      {
+        text: "회차마다 최대 600명이 들어갑니다. 300명은 네이버 예약으로, 300명은 현장에서 받습니다. 예약은 매주 월요일 오전 10시에 다음 주 이용분이 열립니다. 첫 예약 오픈일은 12월 11일(금) 오전 10시입니다. 스케이트장은 2026 서울윈터페스티벌의 하나로 광화문 마켓, 서울라이트 광화문, 서울빛초롱축제, 서울라이트 DDP와 함께 스탬프 투어 장소입니다. 5곳 가운데 3곳에서 스탬프를 모으면 인근 상권에서 쓸 수 있는 바우처를 받습니다.",
+        endedText:
+          "2026-2027 시즌에는 회차마다 최대 600명이 들어갔고, 300명은 네이버 예약으로, 300명은 현장에서 받았습니다. 스케이트장은 2026 서울윈터페스티벌의 하나로 광화문 마켓, 서울라이트 광화문, 서울빛초롱축제, 서울라이트 DDP와 함께 스탬프 투어 장소였습니다.",
+        sources: [SOURCES.skatingNews, SOURCES.skatingPress, SOURCES.winter2026Culture],
+      },
+    ],
+    facts: [
+      {
+        label: "시간",
+        text: "일~목 10:00~21:30, 금·토 10:00~다음 날 00:30. 12월 24일, 12월 31일은 다음 날 01:00까지",
+        sources: [SOURCES.skatingNews, SOURCES.skatingPress],
+      },
+      {
+        label: "장소",
+        text: "서울시청 앞 서울광장. 주출입구는 남측 시청 교차로 방향",
+        sources: [SOURCES.skatingNews, SOURCES.skatingPress],
+      },
+      {
+        label: "요금",
+        text: "1인 1시간 1,000원(스케이트화·헬멧·무릎보호대 대여 포함, 스케이트화는 180mm부터). 개장일 무료, 다자녀 등 할인",
+        sources: [SOURCES.skatingNews, SOURCES.skatingPress],
+      },
+      {
+        label: "이용 대상",
+        text: "2020년생 및 이전 출생자",
+        sources: [SOURCES.skatingNews],
+      },
+      {
+        label: "인원",
+        text: "회차당 최대 600명(온라인 예약 300명, 현장 300명)",
+        sources: [SOURCES.skatingNews, SOURCES.skatingPress],
+      },
+      {
+        label: "예약",
+        text: "네이버 예약. 매주 월요일 10:00에 다음 주 이용분이 열립니다. 첫 예약은 12월 11일(금) 10:00",
+        sources: [SOURCES.skatingNews],
+      },
+      { label: "가는 법", text: "시청역 5번 출구", sources: [SOURCES.skatingNews] },
+      {
+        label: "날씨",
+        text: "비·폭설·강풍 등 기상 악화, 미세먼지 비상저감조치 시행, 초미세먼지 경보 발령 때는 운영을 멈춥니다",
+        sources: [SOURCES.skatingPress, SOURCES.skatingNews],
+      },
+      { label: "문의", text: "다산콜센터 02-120", sources: [SOURCES.skatingNews] },
+    ],
+    officialLinks: [
+      { label: "네이버 예약", url: "https://naver.me/GSDAGtzK", via: SOURCES.skatingNews },
+      { label: "SEOUL ON ICE 인스타그램", url: "https://www.instagram.com/seoul_on_ice/", via: SOURCES.skatingNews },
+      { label: "내 손안에 서울 스케이트장 안내", url: SOURCES.skatingNews.url },
+      { label: "서울시 보도자료", url: SOURCES.skatingPress.url },
     ],
   },
 ];

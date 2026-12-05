@@ -1,8 +1,8 @@
 import type { OfficialSource } from "./season-hubs.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
 
-// 행사 상세에만 보이는 값만 덮어쓴다. 장소처럼 목록·검색·지도 링크에도 쓰는 값은 덮지 않는다.
-export type OverridableEventField = "timeText" | "inquiry";
+// 행사 상세에 보이는 값만 덮어쓴다. 장소처럼 목록·검색·지도 링크에 보이는 값은 덮지 않는다. 대상은 검색 키워드에도 들어가지만 화면에는 상세에만 보인다.
+export type OverridableEventField = "timeText" | "inquiry" | "target";
 
 export interface EventFieldOverride {
   eventId: string;
@@ -48,6 +48,22 @@ export const EVENT_FIELD_OVERRIDES: readonly EventFieldOverride[] = [
     collected: "02-3788-8168",
     official: "일반 문의 02-120",
     source: { label: "광화문 마켓 소개", url: "https://www.stolantern.com/itc/market/about?menuId=8" },
+    checkedAt: "2026-12-05",
+  },
+  {
+    eventId: "seoul-event-159961",
+    field: "timeText",
+    collected: "10:00~21:30 (금,토 ~24:30)",
+    official: "일~목 10:00~21:30, 금·토 10:00~다음 날 00:30. 12월 24일, 12월 31일은 다음 날 01:00까지",
+    source: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
+    checkedAt: "2026-12-05",
+  },
+  {
+    eventId: "seoul-event-159961",
+    field: "target",
+    collected: "누구나",
+    official: "2020년생 및 이전 출생자",
+    source: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
     checkedAt: "2026-12-05",
   },
 ];
