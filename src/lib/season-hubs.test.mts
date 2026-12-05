@@ -230,6 +230,20 @@ test("the New Year hub is a two-day hub with a night-safe ongoing notice", () =>
   );
 });
 
+test("the New Year hub description names the nearest station, not traffic news, in every state", () => {
+  for (const status of ["upcoming", "ongoing"] as const) {
+    const { description } = getSeasonHubCopy(newYear, status);
+    assert.equal(description, newYear.description);
+    assert.match(description, /가까운 역, 광화문 마켓 연장 운영/);
+  }
+  const ended = getSeasonHubCopy(newYear, "ended").description;
+  assert.ok(ended.startsWith(getSeasonHubEndedSentence(newYear)));
+  for (const status of ["upcoming", "ongoing", "ended"] as const) {
+    assert.doesNotMatch(getSeasonHubCopy(newYear, status).description, /교통 안내/, status);
+  }
+  assert.equal(newYear.description.length, 128);
+});
+
 test("the New Year hub lists 16 sunrise spots and links each spot's district page to the hub", () => {
   const districts = newYear.spots!.items.map((spot) => spot.districtSlug);
 
