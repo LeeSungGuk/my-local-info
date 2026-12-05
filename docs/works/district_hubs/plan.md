@@ -1,6 +1,6 @@
 # 나머지 15개 구 페이지(구 허브) 구현 계획
 
-- 상태: PR 1 병합(#37, `6b96723cf`). PR 2 병합(#38, `8a997ce9c`). PR 3 병합(#39, `63f61d518`). PR 4(내부 링크와 관련 글 매칭) 로컬 구현·검증 완료, PR 리뷰 대기
+- 상태: PR 1 병합(#37, `6b96723cf`). PR 2 병합(#38, `8a997ce9c`). PR 3 병합(#39, `63f61d518`). PR 4 병합(#41, `3fb6eb784`). PR 5(색인 기준 적용) 로컬 구현·검증 완료, PR 리뷰 대기
 - 작성일: 2026-12-04
 - 상위 목록: [works 현황](../README.md)
 - 입력: [SEO 10단계 계획](../../seo/2026-12-04/district-hubs-plan.md)(목적·조사·결정 기록. intent·spec 역할), [SRS](../../srs/seoulcity_srs.md) `REQ-FUNC-017`~`019`·`032`·`036`, [소개 문장과 출처](./intros.md)
@@ -18,11 +18,13 @@
 - [x] PR 3 로컬 구현과 검증(아래 PR 3절)
 - [x] PR 3 리뷰·병합(#39, `63f61d518`)
 - [x] PR 4 로컬 구현과 검증(아래 PR 4절)
+- [x] PR 4 리뷰·병합(#41, `3fb6eb784`)
+- [x] PR 5 로컬 구현과 검증(아래 PR 5절)
 
 남은 작업:
 
-- [ ] PR 4 리뷰·병합
-- [ ] PR 5 색인 기준 적용
+- [ ] PR 5 리뷰·병합
+- [ ] 홈 지도 구 링크를 정적 HTML에 넣기(PR 5 다음 작은 PR)
 - [ ] (운영자) 배포 2~4주 뒤 Search Console에서 새 구 주소 색인 상태와 노출 확인
 
 ## PR 1. 25개 구 목록으로 데이터 모델 정리
@@ -225,4 +227,71 @@ main의 `/districts/jung/` 관련 글 3편은 "중구" 낱말 대신 `bestFor`�
 | | | | | 강동구 | 0 | 3 (4 / 0) |
 
 main의 관련 글 중 그 구 이름이 어디에도 없는 글은 용산·성동 각 3편, 광진·서대문·영등포·강남 각 2편, 종로·동대문·성북·마포·강서·서초·송파 각 1편이다.
+
+## PR 5. 색인 기준 적용
+
+### 바뀐 것
+
+| 대상 | 내용 |
+| --- | --- |
+| `src/lib/districts.ts` | 기준 숫자 `HUB_INDEX_MIN_BENEFITS = 20`을 한곳에 둔다. `isIndexedDistrict(district, benefitCount)`: 가이드가 있는 구는 혜택 수와 관계없이 index, 가이드가 없는 구는 혜택 20건 이상이고 소개 문장이 비어 있지 않을 때만 index. `getDistrictIndexVerdicts(benefits)`: 25개 구의 혜택 수와 판정. 혜택 수는 구 페이지의 "구 혜택"과 같은 `filterByDistrict`로 센다("서울특별시" 혜택은 넣지 않는다). `getDistrictSitemapPaths(verdicts)`: 사이트맵의 구 주소(`/districts`, index 구, 가이드 구 먹거리). 가이드가 없는 구의 description은 소개 문장 그대로다 |
+| `src/app/sitemap.ts` | 구 주소를 `getDistrictSitemapPaths`로 만든다. 빌드 로그에 `[district-index]`로 25개 구의 혜택 수와 판정을 남기고, 20~24건인 가이드 없는 구에 "(기준선 근처)"를 붙인다. lastmod는 넣지 않는다 |
+| `src/app/districts/[slug]/page.tsx` | `generateMetadata`가 같은 판정으로 robots를 정한다. noindex 구만 `noindex, follow` |
+
+바꾸지 않은 것: 가이드가 있는 10개 구의 title, H1, description(렌더된 HTML이 main과 같다). 15개 구의 H1·title("{구} 행사·생활 혜택", "{구} 행사·생활 혜택 | 서울시티")은 PR 2 그대로다. 가이드가 없는 구의 WebPage JSON-LD `description`도 description을 따라 소개 문장이 됐다.
+
+### 구별 판정 (2026-12-05 빌드, 혜택 데이터 `61c43a4eb`)
+
+| 구 | 가이드 | 구 혜택 | 판정 |
+| --- | --- | --- | --- |
+| 종로구 | 있음 | 58 | index |
+| 중구 | 있음 | 28 | index |
+| 용산구 | 있음 | 58 | index |
+| 성동구 | 있음 | 42 | index |
+| 광진구 | 있음 | 110 | index |
+| 동대문구 | 없음 | 76 | index |
+| 중랑구 | 없음 | 21 | index (기준선 근처) |
+| 성북구 | 없음 | 60 | index |
+| 강북구 | 없음 | 26 | index |
+| 도봉구 | 없음 | 21 | index (기준선 근처) |
+| 노원구 | 없음 | 26 | index |
+| 은평구 | 없음 | 45 | index |
+| 서대문구 | 있음 | 26 | index |
+| 마포구 | 있음 | 34 | index |
+| 양천구 | 없음 | 41 | index |
+| 강서구 | 없음 | 32 | index |
+| 구로구 | 없음 | 44 | index |
+| 금천구 | 없음 | 26 | index |
+| 영등포구 | 있음 | 51 | index |
+| 동작구 | 없음 | 49 | index |
+| 관악구 | 없음 | 34 | index |
+| 서초구 | 없음 | 25 | index |
+| 강남구 | 있음 | 18 | index (가이드) |
+| 송파구 | 있음 | 21 | index |
+| 강동구 | 없음 | 9 | **noindex, follow** |
+
+### 검증 (2026-12-05)
+
+- `npm run lint`, `npx tsc --noEmit`, `npm test`(236개. main은 232개), `npm run build` 통과.
+- 새 테스트(`districts.test.mts`): 기준 숫자 20, 가이드 없는 구 19건 noindex·20건 index, 강남구 18건·0건 index, 소개 문장이 비면 50건이어도 noindex, 혜택 수가 그 구 혜택만 센다("서울특별시"·"부산 중구" 제외), 사이트맵의 구 페이지 주소가 index 구와 같다(강동·중랑 noindex 사례), 15개 구 description이 소개 문장과 같고 서로 다르며 가이드 구 description은 그대로다.
+- `out/` 확인(main `3fb6eb784`과 PR을 같은 데이터·같은 날 빌드, 행사 `collectedAt 2026-12-04T11:12Z`). 스크립트로 셌다.
+
+| 항목 | main | PR 5 |
+| --- | --- | --- |
+| 빌드 로그 판정 / 구 페이지 robots / 사이트맵 포함이 일치하는 구 | - | 25 / 25 |
+| index 구 / noindex 구 | 10 / 15 | 24 / 1(강동구) |
+| 사이트맵 전체 | 431 | 445 (+14, 더해진 주소는 index로 바뀐 허브 구 14개뿐, 빠진 주소 0) |
+| 사이트맵 구 주소(구 페이지 + 먹거리 10 + `/districts/`) | 21 | 35 (24 + 10 + 1) |
+| 강동구 robots / 사이트맵 | `noindex, follow` / 없음 | `noindex, follow` / 없음 |
+| 15개 구 description이 서로 다른 수 / 소개 문장과 글자 단위로 같은 수(description, og, twitter 모두) | - | 15 / 15 |
+| 가이드 10개 구 페이지와 먹거리 10개 페이지가 main과 같음(RSC 스크립트·빌드 ID 제외 HTML, RSC 조각은 순서 무시 비교) | - | 10 / 10, 10 / 10 |
+| 25개 구 canonical 자기 주소 | 25 | 25 |
+| HTML 총수 | 1,556 | 1,556 |
+| 혜택 상세 `noindex, follow` / 사이트맵 | 1,099 / 0 | 1,099 / 0 |
+| 행사 상세 JSON-LD가 main과 같은 페이지 / `offers.url` 있는 페이지 | 125 / 88 | 125 / 88 |
+| 구 페이지 `Event` JSON-LD / 포스터 경로 / 사이트맵 구 `lastmod` | 0 / 0 / 0 | 0 / 0 / 0 |
+
+가이드 10개 구 HTML의 RSC 스크립트는 조각 순서와 번호만 바뀌었다. `generateMetadata`가 혜택 파일을 읽느라 메타데이터 조각이 늦게 나와서다. 조각 내용은 같다.
+
+사이트맵 전체 수가 계획 기준값(428)과 다른 것은 데이터가 달라서다(main 431, 차이는 계획대로 14).
 

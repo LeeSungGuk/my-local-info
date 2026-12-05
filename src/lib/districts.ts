@@ -1,3 +1,5 @@
+import { filterByDistrict } from "./district-map.ts";
+
 // 구별 가이드 목록이 이 순서를 쓴다.
 const GUIDE_DISTRICT_SLUGS = [
   "jongno",
@@ -590,10 +592,34 @@ export function getNeighborDistricts(district: District): District[] {
   ).sort((a, b) => a.row - b.row || a.col - b.col);
 }
 
-// 가이드가 없는 구는 색인 기준(혜택 20건 이상, 소개 문장)을 적용하기 전까지 noindex, follow로 두고 사이트맵에서 뺀다.
+// 가이드가 없는 구의 색인 기준. 혜택 20건의 제목+요약이 지금 색인 중인 가장 얇은 구 페이지보다 적지 않은 분량이다.
 // docs/seo/2026-12-04/district-hubs-plan.md 3-1절
-export function isIndexedDistrict(district: District): boolean {
-  return isGuided(district);
+export const HUB_INDEX_MIN_BENEFITS = 20;
+
+export interface DistrictIndexVerdict {
+  district: District;
+  benefitCount: number;
+  indexed: boolean;
+}
+
+export function isIndexedDistrict(district: District, benefitCount: number): boolean {
+  return isGuided(district) || (benefitCount >= HUB_INDEX_MIN_BENEFITS && district.intro.trim().length > 0);
+}
+
+// 사이트맵, 구 페이지 robots, 빌드 로그가 모두 이 판정을 쓴다. 혜택 수는 구 페이지가 보여 주는 구 혜택과 같은 기준으로 센다.
+export function getDistrictIndexVerdicts(benefits: { district: string }[]): DistrictIndexVerdict[] {
+  return SEOUL_DISTRICTS.map((district) => {
+    const benefitCount = filterByDistrict(benefits, district.name).length;
+    return { district, benefitCount, indexed: isIndexedDistrict(district, benefitCount) };
+  });
+}
+
+export function getDistrictSitemapPaths(verdicts: DistrictIndexVerdict[]): string[] {
+  return [
+    "/districts",
+    ...verdicts.filter(({ indexed }) => indexed).map(({ district }) => `/districts/${district.slug}`),
+    ...getGuidedDistricts().map((district) => `/districts/${district.slug}/food`),
+  ];
 }
 
 export interface DistrictPageCopy {
@@ -616,6 +642,6 @@ export function getDistrictPageCopy(district: District): DistrictPageCopy {
   return {
     title: heading,
     heading,
-    description: `${district.name}에서 열리는 다가오는 행사와 ${district.name}가 제공하는 생활 혜택을 분야별로 모았습니다.`,
+    description: district.intro,
   };
 }

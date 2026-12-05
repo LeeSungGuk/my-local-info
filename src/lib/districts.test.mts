@@ -4,13 +4,20 @@ import test from "node:test";
 import {
   getDistrictByName,
   getDistrictBySlug,
+  getDistrictIndexVerdicts,
   getDistrictPageCopy,
+  getDistrictSitemapPaths,
   getGuidedDistrictBySlug,
   getGuidedDistricts,
   getNeighborDistricts,
+  HUB_INDEX_MIN_BENEFITS,
   isIndexedDistrict,
   SEOUL_DISTRICTS,
 } from "./districts.ts";
+
+function benefitsIn(counts: Record<string, number>) {
+  return Object.entries(counts).flatMap(([district, count]) => Array.from({ length: count }, () => ({ district })));
+}
 
 test("lists all 25 Seoul districts once, one per cell of a 5x5 tile grid", () => {
   const slugs = SEOUL_DISTRICTS.map((district) => district.slug);
@@ -153,11 +160,54 @@ test("spreads neighbor links evenly: every district gets 2 to 4, and links go bo
   assert.equal(counts.filter((count) => count === 2).length, 4);
 });
 
-test("indexes only the ten guided districts until the hub criteria apply", () => {
-  const indexed = SEOUL_DISTRICTS.filter(isIndexedDistrict).map((district) => district.slug);
+test("indexes a district without a guide from 20 benefits, and a guided district at any count", () => {
+  const gwanak = getDistrictBySlug("gwanak")!;
+  const gangnam = getDistrictBySlug("gangnam")!;
 
-  assert.deepEqual(new Set(indexed), new Set(getGuidedDistricts().map((district) => district.slug)));
-  assert.equal(SEOUL_DISTRICTS.filter((district) => !isIndexedDistrict(district)).length, 15);
+  assert.equal(HUB_INDEX_MIN_BENEFITS, 20);
+  assert.equal(isIndexedDistrict(gwanak, 19), false);
+  assert.equal(isIndexedDistrict(gwanak, 20), true);
+  assert.equal(isIndexedDistrict(gangnam, 18), true);
+  assert.equal(isIndexedDistrict(gangnam, 0), true);
+});
+
+test("keeps a district without a guide out of the index when it has no intro", () => {
+  const gwanak = getDistrictBySlug("gwanak")!;
+  assert.ok(!gwanak.guide);
+
+  assert.equal(isIndexedDistrict({ ...gwanak, intro: "" }, 50), false);
+  assert.equal(isIndexedDistrict({ ...gwanak, intro: "  " }, 50), false);
+});
+
+test("counts each district's own benefits only, not Seoul-wide or other districts", () => {
+  const verdicts = getDistrictIndexVerdicts(
+    benefitsIn({ 관악구: 20, 강동구: 19, 서울특별시: 300, "부산 중구": 30 }),
+  );
+  const bySlug = new Map(verdicts.map((verdict) => [verdict.district.slug, verdict]));
+
+  assert.equal(verdicts.length, 25);
+  assert.deepEqual(bySlug.get("gwanak"), { district: getDistrictBySlug("gwanak"), benefitCount: 20, indexed: true });
+  assert.deepEqual(bySlug.get("gangdong"), { district: getDistrictBySlug("gangdong"), benefitCount: 19, indexed: false });
+  assert.equal(bySlug.get("jung")?.benefitCount, 0);
+  assert.equal(bySlug.get("jung")?.indexed, true);
+});
+
+test("lists exactly the indexed districts in the sitemap, plus the list and guided food pages", () => {
+  const verdicts = getDistrictIndexVerdicts(benefitsIn({ 관악구: 25, 서초구: 20, 강동구: 9, 중랑구: 19 }));
+  const paths = getDistrictSitemapPaths(verdicts);
+  const districtPagePaths = paths.filter((path) => /^\/districts\/[a-z]+$/.test(path));
+  const indexedPaths = verdicts.filter(({ indexed }) => indexed).map(({ district }) => `/districts/${district.slug}`);
+
+  assert.deepEqual(new Set(districtPagePaths), new Set(indexedPaths));
+  assert.equal(districtPagePaths.length, 12);
+  assert.ok(paths.includes("/districts"));
+  assert.ok(!paths.includes("/districts/gangdong"));
+  assert.ok(!paths.includes("/districts/jungnang"));
+  assert.deepEqual(
+    paths.filter((path) => path.endsWith("/food")),
+    getGuidedDistricts().map((district) => `/districts/${district.slug}/food`),
+  );
+  assert.equal(new Set(paths).size, paths.length);
 });
 
 test("titles a district without a guide by its events and benefits, and keeps guided copy", () => {
@@ -166,9 +216,22 @@ test("titles a district without a guide by its events and benefits, and keeps gu
 
   assert.equal(gwanak.title, "관악구 행사·생활 혜택");
   assert.equal(gwanak.heading, "관악구 행사·생활 혜택");
-  assert.match(gwanak.description, /관악구/);
   assert.equal(mapo.title, "마포구 가이드");
   assert.equal(mapo.heading, getGuidedDistrictBySlug("mapo")?.guide.headline);
+  assert.equal(
+    mapo.description,
+    `마포구의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${getGuidedDistrictBySlug("mapo")?.guide.summary}`,
+  );
+});
+
+test("describes each district without a guide by its own intro", () => {
+  const hubs = SEOUL_DISTRICTS.filter((district) => !district.guide);
+  const descriptions = hubs.map((district) => getDistrictPageCopy(district).description);
+
+  for (const district of hubs) {
+    assert.equal(getDistrictPageCopy(district).description, district.intro);
+  }
+  assert.equal(new Set(descriptions).size, 15);
 });
 
 test("gives every district without a guide a one- or two-sentence intro that names the district", () => {
