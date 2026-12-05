@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import EventsCatalog from "@/components/EventsCatalog";
+import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 import { getAllEvents } from "@/lib/seoul-events";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { getUnfinishedSeasonHubs } from "@/lib/season-hubs";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "서울시 행사·축제",
@@ -41,6 +43,12 @@ export default async function EventsPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <SeasonHubLinks
+          className="mb-10"
+          hubs={getUnfinishedSeasonHubs(today)}
+          today={today}
+          heading="이번 시즌 서울 축제 안내"
+        />
         {events.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-sky-200 bg-white p-10 text-center">
             <h2 className="text-xl font-bold text-gray-900">행사 정보를 준비하고 있습니다.</h2>

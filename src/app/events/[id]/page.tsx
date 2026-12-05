@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import EventPoster from "@/components/design/EventPoster";
 import DetailFacts from "@/components/detail/DetailFacts";
 import DistrictChip from "@/components/detail/DistrictChip";
+import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
@@ -11,6 +12,8 @@ import { buildKakaoMapSearchUrl } from "@/lib/food";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { formatEventPeriod, getAllEvents, getEventById } from "@/lib/seoul-events";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { getTodayInSeoul } from "@/lib/event-visibility";
+import { getSeasonHubsForEvent } from "@/lib/season-hubs";
 
 export async function generateStaticParams() {
   const events = await getAllEvents();
@@ -152,6 +155,13 @@ export default async function EventDetailPage({
                 </a>
               ) : null}
             </div>
+
+            <SeasonHubLinks
+              className="mt-8"
+              hubs={getSeasonHubsForEvent(event.id)}
+              today={getTodayInSeoul()}
+              heading="서울시티 시즌 안내"
+            />
 
             <EventPoster imageUrl={event.imageUrl} title={event.title} className="mt-8" preload />
 
