@@ -117,6 +117,13 @@ test("ongoing copy says the hub is open until the end day, never that it starts"
   assert.doesNotMatch([copy.description, copy.notice, ...copy.intro.map((p) => p.text)].join(" "), /시작합니다/);
 });
 
+test("skating copy while open does not announce the first booking day as still to come", () => {
+  const text = getSeasonHubCopy(skating, "ongoing").intro.map((paragraph) => paragraph.text).join(" ");
+
+  assert.match(text, /첫 예약 오픈일은 12월 11일\(금\) 오전 10시입니다/);
+  assert.doesNotMatch(text, /12월 11일[^.]*열립니다/);
+});
+
 test("ended copy switches description, notice and body to past-tense facts", () => {
   const lanternCopy = getSeasonHubCopy(lantern, "ended");
   const marketCopy = getSeasonHubCopy(market, "ended");
