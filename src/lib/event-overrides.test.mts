@@ -114,3 +114,18 @@ test("an overridden hub event shows the same hours and inquiry as its hub", () =
     }
   }
 });
+
+test("the skating rink detail shows the official Dec 24 and Dec 31 late hours the collected text leaves out", () => {
+  const collectedSkating = {
+    ...collectedLantern,
+    id: "seoul-event-159961",
+    timeText: "10:00~21:30 (금,토 ~24:30)",
+    inquiry: "02-120",
+  };
+  const event = applyEventFieldOverrides(collectedSkating);
+
+  assert.match(event.timeText, /12월 24일, 12월 31일은 다음 날 01:00까지/);
+  assert.match(event.timeText, /금·토 10:00~다음 날 00:30/);
+  assert.equal(event.inquiry, "02-120", "the collected inquiry already matches the official one");
+  assert.equal(buildEventJsonLd(event)!.endDate, collectedSkating.endDate, "mixed hours stay a date, not a guessed clock time");
+});

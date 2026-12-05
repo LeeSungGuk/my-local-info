@@ -50,6 +50,14 @@ export const EVENT_FIELD_OVERRIDES: readonly EventFieldOverride[] = [
     source: { label: "광화문 마켓 소개", url: "https://www.stolantern.com/itc/market/about?menuId=8" },
     checkedAt: "2026-12-05",
   },
+  {
+    eventId: "seoul-event-159961",
+    field: "timeText",
+    collected: "10:00~21:30 (금,토 ~24:30)",
+    official: "일~목 10:00~21:30, 금·토 10:00~다음 날 00:30. 12월 24일, 12월 31일은 다음 날 01:00까지",
+    source: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
+    checkedAt: "2026-12-05",
+  },
 ];
 
 export function getEventFieldOverrides(
