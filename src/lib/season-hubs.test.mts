@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getDistrictBySlug } from "./districts.ts";
+import { getTodayInSeoul } from "./event-visibility.ts";
 import { fitPageTitle } from "./page-metadata.ts";
 import {
   formatHubDate,
   formatHubPeriod,
   getSeasonHubBySlug,
-  getSeasonHubNotice,
+  getSeasonHubCopy,
+  getSeasonHubEndedSentence,
   getSeasonHubPath,
   getSeasonHubsForDistrict,
   getSeasonHubsForEvent,
@@ -40,6 +42,7 @@ const skatingHub: SeasonHub = {
     endDate: "2027-02-09",
     sources: [{ label: "서울윈터페스티벌 세부 축제", url: "https://winterfestival.co.kr/program-festivals" }],
   },
+  place: "서울광장",
   checkedAt: "2026-12-05",
   districtSlug: "jung",
   eventId: "seoul-event-159961",
@@ -80,10 +83,75 @@ test("status follows the build date in Seoul, including both end days", () => {
   assert.equal(getSeasonHubStatus(market, "2027-01-11"), "ended");
 });
 
-test("ended hubs show an end notice and leave the list of current hubs", () => {
-  assert.match(getSeasonHubNotice(market, "ended"), /^올해 행사는 2027년 1월 10일\(일\)에 끝났습니다\./);
-  assert.match(getSeasonHubNotice(market, "upcoming"), /2026년 12월 11일\(금\)에 시작합니다/);
-  assert.match(getSeasonHubNotice(lantern, "ongoing"), /2027년 1월 31일\(일\)까지/);
+test("status changes at midnight in Seoul on the start day and the day after the end", () => {
+  const statusAt = (instant: string) => getSeasonHubStatus(lantern, getTodayInSeoul(new Date(instant)));
+
+  assert.equal(statusAt("2026-12-10T14:59:59Z"), "upcoming");
+  assert.equal(statusAt("2026-12-10T15:00:00Z"), "ongoing");
+  assert.equal(statusAt("2027-01-31T14:59:59Z"), "ongoing");
+  assert.equal(statusAt("2027-01-31T15:00:00Z"), "ended");
+});
+
+const FUTURE_TENSE = /열립니다|열리고|이어집니다|나옵니다|시작합니다|걸립니다|운영합니다|있습니다|올해|지금/;
+
+test("upcoming copy keeps the written description and says when the hub starts", () => {
+  const copy = getSeasonHubCopy(lantern, "upcoming");
+
+  assert.equal(copy.description, lantern.description);
+  assert.equal(copy.notice, "2026년 12월 11일(금)에 시작합니다.");
+  assert.deepEqual(copy.intro.map((paragraph) => paragraph.text), lantern.intro.map((paragraph) => paragraph.text));
+  assert.match(copy.intro[0].text, /2026년에는 12월 11일\(금\)부터 2027년 1월 31일\(일\)까지 52일 동안/);
+});
+
+test("ongoing copy says the hub is open until the end day, never that it starts", () => {
+  const copy = getSeasonHubCopy(market, "ongoing");
+
+  assert.equal(copy.description, market.description);
+  assert.equal(copy.notice, "지금 열리고 있습니다. 2027년 1월 10일(일)까지입니다.");
+  assert.doesNotMatch([copy.description, copy.notice, ...copy.intro.map((p) => p.text)].join(" "), /시작합니다/);
+});
+
+test("ended copy switches description, notice and body to past-tense facts", () => {
+  const lanternCopy = getSeasonHubCopy(lantern, "ended");
+  const marketCopy = getSeasonHubCopy(market, "ended");
+
+  assert.equal(
+    getSeasonHubEndedSentence(lantern),
+    "2026 서울빛초롱축제는 2026년 12월 11일부터 2027년 1월 31일까지 청계천 일대에서 열렸습니다.",
+  );
+  assert.equal(
+    getSeasonHubEndedSentence(market),
+    "2026 광화문 마켓은 2026년 12월 11일부터 2027년 1월 10일까지 광화문광장 남측과 세종로공원 일대에서 열렸습니다.",
+  );
+  assert.ok(lanternCopy.description.startsWith(getSeasonHubEndedSentence(lantern)));
+  assert.equal(
+    marketCopy.notice,
+    "2026 광화문 마켓은 2027년 1월 10일(일)에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.",
+  );
+  assert.match(lanternCopy.intro[0].text, /2026년 축제는 12월 11일\(금\)부터 2027년 1월 31일\(일\)까지 52일 동안 매일 18시부터 23시까지 열렸습니다/);
+  assert.deepEqual(lanternCopy.intro.map((p) => p.sources), lantern.intro.map((p) => p.sources));
+});
+
+test("every hub has ended copy in the past tense with no guess about next year", () => {
+  for (const hub of [...SEASON_HUBS, skatingHub]) {
+    const copy = getSeasonHubCopy(hub, "ended");
+    assert.match(getSeasonHubEndedSentence(hub), /열렸습니다\.$/, `${hub.slug} ended sentence`);
+    assert.ok(hub.place.trim(), `${hub.slug} has a place for the ended sentence`);
+    assert.equal(copy.intro.length, hub.intro.length, `${hub.slug} keeps one paragraph per intro paragraph`);
+    for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text)]) {
+      assert.ok(text.trim(), `${hub.slug} ended text is not empty`);
+      assert.doesNotMatch(text, FUTURE_TENSE, `${hub.slug} ended text: ${text}`);
+      assert.doesNotMatch(text, new RegExp(String(Number(hub.period.endDate.slice(0, 4)) + 1) + "년 \\d+월"), `${hub.slug} names no next-year date`);
+    }
+  }
+  for (const hub of SEASON_HUBS) {
+    for (const paragraph of hub.intro) {
+      assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph for the ended state`);
+    }
+  }
+});
+
+test("ended hubs leave the list of current hubs", () => {
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-11").map((hub) => hub.slug),
     ["seoul-lantern-festival"],

@@ -14,6 +14,11 @@ export interface HubFact extends SourcedText {
   label: string;
 }
 
+export interface HubParagraph extends SourcedText {
+  // 종료 뒤에 text 대신 보이는 과거형 문단. 다음 해 일정은 추측해 쓰지 않는다.
+  endedText: string;
+}
+
 // 기간은 상태(진행 전·진행 중·종료) 판정과 일정 표가 함께 쓰므로 날짜를 한 번만 적는다.
 export interface HubPeriod {
   startDate: string;
@@ -29,12 +34,14 @@ export interface SeasonHub {
   heading: string;
   description: string;
   period: HubPeriod;
+  // 종료 문장("…에서 열렸습니다")에 들어가는 짧은 장소
+  place: string;
   // 공식 페이지를 직접 열어 사실을 대조한 날
   checkedAt: string;
   districtSlug: District["slug"];
   eventId: string;
   relatedEventIds: string[];
-  intro: SourcedText[];
+  intro: HubParagraph[];
   facts: HubFact[];
   officialLinks: OfficialSource[];
 }
@@ -75,6 +82,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       note: "52일",
       sources: [SOURCES.lanternAbout, SOURCES.winterPrograms],
     },
+    place: "청계천 일대",
     checkedAt: "2026-12-05",
     districtSlug: "jongno",
     eventId: "seoul-event-159958",
@@ -82,14 +90,20 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     intro: [
       {
         text: "서울빛초롱축제는 청계천을 따라 빛 조형물을 전시하는 서울의 겨울 축제입니다. 2026년에는 12월 11일(금)부터 2027년 1월 31일(일)까지 52일 동안 매일 18시부터 23시까지 열립니다. 청계광장 분수대에서 삼일교까지 약 1.2km 구간을 무료로 걸으며 볼 수 있고, 올해 주제는 '서울의 낭만: 빛의 교향곡'입니다.",
+        endedText:
+          "서울빛초롱축제는 청계천을 따라 빛 조형물을 전시해 온 서울의 겨울 축제입니다. 2026년 축제는 12월 11일(금)부터 2027년 1월 31일(일)까지 52일 동안 매일 18시부터 23시까지 열렸습니다. 청계광장 분수대에서 삼일교까지 약 1.2km 구간을 무료로 걸으며 볼 수 있었고, 주제는 '서울의 낭만: 빛의 교향곡'이었습니다.",
         sources: [SOURCES.lanternAbout, SOURCES.lanternFaq, SOURCES.winter2026News],
       },
       {
         text: "전시는 전통 한지 등(燈)과 미디어아트로 서울의 과거와 현재, 미래를 표현합니다. 한양 서곡, 아날로그 랩소디, 네온 소나타, 빛의 환상곡 4개 구역으로 나뉘고, 올해는 포켓몬코리아·쿠키런 같은 캐릭터와 협업한 조형물도 나옵니다. 청계천 전 구간을 보는 데 30~40분쯤 걸립니다.",
+        endedText:
+          "2026년 전시는 전통 한지 등(燈)과 미디어아트로 서울의 과거와 현재, 미래를 표현했습니다. 한양 서곡, 아날로그 랩소디, 네온 소나타, 빛의 환상곡 4개 구역으로 나뉘었고, 포켓몬코리아·쿠키런 같은 캐릭터와 협업한 조형물도 나왔습니다. 공식 안내로 청계천 전 구간 관람에는 30~40분쯤 걸렸습니다.",
         sources: [SOURCES.winter2026News, SOURCES.festivalMain, SOURCES.lanternFaq],
       },
       {
         text: "축제는 서울시 통합 겨울축제인 2026 서울윈터페스티벌(2025년 이름은 서울윈터페스타)의 하나입니다. 축제 기간에 광화문광장에서는 광화문 마켓과 서울라이트 광화문이, 서울광장에서는 12월 18일부터 스케이트장이 열립니다. 2025년 축제는 2025년 12월 12일부터 2026년 1월 18일까지였고, 올해는 1월 말까지 이어집니다.",
+        endedText:
+          "2026년 축제는 서울시 통합 겨울축제인 2026 서울윈터페스티벌(2025년 이름은 서울윈터페스타)의 하나였습니다. 축제 기간에 광화문광장에서는 광화문 마켓과 서울라이트 광화문이, 서울광장에서는 12월 18일부터 스케이트장이 열렸습니다. 2025년 축제는 2025년 12월 12일부터 2026년 1월 18일까지였고, 2026년 축제는 2027년 1월 31일까지 이어졌습니다.",
         sources: [SOURCES.winter2026News, SOURCES.winter2025News, SOURCES.lanternAbout],
       },
     ],
@@ -132,6 +146,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       note: "31일",
       sources: [SOURCES.marketAbout, SOURCES.winterPrograms],
     },
+    place: "광화문광장 남측과 세종로공원 일대",
     checkedAt: "2026-12-05",
     districtSlug: "jongno",
     eventId: "seoul-event-159960",
@@ -139,14 +154,20 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     intro: [
       {
         text: "광화문 마켓은 광화문광장에서 열리는 서울의 크리스마스 마켓입니다. 2026년에는 12월 11일(금)부터 2027년 1월 10일(일)까지 31일 동안 광화문광장 남측과 세종로공원 일대에서 열리고, 입장은 무료입니다. 올해 주제는 '광화문의 크리스마스, 시간이 멈춘 산타마을'입니다.",
+        endedText:
+          "광화문 마켓은 광화문광장에서 열려 온 서울의 크리스마스 마켓입니다. 2026년 마켓은 12월 11일(금)부터 2027년 1월 10일(일)까지 31일 동안 광화문광장 남측과 세종로공원 일대에서 열렸고, 입장은 무료였습니다. 주제는 '광화문의 크리스마스, 시간이 멈춘 산타마을'이었습니다.",
         sources: [SOURCES.marketAbout, SOURCES.marketFaq],
       },
       {
         text: "마켓은 시간의 광장, 마켓 빌리지, 글로벌 마켓, 테이스트 가든 4개 구역으로 나뉩니다. 크리스마스 소품·먹거리 판매 부스와 포토존·체험존이 있고, 시간의 관람차와 루돌프 회전목마, 산타 극장도 있습니다. 6·25 전쟁에 참전·지원했던 7개국이 참여하는 글로벌 부스, 남대문시장 상인회 부스, 지역 상생 장터 '서로장터'도 열립니다.",
+        endedText:
+          "2026년 마켓은 시간의 광장, 마켓 빌리지, 글로벌 마켓, 테이스트 가든 4개 구역으로 나뉘었습니다. 크리스마스 소품·먹거리 판매 부스와 포토존·체험존, 시간의 관람차와 루돌프 회전목마, 산타 극장이 있었습니다. 6·25 전쟁에 참전·지원했던 7개국이 참여한 글로벌 부스, 남대문시장 상인회 부스, 지역 상생 장터 '서로장터'도 열렸습니다.",
         sources: [SOURCES.festivalMain, SOURCES.winterPrograms, SOURCES.winter2026News],
       },
       {
         text: "2025년 마켓은 12월 12일부터 12월 31일까지였고, 올해는 1월 10일까지 이어지며 공간도 감사의 정원과 세종로공원까지 넓어졌습니다. 마켓은 2026 서울윈터페스티벌(2025년 이름은 서울윈터페스타)의 하나이고, 같은 광장 북측에서는 서울라이트 광화문이 따로 열립니다. 12월 31일에는 다음 날 0시 30분까지 운영하므로 보신각 제야의 종 타종행사와 함께 묶기 좋습니다.",
+        endedText:
+          "2025년 마켓은 12월 12일부터 12월 31일까지였고, 2026년 마켓은 2027년 1월 10일까지 이어지며 공간도 감사의 정원과 세종로공원까지 넓어졌습니다. 2026년 마켓은 2026 서울윈터페스티벌(2025년 이름은 서울윈터페스타)의 하나였고, 같은 광장 북측에서는 서울라이트 광화문이 따로 열렸습니다. 12월 31일에는 다음 날 0시 30분까지 운영했습니다.",
         sources: [SOURCES.marketAbout, SOURCES.winter2026News, SOURCES.winter2025News],
       },
     ],
@@ -225,23 +246,68 @@ export function getSeasonHubsForDistrict(
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
+function formatKoreanDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
 export function formatHubDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-  return `${year}년 ${month}월 ${day}일(${weekday})`;
+  return `${formatKoreanDate(date)}(${weekday})`;
 }
 
 export function formatHubPeriod({ startDate, endDate, note }: HubPeriod) {
   return `${formatHubDate(startDate)} ~ ${formatHubDate(endDate)}${note ? `, ${note}` : ""}`;
 }
 
-export function getSeasonHubNotice(hub: Pick<SeasonHub, "period">, status: SeasonHubStatus) {
+const HANGUL_FIRST = 0xac00;
+const HANGUL_LAST = 0xd7a3;
+
+// 이름 끝 글자에 받침이 있으면 "은", 없으면 "는"
+function withTopicParticle(name: string) {
+  const code = name.charCodeAt(name.length - 1);
+  if (code < HANGUL_FIRST || code > HANGUL_LAST) {
+    return `${name}은(는)`;
+  }
+  return `${name}${(code - HANGUL_FIRST) % 28 === 0 ? "는" : "은"}`;
+}
+
+// 종료 문장은 허브의 이름·기간·장소로 만들어, 새 허브에 종료 문장이 빠질 수 없다.
+export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period" | "place">) {
+  const { startDate, endDate } = hub.period;
+  return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 열렸습니다.`;
+}
+
+export interface SeasonHubCopy {
+  description: string;
+  notice: string;
+  intro: SourcedText[];
+}
+
+// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단을 같은 상태로 고른다.
+export function getSeasonHubCopy(
+  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro">,
+  status: SeasonHubStatus,
+): SeasonHubCopy {
   switch (status) {
     case "upcoming":
-      return `${formatHubDate(hub.period.startDate)}에 시작합니다.`;
+      return {
+        description: hub.description,
+        notice: `${formatHubDate(hub.period.startDate)}에 시작합니다.`,
+        intro: hub.intro,
+      };
     case "ongoing":
-      return `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`;
+      return {
+        description: hub.description,
+        notice: `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
+        intro: hub.intro,
+      };
     case "ended":
-      return `올해 행사는 ${formatHubDate(hub.period.endDate)}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`;
+      return {
+        description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
+        notice: `${withTopicParticle(hub.name)} ${formatHubDate(hub.period.endDate)}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`,
+        intro: hub.intro.map(({ endedText, sources }) => ({ text: endedText, sources })),
+      };
   }
 }
