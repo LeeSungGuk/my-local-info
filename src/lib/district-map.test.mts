@@ -6,6 +6,7 @@ import {
   getDistrictLinks,
   getMetricStep,
   isSeoulWideBenefit,
+  selectsTileInsteadOfNavigating,
   summarizeEventsByDistrict,
   type DistrictMapEntry,
   type DistrictMapEvent,
@@ -226,4 +227,15 @@ test("district pages count benefits and events the same way as the tile map", as
   assert.deepEqual(jungEvents.map((event) => event.id), ["jung-1", "jung-2"]);
   assert.equal(jungSummary?.visibleCount, jungEvents.length);
   assert.equal(jungSummary?.freeCount, jungEvents.filter((event) => event.isFree).length);
+});
+
+test("a plain click on a tile selects the district, while new-tab clicks follow the district page link", () => {
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+
+  assert.equal(selectsTileInsteadOfNavigating(plain), true);
+  assert.equal(selectsTileInsteadOfNavigating({ ...plain, metaKey: true }), false);
+  assert.equal(selectsTileInsteadOfNavigating({ ...plain, ctrlKey: true }), false);
+  assert.equal(selectsTileInsteadOfNavigating({ ...plain, shiftKey: true }), false);
+  assert.equal(selectsTileInsteadOfNavigating({ ...plain, altKey: true }), false);
+  assert.equal(selectsTileInsteadOfNavigating({ ...plain, button: 1 }), false);
 });

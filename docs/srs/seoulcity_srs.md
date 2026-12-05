@@ -431,7 +431,7 @@ erDiagram
 | REQ-FUNC-029 | 정정 요청 구분 | 8.9 | PRD | 정정 요청 | Must | Review |  |
 | REQ-FUNC-030 | 서울 정보 챗봇 | 7 | PRD | 보조 안내 | Should | Test | 범위는 PRD 15의 열린 질문과 함께 관리 |
 | REQ-FUNC-031 | 챗봇 공식 확인 보존 | 7, 10 | PRD | 안전 안내 | Must | Review |  |
-| REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1). 2026-12-04 모든 구의 주요 버튼을 구 페이지로 바꿈(PR 2) |
+| REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1). 2026-12-04 모든 구의 주요 버튼을 구 페이지로 바꿈(PR 2). 2026-12-05 타일을 구 페이지 링크로 바꿔 홈 정적 HTML에 25개 구 링크(PR 6) |
 | REQ-FUNC-033 | 혜택 목록 지역 주소 필터 | 8.3, 8.1 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-034 | 검색 군더더기 단어 제외·일부 단어 결과 | 8.8, 6.4 | PRD, works `design_critique_fixes` | 통합 검색 | Should | Test | 2026-11-02 추가, 로컬 구현 |
 | REQ-FUNC-035 | 블로그 관련 글·본문 제목 단계 | 8.7, 11 | PRD, `docs/seo/2026-12-03` 원인 E | 정보글 탐색 | Should | Test | 2026-12-03 추가(7단계) |
