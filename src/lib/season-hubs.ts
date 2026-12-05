@@ -261,12 +261,12 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       },
       {
         label: "요금",
-        text: "1인 1시간 1,000원(스케이트화·헬멧·무릎보호대 대여 포함). 개장일 무료, 다자녀 등 할인",
+        text: "1인 1시간 1,000원(스케이트화·헬멧·무릎보호대 대여 포함, 스케이트화는 180mm부터). 개장일 무료, 다자녀 등 할인",
         sources: [SOURCES.skatingNews, SOURCES.skatingPress],
       },
       {
         label: "이용 대상",
-        text: "2020년생과 그 이전 출생자. 스케이트화는 180mm부터 대여",
+        text: "2020년생 및 이전 출생자",
         sources: [SOURCES.skatingNews],
       },
       {

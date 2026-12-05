@@ -42,14 +42,14 @@ test("reads the detail file before the index summary, like the event detail page
       items: [
         { id: "seoul-event-159958", timeText: "stale", inquiry: "stale" },
         { id: "seoul-event-159960", timeText: "(일-목) 17:30~22:00 / (금-토) 17:30~22:30", inquiry: "02-3788-8168" },
-        { id: "seoul-event-159961", timeText: "10:00~21:30 (금,토 ~24:30)", inquiry: "02-120" },
+        { id: "seoul-event-159961", timeText: "10:00~21:30 (금,토 ~24:30)", inquiry: "02-120", target: "누구나" },
       ],
     },
     "items/seoul-event-159958.json": { id: "seoul-event-159958", timeText: "18:00 ~ 23:00", inquiry: "02-3788-8168" },
   });
 
   assert.equal(status, 0);
-  assert.match(output, /덮어쓰기 5건 모두 그대로 씁니다/);
+  assert.match(output, /덮어쓰기 6건 모두 그대로 씁니다/);
   assert.doesNotMatch(output, /::warning/);
 });
 
