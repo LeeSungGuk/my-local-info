@@ -156,7 +156,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
               <DistrictEventsPanel
                 district={district}
-                heading={`${district.name}에서 볼 만한 최신 행사`}
+                heading={copy.eventsHeading}
                 events={districtEvents}
               />
 
@@ -251,7 +251,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10">
               <DistrictEventsPanel
                 district={district}
-                heading={`${district.name} 다가오는 행사`}
+                heading={copy.eventsHeading}
                 events={districtEvents}
               />
             </section>
