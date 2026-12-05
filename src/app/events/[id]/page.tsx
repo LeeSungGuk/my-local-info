@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import EventPoster from "@/components/design/EventPoster";
-import DetailFacts from "@/components/detail/DetailFacts";
+import DetailFacts, { type DetailFactSource } from "@/components/detail/DetailFacts";
 import DistrictChip from "@/components/detail/DistrictChip";
 import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildGoogleCalendarUrl, formatKstDateTime } from "@/lib/detail-facts";
 import { getEventInterpretationSections } from "@/lib/detail-interpretation";
+import { getEventFieldOverrides, type OverridableEventField } from "@/lib/event-overrides";
 import { buildEventJsonLd } from "@/lib/event-json-ld";
 import { buildKakaoMapSearchUrl } from "@/lib/food";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -74,6 +75,11 @@ export default async function EventDetailPage({
     organizerUrl: event.organizerUrl,
   });
   const eventStructuredData = buildEventJsonLd(event);
+  const overrides = getEventFieldOverrides(event.id);
+  const officialSourceFor = (field: OverridableEventField): DetailFactSource | undefined => {
+    const override = overrides.find((item) => item.field === field);
+    return override && { ...override.source, checkedAt: override.checkedAt };
+  };
 
   return (
     <div className="site-page min-h-screen">
@@ -168,10 +174,10 @@ export default async function EventDetailPage({
             <DetailFacts
               className="mt-8"
               facts={[
-                { label: "운영 시간", value: event.timeText },
+                { label: "운영 시간", value: event.timeText, source: officialSourceFor("timeText") },
                 { label: "이용 대상", value: event.target },
                 { label: "주최", value: event.organizer },
-                { label: "문의", value: event.inquiry },
+                { label: "문의", value: event.inquiry, source: officialSourceFor("inquiry") },
               ]}
             />
 
@@ -228,6 +234,7 @@ export default async function EventDetailPage({
                   서울 열린데이터광장{" "}
                   <code className="rounded bg-white px-1.5 py-0.5 text-sky-700">서울시 문화행사 정보</code>
                   {" "}데이터를 기준으로 저장한 항목입니다.
+                  {overrides.length > 0 ? " 출처를 적은 항목은 공식 누리집에서 확인한 값으로 바꿔 보여 줍니다." : null}
                 </p>
 
                 <dl className="mt-5 space-y-3 text-sm text-gray-700">

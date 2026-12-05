@@ -10,7 +10,7 @@ import {
   formatHubDate,
   formatHubPeriod,
   getSeasonHubBySlug,
-  getSeasonHubNotice,
+  getSeasonHubCopy,
   getSeasonHubPath,
   getSeasonHubStatus,
   SEASON_HUBS,
@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return buildPageMetadata({ title: hub.title, description: hub.description });
+  const { description } = getSeasonHubCopy(hub, getSeasonHubStatus(hub, getTodayInSeoul()));
+  return buildPageMetadata({ title: hub.title, description });
 }
 
 export default async function SeasonHubPage({ params }: PageProps) {
@@ -50,6 +51,7 @@ export default async function SeasonHubPage({ params }: PageProps) {
 
   const today = getTodayInSeoul();
   const status = getSeasonHubStatus(hub, today);
+  const copy = getSeasonHubCopy(hub, status);
   const district = getDistrictBySlug(hub.districtSlug);
   // 끝난 행사 상세는 404가 되므로, 이 빌드에 상세 페이지가 있는 행사만 링크한다.
   const visibleEvents = new Map(
@@ -63,7 +65,7 @@ export default async function SeasonHubPage({ params }: PageProps) {
     <div className="site-page min-h-screen">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStructuredData(hub)) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStructuredData(hub, copy.description)) }}
       />
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
@@ -92,10 +94,10 @@ export default async function SeasonHubPage({ params }: PageProps) {
               status === "ended" ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-800"
             }`}
           >
-            {getSeasonHubNotice(hub, status)}
+            {copy.notice}
           </p>
           <div className="mt-6 space-y-5">
-            {hub.intro.map((paragraph) => (
+            {copy.intro.map((paragraph) => (
               <div key={paragraph.text}>
                 <p className="text-base leading-8 text-slate-700">{paragraph.text}</p>
                 <SourceLinks sources={paragraph.sources} />
@@ -115,7 +117,10 @@ export default async function SeasonHubPage({ params }: PageProps) {
             ))}
           </dl>
           <p className="mt-5 text-xs leading-5 text-slate-500">
-            공식 누리집을 {formatHubDate(hub.checkedAt)}에 확인한 내용입니다. 운영이 바뀔 수 있으니 방문 전에 공식 누리집을 확인해 주세요.
+            공식 누리집을 {formatHubDate(hub.checkedAt)}
+            {status === "ended"
+              ? "에 확인한 내용입니다."
+              : "에 확인한 내용입니다. 운영이 바뀔 수 있으니 방문 전에 공식 누리집을 확인해 주세요."}
           </p>
         </section>
 
@@ -199,7 +204,7 @@ function HubLinkItem({ href, label, note }: { href: string; label: string; note:
   );
 }
 
-function getStructuredData(hub: SeasonHub) {
+function getStructuredData(hub: SeasonHub, description: string) {
   const path = getSeasonHubPath(hub);
 
   return {
@@ -209,7 +214,7 @@ function getStructuredData(hub: SeasonHub) {
         "@type": "WebPage",
         name: hub.title,
         url: absolutePageUrl(path),
-        description: hub.description,
+        description,
       },
       buildBreadcrumbList([
         { name: "홈", path: "/" },
