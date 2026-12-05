@@ -41,11 +41,9 @@ function formatGroupLabel(group: TodayAndWeekGroup, startDate: string) {
 export default function EventsTodayWeekDigest({
   digest,
   listAnchor,
-  totalCount,
 }: {
   digest: TodayAndWeekDigest<DigestEvent>;
   listAnchor: string;
-  totalCount: number;
 }) {
   if (digest.highlights.length === 0) {
     return null;
@@ -90,7 +88,7 @@ export default function EventsTodayWeekDigest({
           ))}
         </ul>
         <a href={`#${listAnchor}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-900">
-          아래 전체 목록 {totalCount}건 보기
+          아래 전체 목록 보기
         </a>
       </div>
     </section>
