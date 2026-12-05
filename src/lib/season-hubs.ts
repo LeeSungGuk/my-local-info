@@ -59,7 +59,7 @@ export const SEASON_HUB_STATUS_LABELS: Record<SeasonHubStatus, string> = {
   ended: "종료",
 };
 
-// 2026-12-05에 직접 열어 대조한 공식 페이지. 확인 기록은 docs/works/season_hubs/spec.md 5절.
+// 2026-12-05에 직접 열어 대조한 공식 페이지. 확인 기록은 docs/works/season_hubs/spec.md 5·10절.
 const SOURCES = {
   lanternAbout: { label: "서울빛초롱축제 소개", url: "https://www.stolantern.com/itc/lantern/about?menuId=2" },
   lanternLocation: { label: "서울빛초롱축제 오시는 길", url: "https://www.stolantern.com/itc/lantern/location?menuId=3" },
