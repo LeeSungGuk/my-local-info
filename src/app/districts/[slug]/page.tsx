@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import DistrictMiniBenefitCard from "@/components/districts/DistrictMiniBenefitCard";
 import DistrictMiniEventCard from "@/components/districts/DistrictMiniEventCard";
 import DistrictSourceNotice from "@/components/districts/DistrictSourceNotice";
+import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
 import {
   getDistrictBySlug,
   getDistrictIndexVerdicts,
@@ -24,6 +25,7 @@ import { getEventsIndex, type SeoulEventSummary } from "@/lib/seoul-events";
 import { getBenefitsIndex, type PublicBenefitSummary } from "@/lib/public-benefits";
 import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib/district-map";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { getSeasonHubsForDistrict } from "@/lib/season-hubs";
 
 interface PageProps {
   params: Promise<{
@@ -143,6 +145,13 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             />
           </div>
         </section>
+
+        <SeasonHubLinks
+          className="mt-10"
+          hubs={getSeasonHubsForDistrict(district.slug)}
+          today={today}
+          heading={`${district.name} 시즌 축제 안내`}
+        />
 
         {district.guide ? (
           <>

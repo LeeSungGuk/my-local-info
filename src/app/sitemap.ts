@@ -6,6 +6,7 @@ import {
   type DistrictIndexVerdict,
 } from "@/lib/districts";
 import { getAllSituations } from "@/lib/situations";
+import { getSeasonHubSitemapPaths } from "@/lib/season-hubs";
 import { getAllPosts } from "@/lib/posts";
 import { getBenefitsIndex } from "@/lib/public-benefits";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
@@ -89,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/food" },
     ...getDistrictSitemapPaths(districtVerdicts).map((path) => ({ path })),
     ...getAllSituations().map((situation) => ({ path: situation.href })),
+    ...getSeasonHubSitemapPaths().map((path) => ({ path })),
     ...events.map((event) => ({
       path: `/events/${event.id}`,
       lastModified: event.registeredAt,
