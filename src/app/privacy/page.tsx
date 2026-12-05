@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import {
   GA_CROSS_BORDER_TRANSFER,
+  GA_PROCESSING_ENTRUSTMENT,
   PENDING_POLICY_VALUE,
   PREVIOUS_PRIVACY_POLICY,
   PRIVACY_POLICY_EFFECTIVE_DATE,
@@ -94,7 +95,7 @@ export default function PrivacyPage() {
 
         <PolicySection
           title="4. 방문 통계(Google Analytics 4)와 국외 이전"
-          description="서울시티는 2026-04-17부터 모든 페이지에 Google Analytics 4(GA4) 태그를 넣어 방문 통계를 모으고 있습니다. 이 과정에서 아래 정보가 Google로 전송되며, 국외 서버에서 처리될 수 있습니다."
+          description="서울시티는 2026-04-17부터 모든 페이지에 Google Analytics 4(GA4) 태그를 넣어 방문 통계를 모으고 있습니다. 이 과정에서 아래 정보가 Google로 전송되며, 국외 서버에서 처리될 수 있습니다. 이 전송은 5절의 개인정보 처리업무 위탁에 따른 국외 처리위탁입니다."
         >
           <dl className="divide-y divide-slate-100 text-sm leading-7 sm:text-base">
             {GA_CROSS_BORDER_TRANSFER.map((item) => (
@@ -118,7 +119,25 @@ export default function PrivacyPage() {
         </PolicySection>
 
         <PolicySection
-          title="5. 쿠키와 광고"
+          title="5. 개인정보 처리업무의 위탁"
+          description="서울시티는 방문 통계를 위해 아래와 같이 개인정보 처리업무를 위탁하고 있습니다."
+        >
+          <dl className="divide-y divide-slate-100 text-sm leading-7 sm:text-base">
+            {GA_PROCESSING_ENTRUSTMENT.map((item) => (
+              <div key={item.label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                <dt className="font-semibold text-slate-800">{item.label}</dt>
+                <dd className="text-slate-600">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
+            <li>수탁자는 국외에 있습니다. 이전되는 정보, 국가, 시기와 방법, 보유·이용 기간은 4절에 적습니다.</li>
+            <li>위탁하는 업무의 내용이나 수탁자가 바뀌면 이 방침을 바로 고쳐 공개합니다.</li>
+          </ul>
+        </PolicySection>
+
+        <PolicySection
+          title="6. 쿠키와 광고"
           description="현재 쿠키를 쓰는 분석·광고 도구는 GA4뿐이며, AdSense 광고와 제휴 링크는 운영하지 않습니다."
         >
           <ul className="space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
@@ -131,7 +150,7 @@ export default function PrivacyPage() {
         </PolicySection>
 
         <PolicySection
-          title="6. 보유기간과 파기"
+          title="7. 보유기간과 파기"
           description="서울시티가 직접 보유하는 이용자 개인정보 저장소는 현재 없습니다."
         >
           <ul className="space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
@@ -143,7 +162,7 @@ export default function PrivacyPage() {
         </PolicySection>
 
         <PolicySection
-          title="7. 이용자 권리와 문의"
+          title="8. 이용자 권리와 문의"
           description="개인정보 또는 데이터 정정 관련 요청은 공개 운영 기준에 맞게 접수합니다."
         >
           <ul className="space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
@@ -206,7 +225,7 @@ export default function PrivacyPage() {
         </PolicySection>
 
         <PolicySection
-          title="8. 개인정보처리방침의 변경"
+          title="9. 개인정보처리방침의 변경"
           description={`이 개인정보처리방침은 ${PRIVACY_POLICY_EFFECTIVE_DATE}부터 적용됩니다.`}
         >
           <p className="text-sm leading-7 text-slate-600 sm:text-base">

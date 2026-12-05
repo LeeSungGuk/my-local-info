@@ -8,6 +8,8 @@ type GaTransferItem = {
   article28_8Paragraph2Item?: 1 | 2 | 3 | 4 | 5;
 };
 
+export const GA_TRUSTEE = "Google LLC";
+
 export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
   {
     label: "국외 이전의 근거",
@@ -34,7 +36,7 @@ export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
   },
   {
     label: "이전받는 자",
-    value: "Google LLC (개인정보 문의: googlekrsupport@google.com)",
+    value: `${GA_TRUSTEE} (개인정보 문의: googlekrsupport@google.com)`,
     article28_8Paragraph2Item: 3,
   },
   { label: "이용 목적", value: "방문 통계와 이용 흐름 분석", article28_8Paragraph2Item: 4 },
@@ -45,6 +47,26 @@ export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
       "브라우저 설정에서 쿠키를 차단하거나 Google 애널리틱스 차단 브라우저 부가기능을 설치하면 전송을 막을 수 있습니다. 거부해도 서울시티의 모든 페이지를 그대로 이용할 수 있습니다.",
     article28_8Paragraph2Item: 5,
   },
+];
+
+type GaEntrustmentItem = {
+  label: string;
+  value: string;
+  article26Paragraph2Item?: "수탁자" | "위탁하는 업무의 내용";
+};
+
+export const GA_PROCESSING_ENTRUSTMENT: GaEntrustmentItem[] = [
+  {
+    label: "위탁받는 자(수탁자)",
+    value: `${GA_TRUSTEE} (4절의 이전받는 자와 같습니다)`,
+    article26Paragraph2Item: "수탁자",
+  },
+  {
+    label: "위탁하는 업무의 내용",
+    value: "Google Analytics 4를 통한 방문 통계 수집과 분석",
+    article26Paragraph2Item: "위탁하는 업무의 내용",
+  },
+  { label: "재수탁자와 재위탁 업무", value: PENDING_POLICY_VALUE, article26Paragraph2Item: "수탁자" },
 ];
 
 export const PREVIOUS_PRIVACY_POLICY = {
