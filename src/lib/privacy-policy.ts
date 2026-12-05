@@ -1,6 +1,6 @@
-export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-04";
+export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-05";
 
-export const PENDING_POLICY_VALUE = "확인 후 기재";
+export const PRIVACY_OFFICER_NAME = "이성국";
 
 type PolicyLink = { label: string; href: string };
 

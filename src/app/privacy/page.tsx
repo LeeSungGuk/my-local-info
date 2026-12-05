@@ -6,8 +6,8 @@ import {
   GA_DATA_SHARING_NOTICE,
   GA_PROCESSING_ENTRUSTMENT,
   GA_RETENTION,
-  PENDING_POLICY_VALUE,
   PREVIOUS_PRIVACY_POLICY,
+  PRIVACY_OFFICER_NAME,
   PRIVACY_POLICY_EFFECTIVE_DATE,
 } from "@/lib/privacy-policy";
 
@@ -198,7 +198,7 @@ export default function PrivacyPage() {
             <p className="font-semibold text-slate-900">개인정보 보호책임자</p>
             <dl className="mt-2 grid grid-cols-[4rem_1fr] gap-x-4 gap-y-1">
               <dt className="text-slate-500">성명</dt>
-              <dd>{PENDING_POLICY_VALUE}</dd>
+              <dd>{PRIVACY_OFFICER_NAME}</dd>
               <dt className="text-slate-500">이메일</dt>
               <dd>
                 <a

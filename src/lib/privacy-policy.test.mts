@@ -7,11 +7,13 @@ import {
   GA_RETENTION,
   GA_SETTINGS,
   GA_TRUSTEE,
-  PENDING_POLICY_VALUE,
+  PRIVACY_OFFICER_NAME,
   getPreviousDay,
   PREVIOUS_PRIVACY_POLICY,
   PRIVACY_POLICY_EFFECTIVE_DATE,
 } from "./privacy-policy.ts";
+
+const PLACEHOLDER = /확인 후 기재|TODO|미정|확인 필요/;
 
 test("previous privacy policy ends the day before the current policy takes effect", () => {
   assert.equal(PREVIOUS_PRIVACY_POLICY.endDate, getPreviousDay(PRIVACY_POLICY_EFFECTIVE_DATE));
@@ -39,7 +41,7 @@ test("GA4 cross-border transfer states its legal basis as Article 28-8(1)3(a)", 
 test("GA4 processing entrustment discloses the trustee and the entrusted task (PIPA Article 26(2))", () => {
   for (const required of ["수탁자", "위탁하는 업무의 내용"] as const) {
     const filled = GA_PROCESSING_ENTRUSTMENT.filter(
-      (item) => item.article26Paragraph2Item === required && item.value !== PENDING_POLICY_VALUE,
+      (item) => item.article26Paragraph2Item === required && !PLACEHOLDER.test(item.value),
     );
     assert.ok(filled.length > 0, `제26조 제2항 ${required} is missing`);
   }
@@ -54,7 +56,7 @@ test("GA4 trustee is the same party that receives the cross-border transfer", ()
 
 test("GA4 cross-border transfer has no blank item", () => {
   for (const item of GA_CROSS_BORDER_TRANSFER) {
-    assert.notEqual(item.value, PENDING_POLICY_VALUE, `${item.label} is blank`);
+    assert.doesNotMatch(item.value, PLACEHOLDER, `${item.label} is blank`);
   }
   const retention = GA_CROSS_BORDER_TRANSFER.find((item) => item.label === "보유·이용 기간");
   assert.equal(retention?.value, GA_RETENTION);
@@ -94,6 +96,17 @@ test("entrustment links point to official Google pages over https", () => {
 
 test("entrustment has no blank item", () => {
   for (const item of GA_PROCESSING_ENTRUSTMENT) {
-    assert.notEqual(item.value, PENDING_POLICY_VALUE, `${item.label} is blank`);
+    assert.doesNotMatch(item.value, PLACEHOLDER, `${item.label} is blank`);
   }
+});
+
+test("current policy takes effect on 2026-12-05 and the previous one ends on 2026-12-04", () => {
+  assert.equal(PRIVACY_POLICY_EFFECTIVE_DATE, "2026-12-05");
+  assert.equal(PREVIOUS_PRIVACY_POLICY.startDate, "2026-04-14");
+  assert.equal(PREVIOUS_PRIVACY_POLICY.endDate, "2026-12-04");
+});
+
+test("privacy officer name is filled in", () => {
+  assert.equal(PRIVACY_OFFICER_NAME, "이성국");
+  assert.doesNotMatch(PRIVACY_OFFICER_NAME, PLACEHOLDER);
 });
