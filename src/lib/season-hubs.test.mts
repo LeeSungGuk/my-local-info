@@ -53,6 +53,30 @@ const newHub: SeasonHub = {
   officialLinks: [],
 };
 
+const cherryHub: SeasonHub = {
+  ...newHub,
+  slug: "seoul-cherry-blossom",
+  name: "2027 서울 벚꽃 명소",
+  title: "서울 벚꽃 명소",
+  heading: "서울 벚꽃 명소",
+  description: "서울 벚꽃 명소를 정리했습니다.",
+  period: { startDate: "2027-03-28", endDate: "2027-04-12", sources: newHub.period.sources },
+  place: "서울 곳곳",
+  districtSlug: "yeongdeungpo",
+  spots: {
+    heading: "서울 벚꽃 명소",
+    items: [
+      {
+        name: "석촌호수",
+        districtSlug: "songpa",
+        text: "석촌호수 둘레길에서 벚꽃 축제가 열립니다.",
+        endedText: "석촌호수 둘레길에서 벚꽃 축제가 열렸습니다.",
+        sources: [{ label: "송파구", url: "https://www.songpa.go.kr" }],
+      },
+    ],
+  },
+};
+
 test("opens the lantern festival, Gwanghwamun market and Seoul Plaza skating rink hubs under /seasons/", () => {
   assert.deepEqual(getSeasonHubSitemapPaths(), [
     "/seasons/seoul-lantern-festival",
@@ -79,6 +103,36 @@ test("a new hub opens from one data entry: route, sitemap, event and district li
     getUnfinishedSeasonHubs("2027-01-20", hubs).map((hub) => hub.slug),
     ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub"],
   );
+});
+
+test("a hub with a spot list opens it from data: heading, spot district links and ended text", () => {
+  const hubs = [...SEASON_HUBS, cherryHub];
+
+  assert.equal(cherryHub.spots?.heading, "서울 벚꽃 명소");
+  assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("seocho", hubs), []);
+  assert.deepEqual(
+    getSeasonHubCopy(cherryHub, "ongoing").spots.map(({ name, districtSlug, text }) => ({ name, districtSlug, text })),
+    [{ name: "석촌호수", districtSlug: "songpa", text: "석촌호수 둘레길에서 벚꽃 축제가 열립니다." }],
+  );
+  assert.deepEqual(getSeasonHubCopy(cherryHub, "ended").spots, [
+    {
+      name: "석촌호수",
+      districtSlug: "songpa",
+      text: "석촌호수 둘레길에서 벚꽃 축제가 열렸습니다.",
+      sources: cherryHub.spots!.items[0].sources,
+    },
+  ]);
+  assert.deepEqual(getSeasonHubCopy(newHub, "ended").spots, []);
+});
+
+test("a hub can replace the ongoing notice, and only the ongoing one", () => {
+  const nightHub: SeasonHub = { ...newHub, period: { ...newHub.period, ongoingNotice: "밤 행사입니다." } };
+
+  assert.equal(getSeasonHubCopy(nightHub, "ongoing").notice, "밤 행사입니다.");
+  assert.equal(getSeasonHubCopy(nightHub, "upcoming").notice, getSeasonHubCopy(newHub, "upcoming").notice);
+  assert.equal(getSeasonHubCopy(nightHub, "ended").notice, getSeasonHubCopy(newHub, "ended").notice);
 });
 
 test("status follows the build date in Seoul, including both end days", () => {
@@ -146,20 +200,21 @@ test("ended copy switches description, notice and body to past-tense facts", () 
 });
 
 test("every hub has ended copy in the past tense with no guess about next year", () => {
-  for (const hub of [...SEASON_HUBS, newHub]) {
+  for (const hub of [...SEASON_HUBS, newHub, cherryHub]) {
     const copy = getSeasonHubCopy(hub, "ended");
     assert.match(getSeasonHubEndedSentence(hub), /열렸습니다\.$/, `${hub.slug} ended sentence`);
     assert.ok(hub.place.trim(), `${hub.slug} has a place for the ended sentence`);
     assert.equal(copy.intro.length, hub.intro.length, `${hub.slug} keeps one paragraph per intro paragraph`);
-    for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text)]) {
+    assert.equal(copy.spots.length, hub.spots?.items.length ?? 0, `${hub.slug} keeps one entry per spot`);
+    for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text), ...copy.spots.map((s) => s.text)]) {
       assert.ok(text.trim(), `${hub.slug} ended text is not empty`);
       assert.doesNotMatch(text, FUTURE_TENSE, `${hub.slug} ended text: ${text}`);
       assert.doesNotMatch(text, new RegExp(String(Number(hub.period.endDate.slice(0, 4)) + 1) + "년 \\d+월"), `${hub.slug} names no next-year date`);
     }
   }
-  for (const hub of SEASON_HUBS) {
-    for (const paragraph of hub.intro) {
-      assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph for the ended state`);
+  for (const hub of [...SEASON_HUBS, cherryHub]) {
+    for (const paragraph of [...hub.intro, ...(hub.spots?.items ?? [])]) {
+      assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph and spot for the ended state`);
     }
   }
 });
@@ -188,9 +243,9 @@ test("links each hub from its main event, related events and district page", () 
   assert.equal(getSeasonHubPath(market), "/seasons/gwanghwamun-market");
 });
 
-test("every hub fact carries an official source and every link points to an official site", () => {
-  for (const hub of SEASON_HUBS) {
-    const sourced = [hub.period, ...hub.facts, ...hub.intro];
+test("every hub fact and spot carries an official source and every link points to an official site", () => {
+  for (const hub of [...SEASON_HUBS, cherryHub]) {
+    const sourced = [hub.period, ...hub.facts, ...hub.intro, ...(hub.spots?.items ?? [])];
     for (const item of sourced) {
       assert.ok(item.sources.length > 0, `${hub.slug} item has a source`);
     }
@@ -201,6 +256,13 @@ test("every hub fact carries an official source and every link points to an offi
       assert.equal(new URL(url).protocol, "https:", `${hub.slug} ${url} is https`);
       assert.ok(isOfficialHost(url) || (via && isOfficialHost(via.url)), `${hub.slug} ${url} is official or announced by an official page`);
     }
+    for (const spot of hub.spots?.items ?? []) {
+      assert.ok(spot.name.trim() && spot.text.trim() && spot.endedText.trim(), `${hub.slug} ${spot.name} has text and ended text`);
+      assert.ok(getDistrictBySlug(spot.districtSlug), `${hub.slug} ${spot.name} district exists`);
+    }
+    assert.ok(!hub.spots || (hub.spots.heading.trim() && hub.spots.items.length > 0), `${hub.slug} spot list has a heading and spots`);
+  }
+  for (const hub of SEASON_HUBS) {
     for (const label of ["시간", "장소", "요금"]) {
       assert.ok(hub.facts.some((fact) => fact.label === label), `${hub.slug} has ${label}`);
     }

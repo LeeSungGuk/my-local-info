@@ -29,7 +29,20 @@ export interface HubPeriod {
   startDate: string;
   endDate: string;
   note?: string;
+  // 하루짜리 밤 행사처럼 "지금 열리고 있습니다"가 낮에 틀리는 허브의 진행 중 안내
+  ongoingNotice?: string;
   sources: OfficialSource[];
+}
+
+// 해돋이·벚꽃 명소처럼 여러 구에 흩어진 장소. 그해 행사 시각처럼 지나가는 사실은 종료 뒤 endedText로 바꾼다.
+export interface HubSpot extends HubParagraph {
+  name: string;
+  districtSlug: District["slug"];
+}
+
+export interface HubSpotList {
+  heading: string;
+  items: HubSpot[];
 }
 
 export interface SeasonHub {
@@ -48,6 +61,7 @@ export interface SeasonHub {
   relatedEventIds: string[];
   intro: HubParagraph[];
   facts: HubFact[];
+  spots?: HubSpotList;
   officialLinks: HubLink[];
 }
 
@@ -333,7 +347,9 @@ export function getSeasonHubsForDistrict(
   districtSlug: string,
   hubs: readonly SeasonHub[] = SEASON_HUBS,
 ): SeasonHub[] {
-  return hubs.filter((hub) => hub.districtSlug === districtSlug).sort(byStartDate);
+  return hubs
+    .filter((hub) => hub.districtSlug === districtSlug || hub.spots?.items.some((spot) => spot.districtSlug === districtSlug))
+    .sort(byStartDate);
 }
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -371,35 +387,45 @@ export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period"
   return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 열렸습니다.`;
 }
 
+export interface SpotCopy extends SourcedText {
+  name: string;
+  districtSlug: District["slug"];
+}
+
 export interface SeasonHubCopy {
   description: string;
   notice: string;
   intro: SourcedText[];
+  spots: SpotCopy[];
 }
 
-// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단을 같은 상태로 고른다.
+// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단, 장소 목록을 같은 상태로 고른다.
 export function getSeasonHubCopy(
-  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro">,
+  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro" | "spots">,
   status: SeasonHubStatus,
 ): SeasonHubCopy {
+  const spots = hub.spots?.items ?? [];
   switch (status) {
     case "upcoming":
       return {
         description: hub.description,
         notice: `${formatHubDate(hub.period.startDate)}에 시작합니다.`,
         intro: hub.intro,
+        spots,
       };
     case "ongoing":
       return {
         description: hub.description,
-        notice: `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
+        notice: hub.period.ongoingNotice ?? `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
         intro: hub.intro,
+        spots,
       };
     case "ended":
       return {
         description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
         notice: `${withTopicParticle(hub.name)} ${formatHubDate(hub.period.endDate)}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`,
         intro: hub.intro.map(({ endedText, sources }) => ({ text: endedText, sources })),
+        spots: spots.map(({ name, districtSlug, endedText, sources }) => ({ name, districtSlug, text: endedText, sources })),
       };
   }
 }
