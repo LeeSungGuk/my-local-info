@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { applyEventFieldOverrides } from "@/lib/event-overrides";
 import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
 
 export interface SeoulEventsSource {
@@ -103,7 +104,13 @@ export async function getFeaturedEvents(limit = 6): Promise<SeoulEventSummary[]>
   return events.slice(0, limit);
 }
 
+// 행사 상세는 수집 값 위에 공식 값 덮어쓰기(event-overrides.ts)를 얹어 읽는다.
 export async function getEventById(id: string): Promise<SeoulEventDetail | null> {
+  const event = await readCollectedEvent(id);
+  return event ? applyEventFieldOverrides(event) : null;
+}
+
+async function readCollectedEvent(id: string): Promise<SeoulEventDetail | null> {
   const itemPath = path.join(eventsItemsDir, `${id}.json`);
   const detail = await readJsonFile<SeoulEventDetail>(itemPath);
 

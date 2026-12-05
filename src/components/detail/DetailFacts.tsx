@@ -1,8 +1,16 @@
 import { isMeaningfulFactValue } from "@/lib/detail-facts";
 
+export interface DetailFactSource {
+  label: string;
+  url: string;
+  checkedAt: string;
+}
+
 export interface DetailFact {
   label: string;
   value: string | null | undefined;
+  // 수집 값 대신 공식 누리집 값을 보일 때 그 출처
+  source?: DetailFactSource;
 }
 
 export default function DetailFacts({
@@ -14,7 +22,7 @@ export default function DetailFacts({
   variant?: "key" | "list";
   className?: string;
 }) {
-  const visibleFacts = facts.filter((fact): fact is { label: string; value: string } =>
+  const visibleFacts = facts.filter((fact): fact is DetailFact & { value: string } =>
     isMeaningfulFactValue(fact.value)
   );
 
@@ -37,9 +45,27 @@ export default function DetailFacts({
             }`}
           >
             {fact.value}
+            {fact.source ? <FactSourceNote source={fact.source} /> : null}
           </dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+function FactSourceNote({ source }: { source: DetailFactSource }) {
+  return (
+    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
+      <a
+        href={source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-2 hover:text-sky-700"
+      >
+        {source.label}
+        <span className="sr-only">(새 창)</span>
+      </a>{" "}
+      기준, {source.checkedAt} 확인
+    </span>
   );
 }
