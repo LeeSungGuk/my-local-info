@@ -16,7 +16,7 @@ import { getBenefitsIndex, getAllBenefits } from "@/lib/public-benefits";
 import { getAllEvents, getEventsIndex } from "@/lib/seoul-events";
 import { getHomeSummaryMetrics } from "@/lib/home-summary";
 import { pickFeaturedBenefits } from "@/lib/benefit-utils";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
+import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
 import { buildEventJsonLd } from "@/lib/event-json-ld";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
@@ -46,9 +46,8 @@ export default async function Home() {
     endDate,
     isFree,
   }));
-  const featuredEvents = sortEventsByStartDate(
-    filterVisibleEvents(allEvents, getTodayInSeoul())
-  ).slice(0, 6);
+  const today = getTodayInSeoul();
+  const featuredEvents = sortEventsForListing(filterVisibleEvents(allEvents, today), today).slice(0, 6);
   const featuredBenefits = pickFeaturedBenefits(allBenefits, 4);
   const summary = getHomeSummaryMetrics(allEvents, allBenefits);
   const situations = getAllSituations();

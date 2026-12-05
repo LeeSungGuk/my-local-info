@@ -2,7 +2,7 @@ import type { District } from "./districts.ts";
 import type { FoodDistrictOverview } from "./food.ts";
 import type { PublicBenefitSummary } from "./public-benefits.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
-import { filterVisibleEvents, sortEventsByStartDate } from "./event-visibility.ts";
+import { filterVisibleEvents, sortEventsForListing } from "./event-visibility.ts";
 
 export type DistrictMapMetric = "benefits" | "events" | "free";
 export type MetricStep = 0 | 1 | 2 | 3 | 4;
@@ -109,7 +109,7 @@ export function summarizeEventsByDistrict(
 ): Map<string, DistrictEventSummary> {
   const summaries = new Map<string, DistrictEventSummary>();
 
-  for (const event of sortEventsByStartDate(filterVisibleEvents(events, today))) {
+  for (const event of sortEventsForListing(filterVisibleEvents(events, today), today)) {
     const summary = summaries.get(event.district) ?? { visibleCount: 0, ongoingCount: 0, freeCount: 0, featured: [] };
     // 볼 수 있는 행사는 이미 끝나지 않았으므로, 시작일만 확인하면 진행 중 여부가 된다
     const isOngoing = (event.startDate || event.endDate) <= today;

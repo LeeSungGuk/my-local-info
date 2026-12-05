@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { SeoulEventSummary } from "@/lib/seoul-events";
-import { filterVisibleEvents, sortEventsByStartDate } from "@/lib/event-visibility";
+import { filterVisibleEvents, sortEventsForListing } from "@/lib/event-visibility";
 import { useTodayInSeoul } from "@/lib/use-today-in-seoul";
 import EventPoster from "./design/EventPoster";
 
@@ -18,7 +18,7 @@ export default function HomeEventsSection({ events }: { events: SeoulEventSummar
   if (!today) {
     return <div className="rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500" role="status">행사 목록을 불러오는 중입니다.</div>;
   }
-  const featuredEvents = sortEventsByStartDate(filterVisibleEvents(events, today)).slice(0, 6);
+  const featuredEvents = sortEventsForListing(filterVisibleEvents(events, today), today).slice(0, 6);
   if (featuredEvents.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center">
