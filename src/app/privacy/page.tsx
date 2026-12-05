@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import {
   GA_CROSS_BORDER_TRANSFER,
+  GA_DATA_SHARING_NOTICE,
   GA_PROCESSING_ENTRUSTMENT,
+  GA_RETENTION,
   PENDING_POLICY_VALUE,
   PREVIOUS_PRIVACY_POLICY,
   PRIVACY_POLICY_EFFECTIVE_DATE,
@@ -126,13 +128,29 @@ export default function PrivacyPage() {
             {GA_PROCESSING_ENTRUSTMENT.map((item) => (
               <div key={item.label} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
                 <dt className="font-semibold text-slate-800">{item.label}</dt>
-                <dd className="text-slate-600">{item.value}</dd>
+                <dd className="text-slate-600">
+                  {item.value}
+                  {item.link && (
+                    <>
+                      {" "}
+                      <a
+                        href={item.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-sky-700 underline underline-offset-4"
+                      >
+                        {item.link.label}
+                      </a>
+                    </>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
           <ul className="mt-4 space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
             <li>수탁자는 국외에 있습니다. 이전되는 정보, 국가, 시기와 방법, 보유·이용 기간은 4절에 적습니다.</li>
-            <li>위탁하는 업무의 내용이나 수탁자가 바뀌면 이 방침을 바로 고쳐 공개합니다.</li>
+            <li>{GA_DATA_SHARING_NOTICE}</li>
+            <li>위탁하는 업무의 내용이나 수탁자가 바뀌거나, GA4의 보관 기간이나 데이터 공유 설정을 바꾸면 이 방침을 바로 고쳐 공개합니다.</li>
           </ul>
         </PolicySection>
 
@@ -156,7 +174,7 @@ export default function PrivacyPage() {
           <ul className="space-y-3 text-sm leading-7 text-slate-600 sm:text-base">
             <li>직접 수집한 회원 정보나 문의 내역을 별도 보관하지 않습니다.</li>
             <li>기술 로그의 보유기간은 Cloudflare, GitHub 등 실제 인프라 제공사의 정책과 운영 환경에 따라 달라질 수 있습니다.</li>
-            <li>GA4 방문 통계의 보유기간은 4절에 적습니다.</li>
+            <li>GA4 방문 통계: {GA_RETENTION} (4절의 보유·이용 기간과 같습니다)</li>
             <li>향후 직접 수집 기능이 추가될 경우, 수집 항목과 보유기간을 이 방침에 구체적으로 반영합니다.</li>
           </ul>
         </PolicySection>

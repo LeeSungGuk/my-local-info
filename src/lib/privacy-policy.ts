@@ -2,6 +2,8 @@ export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-04";
 
 export const PENDING_POLICY_VALUE = "확인 후 기재";
 
+type PolicyLink = { label: string; href: string };
+
 type GaTransferItem = {
   label: string;
   value: string;
@@ -9,6 +11,31 @@ type GaTransferItem = {
 };
 
 export const GA_TRUSTEE = "Google LLC";
+
+export const GA_SETTINGS = {
+  eventDataRetentionMonths: 2,
+  userDataRetentionMonths: 14,
+  dataProcessingTerms: {
+    label: "Google Ads 데이터 처리 약관(Google Ads Data Processing Terms)",
+    href: "https://business.safety.google/adsprocessorterms/",
+  },
+  dataProcessingTermsAcceptedOn: "2024-12-18",
+  subprocessors: {
+    label: "Google Ads Data Processing Terms - Subprocessor Information",
+    href: "https://business.safety.google/adssubprocessors/",
+  },
+} as const satisfies {
+  eventDataRetentionMonths: number;
+  userDataRetentionMonths: number;
+  dataProcessingTerms: PolicyLink;
+  dataProcessingTermsAcceptedOn: string;
+  subprocessors: PolicyLink;
+};
+
+export const GA_RETENTION = `방문자 구분 값(쿠키)에 연결된 사용자 단위 정보는 ${GA_SETTINGS.userDataRetentionMonths}개월, 페이지 조회 같은 이벤트 단위 정보는 ${GA_SETTINGS.eventDataRetentionMonths}개월이 지나면 Google이 매월 자동으로 삭제합니다. 같은 방문자가 다시 방문하면 그 방문자 구분 값의 보관 기간은 그때부터 다시 시작합니다. 합산된 방문 통계(GA4 표준 집계 보고서)는 이 보관 기간과 관계없이 남습니다.`;
+
+export const GA_DATA_SHARING_NOTICE =
+  "Google이 이 정보를 Google 자체 제품과 서비스 개선에 쓰도록 하는 GA4 데이터 공유 설정(“Google 제품 및 서비스”)은 끄고 있습니다.";
 
 export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
   {
@@ -40,7 +67,7 @@ export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
     article28_8Paragraph2Item: 3,
   },
   { label: "이용 목적", value: "방문 통계와 이용 흐름 분석", article28_8Paragraph2Item: 4 },
-  { label: "보유·이용 기간", value: PENDING_POLICY_VALUE, article28_8Paragraph2Item: 4 },
+  { label: "보유·이용 기간", value: GA_RETENTION, article28_8Paragraph2Item: 4 },
   {
     label: "거부 방법과 효과",
     value:
@@ -52,6 +79,7 @@ export const GA_CROSS_BORDER_TRANSFER: GaTransferItem[] = [
 type GaEntrustmentItem = {
   label: string;
   value: string;
+  link?: PolicyLink;
   article26Paragraph2Item?: "수탁자" | "위탁하는 업무의 내용";
 };
 
@@ -66,7 +94,17 @@ export const GA_PROCESSING_ENTRUSTMENT: GaEntrustmentItem[] = [
     value: "Google Analytics 4를 통한 방문 통계 수집과 분석",
     article26Paragraph2Item: "위탁하는 업무의 내용",
   },
-  { label: "재수탁자와 재위탁 업무", value: PENDING_POLICY_VALUE, article26Paragraph2Item: "수탁자" },
+  {
+    label: "재수탁자와 재위탁 업무",
+    value: "Google이 공개하는 하위 처리자 목록에서 확인할 수 있습니다.",
+    link: GA_SETTINGS.subprocessors,
+    article26Paragraph2Item: "수탁자",
+  },
+  {
+    label: "위탁 문서",
+    value: `${GA_SETTINGS.dataProcessingTermsAcceptedOn}에 Google의 데이터 처리 약관에 동의해 위탁 내용을 문서로 정했습니다. Google은 이 약관의 적용 서비스에 Google Analytics를 넣고 있습니다.`,
+    link: GA_SETTINGS.dataProcessingTerms,
+  },
 ];
 
 export const PREVIOUS_PRIVACY_POLICY = {

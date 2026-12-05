@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   GA_CROSS_BORDER_TRANSFER,
+  GA_DATA_SHARING_NOTICE,
   GA_PROCESSING_ENTRUSTMENT,
+  GA_RETENTION,
+  GA_SETTINGS,
   GA_TRUSTEE,
   PENDING_POLICY_VALUE,
   getPreviousDay,
@@ -47,4 +50,50 @@ test("GA4 trustee is the same party that receives the cross-border transfer", ()
   const recipient = GA_CROSS_BORDER_TRANSFER.find((item) => item.article28_8Paragraph2Item === 3);
   assert.ok(trustee?.value.startsWith(GA_TRUSTEE));
   assert.ok(recipient?.value.startsWith(GA_TRUSTEE));
+});
+
+test("GA4 cross-border transfer has no blank item", () => {
+  for (const item of GA_CROSS_BORDER_TRANSFER) {
+    assert.notEqual(item.value, PENDING_POLICY_VALUE, `${item.label} is blank`);
+  }
+  const retention = GA_CROSS_BORDER_TRANSFER.find((item) => item.label === "보유·이용 기간");
+  assert.equal(retention?.value, GA_RETENTION);
+});
+
+test("GA4 retention states the property's 14-month user and 2-month event retention", () => {
+  assert.equal(GA_SETTINGS.userDataRetentionMonths, 14);
+  assert.equal(GA_SETTINGS.eventDataRetentionMonths, 2);
+  assert.match(GA_RETENTION, /사용자 단위 정보는 14개월/);
+  assert.match(GA_RETENTION, /이벤트 단위 정보는 2개월/);
+  assert.match(GA_RETENTION, /다시 방문하면 .*다시 시작/);
+  assert.match(GA_RETENTION, /표준 집계 보고서\)는 이 보관 기간과 관계없이 남습니다/);
+});
+
+test("GA4 data sharing notice names the disabled 'Google 제품 및 서비스' setting", () => {
+  assert.match(GA_DATA_SHARING_NOTICE, /“Google 제품 및 서비스”\)은 끄고 있습니다/);
+});
+
+test("entrustment document cites the accepted Google Ads Data Processing Terms and date", () => {
+  const document = GA_PROCESSING_ENTRUSTMENT.find((item) => item.label === "위탁 문서");
+  assert.match(document?.value ?? "", /^2024-12-18에 /);
+  assert.match(document?.link?.label ?? "", /Google Ads Data Processing Terms/);
+});
+
+test("entrustment links point to official Google pages over https", () => {
+  const links = GA_PROCESSING_ENTRUSTMENT.flatMap((item) => (item.link ? [item.link] : []));
+  assert.deepEqual(
+    links.map((link) => link.href),
+    [GA_SETTINGS.subprocessors.href, GA_SETTINGS.dataProcessingTerms.href],
+  );
+  for (const link of links) {
+    const url = new URL(link.href);
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.hostname, "business.safety.google");
+  }
+});
+
+test("entrustment has no blank item", () => {
+  for (const item of GA_PROCESSING_ENTRUSTMENT) {
+    assert.notEqual(item.value, PENDING_POLICY_VALUE, `${item.label} is blank`);
+  }
 });
