@@ -34,32 +34,67 @@ export function filterVisibleEvents<T extends EventDateRange>(events: T[], today
   return events.filter((event) => isVisibleEvent(event, today));
 }
 
-export function sortEventsByStartDate<T extends EventDateRange & { district?: string; title?: string }>(
-  events: T[]
+// 목록은 새로 열리는 행사를 먼저 보이고, 이미 시작한 긴 전시는 끝나는 날이 가까운 순으로 그 뒤에 둔다.
+// 순서: 오늘 시작 → 오늘부터 7일 안(오늘 포함) 시작 → 진행 중 → 그 뒤 시작.
+const EVENT_LISTING_GROUPS = ["startsToday", "startsWithinWeek", "ongoing", "startsLater"] as const;
+type EventListingGroup = (typeof EVENT_LISTING_GROUPS)[number];
+
+const UPCOMING_WINDOW_DAYS = 7;
+const NO_DATE = "9999-12-31";
+
+function addDays(date: string, days: number) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+function firstDay(event: EventDateRange) {
+  return event.startDate || event.endDate || NO_DATE;
+}
+
+function lastDay(event: EventDateRange) {
+  return event.endDate || event.startDate || NO_DATE;
+}
+
+function getListingGroup(event: EventDateRange, today: string, lastUpcomingDay: string): EventListingGroup {
+  const start = firstDay(event);
+
+  if (start === today) {
+    return "startsToday";
+  }
+
+  if (start < today) {
+    return "ongoing";
+  }
+
+  return start <= lastUpcomingDay ? "startsWithinWeek" : "startsLater";
+}
+
+export function sortEventsForListing<T extends EventDateRange & { district?: string; title?: string }>(
+  events: T[],
+  today: string,
 ) {
-  return [...events].sort((a, b) => {
-    const aStart = a.startDate || a.endDate || "9999-12-31";
-    const bStart = b.startDate || b.endDate || "9999-12-31";
-    const byStartDate = aStart.localeCompare(bStart);
+  const lastUpcomingDay = addDays(today, UPCOMING_WINDOW_DAYS - 1);
+  const ranked = events.map((event) => ({
+    event,
+    rank: EVENT_LISTING_GROUPS.indexOf(getListingGroup(event, today, lastUpcomingDay)),
+  }));
 
-    if (byStartDate !== 0) {
-      return byStartDate;
-    }
+  return ranked
+    .sort((a, b) => {
+      if (a.rank !== b.rank) {
+        return a.rank - b.rank;
+      }
 
-    const aEnd = a.endDate || a.startDate || "9999-12-31";
-    const bEnd = b.endDate || b.startDate || "9999-12-31";
-    const byEndDate = aEnd.localeCompare(bEnd);
+      const isOngoing = EVENT_LISTING_GROUPS[a.rank] === "ongoing";
+      const byStart = isOngoing ? 0 : firstDay(a.event).localeCompare(firstDay(b.event));
 
-    if (byEndDate !== 0) {
-      return byEndDate;
-    }
-
-    const byDistrict = (a.district || "").localeCompare(b.district || "", "ko");
-
-    if (byDistrict !== 0) {
-      return byDistrict;
-    }
-
-    return (a.title || "").localeCompare(b.title || "", "ko");
-  });
+      return (
+        byStart ||
+        lastDay(a.event).localeCompare(lastDay(b.event)) ||
+        (a.event.district || "").localeCompare(b.event.district || "", "ko") ||
+        (a.event.title || "").localeCompare(b.event.title || "", "ko")
+      );
+    })
+    .map(({ event }) => event);
 }

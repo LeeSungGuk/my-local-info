@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import EventsCatalog from "@/components/EventsCatalog";
 import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
+import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
 import { getAllEvents } from "@/lib/seoul-events";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { getUnfinishedSeasonHubs } from "@/lib/season-hubs";
@@ -13,7 +13,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function EventsPage() {
   const today = getTodayInSeoul();
-  const events = sortEventsByStartDate(filterVisibleEvents(await getAllEvents(), today));
+  const events = sortEventsForListing(filterVisibleEvents(await getAllEvents(), today), today);
 
   return (
     <div className="site-page min-h-screen">
