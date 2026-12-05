@@ -4,7 +4,8 @@ import BenefitsCatalog from "@/components/BenefitsCatalog";
 import ListPagination from "@/components/ListPagination";
 import { ALL_DISTRICTS, ALL_FIELDS, buildBenefitCatalog } from "@/lib/benefit-catalog";
 import { getTodayInSeoul } from "@/lib/event-visibility";
-import { getEndOfWeekInSeoul, isBenefitClosingThisWeek } from "@/lib/home-summary";
+import { getEndOfWeekInSeoul } from "@/lib/event-visibility";
+import { isBenefitClosingThisWeek } from "@/lib/home-summary";
 import { BENEFIT_LIST_PAGES, getListPageItems, getPageCount } from "@/lib/list-pagination";
 import type { PublicBenefitSummary } from "@/lib/public-benefits";
 

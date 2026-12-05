@@ -8,7 +8,8 @@ import type { PublicBenefitsIndex, PublicBenefitSummary } from "@/lib/public-ben
 import { ALL_DISTRICTS, ALL_FIELDS, buildBenefitCatalog, type BenefitFacets } from "@/lib/benefit-catalog";
 import { sortBenefits } from "@/lib/benefit-utils";
 import { getTodayInSeoul } from "@/lib/event-visibility";
-import { getEndOfWeekInSeoul, isBenefitClosingThisWeek } from "@/lib/home-summary";
+import { getEndOfWeekInSeoul } from "@/lib/event-visibility";
+import { isBenefitClosingThisWeek } from "@/lib/home-summary";
 
 const INITIAL_VISIBLE_COUNT = 24;
 const BENEFITS_INDEX_URL = "/data/benefits/index.json";

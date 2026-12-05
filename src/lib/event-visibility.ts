@@ -30,6 +30,17 @@ export function isVisibleEvent(event: EventDateRange, today = getTodayInSeoul())
   return Boolean(lastDay) && lastDay >= today;
 }
 
+export function isOngoingEvent(event: EventDateRange, today = getTodayInSeoul()) {
+  const effectiveStartDate = event.startDate || event.endDate;
+  const effectiveEndDate = event.endDate || event.startDate;
+
+  if (!effectiveStartDate || !effectiveEndDate) {
+    return false;
+  }
+
+  return effectiveStartDate <= today && effectiveEndDate >= today;
+}
+
 export function filterVisibleEvents<T extends EventDateRange>(events: T[], today = getTodayInSeoul()) {
   return events.filter((event) => isVisibleEvent(event, today));
 }
@@ -46,6 +57,11 @@ function addDays(date: string, days: number) {
   const next = new Date(`${date}T00:00:00Z`);
   next.setUTCDate(next.getUTCDate() + days);
   return next.toISOString().slice(0, 10);
+}
+
+export function getEndOfWeekInSeoul(today = getTodayInSeoul()) {
+  const daysUntilSunday = (7 - new Date(`${today}T00:00:00Z`).getUTCDay()) % 7;
+  return addDays(today, daysUntilSunday);
 }
 
 function firstDay(event: EventDateRange) {
@@ -97,4 +113,45 @@ export function sortEventsForListing<T extends EventDateRange & { district?: str
       );
     })
     .map(({ event }) => event);
+}
+
+export type TodayAndWeekGroup = "startsToday" | "ongoing" | "startsThisWeek";
+
+export interface TodayAndWeekDigest<T> {
+  today: string;
+  openTodayCount: number;
+  // 일요일 빌드는 이번 주에 남은 날이 없어 null이다.
+  startsThisWeekCount: number | null;
+  highlights: { event: T; group: TodayAndWeekGroup }[];
+}
+
+const TODAY_AND_WEEK_HIGHLIGHT_LIMIT = 4;
+
+function getTodayAndWeekGroup(event: EventDateRange, today: string, weekEnd: string): TodayAndWeekGroup | null {
+  const start = firstDay(event);
+
+  if (isOngoingEvent(event, today)) {
+    return start === today ? "startsToday" : "ongoing";
+  }
+
+  return start > today && start <= weekEnd ? "startsThisWeek" : null;
+}
+
+export function selectTodayAndWeekDigest<T extends EventDateRange & { district?: string; title?: string }>(
+  events: T[],
+  today: string,
+): TodayAndWeekDigest<T> {
+  const weekEnd = getEndOfWeekInSeoul(today);
+  const grouped = sortEventsForListing(events, today).flatMap((event) => {
+    const group = getTodayAndWeekGroup(event, today, weekEnd);
+    return group ? [{ event, group }] : [];
+  });
+  const startsThisWeekCount = grouped.filter(({ group }) => group === "startsThisWeek").length;
+
+  return {
+    today,
+    openTodayCount: grouped.length - startsThisWeekCount,
+    startsThisWeekCount: weekEnd > today ? startsThisWeekCount : null,
+    highlights: grouped.slice(0, TODAY_AND_WEEK_HIGHLIGHT_LIMIT),
+  };
 }
