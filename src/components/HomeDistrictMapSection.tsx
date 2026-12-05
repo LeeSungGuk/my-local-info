@@ -7,6 +7,7 @@ import {
   getDistrictLinks,
   getMetricLegend,
   getMetricStep,
+  selectsTileInsteadOfNavigating,
   summarizeEventsByDistrict,
   type DistrictEventSummary,
   type DistrictMapEntry,
@@ -120,10 +121,21 @@ export default function HomeDistrictMapSection({
               const isSelected = entry.name === selectedName;
 
               return (
-                <button
+                <Link
                   key={entry.name}
-                  type="button"
-                  onClick={() => setSelectedName(entry.name)}
+                  href={getDistrictLinks(entry, 0).page}
+                  prefetch={false}
+                  role="button"
+                  onClick={(event) => {
+                    if (!selectsTileInsteadOfNavigating(event)) return;
+                    event.preventDefault();
+                    setSelectedName(entry.name);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== " ") return;
+                    event.preventDefault();
+                    setSelectedName(entry.name);
+                  }}
                   aria-pressed={isSelected}
                   aria-label={`${entry.name}, ${metricLabel} ${value === null ? "확인 중" : `${value}개`}${
                     entry.hasGuide ? ", 구별 가이드 있음" : ""
@@ -138,7 +150,7 @@ export default function HomeDistrictMapSection({
                   {entry.hasGuide ? (
                     <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-cyan-600 ring-2 ring-white/80" />
                   ) : null}
-                </button>
+                </Link>
               );
             })}
           </div>

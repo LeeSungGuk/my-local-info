@@ -159,3 +159,16 @@ export function getDistrictLinks(entry: DistrictMapEntry, visibleEventCount: num
     food: { href: entry.food.href, isExternal: entry.food.isExternal },
   };
 }
+
+export interface TileClick {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}
+
+// 타일은 구 페이지 링크지만, 그냥 누르면 이동 대신 패널에서 그 구를 고른다. 새 탭·새 창으로 여는 클릭은 링크대로 이동한다.
+export function selectsTileInsteadOfNavigating(click: TileClick) {
+  return click.button === 0 && !click.metaKey && !click.ctrlKey && !click.shiftKey && !click.altKey;
+}

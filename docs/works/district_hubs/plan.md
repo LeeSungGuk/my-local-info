@@ -1,6 +1,6 @@
 # 나머지 15개 구 페이지(구 허브) 구현 계획
 
-- 상태: PR 1 병합(#37, `6b96723cf`). PR 2 병합(#38, `8a997ce9c`). PR 3 병합(#39, `63f61d518`). PR 4 병합(#41, `3fb6eb784`). PR 5(색인 기준 적용) 로컬 구현·검증 완료, PR 리뷰 대기
+- 상태: PR 1 병합(#37, `6b96723cf`). PR 2 병합(#38, `8a997ce9c`). PR 3 병합(#39, `63f61d518`). PR 4 병합(#41, `3fb6eb784`). PR 5 병합(#43, `ec50a38c1`). PR 6(홈 지도 구 링크 정적 HTML) 로컬 구현·검증 완료, PR 리뷰 대기
 - 작성일: 2026-12-04
 - 상위 목록: [works 현황](../README.md)
 - 입력: [SEO 10단계 계획](../../seo/2026-12-04/district-hubs-plan.md)(목적·조사·결정 기록. intent·spec 역할), [SRS](../../srs/seoulcity_srs.md) `REQ-FUNC-017`~`019`·`032`·`036`, [소개 문장과 출처](./intros.md)
@@ -20,11 +20,12 @@
 - [x] PR 4 로컬 구현과 검증(아래 PR 4절)
 - [x] PR 4 리뷰·병합(#41, `3fb6eb784`)
 - [x] PR 5 로컬 구현과 검증(아래 PR 5절)
+- [x] PR 5 리뷰·병합(#43, `ec50a38c1`)
+- [x] PR 6 홈 지도 구 링크를 정적 HTML에 넣기, 로컬 구현과 검증(아래 PR 6절)
 
 남은 작업:
 
-- [ ] PR 5 리뷰·병합
-- [ ] 홈 지도 구 링크를 정적 HTML에 넣기(PR 5 다음 작은 PR)
+- [ ] PR 6 리뷰·병합
 - [ ] (운영자) 배포 2~4주 뒤 Search Console에서 새 구 주소 색인 상태와 노출 확인
 
 ## PR 1. 25개 구 목록으로 데이터 모델 정리
@@ -294,4 +295,43 @@ main의 관련 글 중 그 구 이름이 어디에도 없는 글은 용산·성�
 가이드 10개 구 HTML의 RSC 스크립트는 조각 순서와 번호만 바뀌었다. `generateMetadata`가 혜택 파일을 읽느라 메타데이터 조각이 늦게 나와서다. 조각 내용은 같다.
 
 사이트맵 전체 수가 계획 기준값(428)과 다른 것은 데이터가 달라서다(main 431, 차이는 계획대로 14).
+
+## PR 6. 홈 지도 구 링크를 정적 HTML에
+
+### 원인
+
+홈 지도(`HomeDistrictMapSection`)는 클라이언트 컴포넌트지만 정적 export 때 서버에서 미리 그려져 `out/index.html`에 25개 타일이 이미 있다. 링크가 없던 이유는 렌더 방식이 아니라 타일 모양이다. 타일은 `<button>`이었고, 구 페이지 링크는 타일을 눌러 `selectedName` 상태가 생긴 뒤 오른쪽 패널(`DistrictPanel`)에만 그려졌다. 그래서 main 홈 HTML의 구 페이지 링크는 0개였다(`/districts/` 목록 링크만 3개). 오늘 날짜(`useTodayInSeoul`)는 행사 수치에만 쓰여 링크와는 관계없다.
+
+### 바뀐 것
+
+| 대상 | 내용 |
+| --- | --- |
+| `src/components/HomeDistrictMapSection.tsx` | 타일을 `<button>`에서 `<Link href="/districts/{slug}" prefetch={false} role="button">`으로 바꿨다. 클래스, `aria-pressed`, 접근성 이름, 내용은 그대로다. 그냥 누르면 `preventDefault` 후 그 구를 고르고, Space도 구를 고른다(Enter는 링크의 클릭으로 같은 처리). 새 탭·새 창 클릭은 링크대로 구 페이지를 연다 |
+| `src/lib/district-map.ts` | `selectsTileInsteadOfNavigating(click)`: 수식키 없는 왼쪽 클릭만 구 고르기, 나머지는 링크 이동 |
+
+고른 방법과 이유: "같은 화면, 같은 동작"을 먼저 봤다. 보이는 목록을 따로 더하면 화면이 바뀌고, 숨긴 목록은 쓰지 않기로 했다. 타일 자체를 링크로 두면 화면은 그대로이고 정적 HTML에 실제 `<a href>` 25개가 생긴다. 스크립트가 실행되기 전에 누르면 아무 일도 없던 것이 구 페이지 이동으로 바뀌고, Cmd·Ctrl 클릭으로 구 페이지를 새 탭에서 열 수 있게 된 것이 덤이다. `prefetch={false}`는 25개 구 페이지를 홈에서 미리 받지 않으려고 넣었다. 데스크톱·390px에서 홈을 열 때 구 페이지 요청 수가 main과 같았다(데스크톱 10, 390px 6, 모두 헤더 `/districts/`와 고른 구 패널 링크).
+
+바꾸지 않은 것: 구 페이지, 사이트맵, 색인 기준, 혜택 상세 noindex, 끝난 행사 404, 포스터 복사 끔, `offers.url`, lastmod 생략.
+
+### 검증 (2026-12-05)
+
+- `npm run lint`, `npx tsc --noEmit`, `npm test`(237개. main은 236개), `npm run build` 통과.
+- 새 테스트(`district-map.test.mts`): 그냥 왼쪽 클릭은 구 고르기, Cmd·Ctrl·Shift·Alt 클릭과 가운데 버튼은 링크 이동. 타일 주소가 25개 구 페이지와 같다는 것은 기존 테스트(`every district on the map links to a district page that the route builds`)가 본다.
+- `out/` 확인(main `ec50a38c1`과 PR을 같은 데이터·같은 날 빌드). 스크립트로 셌다.
+
+| 항목 | main | PR 6 |
+| --- | --- | --- |
+| `out/index.html`의 `/districts/{slug}/` 링크 / 고유 slug | 0 / 0 | 25 / 25 |
+| 홈 `<a href>` 전체 | 74 | 99 (+25, 모두 구 페이지. 다른 링크 증감 0) |
+| 가이드 표시점 / 가이드 있는 구와 일치 | 10 / 10 | 10 / 10 |
+| 홈 HTML(스크립트 제외) 차이 | - | 타일 25개의 `<button type="button">`→`<a role="button" href>`만. 클래스·`aria-label`·`style` 같음 |
+| 사이트맵 전체 / 구 페이지 주소 | 445 / 24 | 445 / 24 |
+| HTML 총수 | 1,556 | 1,556 |
+| 홈 외 HTML이 main과 다른 수(스크립트·빌드 ID 제외) | - | 0 / 1,555 |
+| 강동구(`noindex, follow`) 타일 링크 | - | 있음 |
+| 홈 클라이언트 JS(10개 청크) | 614,107 B, gzip 188,361 B | 614,295 B(+188), gzip 188,444 B(+83) |
+| 홈 HTML 크기 | 284,550 B | 284,981 B(+431) |
+
+- 화면(Chrome headless, CDP `Emulation.setDeviceMetricsOverride`로 1440px와 390px). 고정·sticky 요소(헤더, 챗봇 버튼)를 숨기고 지도 섹션을 찍어 main과 비교했다. 두 폭 모두 픽셀 차이 0. 390px에서 `document.documentElement.scrollWidth` 390(main 390), 타일 한 변 65.2px.
+- 동작(PR, 두 폭 모두): 그냥 클릭 → 주소 `/` 그대로, 패널에 그 구. Space → 그 구, 페이지 스크롤 0, 포커스 표시. Enter → 그 구. Cmd 클릭 → 주소 그대로, 구 페이지가 새 탭으로 열림. main의 버튼과 같은 결과다(Cmd 클릭 새 탭만 새로 생김).
 
