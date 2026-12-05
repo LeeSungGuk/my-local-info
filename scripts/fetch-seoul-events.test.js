@@ -8,7 +8,7 @@ const {
   parseEventsPayload,
   parseSeoulOpenApiErrorText,
   resolveEventsApiConfig,
-  resolveEventsStartDate,
+  selectVisibleEvents,
 } = require("./fetch-seoul-events.js");
 
 test("does not reuse the public data API key as a Seoul events API key", () => {
@@ -102,11 +102,28 @@ test("detects paid event fee text even when the source flag says free", () => {
   assert.equal(detectIsFree({ IS_FREE: "", USE_FEE: "무료" }), true);
 });
 
-test("resolves event start date from env or today's date in Seoul", () => {
-  assert.equal(
-    resolveEventsStartDate({ EVENTS_START_DATE: "2026-04-01" }, new Date("2026-05-21T15:30:00.000Z")),
-    "2026-04-01"
-  );
-  assert.equal(resolveEventsStartDate({}, new Date("2026-05-21T15:30:00.000Z")), "2026-05-22");
+function eventRow(cultcode, STRTDATE, END_DATE) {
+  return {
+    TITLE: `행사 ${cultcode}`,
+    GUNAME: "중구",
+    STRTDATE,
+    END_DATE,
+    HMPG_ADDR: `https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=${cultcode}`,
+  };
+}
+
+test("keeps events that already started but have not ended, and still drops ended ones", () => {
+  const rows = [
+    eventRow("1", "2026-12-11 00:00:00", "2027-02-22 00:00:00"),
+    eventRow("2", "2026-12-01 00:00:00", "2026-12-11 00:00:00"),
+    eventRow("3", "2026-12-11 00:00:00", "2026-12-12 00:00:00"),
+    eventRow("4", "2026-12-12 00:00:00", "2026-12-12 00:00:00"),
+    eventRow("5", "2026-12-20 00:00:00", "2026-12-24 00:00:00"),
+    eventRow("6", "2026-12-11 00:00:00", ""),
+  ];
+
+  const kept = selectVisibleEvents(rows, "2026-12-12T00:00:00.000Z", "2026-12-12").map((event) => event.sourceId);
+
+  assert.deepEqual(kept.sort(), ["1", "3", "4", "5"]);
 });
 

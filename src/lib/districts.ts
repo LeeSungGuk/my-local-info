@@ -626,6 +626,7 @@ export interface DistrictPageCopy {
   title: string;
   heading: string;
   description: string;
+  eventsHeading: string;
 }
 
 export function getDistrictPageCopy(district: District): DistrictPageCopy {
@@ -634,6 +635,7 @@ export function getDistrictPageCopy(district: District): DistrictPageCopy {
       title: `${district.name} 가이드`,
       heading: district.guide.headline,
       description: `${district.name}의 주요 권역, 상황별 코스, 서울 행사와 공공 혜택을 한 페이지에서 확인하세요. ${district.guide.summary}`,
+      eventsHeading: `${district.name}에서 열리는 행사`,
     };
   }
 
@@ -643,5 +645,6 @@ export function getDistrictPageCopy(district: District): DistrictPageCopy {
     title: heading,
     heading,
     description: district.intro,
+    eventsHeading: `${district.name}에서 열리는 행사`,
   };
 }

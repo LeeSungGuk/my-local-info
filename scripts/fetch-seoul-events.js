@@ -79,15 +79,9 @@ const API_KEY = API_CONFIG.apiKey;
 const SAMPLE_MODE = API_CONFIG.sampleMode;
 const SKIP_MODE = API_CONFIG.skipMode;
 const FETCH_FAILURE_MODE = API_CONFIG.fetchFailureMode;
-const START_DATE_FILTER = resolveEventsStartDate(process.env);
 const PAGE_SIZE = Number(process.env.EVENTS_PAGE_SIZE || (SAMPLE_MODE ? 5 : 1000));
 const REQUEST_POLICY = resolveRequestPolicy(process.env, "EVENTS");
 const EVENT_VISIBILITY_DATE = process.env.EVENTS_VISIBLE_ON || getTodayInSeoul();
-
-function resolveEventsStartDate(env = process.env, date = new Date()) {
-  const configuredStartDate = String(env.EVENTS_START_DATE || "").trim();
-  return configuredStartDate || getTodayInSeoul(date);
-}
 
 function toDateOnly(value) {
   if (!value) {
@@ -266,12 +260,12 @@ function sortEvents(a, b) {
   return a.title.localeCompare(b.title, "ko");
 }
 
-function isAfterStartDateFilter(event) {
-  if (!event.startDate) {
-    return false;
-  }
-
-  return event.startDate >= START_DATE_FILTER;
+// 화면, 검색 색인, 사이트맵과 같은 isVisibleEvent로 거른다. 이미 시작했어도 끝나지 않은 행사는 남긴다.
+function selectVisibleEvents(rows, collectedAt, visibleOn) {
+  return rows
+    .map((row) => normalizeEvent(row, collectedAt))
+    .filter((event) => isVisibleEvent(event, visibleOn))
+    .sort(sortEvents);
 }
 
 function parseSeoulOpenApiErrorText(responseText) {
@@ -366,13 +360,8 @@ async function main() {
       }
     }
 
-    const eventsAfterStartDate = rows
-      .map((row) => normalizeEvent(row, collectedAt))
-      .filter(isAfterStartDateFilter);
-    const normalizedEvents = eventsAfterStartDate
-      .filter((event) => isVisibleEvent(event, EVENT_VISIBILITY_DATE))
-      .sort(sortEvents);
-    const expiredByVisibilityCount = eventsAfterStartDate.length - normalizedEvents.length;
+    const normalizedEvents = selectVisibleEvents(rows, collectedAt, EVENT_VISIBILITY_DATE);
+    const expiredByVisibilityCount = rows.length - normalizedEvents.length;
 
     const existingIndex = loadExistingIndex();
     const summaries = normalizedEvents.map(buildSummaryRecord);
@@ -380,10 +369,10 @@ async function main() {
     const isSameDataset =
       existingItems.length === summaries.length &&
       JSON.stringify(existingItems) === JSON.stringify(summaries) &&
-      existingIndex?.source?.startDateFilter === START_DATE_FILTER;
+      existingIndex?.source?.visibleOn === EVENT_VISIBILITY_DATE;
 
     if (isSameDataset) {
-      console.log(`ℹ️ ${START_DATE_FILTER} 이후 기준으로 새 행사가 없어 기존 데이터를 유지합니다.`);
+      console.log(`ℹ️ ${EVENT_VISIBILITY_DATE} 기준으로 바뀐 행사가 없어 기존 데이터를 유지합니다.`);
       console.log(`- 필터 통과 건수: ${normalizedEvents.length}`);
       console.log(`- 현재 저장 총건수: ${existingItems.length}`);
       return;
@@ -414,7 +403,7 @@ async function main() {
         availableCount,
         fetchedCount: summaries.length,
         sampleMode: SAMPLE_MODE,
-        startDateFilter: START_DATE_FILTER,
+        visibleOn: EVENT_VISIBILITY_DATE,
         visibilityFilter: "endDateOrStartDate >= todayInSeoul",
         expiredByVisibilityCount,
       },
@@ -430,7 +419,7 @@ async function main() {
 
     console.log(`✅ 서울시 행사 데이터 저장 완료`);
     console.log(`- 전체 제공 건수: ${availableCount}`);
-    console.log(`- ${START_DATE_FILTER} 이후 필터 통과 건수: ${eventsAfterStartDate.length}`);
+    console.log(`- 받은 행사 건수: ${rows.length}`);
     console.log(`- ${EVENT_VISIBILITY_DATE} 기준 종료 행사 제거 건수: ${expiredByVisibilityCount}`);
     console.log(`- 현재 저장 총건수: ${summaries.length}`);
     console.log(`- 샘플 모드: ${SAMPLE_MODE ? "예" : "아니오"}`);
@@ -471,7 +460,7 @@ module.exports = {
   parseEventsPayload,
   parseSeoulOpenApiErrorText,
   resolveEventsApiConfig,
-  resolveEventsStartDate,
+  selectVisibleEvents,
   sortEvents,
   toDateOnly,
 };

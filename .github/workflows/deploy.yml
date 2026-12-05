@@ -5,7 +5,8 @@ on:
     branches:
       - main
   schedule:
-    - cron: '30 22 * * *'  # 매일 UTC 22:30 = 한국시간 오전 7:30, 행사/혜택 동기화 + 서울 정보글 1건 생성
+    # 정각과 30분은 GitHub 예약 실행이 몰려 늦게 시작하기 쉬워 피한다. 하루 한 번만 돈다.
+    - cron: '17 15 * * *'  # 매일 UTC 15:17 = 한국시간 00:17, 행사/혜택 동기화 + 서울 정보글 1건 생성
   workflow_dispatch:
 
 permissions:

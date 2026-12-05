@@ -224,6 +224,13 @@ test("titles a district without a guide by its events and benefits, and keeps gu
   );
 });
 
+test("heads the events of every district as events held in that district", () => {
+  for (const district of SEOUL_DISTRICTS) {
+    assert.equal(getDistrictPageCopy(district).eventsHeading, `${district.name}에서 열리는 행사`);
+  }
+  assert.equal(getDistrictPageCopy(getDistrictBySlug("jung")!).eventsHeading, "중구에서 열리는 행사");
+});
+
 test("describes each district without a guide by its own intro", () => {
   const hubs = SEOUL_DISTRICTS.filter((district) => !district.guide);
   const descriptions = hubs.map((district) => getDistrictPageCopy(district).description);
