@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-05T12:47:07+09:00",
+  "lastGeneratedAt": "2026-12-06T12:25:02+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -4914,9 +4914,9 @@
         "도심힐링"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-11-26T13:18:47+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-06T12:25:02+09:00"
     },
     {
       "id": "seoul-plant-markets-and-gardening-shops",

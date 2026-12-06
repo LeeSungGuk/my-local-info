@@ -10,7 +10,7 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-05T03:46:57.910Z",
+    "collectedAt": "2026-12-06T03:24:53.136Z",
     "syncSchedule": "매일 오전 7시 30분",
     "availableCount": 10898,
     "fetchedCount": 1131,
@@ -21,6 +21,35 @@
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-318000000121",
+      "sourceId": "318000000121",
+      "title": "보건소 금연클리닉 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 지역사회 주민",
+      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 지역사회 주민을 대상으로 보건소 금연클리닉 물품 및 서비스 지원",
+      "supportType": "현물",
+      "supportSummary": "○ 보건소 금역클리닉 등록자 물품 및 서비스 지원\n - 영등포구민 및 관내 직장인 중 금연클리닉 등록자\n - 금연상담 서비스, CO 및 코티닌 측정\n - 니코틴보조제(니코틴패치, 니코틴껌, 니코틴 사탕) 지급 등",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005702&bnefType=all&svcId=318000000121",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구보건소 생활건강과/02-2670-4903",
+        "영등포구보건소 금연클리닉/02-2670-4780"
+      ],
+      "updatedAt": "2026-12-05",
+      "registeredAt": "2021-09-23"
+    },
     {
       "id": "gov-benefit-324000000105",
       "sourceId": "324000000105",
@@ -7750,35 +7779,6 @@
       ],
       "updatedAt": "2026-11-11",
       "registeredAt": "2025-11-20"
-    },
-    {
-      "id": "gov-benefit-318000000121",
-      "sourceId": "318000000121",
-      "title": "보건소 금연클리닉 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 지역사회 주민",
-      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 지역사회 주민을 대상으로 보건소 금연클리닉 물품 및 서비스 지원",
-      "supportType": "현물",
-      "supportSummary": "○ 보건소 금역클리닉 등록자 물품 및 서비스 지원\n - 영등포구민 및 관내 직장인 중 금연클리닉 등록자\n - 금연상담 서비스, CO 및 코티닌 측정\n - 니코틴보조제(니코틴패치, 니코틴껌, 니코틴 사탕) 지급 등",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005702&bnefType=all&svcId=318000000121",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구보건소 생활건강과/02-2670-4903",
-        "영등포구보건소 금연클리닉/02-2670-4780"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-302000000107",
