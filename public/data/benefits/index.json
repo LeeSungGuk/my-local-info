@@ -10,17 +10,218 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-06T03:24:53.136Z",
+    "collectedAt": "2026-12-08T07:51:28.401Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10898,
-    "fetchedCount": 1131,
-    "activeCount": 1099,
+    "availableCount": 10892,
+    "fetchedCount": 1132,
+    "activeCount": 1100,
     "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-320000000121",
+      "sourceId": "320000000121",
+      "title": "국가보훈대상자 사망위로금",
+      "field": "생활안정",
+      "provider": "서울특별시 관악구",
+      "providerType": "자치구",
+      "district": "관악구",
+      "userType": "개인",
+      "deadlineText": "사망 후 1년 이내 신청가능",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "- 지급대상: 보훈대상자 유족\n- 지급액: 20만원",
+      "summary": "서울특별시 관악구에서 제공하는 생활안정 혜택입니다. (구)국가보훈대상자 사망위로금 지급, (시)국가유공자 사망조의금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ (구)사망위로금 지급\n   - 관악구에 1년 이상 거주한 국가보훈대상자 사망시 유족에서 사망위로금 지급\n   - 지 급 액 : 20만원\n   - 지급시기 : 신청서 접수 후 2주 이내\n   - 사망후 1년 이내 신청 가능\n\n○ (시) 국가유공자 사망조의금 지급…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110223&bnefType=all&svcId=320000000121",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/879-5854"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2023-08-23"
+    },
+    {
+      "id": "gov-benefit-304000000196",
+      "sourceId": "304000000196",
+      "title": "자전거 무료 대여 및 점검·수리",
+      "field": "생활안정",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○  ­ 대    상 : 광진구민",
+      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 자전거 무료 대여 및 점검·수리",
+      "supportType": "기타",
+      "supportSummary": "○ 자전거 무료 대여 및 점검·수리\n    ­   1. 운영기간 : 연중(법정공휴일 휴무)\n          - 주말운영, 매주 수요일 수리점 휴무, 매월 마지막 주 수요일(14:00~18:00)\n     ­  2. 운영시간 : 09:00 ~ 18:00 (마감 1시간…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808089&bnefType=all&svcId=304000000196",
+      "onlineUrl": "",
+      "inquiry": [
+        "교통행정과/02-450-7924",
+        "자전거종합서비스센터/070-7600-5639"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2022-04-27"
+    },
+    {
+      "id": "gov-benefit-304000000197",
+      "sourceId": "304000000197",
+      "title": "자전거 무료 에어(AIR) 세척 셀프 서비스",
+      "field": "생활안정",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ ­ 대    상 : 광진구민\n    ­  세척대상 : 일반자전거, 산악자전거(MTB), 유아용 자전거 등\n      ※ 제외대상 : 전기자전거, 전동킥보드, 고가자전거 등",
+      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 자전거 무료 에어(AIR) 세척 셀프서비스",
+      "supportType": "기타",
+      "supportSummary": "○ 자전거 무료 에어(AIR) 세척 셀프서비스\n    ­ 1. 운영기간 : 연중(법정공휴일 휴무)\n        - 주말운영, 매주 수요일 수리점 휴무, 매월 마지막 주 수요일(14:00~18:00)\n     2. 운영시간 : 09:00 ~ 18:00\n    ­ 3.…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808090&bnefType=all&svcId=304000000197",
+      "onlineUrl": "",
+      "inquiry": [
+        "교통행정과/02-450-7924",
+        "자전거종합서비스센터/070-7600-5639"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2022-04-27"
+    },
+    {
+      "id": "gov-benefit-316000000141",
+      "sourceId": "316000000141",
+      "title": "구로형 심리치료비",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 구로구",
+      "providerType": "자치구",
+      "district": "구로구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 입양아동 중 상담 치료가 필요한 아동\n\n\n치료 후 해당 치료기관에서 세금계산서, 상담일지 등을 첨부해 사후 청구",
+      "summary": "서울특별시 구로구에서 제공하는 보호·돌봄 혜택입니다. 보호가 필요한 아동을 입양한 가정에 양육수당 및 입양축하금 등을 지원하여 입양을 장려하고, 아동이 안정적인 가정환경에서 성장할 수 있도록 지원하고자 함.",
+      "supportType": "현금",
+      "supportSummary": "○ 입양아동 중 상담 치료가 필요한 아동 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166721&bnefType=all&svcId=316000000141",
+      "onlineUrl": "",
+      "inquiry": [
+        "아동청소년과/02-860-3174"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2025-11-14"
+    },
+    {
+      "id": "gov-benefit-317000000118",
+      "sourceId": "317000000118",
+      "title": "금천구 국가유공자 사망위로금 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 금천구",
+      "providerType": "자치구",
+      "district": "금천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 서울남부보훈지청에 등록된 금천구 거주 국가유공자의 유족",
+      "summary": "서울특별시 금천구에서 제공하는 생활안정 혜택입니다. 국가유공자의 유족에게 사망위로금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 서울남부보훈지청에 등록된 국가유공자 사망시 유족에게 사망위로금(현금 30만원)을 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006584&bnefType=all&svcId=317000000118",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2627-1353"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-319000000162",
+      "sourceId": "319000000162",
+      "title": "동작구 산모신생아 건강관리 본인부담금 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "지원 대상: 신생아 출생일 전·후 6개월 연속하여 신청일까지  계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모\n                *동작구 출생신고\n신청 기한: 서비스 종료후 12개월이내 신청",
+      "summary": "서울특별시 동작구에서 제공하는 생활안정 혜택입니다. 출산과 산후 회복 등에 소요되는 경제적 부담 완화 및 산모와 신생아의 건강증진을 도모 하고자 함",
+      "supportType": "현금",
+      "supportSummary": "지원대상: 신생아 출생일을 기준으로 6개월 전부터 신청일까지 계속하여  동작구 거주하는 신생아의 부 또는 모, 동작구 출생신고\n지원내용: 산모신생아 건강관리지원 본인부담금 지원\n지원방법: 산모신생아 서비스 종료 후 보건소에 환급 신청 -> 지원여부 결정 -> 개별 지…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120919&bnefType=all&svcId=319000000162",
+      "onlineUrl": "",
+      "inquiry": [
+        "건강증진과/02-820-9603",
+        "건강증진과/02-820-9564"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2024-05-28"
+    },
+    {
+      "id": "gov-benefit-318000000410",
+      "sourceId": "318000000410",
+      "title": "요양보호가족 휴식제도",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인||가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "치매 및 노인성질환 어르신을 돌보는 가족",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 치매 및 노인성질환 어르신을 돌보는 가족의 돌봄부담을 경감",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "치매 및 노인성질환 어르신을 돌보는 가족에게 틈새돌봄 서비스 제공을 위한 「요양보호가족 돌봄서비스」지원\n주요 활동내용: 말벗, 산책, 인지향상 활동, 산책 등 일상생활 지원 등",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167422&bnefType=all&svcId=318000000410",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 어르신/02-2670-3376"
+      ],
+      "updatedAt": "2026-12-07",
+      "registeredAt": "2025-11-21"
+    },
     {
       "id": "gov-benefit-318000000121",
       "sourceId": "318000000121",
@@ -219,36 +420,6 @@
       ],
       "updatedAt": "2026-12-04",
       "registeredAt": "2025-11-13"
-    },
-    {
-      "id": "gov-benefit-319000000162",
-      "sourceId": "319000000162",
-      "title": "동작구 산모신생아 건강관리 본인부담금 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "지원 대상: 신생아 출생일 전·후 6개월 연속하여 신청일까지  계속하여 동작구에 주민등록상 주소를 두고 실제 거주하고 있는 신생아의 부 또는 모\n                *동작구 출생신고\n신청 기한: 서비스 종료후 12개월이내 신청",
-      "summary": "서울특별시 동작구에서 제공하는 생활안정 혜택입니다. 출산과 산후 회복 등에 소요되는 경제적 부담 완화 및 산모와 신생아의 건강증진을 도모 하고자 함",
-      "supportType": "현금",
-      "supportSummary": "지원대상: 신생아 출생일을 기준으로 6개월 전부터 신청일까지 계속하여  동작구 거주하는 신생아의 부 또는 모, 동작구 출생신고\n지원내용: 산모신생아 건강관리지원 본인부담금 지원\n지원방법: 산모신생아 서비스 종료 후 보건소에 환급 신청 -> 지원여부 결정 -> 개별 지…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120919&bnefType=all&svcId=319000000162",
-      "onlineUrl": "",
-      "inquiry": [
-        "건강증진과/02-820-9603",
-        "건강증진과/02-820-9564"
-      ],
-      "updatedAt": "2026-12-04",
-      "registeredAt": "2024-05-28"
     },
     {
       "id": "gov-benefit-320000000104",
@@ -8496,64 +8667,6 @@
       "registeredAt": "2022-07-04"
     },
     {
-      "id": "gov-benefit-304000000196",
-      "sourceId": "304000000196",
-      "title": "자전거 무료 대여 및 점검·수리",
-      "field": "생활안정",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○  ­ 대    상 : 광진구민",
-      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 자전거 무료 대여 및 점검·수리",
-      "supportType": "기타",
-      "supportSummary": "○ 자전거 무료 대여 및 점검·수리\n    ­   1. 운영기간 : 연중(법정공휴일 휴무)\n          - 주말운영, 매주 수요일 수리점 휴무, 매월 마지막 주 수요일(14:00~18:00)\n     ­  2. 운영시간 : 09:00 ~ 18:00 (마감 1시간…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808089&bnefType=all&svcId=304000000196",
-      "onlineUrl": "",
-      "inquiry": [
-        "교통행정과/02-450-7924",
-        "자전거종합서비스센터/070-7600-5639"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2022-04-27"
-    },
-    {
-      "id": "gov-benefit-304000000197",
-      "sourceId": "304000000197",
-      "title": "자전거 무료 에어(AIR) 세척 셀프 서비스",
-      "field": "생활안정",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ ­ 대    상 : 광진구민\n    ­  세척대상 : 일반자전거, 산악자전거(MTB), 유아용 자전거 등\n      ※ 제외대상 : 전기자전거, 전동킥보드, 고가자전거 등",
-      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 자전거 무료 에어(AIR) 세척 셀프서비스",
-      "supportType": "기타",
-      "supportSummary": "○ 자전거 무료 에어(AIR) 세척 셀프서비스\n    ­ 1. 운영기간 : 연중(법정공휴일 휴무)\n        - 주말운영, 매주 수요일 수리점 휴무, 매월 마지막 주 수요일(14:00~18:00)\n     2. 운영시간 : 09:00 ~ 18:00\n    ­ 3.…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808090&bnefType=all&svcId=304000000197",
-      "onlineUrl": "",
-      "inquiry": [
-        "교통행정과/02-450-7924",
-        "자전거종합서비스센터/070-7600-5639"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2022-04-27"
-    },
-    {
       "id": "gov-benefit-304000000246",
       "sourceId": "304000000246",
       "title": "(광진구) 민원취약계층 정보공개신청서 작성 구술대필 서비스",
@@ -11581,35 +11694,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-317000000118",
-      "sourceId": "317000000118",
-      "title": "금천구 국가유공자 사망위로금 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 금천구",
-      "providerType": "자치구",
-      "district": "금천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 서울남부보훈지청에 등록된 금천구 거주 국가유공자의 유족",
-      "summary": "서울특별시 금천구에서 제공하는 생활안정 혜택입니다. 국가유공자의 유족에게 사망위로금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 서울남부보훈지청에 등록된 국가유공자 사망시 유족에게 사망위로금(현금 30만원)을 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006584&bnefType=all&svcId=317000000118",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2627-1353"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-317000000108",
       "sourceId": "317000000108",
       "title": "금천구 독립유공자 유족 위문품 지원",
@@ -12826,34 +12910,6 @@
       "registeredAt": "2025-10-25"
     },
     {
-      "id": "gov-benefit-316000000141",
-      "sourceId": "316000000141",
-      "title": "구로형 심리치료비",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 구로구",
-      "providerType": "자치구",
-      "district": "구로구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 입양아동 중 상담 치료가 필요한 아동\n\n\n치료 후 해당 치료기관에서 세금계산서, 상담일지 등을 첨부해 사후 청구",
-      "summary": "서울특별시 구로구에서 제공하는 보호·돌봄 혜택입니다. 보호가 필요한 아동을 입양한 가정에 양육수당 및 입양축하금 등을 지원하여 입양을 장려하고, 아동이 안정적인 가정환경에서 성장할 수 있도록 지원하고자 함.",
-      "supportType": "현금",
-      "supportSummary": "○ 입양아동 중 상담 치료가 필요한 아동 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166721&bnefType=all&svcId=316000000141",
-      "onlineUrl": "",
-      "inquiry": [
-        "아동청소년과/02-860-3174"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-11-14"
-    },
-    {
       "id": "gov-benefit-316000000160",
       "sourceId": "316000000160",
       "title": "[구로구] 찾아가는 구로맘 수유 온 지원 서비스",
@@ -13276,34 +13332,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2025-11-19"
-    },
-    {
-      "id": "gov-benefit-318000000410",
-      "sourceId": "318000000410",
-      "title": "요양보호가족 휴식제도",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인||가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "치매 및 노인성질환 어르신을 돌보는 가족",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 치매 및 노인성질환 어르신을 돌보는 가족의 돌봄부담을 경감",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "치매 및 노인성질환 어르신을 돌보는 가족에게 틈새돌봄 서비스 제공을 위한 「요양보호가족 돌봄서비스」지원\n주요 활동내용: 말벗, 산책, 인지향상 활동, 산책 등 일상생활 지원 등",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167422&bnefType=all&svcId=318000000410",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 어르신/02-2670-3376"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-11-21"
     },
     {
       "id": "gov-benefit-311000000132",

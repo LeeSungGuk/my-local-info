@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-07T12:46:01+09:00",
+  "lastGeneratedAt": "2026-12-08T16:51:36+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -4958,9 +4958,9 @@
         "레트로골목"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-11-26T13:18:47+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-08T16:51:36+09:00"
     },
     {
       "id": "seoul-industrial-adaptive-reuse-spaces",

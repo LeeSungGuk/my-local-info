@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="shop" data-cover-scene="furniture-showroom" data-cover-palette="sage">
+  <title id="cover-title">시간이 쌓인 물건에서 찾는 보물, 서울 구제·빈티지 골목 4곳 분위기 비교</title>
+  <desc id="cover-desc">스탠드 조명과 빈티지 가구 쇼룸. 분류: 구별분위기. 추천 장소: 종로구 동묘 벼룩시장, 동대문구 신설동 서울풍물시장, 광진구 화양동 건대 로데오 구제거리</desc>
+  <rect width="1600" height="900" fill="#F7F3EB"/>
+  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#DEE5D8"/>
+  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
+  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(355 339) scale(1.4)"><rect x="-53" y="-125" width="106" height="105" rx="22" fill="#728668"/><rect x="-65" y="-25" width="130" height="28" rx="8" fill="#F7F3EB"/><path d="M-45 3L-56 100" fill="none" /><path d="M45 3L56 100" fill="none" /></g><rect x="555" y="344" width="250" height="23" rx="7" fill="#F7F3EB"/><path d="M585 369L575 504" fill="none" /><path d="M775 369L785 504" fill="none" /><path d="M770 344V129M685 129H855L812 55H728Z" fill="#728668" /><rect x="150" y="60" width="180" height="180" rx="3" fill="#F7F3EB"/><rect x="168" y="78" width="144" height="144" rx="1" fill="#DEE5D8"/><circle cx="270.6" cy="117.6" r="18" fill="#728668"/><path d="M169 220L227.4 132L268.8 186L311 150V221Z" fill="#B17B5D" /></g>
+</svg>
