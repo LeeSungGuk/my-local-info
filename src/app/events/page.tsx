@@ -1,39 +1,49 @@
 import type { Metadata } from "next";
 import EventsCatalog from "@/components/EventsCatalog";
+import EventsTodayWeekDigest from "@/components/EventsTodayWeekDigest";
 import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
+import {
+  filterVisibleEvents,
+  getTodayInSeoul,
+  selectTodayAndWeekDigest,
+  sortEventsForListing,
+} from "@/lib/event-visibility";
 import { getAllEvents } from "@/lib/seoul-events";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { getUnfinishedSeasonHubs } from "@/lib/season-hubs";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "서울시 행사·축제",
-  description: "서울 열린데이터광장의 서울시 문화행사 정보를 기준으로 서울 전역의 행사와 축제를 확인하세요.",
+  title: "오늘·이번 주 서울 행사·축제 일정",
+  description:
+    "오늘 열리는 서울 행사·축제와 이번 주 새로 시작하는 일정을 모았습니다. 서울 열린데이터광장의 서울시 문화행사 정보를 매일 받아, 오늘 진행 중·무료·실내 행사와 구별 목록으로 골라 볼 수 있습니다.",
 });
+
+const EVENT_LIST_ANCHOR = "event-list";
 
 export default async function EventsPage() {
   const today = getTodayInSeoul();
-  const events = sortEventsForListing(filterVisibleEvents(await getAllEvents(), today), today);
+  const visibleEvents = filterVisibleEvents(await getAllEvents(), today);
+  const events = sortEventsForListing(visibleEvents, today);
 
   return (
     <div className="site-page min-h-screen">
-      <section className="page-intro">
+      <section className="page-intro page-intro--compact">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
             서울시 전체 행사·축제
           </span>
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
             요즘 서울에서 열리는 행사와 축제를
             <br />
             한눈에 둘러보세요
           </h1>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">
             전시, 공연, 체험, 축제처럼 지금 서울에서 살펴볼 만한 일정을 모았습니다.
             <br />
             가고 싶은 구를 고르면 내 주변에서 볼 만한 행사만 더 빠르게 찾을 수 있습니다.
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <QuickLink href="/events?view=ongoing" label="오늘 진행 중" />
             <QuickLink href="/events?view=free" label="무료 행사" />
             <QuickLink href="/events?view=indoor" label="실내 추천" />
@@ -41,6 +51,11 @@ export default async function EventsPage() {
           </div>
         </div>
       </section>
+
+      <EventsTodayWeekDigest
+        digest={selectTodayAndWeekDigest(visibleEvents, today)}
+        listAnchor={EVENT_LIST_ANCHOR}
+      />
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <SeasonHubLinks
@@ -61,7 +76,9 @@ export default async function EventsPage() {
             </div>
           </div>
         ) : (
-          <EventsCatalog events={events} today={today} />
+          <div id={EVENT_LIST_ANCHOR}>
+            <EventsCatalog events={events} today={today} />
+          </div>
         )}
       </section>
     </div>

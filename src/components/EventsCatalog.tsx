@@ -4,7 +4,8 @@ import Link from "next/link";
 import LineIcon from "@/components/design/LineIcon";
 import EventPoster from "./design/EventPoster";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { isIndoorEvent, isOngoingEvent } from "@/lib/home-summary";
+import { isOngoingEvent } from "@/lib/event-visibility";
+import { isIndoorEvent } from "@/lib/home-summary";
 
 interface EventItem {
   id: string;

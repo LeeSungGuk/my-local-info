@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { filterVisibleEvents, getTodayInSeoul, isVisibleEvent, sortEventsForListing } from "./event-visibility.ts";
+import {
+  filterVisibleEvents,
+  getTodayInSeoul,
+  isOngoingEvent,
+  isVisibleEvent,
+  selectTodayAndWeekDigest,
+  sortEventsForListing,
+} from "./event-visibility.ts";
 
 test("getTodayInSeoul switches dates at midnight in Seoul, not UTC", () => {
   assert.equal(getTodayInSeoul(new Date("2026-12-02T14:59:59.999Z")), "2026-12-02");
@@ -92,4 +99,66 @@ test("sortEventsForListing counts the upcoming week across a month boundary", ()
     sortEventsForListing(events, "2026-12-31").map((event) => event.title),
     ["1월 6일 시작", "진행 중", "1월 7일 시작"],
   );
+});
+
+const digestEvents = [
+  { title: "몇 달 전에 시작한 긴 전시", startDate: "2026-09-01", endDate: "2027-03-01" },
+  { title: "어제 끝남", startDate: "2026-11-01", endDate: "2026-12-09" },
+  { title: "오늘 하루", startDate: "2026-12-10", endDate: "2026-12-10" },
+  { title: "오늘 끝남", startDate: "2026-11-20", endDate: "2026-12-10" },
+  { title: "내일 시작", startDate: "2026-12-11", endDate: "2026-12-11" },
+  { title: "토요일 시작", startDate: "2026-12-12", endDate: "2026-12-20" },
+  { title: "일요일 시작", startDate: "2026-12-13", endDate: "2026-12-13" },
+  { title: "다음 주 월요일 시작", startDate: "2026-12-14", endDate: "2026-12-14" },
+  { title: "날짜 없음", startDate: "", endDate: "" },
+];
+
+function digestTitles(today: string) {
+  const digest = selectTodayAndWeekDigest(digestEvents, today);
+  return {
+    openTodayCount: digest.openTodayCount,
+    startsThisWeekCount: digest.startsThisWeekCount,
+    highlights: digest.highlights.map(({ event, group }) => `${group}:${event.title}`),
+  };
+}
+
+test("'오늘 열리는 행사' counts events whose start date <= today <= end date, the same set as '오늘 진행 중'", () => {
+  const today = "2026-12-10";
+  const digest = selectTodayAndWeekDigest(digestEvents, today);
+
+  assert.equal(digest.openTodayCount, 3);
+  assert.equal(digest.openTodayCount, digestEvents.filter((event) => isOngoingEvent(event, today)).length);
+});
+
+test("'이번 주 새로 시작' counts events starting from tomorrow through Sunday, and highlights follow listing order", () => {
+  assert.deepEqual(digestTitles("2026-12-10"), {
+    openTodayCount: 3,
+    startsThisWeekCount: 3,
+    highlights: ["startsToday:오늘 하루", "startsThisWeek:내일 시작", "startsThisWeek:토요일 시작", "startsThisWeek:일요일 시작"],
+  });
+});
+
+test("a Saturday build counts only Sunday as the rest of this week", () => {
+  assert.deepEqual(digestTitles("2026-12-12"), {
+    openTodayCount: 2,
+    startsThisWeekCount: 1,
+    highlights: ["startsToday:토요일 시작", "startsThisWeek:일요일 시작", "ongoing:몇 달 전에 시작한 긴 전시"],
+  });
+});
+
+test("a Sunday build has no rest of the week and shows only events open today", () => {
+  assert.deepEqual(digestTitles("2026-12-13"), {
+    openTodayCount: 3,
+    startsThisWeekCount: null,
+    highlights: ["startsToday:일요일 시작", "ongoing:토요일 시작", "ongoing:몇 달 전에 시작한 긴 전시"],
+  });
+});
+
+test("an empty event list gives an empty digest", () => {
+  assert.deepEqual(selectTodayAndWeekDigest([], "2026-12-10"), {
+    today: "2026-12-10",
+    openTodayCount: 0,
+    startsThisWeekCount: 0,
+    highlights: [],
+  });
 });

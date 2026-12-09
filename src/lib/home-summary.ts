@@ -1,6 +1,6 @@
 import type { PublicBenefitSummary } from "@/lib/public-benefits";
 import type { SeoulEventSummary } from "@/lib/seoul-events";
-import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
+import { filterVisibleEvents, getEndOfWeekInSeoul, getTodayInSeoul, isOngoingEvent } from "@/lib/event-visibility";
 
 const INDOOR_KEYWORDS = [
   "미술관",
@@ -27,19 +27,6 @@ export interface HomeSummaryMetrics {
   indoorRecommendationsCount: number;
 }
 
-function addDays(dateString: string, days: number) {
-  const date = new Date(`${dateString}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-export function getEndOfWeekInSeoul(today = getTodayInSeoul()) {
-  const date = new Date(`${today}T00:00:00Z`);
-  const dayOfWeek = date.getUTCDay();
-  const daysUntilSunday = (7 - dayOfWeek) % 7;
-  return addDays(today, daysUntilSunday);
-}
-
 export function isBenefitClosingThisWeek(
   benefit: Pick<PublicBenefitSummary, "isAlwaysOpen" | "deadlineSortKey">,
   today: string,
@@ -54,17 +41,6 @@ export function isBenefitClosingThisWeek(
   }
 
   return benefit.deadlineSortKey >= today && benefit.deadlineSortKey <= weekEnd;
-}
-
-export function isOngoingEvent(event: Pick<SeoulEventSummary, "startDate" | "endDate">, today = getTodayInSeoul()) {
-  const effectiveStartDate = event.startDate || event.endDate;
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveStartDate || !effectiveEndDate) {
-    return false;
-  }
-
-  return effectiveStartDate <= today && effectiveEndDate >= today;
 }
 
 export function isIndoorEvent(
