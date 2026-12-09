@@ -10,9 +10,9 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-08T07:51:28.401Z",
+    "collectedAt": "2026-12-09T07:03:34.266Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10892,
+    "availableCount": 10890,
     "fetchedCount": 1132,
     "activeCount": 1100,
     "expiredCount": 32,
@@ -21,6 +21,34 @@
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-324000000111",
+      "sourceId": "324000000111",
+      "title": "입양축하금 지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 강동구",
+      "providerType": "자치구",
+      "district": "강동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 국내입양에 관한 특별법에 따라 만18세 미만의 아동을 입양한 가정\n     - 입양 신고일 기준 6개월 이상 계속 우리구에 주민등록을 두고 실제 거주하고 있는 입양가정 \n       (장애아동의 경우 장애증명서 및 의사소견서 확인)",
+      "summary": "서울특별시 강동구에서 제공하는 임신·출산 혜택입니다. 아동입양자에게 입양축하금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 입양축하금 지원:  [일반입양아동] 1,000천원 / [장애입양아동] 2,000천원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004270&bnefType=all&svcId=324000000111",
+      "onlineUrl": "",
+      "inquiry": [
+        "아동청소년과/02-3425-5777"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2021-09-23"
+    },
     {
       "id": "gov-benefit-320000000121",
       "sourceId": "320000000121",
@@ -48,6 +76,121 @@
       ],
       "updatedAt": "2026-12-08",
       "registeredAt": "2023-08-23"
+    },
+    {
+      "id": "gov-benefit-319000000176",
+      "sourceId": "319000000176",
+      "title": "동작맘(Mom)편한 태교 패키지 지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)",
+      "summary": "서울특별시 동작구에서 제공하는 임신·출산 혜택입니다. 동작구에 주민등록을 두고 거주 중인 인신부 대상 힐링 태교 패키지 바우처 제공",
+      "supportType": "현금",
+      "supportSummary": "○ 관내 임신부 대상 힐링 태교 패키지 바우처 제공\n\n○ 지원대상 : 동작구에 주민등록을 두고 거주 중인 임신부\n  - 사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원일 경우 지원\n  - 외국인 임신부의 경우, 신청일 기준 관내 체류지를 두고 거주…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166925&bnefType=all&svcId=319000000176",
+      "onlineUrl": "",
+      "inquiry": [
+        "동작구청 영유아보육과/02-820-9238"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2025-11-18"
+    },
+    {
+      "id": "gov-benefit-319000000130",
+      "sourceId": "319000000130",
+      "title": "첫만남이용권지원",
+      "field": "임신·출산",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동",
+      "summary": "서울특별시 동작구에서 제공하는 임신·출산 혜택입니다. 주민등록번호를 부여받은 출생아에게 첫째아 200만원, 둘째아 이상 300만원 첫만남이용권",
+      "supportType": "기타",
+      "supportSummary": "- 지원대상 : '22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동\n- 신청권자 : 아동의 실질적 보호자 및 보호자의 대리인\n- 지원금액 및 방식 : 첫째아 200만원, 둘째아 이상 300만원의 바우처(국민행복카드로 지급)\n- 신청방법 : 아동…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806444&bnefType=all&svcId=319000000130",
+      "onlineUrl": "https://www.bokjiro.go.kr/ssis-teu/index.do",
+      "inquiry": [
+        "가족지원과/02-820-9234"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2022-02-09"
+    },
+    {
+      "id": "gov-benefit-319000000133",
+      "sourceId": "319000000133",
+      "title": "마을세무사 운영",
+      "field": "행정·안전",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울시 25개 자치구 427개 동에 지정되었으며, 지정동외에 거주하는 주민도 이용가능\n(현재 동작구 참여 마을세무사 15명)",
+      "summary": "서울특별시 동작구에서 제공하는 행정·안전 혜택입니다. 세무사의 재능기부를 통한 세무상담 및 영세납세자 지방세 불복청구지원 등 전문가활동 수행지원",
+      "supportType": "기타(상담)",
+      "supportSummary": "복잡한 세무행정에 대한 전문지식이 부족하거나 과세불복 관련 비용이 부담되는 시민들에게 마을(동) 단위로 지정된 세무사들이 무료로 세무상담과 권리구제를 지원해주는 제도입니다. 현재 제7기 서울시 마을세무사가 시행 중이며, 이용방법은 아래와 같습니다.\n\n□ 이용방법…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809743&bnefType=all&svcId=319000000133",
+      "onlineUrl": "",
+      "inquiry": [
+        "동작구청 징수과/02-820-1550",
+        "서울시 다산콜센터/120"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2022-07-07"
+    },
+    {
+      "id": "gov-benefit-318000000121",
+      "sourceId": "318000000121",
+      "title": "보건소 금연클리닉 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 지역사회 주민",
+      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 지역사회 주민을 대상으로 보건소 금연클리닉 물품 및 서비스 지원",
+      "supportType": "현물",
+      "supportSummary": "○ 보건소 금역클리닉 등록자 물품 및 서비스 지원\n - 영등포구민 및 관내 직장인 중 금연클리닉 등록자\n - 금연상담 서비스, CO 및 코티닌 측정\n - 니코틴보조제(니코틴패치, 니코틴껌, 니코틴 사탕) 지급 등",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005702&bnefType=all&svcId=318000000121",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구보건소 생활건강과/02-2670-4903",
+        "영등포구보건소 금연클리닉/02-2670-4780"
+      ],
+      "updatedAt": "2026-12-08",
+      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-304000000196",
@@ -221,35 +364,6 @@
       ],
       "updatedAt": "2026-12-07",
       "registeredAt": "2025-11-21"
-    },
-    {
-      "id": "gov-benefit-318000000121",
-      "sourceId": "318000000121",
-      "title": "보건소 금연클리닉 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 지역사회 주민",
-      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 지역사회 주민을 대상으로 보건소 금연클리닉 물품 및 서비스 지원",
-      "supportType": "현물",
-      "supportSummary": "○ 보건소 금역클리닉 등록자 물품 및 서비스 지원\n - 영등포구민 및 관내 직장인 중 금연클리닉 등록자\n - 금연상담 서비스, CO 및 코티닌 측정\n - 니코틴보조제(니코틴패치, 니코틴껌, 니코틴 사탕) 지급 등",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005702&bnefType=all&svcId=318000000121",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구보건소 생활건강과/02-2670-4903",
-        "영등포구보건소 금연클리닉/02-2670-4780"
-      ],
-      "updatedAt": "2026-12-05",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-324000000105",
@@ -2277,34 +2391,6 @@
       ],
       "updatedAt": "2026-11-13",
       "registeredAt": "2024-09-12"
-    },
-    {
-      "id": "gov-benefit-319000000176",
-      "sourceId": "319000000176",
-      "title": "동작맘(Mom)편한 태교 패키지 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "관내 임신부(사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원 구성)",
-      "summary": "서울특별시 동작구에서 제공하는 임신·출산 혜택입니다. 동작구에 주민등록을 두고 거주 중인 인신부 대상 힐링 태교 패키지 바우처 제공",
-      "supportType": "현금",
-      "supportSummary": "○ 관내 임신부 대상 힐링 태교 패키지 바우처 제공\n\n○ 지원대상 : 동작구에 주민등록을 두고 거주 중인 임신부\n  - 사업 신청 후 출산까지 동작구에 주민등록 유지, 신생아와 동일세대원일 경우 지원\n  - 외국인 임신부의 경우, 신청일 기준 관내 체류지를 두고 거주…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166925&bnefType=all&svcId=319000000176",
-      "onlineUrl": "",
-      "inquiry": [
-        "동작구청 영유아보육과/02-820-9238"
-      ],
-      "updatedAt": "2026-11-13",
-      "registeredAt": "2025-11-18"
     },
     {
       "id": "gov-benefit-313000000166",
@@ -7040,34 +7126,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-324000000111",
-      "sourceId": "324000000111",
-      "title": "입양축하금 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 강동구",
-      "providerType": "자치구",
-      "district": "강동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 국내입양에 관한 특별법에 따라 만18세 미만의 아동을 입양한 가정\n     - 입양 신고일 기준 6개월 이상 계속 우리구에 주민등록을 두고 실제 거주하고 있는 입양가정 \n       (장애아동의 경우 장애증명서 및 의사소견서 확인)",
-      "summary": "서울특별시 강동구에서 제공하는 임신·출산 혜택입니다. 아동입양자에게 입양축하금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 입양축하금 지원:  [일반입양아동] 1,000천원 / [장애입양아동] 2,000천원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004270&bnefType=all&svcId=324000000111",
-      "onlineUrl": "",
-      "inquiry": [
-        "아동청소년과/02-3425-5777"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-315000000111",
       "sourceId": "315000000111",
       "title": "강서구 다자녀가정 의료비 지원",
@@ -8806,64 +8864,6 @@
       ],
       "updatedAt": "2026-11-10",
       "registeredAt": "2024-05-07"
-    },
-    {
-      "id": "gov-benefit-319000000130",
-      "sourceId": "319000000130",
-      "title": "첫만남이용권지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "'22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동",
-      "summary": "서울특별시 동작구에서 제공하는 임신·출산 혜택입니다. 주민등록번호를 부여받은 출생아에게 첫째아 200만원, 둘째아 이상 300만원 첫만남이용권",
-      "supportType": "기타",
-      "supportSummary": "- 지원대상 : '22.1.1.일 이후 출생아로서 출생신고되어 주민등록번호를 부여받은 아동\n- 신청권자 : 아동의 실질적 보호자 및 보호자의 대리인\n- 지원금액 및 방식 : 첫째아 200만원, 둘째아 이상 300만원의 바우처(국민행복카드로 지급)\n- 신청방법 : 아동…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806444&bnefType=all&svcId=319000000130",
-      "onlineUrl": "https://www.bokjiro.go.kr/ssis-teu/index.do",
-      "inquiry": [
-        "가족지원과/02-820-9234"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2022-02-09"
-    },
-    {
-      "id": "gov-benefit-319000000133",
-      "sourceId": "319000000133",
-      "title": "마을세무사 운영",
-      "field": "행정·안전",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울시 25개 자치구 427개 동에 지정되었으며, 지정동외에 거주하는 주민도 이용가능\n(현재 동작구 참여 마을세무사 15명)",
-      "summary": "서울특별시 동작구에서 제공하는 행정·안전 혜택입니다. 세무사의 재능기부를 통한 세무상담 및 영세납세자 지방세 불복청구지원 등 전문가활동 수행지원",
-      "supportType": "기타(상담)",
-      "supportSummary": "복잡한 세무행정에 대한 전문지식이 부족하거나 과세불복 관련 비용이 부담되는 시민들에게 마을(동) 단위로 지정된 세무사들이 무료로 세무상담과 권리구제를 지원해주는 제도입니다. 현재 제7기 서울시 마을세무사가 시행 중이며, 이용방법은 아래와 같습니다.\n\n□ 이용방법…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809743&bnefType=all&svcId=319000000133",
-      "onlineUrl": "",
-      "inquiry": [
-        "동작구청 징수과/02-820-1550",
-        "서울시 다산콜센터/120"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2022-07-07"
     },
     {
       "id": "gov-benefit-O00023400009",

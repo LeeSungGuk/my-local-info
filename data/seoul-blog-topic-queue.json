@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-08T16:51:36+09:00",
+  "lastGeneratedAt": "2026-12-09T16:03:43+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -4980,9 +4980,9 @@
         "로컬아카이브"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-11-26T13:18:47+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-09T16:03:43+09:00"
     },
     {
       "id": "seoul-university-town-alleys",
