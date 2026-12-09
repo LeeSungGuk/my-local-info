@@ -29,7 +29,20 @@ export interface HubPeriod {
   startDate: string;
   endDate: string;
   note?: string;
+  // 하루짜리 밤 행사처럼 "지금 열리고 있습니다"가 낮에 틀리는 허브의 진행 중 안내
+  ongoingNotice?: string;
   sources: OfficialSource[];
+}
+
+// 해돋이·벚꽃 명소처럼 여러 구에 흩어진 장소. 그해 행사 시각처럼 지나가는 사실은 종료 뒤 endedText로 바꾼다.
+export interface HubSpot extends HubParagraph {
+  name: string;
+  districtSlug: District["slug"];
+}
+
+export interface HubSpotList {
+  heading: string;
+  items: HubSpot[];
 }
 
 export interface SeasonHub {
@@ -48,6 +61,7 @@ export interface SeasonHub {
   relatedEventIds: string[];
   intro: HubParagraph[];
   facts: HubFact[];
+  spots?: HubSpotList;
   officialLinks: HubLink[];
 }
 
@@ -74,7 +88,44 @@ const SOURCES = {
   winter2026Culture: { label: "서울시 2026 서울윈터페스티벌 안내", url: "https://news.seoul.go.kr/culture/archives/535603" },
   skatingPress: { label: "서울시 보도자료 2026-11-29", url: "https://www.seoul.go.kr/news/news_report.do?nttNo=471245" },
   skatingNews: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
+  bellCulture: {
+    label: "서울문화포털 제야의 종 타종행사",
+    url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160382&menuNo=200010",
+  },
+  countdownNews: { label: "내 손안에 서울 2026-12-03", url: "https://mediahub.seoul.go.kr/archives/2020235" },
+  bell2025Traffic: { label: "내 손안에 서울 2025-12-30 타종행사 교통", url: "https://mediahub.seoul.go.kr/archives/2016628" },
+  pressReleases: { label: "서울시 보도자료", url: "https://www.seoul.go.kr/news/news_report.do" },
+  sunriseSpotsNews: { label: "내 손안에 서울 2025-12-30 해맞이 명소", url: "https://mediahub.seoul.go.kr/archives/2016654" },
+  sunriseSpots: { label: "서울 해맞이 명소 16선", url: "https://www.seoul.go.kr/story/sunrise/mobile.html" },
+  kasiSunrise: { label: "한국천문연구원 해/달 출몰시각(서울)", url: "https://astro.kasi.re.kr/life/pageView/6" },
+  achasanFestival: {
+    label: "광진구 아차산 해맞이 축제",
+    url: "https://www.gwangjin.go.kr/portal/bbs/B0000211/view.do?nttId=139522&menuNo=201077&pageIndex=1",
+  },
 } satisfies Record<string, OfficialSource>;
+
+// 해맞이 명소는 서울시가 2026년 1월 1일 구청 해맞이 행사를 모아 소개한 16곳이다. 2027년 행사는 발표되면 고친다.
+function sunriseSpot({
+  name,
+  districtSlug,
+  place,
+  lastEvent,
+  extra = [],
+}: {
+  name: string;
+  districtSlug: District["slug"];
+  place: string;
+  lastEvent: string;
+  extra?: OfficialSource[];
+}): HubSpot {
+  return {
+    name,
+    districtSlug,
+    text: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다. 2027년 1월 1일 구청 행사는 발표 전입니다.`,
+    endedText: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다.`,
+    sources: [SOURCES.sunriseSpotsNews, SOURCES.sunriseSpots, ...extra],
+  };
+}
 
 export const SEASON_HUBS: readonly SeasonHub[] = [
   {
@@ -294,6 +345,211 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       { label: "서울시 보도자료", url: SOURCES.skatingPress.url },
     ],
   },
+  {
+    slug: "seoul-new-year",
+    name: "2026 제야의 종과 새해 해돋이",
+    title: "2026 제야의 종 타종 시간·교통 | 서울 해돋이 명소",
+    heading: "2026 제야의 종과 새해 해돋이: 보신각 타종 시간과 서울 해맞이 명소",
+    description:
+      "2026 제야의 종 타종행사는 12월 31일 23시 15분부터 다음 날 0시 25분까지 보신각 일대에서 무료로 열립니다. 가까운 역, 광화문 마켓 연장 운영, 1월 1일 서울 일출 시각(7시 47분)과 해맞이 명소를 정리했습니다.",
+    period: {
+      startDate: "2026-12-31",
+      endDate: "2027-01-01",
+      // 운영 빌드가 07:30에 돌아 12월 31일 낮과 1월 1일 아침에도 이 안내가 보인다. 밤 행사라 "지금 열리고 있습니다"를 쓰지 않는다.
+      ongoingNotice:
+        "새해맞이 기간입니다. 제야의 종 타종행사는 12월 31일(목) 23:15부터 2027년 1월 1일(금) 00:25까지, 1월 1일 서울 해 뜨는 시각은 07:47입니다.",
+      sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture],
+    },
+    place: "보신각 일대와 서울 해맞이 명소",
+    checkedAt: "2026-12-05",
+    districtSlug: "jongno",
+    eventId: "seoul-event-160382",
+    relatedEventIds: [
+      "seoul-event-160015",
+      "seoul-event-159960",
+      "seoul-event-159958",
+      "seoul-event-159961",
+      "seoul-event-160365",
+    ],
+    intro: [
+      {
+        text: "제야의 종 타종행사는 12월 31일 밤 종로 보신각에서 새해를 여는 서울시 행사입니다. 2026년 행사는 12월 31일(목) 밤 11시 15분부터 2027년 1월 1일(금) 0시 25분까지 보신각 일대에서 열리고, 누구나 무료로 볼 수 있습니다. 사전공연과 신년인사, 새해맞이 카운트다운에 이어 보신각 종을 33번 치고, 2027년 정미년 붉은 양의 해를 상징하는 미디어 파사드 연출과 축하공연이 이어집니다. 교통 통제와 지하철·버스 연장 운행은 12월 5일 현재 발표 전입니다.",
+        endedText:
+          "제야의 종 타종행사는 12월 31일 밤 종로 보신각에서 새해를 여는 서울시 행사입니다. 2026년 행사는 12월 31일(목) 밤 11시 15분부터 2027년 1월 1일(금) 0시 25분까지 보신각 일대에서 무료로 열렸습니다. 사전공연과 신년인사, 새해맞이 카운트다운에 이어 보신각 종을 33번 쳤고, 2027년 정미년 붉은 양의 해를 상징하는 미디어 파사드 연출과 축하공연이 이어졌습니다.",
+        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture, SOURCES.bellCulture],
+      },
+      {
+        text: "같은 밤 도심에서는 2026 서울윈터페스티벌의 다른 새해맞이 행사도 열립니다. 광화문광장 북측 야외무대에서는 밤 10시 45분부터 다음 날 0시 30분까지 '2027 광화문 신년 카운트다운'이 열립니다. 광화문 마켓은 다음 날 0시 30분까지, 청계천 서울빛초롱축제와 서울광장 스케이트장은 다음 날 1시까지, 서울시청 하늘전망대는 24시까지 운영합니다. 동대문디자인플라자(DDP)에서는 서울라이트 DDP 새해맞이 카운트다운으로 미디어파사드와 아티스트 공연, 불꽃쇼가 열리며, 시작 시각은 발표 전입니다.",
+        endedText:
+          "같은 밤 도심에서는 2026 서울윈터페스티벌의 다른 새해맞이 행사도 열렸습니다. 광화문광장 북측 야외무대에서는 밤 10시 45분부터 다음 날 0시 30분까지 '2027 광화문 신년 카운트다운'이 열렸습니다. 광화문 마켓은 다음 날 0시 30분까지, 청계천 서울빛초롱축제와 서울광장 스케이트장은 다음 날 1시까지, 서울시청 하늘전망대는 24시까지 문을 열었습니다. 동대문디자인플라자(DDP)에서는 서울라이트 DDP 새해맞이 카운트다운으로 미디어파사드와 아티스트 공연, 불꽃쇼가 열렸습니다.",
+        sources: [SOURCES.countdownNews, SOURCES.marketAbout, SOURCES.lanternFaq, SOURCES.winter2026Culture, SOURCES.winterPrograms],
+      },
+      {
+        text: "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분입니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보이고, 해발 100m에서는 약 2분 이릅니다. 서울시는 인왕산, 아차산, 응봉산, 하늘공원 같은 산과 공원 16곳을 해맞이 명소로 소개했고, 2026년 1월 1일에는 이곳에서 구청 해맞이 행사가 열렸습니다. 2027년 1월 1일 구청 해맞이 행사는 12월 5일 현재 발표 전입니다.",
+        endedText:
+          "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분이었습니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보였고, 해발 100m에서는 약 2분 일렀습니다. 서울시는 인왕산, 아차산, 응봉산, 하늘공원 같은 산과 공원 16곳을 해맞이 명소로 소개했고, 2026년 1월 1일에는 이곳에서 구청 해맞이 행사가 열렸습니다.",
+        sources: [SOURCES.kasiSunrise, SOURCES.sunriseSpotsNews, SOURCES.sunriseSpots],
+      },
+    ],
+    facts: [
+      {
+        label: "시간",
+        text: "제야의 종 타종행사 2026년 12월 31일(목) 23:15 ~ 2027년 1월 1일(금) 00:25",
+        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture, SOURCES.bellCulture],
+      },
+      {
+        label: "장소",
+        text: "보신각 일대 (서울 종로구)",
+        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture, SOURCES.bellCulture],
+      },
+      { label: "요금", text: "무료, 누구나", sources: [SOURCES.bellCulture] },
+      {
+        label: "주요 내용",
+        text: "사전공연, 신년인사, 33회 타종(미디어파사드), 축하공연",
+        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture],
+      },
+      {
+        label: "가까운 역",
+        text: "1호선 종각역이 행사장에 가장 가깝습니다. 2026년 행사 때 종각역 무정차 통과 여부는 발표 전입니다",
+        sources: [SOURCES.bell2025Traffic],
+      },
+      {
+        label: "교통 통제",
+        text: "발표 전 (2026년 12월 5일 확인)",
+        sources: [SOURCES.pressReleases],
+      },
+      {
+        label: "연장 운행",
+        text: "지하철·버스 연장 운행은 발표 전 (2026년 12월 5일 확인)",
+        sources: [SOURCES.pressReleases],
+      },
+      {
+        label: "타종 인사",
+        text: "발표 전 (2026년 12월 5일 확인)",
+        sources: [SOURCES.pressReleases],
+      },
+      {
+        label: "서울 일출",
+        text: "2027년 1월 1일(금) 07:47, 해발 0m 기준. 해발 100m에서 약 2분 일찍 보입니다",
+        sources: [SOURCES.kasiSunrise],
+      },
+      { label: "서울 일몰", text: "2026년 12월 31일(목) 17:23", sources: [SOURCES.kasiSunrise] },
+      {
+        label: "구청 해맞이",
+        text: "2027년 1월 1일 구청 해맞이 행사는 발표 전 (2026년 12월 5일 확인). 행사는 날씨에 따라 바뀔 수 있습니다",
+        sources: [SOURCES.sunriseSpots, SOURCES.sunriseSpotsNews],
+      },
+      { label: "문의", text: "02-120", sources: [SOURCES.bellCulture] },
+    ],
+    spots: {
+      heading: "서울 해돋이 명소 16곳",
+      items: [
+        sunriseSpot({
+          name: "인왕산(청운공원)",
+          districtSlug: "jongno",
+          place: "종로구 인왕산 청운공원·분수광장·대고각(청운동 3-55, 효자동 116-2)",
+          lastEvent: "제25회 종로구 인왕산 해맞이 축제",
+        }),
+        sunriseSpot({
+          name: "응봉산(팔각정)",
+          districtSlug: "seongdong",
+          place: "성동구 응봉산 팔각정(금호동4가 1540)",
+          lastEvent: "병오년 응봉산 해맞이 축제",
+        }),
+        sunriseSpot({
+          name: "아차산(어울림 광장)",
+          districtSlug: "gwangjin",
+          place: "광진구 아차산 어울림 광장(광장동 370-3). 서울시와 광진구가 서울에서 가장 먼저 해를 볼 수 있는 곳으로 소개한 명소입니다",
+          lastEvent: "2026 아차산 해맞이 축제",
+          extra: [SOURCES.achasanFestival],
+        }),
+        sunriseSpot({
+          name: "배봉산",
+          districtSlug: "dongdaemun",
+          place: "동대문구 배봉산 근린공원(전농동 산32-20)",
+          lastEvent: "2026 배봉산 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "봉화산",
+          districtSlug: "jungnang",
+          place: "중랑구 봉화산 정상 일대(묵동 46-1)",
+          lastEvent: "2026 중랑구 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "개운산(운동장)",
+          districtSlug: "seongbuk",
+          place: "성북구 개운산 운동장(종암동 산 2-141)",
+          lastEvent: "2026 병오년 성북 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "북서울꿈의숲(청운답원)",
+          districtSlug: "gangbuk",
+          place: "강북구 북서울꿈의숲 청운답원",
+          lastEvent: "2026 병오년 강북 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "도봉산(천축사)",
+          districtSlug: "dobong",
+          place: "도봉구 도봉산 천축사(도봉동 549)",
+          lastEvent: "2026 도봉산 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "안산(봉수대)",
+          districtSlug: "seodaemun",
+          place: "서대문구 안산 봉수대 인근(봉원동 산1)",
+          lastEvent: "2026 서대문구 안산 해맞이",
+        }),
+        sunriseSpot({
+          name: "월드컵공원(하늘공원)",
+          districtSlug: "mapo",
+          place: "마포구 하늘공원 동측 정상(하늘공원로 95)",
+          lastEvent: "2026 신년 해맞이 축제",
+        }),
+        sunriseSpot({
+          name: "용왕산",
+          districtSlug: "yangcheon",
+          place: "양천구 용왕산 근린공원 용왕정과 운동장",
+          lastEvent: "2026 용왕산 해맞이 축제",
+        }),
+        sunriseSpot({
+          name: "개화산 해맞이공원",
+          districtSlug: "gangseo",
+          place: "강서구 개화산 해맞이공원(금낭화로17길 213)",
+          lastEvent: "2026 개화산 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "매봉산",
+          districtSlug: "guro",
+          place: "구로구 매봉산 정상(개봉동 45-2)",
+          lastEvent: "2026 병오년 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "서달산(해맞이 광장)",
+          districtSlug: "dongjak",
+          place: "동작구 서달산 해맞이 광장",
+          lastEvent: "2026 신년 해맞이 행사",
+        }),
+        sunriseSpot({
+          name: "삼성해맞이공원",
+          districtSlug: "gangnam",
+          place: "강남구 삼성해맞이공원(영동대로128길 39)",
+          lastEvent: "2026 강남구 해맞이 축제",
+        }),
+        sunriseSpot({
+          name: "올림픽공원(망월봉)",
+          districtSlug: "songpa",
+          place: "송파구 올림픽공원 몽촌토성 망월봉(올림픽로 424)",
+          lastEvent: "2026 새해맞이 한마당",
+        }),
+      ],
+    },
+    officialLinks: [
+      { label: "2026 서울윈터페스티벌 세부 축제", url: SOURCES.winterPrograms.url },
+      { label: "서울시 2026 서울윈터페스티벌 안내", url: SOURCES.winter2026Culture.url },
+      { label: "서울 해맞이 명소 16선", url: SOURCES.sunriseSpots.url },
+      { label: "한국천문연구원 해/달 출몰시각", url: SOURCES.kasiSunrise.url },
+    ],
+  },
 ];
 
 export function getSeasonHubPath(hub: Pick<SeasonHub, "slug">) {
@@ -333,7 +589,9 @@ export function getSeasonHubsForDistrict(
   districtSlug: string,
   hubs: readonly SeasonHub[] = SEASON_HUBS,
 ): SeasonHub[] {
-  return hubs.filter((hub) => hub.districtSlug === districtSlug).sort(byStartDate);
+  return hubs
+    .filter((hub) => hub.districtSlug === districtSlug || hub.spots?.items.some((spot) => spot.districtSlug === districtSlug))
+    .sort(byStartDate);
 }
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -371,35 +629,45 @@ export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period"
   return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 열렸습니다.`;
 }
 
+export interface SpotCopy extends SourcedText {
+  name: string;
+  districtSlug: District["slug"];
+}
+
 export interface SeasonHubCopy {
   description: string;
   notice: string;
   intro: SourcedText[];
+  spots: SpotCopy[];
 }
 
-// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단을 같은 상태로 고른다.
+// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단, 장소 목록을 같은 상태로 고른다.
 export function getSeasonHubCopy(
-  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro">,
+  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro" | "spots">,
   status: SeasonHubStatus,
 ): SeasonHubCopy {
+  const spots = hub.spots?.items ?? [];
   switch (status) {
     case "upcoming":
       return {
         description: hub.description,
         notice: `${formatHubDate(hub.period.startDate)}에 시작합니다.`,
         intro: hub.intro,
+        spots,
       };
     case "ongoing":
       return {
         description: hub.description,
-        notice: `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
+        notice: hub.period.ongoingNotice ?? `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
         intro: hub.intro,
+        spots,
       };
     case "ended":
       return {
         description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
         notice: `${withTopicParticle(hub.name)} ${formatHubDate(hub.period.endDate)}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`,
         intro: hub.intro.map(({ endedText, sources }) => ({ text: endedText, sources })),
+        spots: spots.map(({ name, districtSlug, endedText, sources }) => ({ name, districtSlug, text: endedText, sources })),
       };
   }
 }

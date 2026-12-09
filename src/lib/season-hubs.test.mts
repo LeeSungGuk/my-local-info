@@ -22,12 +22,13 @@ import {
 const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
 const market = getSeasonHubBySlug("gwanghwamun-market")!;
 const skating = getSeasonHubBySlug("seoul-plaza-skating-rink")!;
+const newYear = getSeasonHubBySlug("seoul-new-year")!;
 
 function isOfficialHost(url: string) {
   const { protocol, hostname } = new URL(url);
   return (
     protocol === "https:" &&
-    (["www.stolantern.com", "winterfestival.co.kr", "www.winterfestival.co.kr"].includes(hostname) ||
+    (["www.stolantern.com", "winterfestival.co.kr", "www.winterfestival.co.kr", "astro.kasi.re.kr"].includes(hostname) ||
       hostname.endsWith(".go.kr"))
   );
 }
@@ -53,12 +54,38 @@ const newHub: SeasonHub = {
   officialLinks: [],
 };
 
-test("opens the lantern festival, Gwanghwamun market and Seoul Plaza skating rink hubs under /seasons/", () => {
+const cherryHub: SeasonHub = {
+  ...newHub,
+  slug: "seoul-cherry-blossom",
+  name: "2027 서울 벚꽃 명소",
+  title: "서울 벚꽃 명소",
+  heading: "서울 벚꽃 명소",
+  description: "서울 벚꽃 명소를 정리했습니다.",
+  period: { startDate: "2027-03-28", endDate: "2027-04-12", sources: newHub.period.sources },
+  place: "서울 곳곳",
+  districtSlug: "yeongdeungpo",
+  spots: {
+    heading: "서울 벚꽃 명소",
+    items: [
+      {
+        name: "석촌호수",
+        districtSlug: "songpa",
+        text: "석촌호수 둘레길에서 벚꽃 축제가 열립니다.",
+        endedText: "석촌호수 둘레길에서 벚꽃 축제가 열렸습니다.",
+        sources: [{ label: "송파구", url: "https://www.songpa.go.kr" }],
+      },
+    ],
+  },
+};
+
+test("opens the lantern festival, Gwanghwamun market, Seoul Plaza skating rink and New Year hubs under /seasons/", () => {
   assert.deepEqual(getSeasonHubSitemapPaths(), [
     "/seasons/seoul-lantern-festival",
     "/seasons/gwanghwamun-market",
     "/seasons/seoul-plaza-skating-rink",
+    "/seasons/seoul-new-year",
   ]);
+  assert.equal(newYear.eventId, "seoul-event-160382");
   assert.equal(lantern.eventId, "seoul-event-159958");
   assert.equal(market.eventId, "seoul-event-159960");
   assert.equal(skating.eventId, "seoul-event-159961");
@@ -72,13 +99,43 @@ test("a new hub opens from one data entry: route, sitemap, event and district li
   assert.ok(getSeasonHubSitemapPaths(hubs).includes("/seasons/test-new-hub"));
   assert.deepEqual(
     getSeasonHubsForEvent("seoul-event-159961", hubs).map((hub) => hub.slug),
-    ["gwanghwamun-market", "seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub"],
+    ["gwanghwamun-market", "seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub", "seoul-new-year"],
   );
   assert.deepEqual(getSeasonHubsForDistrict("yongsan", hubs), [newHub]);
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-20", hubs).map((hub) => hub.slug),
     ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub"],
   );
+});
+
+test("a hub with a spot list opens it from data: heading, spot district links and ended text", () => {
+  const hubs = [...SEASON_HUBS, cherryHub];
+
+  assert.equal(cherryHub.spots?.heading, "서울 벚꽃 명소");
+  assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [newYear, cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("seocho", hubs), []);
+  assert.deepEqual(
+    getSeasonHubCopy(cherryHub, "ongoing").spots.map(({ name, districtSlug, text }) => ({ name, districtSlug, text })),
+    [{ name: "석촌호수", districtSlug: "songpa", text: "석촌호수 둘레길에서 벚꽃 축제가 열립니다." }],
+  );
+  assert.deepEqual(getSeasonHubCopy(cherryHub, "ended").spots, [
+    {
+      name: "석촌호수",
+      districtSlug: "songpa",
+      text: "석촌호수 둘레길에서 벚꽃 축제가 열렸습니다.",
+      sources: cherryHub.spots!.items[0].sources,
+    },
+  ]);
+  assert.deepEqual(getSeasonHubCopy(newHub, "ended").spots, []);
+});
+
+test("a hub can replace the ongoing notice, and only the ongoing one", () => {
+  const nightHub: SeasonHub = { ...newHub, period: { ...newHub.period, ongoingNotice: "밤 행사입니다." } };
+
+  assert.equal(getSeasonHubCopy(nightHub, "ongoing").notice, "밤 행사입니다.");
+  assert.equal(getSeasonHubCopy(nightHub, "upcoming").notice, getSeasonHubCopy(newHub, "upcoming").notice);
+  assert.equal(getSeasonHubCopy(nightHub, "ended").notice, getSeasonHubCopy(newHub, "ended").notice);
 });
 
 test("status follows the build date in Seoul, including both end days", () => {
@@ -146,22 +203,81 @@ test("ended copy switches description, notice and body to past-tense facts", () 
 });
 
 test("every hub has ended copy in the past tense with no guess about next year", () => {
-  for (const hub of [...SEASON_HUBS, newHub]) {
+  for (const hub of [...SEASON_HUBS, newHub, cherryHub]) {
     const copy = getSeasonHubCopy(hub, "ended");
     assert.match(getSeasonHubEndedSentence(hub), /열렸습니다\.$/, `${hub.slug} ended sentence`);
     assert.ok(hub.place.trim(), `${hub.slug} has a place for the ended sentence`);
     assert.equal(copy.intro.length, hub.intro.length, `${hub.slug} keeps one paragraph per intro paragraph`);
-    for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text)]) {
+    assert.equal(copy.spots.length, hub.spots?.items.length ?? 0, `${hub.slug} keeps one entry per spot`);
+    for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text), ...copy.spots.map((s) => s.text)]) {
       assert.ok(text.trim(), `${hub.slug} ended text is not empty`);
       assert.doesNotMatch(text, FUTURE_TENSE, `${hub.slug} ended text: ${text}`);
       assert.doesNotMatch(text, new RegExp(String(Number(hub.period.endDate.slice(0, 4)) + 1) + "년 \\d+월"), `${hub.slug} names no next-year date`);
     }
   }
-  for (const hub of SEASON_HUBS) {
-    for (const paragraph of hub.intro) {
-      assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph for the ended state`);
+  for (const hub of [...SEASON_HUBS, cherryHub]) {
+    for (const paragraph of [...hub.intro, ...(hub.spots?.items ?? [])]) {
+      assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph and spot for the ended state`);
     }
   }
+});
+
+test("the New Year hub is a two-day hub with a night-safe ongoing notice", () => {
+  assert.equal(getSeasonHubStatus(newYear, "2026-12-30"), "upcoming");
+  assert.equal(getSeasonHubStatus(newYear, "2026-12-31"), "ongoing");
+  assert.equal(getSeasonHubStatus(newYear, "2027-01-01"), "ongoing");
+  assert.equal(getSeasonHubStatus(newYear, "2027-01-02"), "ended");
+
+  const { notice } = getSeasonHubCopy(newYear, "ongoing");
+  assert.equal(
+    notice,
+    "새해맞이 기간입니다. 제야의 종 타종행사는 12월 31일(목) 23:15부터 2027년 1월 1일(금) 00:25까지, 1월 1일 서울 해 뜨는 시각은 07:47입니다.",
+  );
+  assert.doesNotMatch(notice, /지금 열리고/);
+  assert.equal(
+    getSeasonHubEndedSentence(newYear),
+    "2026 제야의 종과 새해 해돋이는 2026년 12월 31일부터 2027년 1월 1일까지 보신각 일대와 서울 해맞이 명소에서 열렸습니다.",
+  );
+});
+
+test("the New Year hub description names the nearest station, not traffic news, in every state", () => {
+  for (const status of ["upcoming", "ongoing"] as const) {
+    const { description } = getSeasonHubCopy(newYear, status);
+    assert.equal(description, newYear.description);
+    assert.match(description, /가까운 역, 광화문 마켓 연장 운영/);
+  }
+  const ended = getSeasonHubCopy(newYear, "ended").description;
+  assert.ok(ended.startsWith(getSeasonHubEndedSentence(newYear)));
+  for (const status of ["upcoming", "ongoing", "ended"] as const) {
+    assert.doesNotMatch(getSeasonHubCopy(newYear, status).description, /교통 안내/, status);
+  }
+  assert.equal(newYear.description.length, 128);
+});
+
+test("the New Year hub lists 16 sunrise spots and links each spot's district page to the hub", () => {
+  const districts = newYear.spots!.items.map((spot) => spot.districtSlug);
+
+  assert.equal(newYear.spots!.heading, "서울 해돋이 명소 16곳");
+  assert.equal(districts.length, 16);
+  assert.equal(new Set(districts).size, 16, "one spot per district");
+  for (const slug of districts) {
+    assert.ok(getSeasonHubsForDistrict(slug).includes(newYear), `${slug} links the New Year hub`);
+  }
+  assert.ok(!getSeasonHubsForDistrict("jung").includes(newYear), "a district without a spot does not link the hub");
+  for (const spot of getSeasonHubCopy(newYear, "ongoing").spots) {
+    assert.match(spot.text, /2027년 1월 1일 구청 행사는 발표 전입니다\.$/, spot.name);
+  }
+  for (const spot of getSeasonHubCopy(newYear, "ended").spots) {
+    assert.doesNotMatch(spot.text, /발표 전/, `${spot.name} ended text`);
+  }
+});
+
+test("facts not yet announced stay on the New Year hub as 발표 전", () => {
+  for (const label of ["교통 통제", "연장 운행", "타종 인사", "구청 해맞이"]) {
+    const fact = newYear.facts.find((item) => item.label === label);
+    assert.match(fact?.text ?? "", /발표 전/, label);
+  }
+  assert.match(newYear.facts.find((item) => item.label === "가까운 역")!.text, /무정차 통과 여부는 발표 전/);
 });
 
 test("ended hubs leave the list of current hubs", () => {
@@ -179,18 +295,19 @@ test("formats official periods with Korean weekdays", () => {
 });
 
 test("links each hub from its main event, related events and district page", () => {
-  assert.deepEqual(getSeasonHubsForEvent("seoul-event-159958"), [lantern, skating]);
-  assert.deepEqual(getSeasonHubsForEvent("seoul-event-160015"), [market, lantern, skating]);
-  assert.deepEqual(getSeasonHubsForEvent("seoul-event-159961"), [market, lantern, skating]);
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-159958"), [lantern, skating, newYear]);
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-160015"), [market, lantern, skating, newYear]);
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-159961"), [market, lantern, skating, newYear]);
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-160382"), [market, newYear]);
   assert.deepEqual(getSeasonHubsForEvent("seoul-event-000000"), []);
-  assert.deepEqual(getSeasonHubsForDistrict("jongno"), [market, lantern]);
+  assert.deepEqual(getSeasonHubsForDistrict("jongno"), [market, lantern, newYear]);
   assert.deepEqual(getSeasonHubsForDistrict("jung"), [skating]);
   assert.equal(getSeasonHubPath(market), "/seasons/gwanghwamun-market");
 });
 
-test("every hub fact carries an official source and every link points to an official site", () => {
-  for (const hub of SEASON_HUBS) {
-    const sourced = [hub.period, ...hub.facts, ...hub.intro];
+test("every hub fact and spot carries an official source and every link points to an official site", () => {
+  for (const hub of [...SEASON_HUBS, cherryHub]) {
+    const sourced = [hub.period, ...hub.facts, ...hub.intro, ...(hub.spots?.items ?? [])];
     for (const item of sourced) {
       assert.ok(item.sources.length > 0, `${hub.slug} item has a source`);
     }
@@ -201,6 +318,13 @@ test("every hub fact carries an official source and every link points to an offi
       assert.equal(new URL(url).protocol, "https:", `${hub.slug} ${url} is https`);
       assert.ok(isOfficialHost(url) || (via && isOfficialHost(via.url)), `${hub.slug} ${url} is official or announced by an official page`);
     }
+    for (const spot of hub.spots?.items ?? []) {
+      assert.ok(spot.name.trim() && spot.text.trim() && spot.endedText.trim(), `${hub.slug} ${spot.name} has text and ended text`);
+      assert.ok(getDistrictBySlug(spot.districtSlug), `${hub.slug} ${spot.name} district exists`);
+    }
+    assert.ok(!hub.spots || (hub.spots.heading.trim() && hub.spots.items.length > 0), `${hub.slug} spot list has a heading and spots`);
+  }
+  for (const hub of SEASON_HUBS) {
     for (const label of ["시간", "장소", "요금"]) {
       assert.ok(hub.facts.some((fact) => fact.label === label), `${hub.slug} has ${label}`);
     }
