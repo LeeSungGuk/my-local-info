@@ -27,7 +27,7 @@ const lanternInquiry: EventFieldOverride = {
   official: "일반 문의 02-120",
 };
 
-const collectedLantern: EventJsonLdSource & { inquiry: string } = {
+const collectedLantern: EventJsonLdSource & { inquiry: string; target: string } = {
   id: "seoul-event-159958",
   title: "2026 서울빛초롱축제",
   district: "종로구",
@@ -41,6 +41,7 @@ const collectedLantern: EventJsonLdSource & { inquiry: string } = {
   detailUrl: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200013",
   summary: "종로구 · 청계천 일대(청계광장 ~ 삼일교) 에서 열리는 기타 행사입니다.",
   inquiry: "02-3788-8168",
+  target: "누구나",
 };
 
 test("the event detail reads official values over the collected ones and keeps other fields", () => {
@@ -65,7 +66,7 @@ test("the event JSON-LD follows the overridden hours instead of the collected 23
 
 test("build notices: collected value caught up, collected value changed, event detail gone", () => {
   const events = [
-    { id: "seoul-event-159958", timeText: "매일 18:00~23:00. 12월 31일은 다음 날 01:00까지", inquiry: "02-3788-8199" },
+    { id: "seoul-event-159958", timeText: "매일 18:00~23:00. 12월 31일은 다음 날 01:00까지", inquiry: "02-3788-8199", target: "누구나" },
   ];
   const notices = findEventOverrideNotices(events, [
     lanternTime,
@@ -105,12 +106,46 @@ test("every override names an official https source, a check date and a real cha
   assert.equal(getEventFieldOverrides("seoul-event-159958").length, 2);
 });
 
-test("an overridden hub event shows the same hours and inquiry as its hub", () => {
-  const hubFactLabel = { timeText: "시간", inquiry: "문의" } as const;
+test("an overridden hub event shows the same hours, inquiry and audience as its hub", () => {
+  const hubFactLabel = { timeText: "시간", inquiry: "문의", target: "이용 대상" } as const;
   for (const hub of SEASON_HUBS) {
     for (const override of getEventFieldOverrides(hub.eventId)) {
       const fact = hub.facts.find((item) => item.label === hubFactLabel[override.field]);
       assert.equal(override.official, fact?.text, `${hub.slug} ${override.field}`);
     }
   }
+});
+
+test("the skating rink detail shows the official Dec 24 and Dec 31 late hours the collected text leaves out", () => {
+  const collectedSkating = {
+    ...collectedLantern,
+    id: "seoul-event-159961",
+    timeText: "10:00~21:30 (금,토 ~24:30)",
+    inquiry: "02-120",
+    target: "누구나",
+  };
+  const event = applyEventFieldOverrides(collectedSkating);
+
+  assert.match(event.timeText, /12월 24일, 12월 31일은 다음 날 01:00까지/);
+  assert.match(event.timeText, /금·토 10:00~다음 날 00:30/);
+  assert.equal(event.inquiry, "02-120", "the collected inquiry already matches the official one");
+  assert.equal(event.target, "2020년생 및 이전 출생자");
+  assert.equal(buildEventJsonLd(event)!.endDate, collectedSkating.endDate, "mixed hours stay a date, not a guessed clock time");
+});
+
+test("the audience override raises the same build notices as hours and inquiry", () => {
+  const skatingTarget = EVENT_FIELD_OVERRIDES.find(
+    (override) => override.eventId === "seoul-event-159961" && override.field === "target",
+  )!;
+  const collected = { id: "seoul-event-159961", timeText: "10:00~21:30 (금,토 ~24:30)", inquiry: "02-120" };
+
+  assert.deepEqual(findEventOverrideNotices([{ ...collected, target: "누구나" }], [skatingTarget]), []);
+  assert.equal(
+    formatEventOverrideNotice(findEventOverrideNotices([{ ...collected, target: "만 6세 이상" }], [skatingTarget])[0]),
+    'seoul-event-159961 target: 수집 원본이 "누구나"에서 "만 6세 이상"(으)로 바뀌었습니다. 공식 값을 다시 확인해 주세요.',
+  );
+  assert.equal(
+    findEventOverrideNotices([{ ...collected, target: "2020년생 및 이전 출생자" }], [skatingTarget])[0].kind,
+    "collected-matches-official",
+  );
 });

@@ -175,7 +175,7 @@ export default async function EventDetailPage({
               className="mt-8"
               facts={[
                 { label: "운영 시간", value: event.timeText, source: officialSourceFor("timeText") },
-                { label: "이용 대상", value: event.target },
+                { label: "이용 대상", value: event.target, source: officialSourceFor("target") },
                 { label: "주최", value: event.organizer },
                 { label: "문의", value: event.inquiry, source: officialSourceFor("inquiry") },
               ]}
