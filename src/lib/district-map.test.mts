@@ -123,7 +123,7 @@ test("event summary counts visible, ongoing and free events per district for the
   assert.equal(summaries.get("관악구"), undefined);
 });
 
-test("featured events put ongoing events first, then upcoming by start date, at most three", () => {
+test("featured events put ongoing events first by nearest end date, then upcoming by start date, at most three", () => {
   const summaries = summarizeEventsByDistrict(
     [
       makeEvent({ id: "upcoming-late", startDate: "2026-11-20", endDate: "2026-11-21" }),
@@ -138,8 +138,8 @@ test("featured events put ongoing events first, then upcoming by start date, at 
   assert.deepEqual(
     featured.map((event) => [event.id, event.isOngoing]),
     [
-      ["ongoing-old", true],
       ["ongoing-recent", true],
+      ["ongoing-old", true],
       ["upcoming-soon", false],
     ],
   );

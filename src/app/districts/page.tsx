@@ -12,7 +12,7 @@ import { buildPageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "서울 구별 가이드",
   description:
-    "서울 25개 구별로 다가오는 행사와 생활 혜택을 모으고, 종로구·마포구·성동구·강남구 등 10개 구는 권역과 상황별 코스까지 정리합니다.",
+    "서울 25개 구별로 열리는 행사와 생활 혜택을 모으고, 종로구·마포구·성동구·강남구 등 10개 구는 권역과 상황별 코스까지 정리합니다.",
 });
 
 export default async function DistrictsPage() {
@@ -38,7 +38,7 @@ export default async function DistrictsPage() {
           </h1>
           <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
             서울 전체 목록만 보면 선택지가 너무 넓습니다. 자주 찾는 구를 기준으로
-            최신 행사, 공공 혜택, 반나절 코스, 상황별 추천을 한 페이지에서
+            그 구에서 열리는 행사, 공공 혜택, 반나절 코스, 상황별 추천을 한 페이지에서
             확인할 수 있게 정리했습니다.
           </p>
 
@@ -84,7 +84,7 @@ export default async function DistrictsPage() {
             나머지 {hubDistricts.length}개 구의 행사와 혜택
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-            코스 가이드는 아직 없지만, 구마다 다가오는 행사와 구에서 제공하는 생활 혜택을 모아 두었습니다.
+            코스 가이드는 아직 없지만, 구마다 열리는 행사와 구에서 제공하는 생활 혜택을 모아 두었습니다.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {hubDistricts.map((district) => (

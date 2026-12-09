@@ -14,7 +14,7 @@ import {
   type District,
   type GuidedDistrict,
 } from "@/lib/districts";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsByStartDate } from "@/lib/event-visibility";
+import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
 import { formatBenefitDeadline, groupBenefitsByField, sortBenefits } from "@/lib/benefit-utils";
 import { buildBreadcrumbList, serializeJsonLd } from "@/lib/json-ld";
 import { getDistrictFoodHref, getFoodIntentsByDistrict } from "@/lib/food";
@@ -72,9 +72,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
     Promise.resolve(getAllPosts()),
   ]);
   const today = getTodayInSeoul();
-  const visibleEvents = sortEventsByStartDate(
-    filterVisibleEvents(eventsIndex.items, today)
-  );
+  const visibleEvents = sortEventsForListing(filterVisibleEvents(eventsIndex.items, today), today);
   const allDistrictEvents = filterByDistrict(visibleEvents, district.name);
   const districtEvents = allDistrictEvents.slice(0, 6);
   const freeEventCount = allDistrictEvents.filter((event) => event.isFree).length;
@@ -158,7 +156,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
               <DistrictEventsPanel
                 district={district}
-                heading={`${district.name}에서 볼 만한 최신 행사`}
+                heading={copy.eventsHeading}
                 events={districtEvents}
               />
 
@@ -253,7 +251,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10">
               <DistrictEventsPanel
                 district={district}
-                heading={`${district.name} 다가오는 행사`}
+                heading={copy.eventsHeading}
                 events={districtEvents}
               />
             </section>
