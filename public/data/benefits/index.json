@@ -10,17 +10,281 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-09T07:03:34.266Z",
+    "collectedAt": "2026-12-10T05:49:18.845Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10890,
-    "fetchedCount": 1132,
-    "activeCount": 1100,
+    "availableCount": 10874,
+    "fetchedCount": 1131,
+    "activeCount": 1099,
     "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-315000000283",
+      "sourceId": "315000000283",
+      "title": "마을법무사 상담",
+      "field": "생활안정",
+      "provider": "서울특별시 강서구",
+      "providerType": "자치구",
+      "district": "강서구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 관내 주민",
+      "summary": "서울특별시 강서구에서 제공하는 생활안정 혜택입니다. 생활 법률문제에 대한 무료상담서비스 제공",
+      "supportType": "기타(상담)",
+      "supportSummary": "○ 상담분야: 부동산 등기, 개명신청, 상속, 경매 등 생활밀착형 법률상담\n○ 상담일시: 동별 매월 1회 이상 정기상담일 지정 운영\n○ 상담장소: 15개 동주민센터\n○ 상담예약: 서울특별시 법무행정서비스 마을법무사 예약 사이트를 통해 사전 예약 (https://leg…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169327&bnefType=all&svcId=315000000283",
+      "onlineUrl": "https://legal.seoul.go.kr/legal/front/page/counsel.html?pAct=main",
+      "inquiry": [
+        "강서구청 기획예산과/02-2600-6064"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2025-12-05"
+    },
+    {
+      "id": "gov-benefit-315000000282",
+      "sourceId": "315000000282",
+      "title": "마을변호사 상담",
+      "field": "생활안정",
+      "provider": "서울특별시 강서구",
+      "providerType": "자치구",
+      "district": "강서구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 관내 주민",
+      "summary": "서울특별시 강서구에서 제공하는 생활안정 혜택입니다. 일상생활의 각종 법률문제에 대해 무료법률상담서비스 제공\n - 시민의 법적 권익 보호\n - 법률복지 증지",
+      "supportType": "기타(상담)",
+      "supportSummary": "○ 상담분야: 민사·가사·형사·행정 등 법률 전반\n○ 상담일시: 각 동별 매월 1회 이상 정기상담일 지정 운영\n○ 상담장소: 20개 동주민센터\n○ 상담방법: 사전 예약 후 상담 진행\n○ 상담예약: 서울시 법무행정서비스 '마을변호사' 상담예약을 통해 사전 예약 (htt…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169326&bnefType=all&svcId=315000000282",
+      "onlineUrl": "https://legal.seoul.go.kr/legal/front/page/seoulVillageLawyer.html?pAct=village_lawyer",
+      "inquiry": [
+        "강서구청 기획예산과/02-2600-6064"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2025-12-05"
+    },
+    {
+      "id": "gov-benefit-319000000132",
+      "sourceId": "319000000132",
+      "title": "동작구 무료법률 상담 지원",
+      "field": "행정·안전",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 법률상담이 필요한 동작구민, 동작구에 거소를 둔 상공인, 직장인 등",
+      "summary": "서울특별시 동작구에서 제공하는 행정·안전 혜택입니다. 구민의 생활 속 법률고민 해결과 권익보호",
+      "supportType": "기타(상담)",
+      "supportSummary": "○ 무료법률 상담 서비스\n   - 대상 : 법률상담이 필요한 동작구민, 동작구에 거소를 둔 상공인, 직장인 등\n   - 장소 : 민원여권과 내 무료법률상담실\n   - 내용 \n    ㆍ 법률상담 : 매월 첫째 ~ 넷째 주 월요일 14:00 ~ 16:00/ 매월 둘째,…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809900&bnefType=all&svcId=319000000132",
+      "onlineUrl": "https://www.dongjak.go.kr/portal/main/contents.do?menuNo=201562",
+      "inquiry": [
+        "동작구 민원여권과/02-820-1864"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2022-07-06"
+    },
+    {
+      "id": "gov-benefit-O00023700005",
+      "sourceId": "O00023700005",
+      "title": "거주자주차구획 이용요금 감면",
+      "field": "생활안정",
+      "provider": "송파구시설관리공단",
+      "providerType": "자치구",
+      "district": "송파구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 장애인\n○ 국가유공자, 고엽제후유증의 환자\n○ 장애인복지단체 및 장애인복지시설\n○ 경형자동차, 저공해자동차 이용자\n○ 다둥이 2자녀 이상 가정\n○ 생존시 장기기증자\n○ 모범납세자, 구정유공자\n○ 5.18 민주유공자\n○ 병역명문가",
+      "summary": "송파구시설관리공단에서 제공하는 생활안정 혜택입니다. 거주자주차구획 이용요금 감면 서비스  제공",
+      "supportType": "현금(감면)",
+      "supportSummary": "거주자주차구획 이용요금 감면\n\n○ 주차요금 100% 감면\n  - 모범납세자, 구정유공자\n    * 모범납세자 증명서, 유공증명표지(스티커)제출\n\n○ 주차요금   80% 감면\n  - 장애인, 국가유공자\n    * 유공항목이 전상군경, 공상군경, 4.19혁명부상자, 4.…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105820&bnefType=all&svcId=O00023700005",
+      "onlineUrl": "https://songpa.park119.co.kr/userNew/index.aspx",
+      "inquiry": [
+        "송파구시설관리공단/02-3776-1118"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2023-03-21"
+    },
+    {
+      "id": "gov-benefit-318000000409",
+      "sourceId": "318000000409",
+      "title": "EM(유용 미생물)발효액 무상 배부",
+      "field": "문화·환경",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "영등포구 거주 주민",
+      "summary": "서울특별시 영등포구에서 제공하는 문화·환경 혜택입니다. 음식물쓰레기 부패 억제, 해충 퇴치, 각종 악취 제거 등 실생활에 사용되는 EM(유용 미생물) 발효액 보급",
+      "supportType": "기타",
+      "supportSummary": "○ EM(유용 미생물) 발효액 보급\n  - 동 주민센터에서 신청 주민에게 배부",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167221&bnefType=all&svcId=318000000409",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 청소과/02-2670-3481"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2025-11-19"
+    },
+    {
+      "id": "gov-benefit-311000000132",
+      "sourceId": "311000000132",
+      "title": "장난감나라",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 장난감나라 연회비 면제\n  - 기초생활수급자, 장애영유아가정, 2자녀이상, 한부모, 다문화(외국인),국가유공자(유족)\n○ 찾아가는 장난감 붕붕이 이용요금 면제\n  - 기초생활수급자, 장애영유아, 2자녀이상(둘째임신부포함),한부모, 다문화(외국인),국가유공자(유족)…",
+      "summary": "서울특별시 은평구에서 제공하는 보호·돌봄 혜택입니다. 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영",
+      "supportType": "기타",
+      "supportSummary": "○ 장난감나라 \n    - 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영\n    - 은평구육아종합지원센터 홈페이지 회원가입➠신입회원교육 이수➠회원카드 발급 \n      ※  구산점 : 02-351-3630   별관점 : 02-355-…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100504&bnefType=all&svcId=311000000132",
+      "onlineUrl": "https://www.epmjuccic.co.kr/toy/",
+      "inquiry": [
+        "은평구육아종합지원센터/02-351-8939",
+        "장난감나라 구산점/02-351-3630",
+        "장난감나라 별관점/02-355-3632",
+        "장난감나라 북한산래미안점/02-351-4991",
+        "희망장난감도서관/02-383-5599"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2022-10-26"
+    },
+    {
+      "id": "gov-benefit-311000000135",
+      "sourceId": "311000000135",
+      "title": "생활공구 무료대여 서비스",
+      "field": "생활안정",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "은평구민 및 관할 동 거주민",
+      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 16개동 주민센터 운영 공구도서관을 통해 무료로 구민에 공구대여 서비스 제공",
+      "supportType": "기타",
+      "supportSummary": "물품 공유로 인한 공유촉진 활성화\n\n은평구 16개동 주민센터에 설치된 공구도서관을 통해\n\n은평구민에 무료로 공구대여서비스 제공(전동드릴, 톱, 그라인더 등)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100702&bnefType=all&svcId=311000000135",
+      "onlineUrl": "",
+      "inquiry": [
+        "이근영/02-351-6324"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2022-10-27"
+    },
+    {
+      "id": "gov-benefit-311000000110",
+      "sourceId": "311000000110",
+      "title": "참전유공자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 은평구에 주민등록을 두었으며 사망한 지 1년 이내인 6·25 및 월남전 참전유공자의 배우자 또는 직계비속",
+      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 참전유공자 사망 시 유족에게 사망위로금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 은평구에 주민등록을 두었으며 사망한 지 1년 이내인 6·25 및 월남전 참전유공자의 유족에게 20만원 현금지급(1회)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001481&bnefType=all&svcId=311000000110",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-351-7016"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-311000000137",
+      "sourceId": "311000000137",
+      "title": "임산부 및 영유아가정 아이맘택시",
+      "field": "임신·출산",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "관내 임산부 및 영유아가정(0~24개월)",
+      "summary": "서울특별시 은평구에서 제공하는 임신·출산 혜택입니다. 관내 임산부 및 영유아가정(0~24개월)이 병의원방문시 전용택시를 통한 이동서비스 지원",
+      "supportType": "이용권",
+      "supportSummary": "사업대상 : 관내 임산부 및 영유아가정(0~24개월)\n사업내용 : 이동에 어려움이 많은 임산부 및 영유아 자녀를 둔 가정의 주민이 병원방문, 평일 14시이후 은평구 관내 어린이집, 도서관, 문화센터 방문시 전용택시를 통해 이동할 수 있도록 아동(태아포함) 연 10회…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100704&bnefType=all&svcId=311000000137",
+      "onlineUrl": "",
+      "inquiry": [
+        "가족정책과/351-6222"
+      ],
+      "updatedAt": "2026-12-09",
+      "registeredAt": "2022-10-27"
+    },
     {
       "id": "gov-benefit-324000000111",
       "sourceId": "324000000111",
@@ -11807,36 +12071,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-319000000132",
-      "sourceId": "319000000132",
-      "title": "동작구 무료법률 상담 지원",
-      "field": "행정·안전",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 법률상담이 필요한 동작구민, 동작구에 거소를 둔 상공인, 직장인 등",
-      "summary": "서울특별시 동작구에서 제공하는 행정·안전 혜택입니다. 구민의 생활 속 법률고민 해결과 권익보호",
-      "supportType": "기타(상담)",
-      "supportSummary": "○ 무료법률 상담 서비스\n   - 대상 : 법률상담이 필요한 동작구민, 동작구에 거소를 둔 상공인, 직장인 등\n   - 장소 : 민원여권과 내 무료법률상담실\n   - 내용 \n    ㆍ 법률상담 : 매월 첫째 ~ 넷째 주 월요일 14:00 ~ 16:00/ 매월 둘째,…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809900&bnefType=all&svcId=319000000132",
-      "onlineUrl": "https://www.dongjak.go.kr/portal/main/contents.do?menuNo=201562",
-      "inquiry": [
-        "동작구 민원여권과/02-820-1864"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2022-07-06"
-    },
-    {
       "id": "gov-benefit-321000000109",
       "sourceId": "321000000109",
       "title": "(화훼)농업인 지원",
@@ -12486,34 +12720,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-311000000110",
-      "sourceId": "311000000110",
-      "title": "참전유공자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 은평구에 주민등록을 두었으며 사망한 지 1년 이내인 6·25 및 월남전 참전유공자의 배우자 또는 직계비속",
-      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 참전유공자 사망 시 유족에게 사망위로금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 은평구에 주민등록을 두었으며 사망한 지 1년 이내인 6·25 및 월남전 참전유공자의 유족에게 20만원 현금지급(1회)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001481&bnefType=all&svcId=311000000110",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-351-7016"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-300000000161",
       "sourceId": "300000000161",
       "title": "자치회관 수강료 및 사용료 감면",
@@ -12736,64 +12942,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-315000000283",
-      "sourceId": "315000000283",
-      "title": "마을법무사 상담",
-      "field": "생활안정",
-      "provider": "서울특별시 강서구",
-      "providerType": "자치구",
-      "district": "강서구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 관내 주민",
-      "summary": "서울특별시 강서구에서 제공하는 생활안정 혜택입니다. 생활 법률문제에 대한 무료상담서비스 제공",
-      "supportType": "기타(상담)",
-      "supportSummary": "○ 상담분야: 부동산 등기, 개명신청, 상속, 경매 등 생활밀착형 법률상담\n○ 상담일시: 동별 매월 1회 이상 정기상담일 지정 운영\n○ 상담장소: 10개 동주민센터\n○ 상담예약: 서울특별시 법무행정서비스 마을법무사 예약 사이트를 통해 사전 예약 (https://leg…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169327&bnefType=all&svcId=315000000283",
-      "onlineUrl": "https://legal.seoul.go.kr/legal/front/page/counsel.html?pAct=main",
-      "inquiry": [
-        "강서구청 기획예산과/02-2600-6064"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-12-05"
-    },
-    {
-      "id": "gov-benefit-315000000282",
-      "sourceId": "315000000282",
-      "title": "마을변호사 상담",
-      "field": "생활안정",
-      "provider": "서울특별시 강서구",
-      "providerType": "자치구",
-      "district": "강서구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 관내 주민",
-      "summary": "서울특별시 강서구에서 제공하는 생활안정 혜택입니다. 일상생활의 각종 법률문제에 대해 무료법률상담서비스 제공\n - 시민의 법적 권익 보호\n - 법률복지 증지",
-      "supportType": "기타(상담)",
-      "supportSummary": "○ 상담분야: 민사·가사·형사·행정 등 법률 전반\n○ 상담일시: 각 동별 매월 1회 이상 정기상담일 지정 운영\n○ 상담장소: 20개 동주민센터\n○ 상담방법: 사전 예약 후 상담 진행\n○ 상담예약: 서울시 법무행정서비스 '마을변호사' 상담예약을 통해 사전 예약 (htt…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169326&bnefType=all&svcId=315000000282",
-      "onlineUrl": "https://legal.seoul.go.kr/legal/front/page/seoulVillageLawyer.html?pAct=village_lawyer",
-      "inquiry": [
-        "강서구청 기획예산과/02-2600-6064"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-12-05"
     },
     {
       "id": "gov-benefit-304000000174",
@@ -13304,125 +13452,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2022-04-12"
-    },
-    {
-      "id": "gov-benefit-318000000409",
-      "sourceId": "318000000409",
-      "title": "EM(유용 미생물)발효액 무상 배부",
-      "field": "문화·환경",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "영등포구 거주 주민",
-      "summary": "서울특별시 영등포구에서 제공하는 문화·환경 혜택입니다. 음식물쓰레기 부패 억제, 해충 퇴치, 각종 악취 제거 등 실생활에 사용되는 EM(유용 미생물) 발효액 보급",
-      "supportType": "기타",
-      "supportSummary": "○ EM(유용 미생물) 발효액 보급\n  - 동 주민센터에서 신청 주민에게 배부",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167221&bnefType=all&svcId=318000000409",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 청소과/02-2670-3481"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-11-19"
-    },
-    {
-      "id": "gov-benefit-311000000132",
-      "sourceId": "311000000132",
-      "title": "장난감나라",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 장난감나라 연회비 면제\n  - 기초생활수급자, 장애영유아가정, 2자녀이상, 한부모, 다문화(외국인),국가유공자(유족)\n○ 찾아가는 장난감 붕붕이 이용요금 면제\n  - 기초생활수급자, 장애영유아, 2자녀이상(둘째임신부포함),한부모, 다문화(외국인),국가유공자(유족)…",
-      "summary": "서울특별시 은평구에서 제공하는 보호·돌봄 혜택입니다. 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영",
-      "supportType": "기타",
-      "supportSummary": "○ 장난감나라 \n    - 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영\n    - 은평구육아종합지원센터 홈페이지 회원가입➠신입회원교육 이수➠회원카드 발급 \n      ※  구산점 : 02-351-3630   별관점 : 02-355-…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100504&bnefType=all&svcId=311000000132",
-      "onlineUrl": "https://www.epmjuccic.co.kr/toy/",
-      "inquiry": [
-        "은평구육아종합지원센터/02-351-8939",
-        "장난감나라 구산점/02-351-3630",
-        "장난감나라 별관점/02-355-3632",
-        "장난감나라 북한산래미안점/02-351-4991",
-        "희망장난감도서관/02-383-5599"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-10-26"
-    },
-    {
-      "id": "gov-benefit-311000000135",
-      "sourceId": "311000000135",
-      "title": "생활공구 무료대여 서비스",
-      "field": "생활안정",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "은평구민 및 관할 동 거주민",
-      "summary": "서울특별시 은평구에서 제공하는 생활안정 혜택입니다. 16개동 주민센터 운영 공구도서관을 통해 무료로 구민에 공구대여 서비스 제공",
-      "supportType": "기타",
-      "supportSummary": "물품 공유로 인한 공유촉진 활성화\n\n은평구 16개동 주민센터에 설치된 공구도서관을 통해\n\n은평구민에 무료로 공구대여서비스 제공(전동드릴, 톱, 그라인더 등)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100702&bnefType=all&svcId=311000000135",
-      "onlineUrl": "",
-      "inquiry": [
-        "이근영/02-351-6324"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-10-27"
-    },
-    {
-      "id": "gov-benefit-311000000137",
-      "sourceId": "311000000137",
-      "title": "임산부 및 영유아가정 아이맘택시",
-      "field": "임신·출산",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "관내 임산부 및 영유아가정(0~24개월)",
-      "summary": "서울특별시 은평구에서 제공하는 임신·출산 혜택입니다. 관내 임산부 및 영유아가정(0~24개월)이 병의원방문시 전용택시를 통한 이동서비스 지원",
-      "supportType": "이용권",
-      "supportSummary": "사업대상 : 관내 임산부 및 영유아가정(0~24개월)\n사업내용 : 이동에 어려움이 많은 임산부 및 영유아 자녀를 둔 가정의 주민이 병원방문, 평일 14시이후 은평구 관내 어린이집, 도서관, 문화센터 방문시 전용택시를 통해 이동할 수 있도록 아동(태아포함) 연 10회…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100704&bnefType=all&svcId=311000000137",
-      "onlineUrl": "",
-      "inquiry": [
-        "가족정책과/351-6222"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-10-27"
     },
     {
       "id": "gov-benefit-322000000112",
@@ -14536,35 +14565,6 @@
       "registeredAt": "2023-02-09"
     },
     {
-      "id": "gov-benefit-O00023700005",
-      "sourceId": "O00023700005",
-      "title": "거주자주차구획 이용요금 감면",
-      "field": "생활안정",
-      "provider": "송파구시설관리공단",
-      "providerType": "자치구",
-      "district": "송파구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 장애인\n○ 국가유공자, 고엽제후유증의 환자\n○ 장애인복지단체 및 장애인복지시설\n○ 경형자동차, 저공해자동차 이용자\n○ 다둥이 2자녀 이상 가정\n○ 생존시 장기기증자\n○ 모범납세자, 구정유공자\n○ 5.18 민주유공자\n○ 병역명문가",
-      "summary": "송파구시설관리공단에서 제공하는 생활안정 혜택입니다. 거주자주차구획 이용요금 감면 서비스  제공",
-      "supportType": "현금(감면)",
-      "supportSummary": "거주자주차구획 이용요금 감면\n\n○ 주차요금 100% 감면\n  - 모범납세자, 구정유공자\n    * 모범납세자 증명서, 유공증명표지(스티커)제출\n\n○ 주차요금   80% 감면\n  - 장애인, 국가유공자\n    * 유공항목이 전상군경, 공상군경, 4.19혁명부상자, 4.…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2105820&bnefType=all&svcId=O00023700005",
-      "onlineUrl": "https://songpa.park119.co.kr/userNew/index.aspx",
-      "inquiry": [
-        "송파구시설관리공단/02-3776-1118"
-      ],
-      "updatedAt": "2026-11-05",
-      "registeredAt": "2023-03-21"
-    },
-    {
       "id": "gov-benefit-O00023700001",
       "sourceId": "O00023700001",
       "title": "공영주차장 이용요금 감면",
@@ -15473,34 +15473,6 @@
       ],
       "updatedAt": "2026-11-04",
       "registeredAt": "2025-11-24"
-    },
-    {
-      "id": "gov-benefit-311000000115",
-      "sourceId": "311000000115",
-      "title": "어르신 보행보조차 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 만65세 이상 생계·의료급여수급권자 또는 차상위계층\n○ 대상판정 기준(※ 아래 순서에 의함)\n    1. 장기요양등급외 판정자\n    2. 장기요양등급 판정 탈락자\n    3. 장기요양인정 신청은 안하였으나, 거동불편 의사소견으로 보행기가 필요하다고 인정되는 자",
-      "summary": "서울특별시 은평구에서 제공하는 보건·의료 혜택입니다. 복지용구를 지원 받지 못하는 거동이 불편한 취약계층 어르신께 보행보조차를 지원하여 활기찬 노후생활 및 사회참여 확대에 기여하고자 함",
-      "supportType": "현물",
-      "supportSummary": "복지용구를 지원 받지 못하는 거동이 불편한 취약계층 어르신께 보행보조차를 지원하여 활기찬 노후생활 및 사회참여 확대에 기여하고자 함",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004799&bnefType=all&svcId=311000000115",
-      "onlineUrl": "",
-      "inquiry": [
-        "은평구청 어르신복지과/02-351-7154"
-      ],
-      "updatedAt": "2026-11-04",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-300000000104",
