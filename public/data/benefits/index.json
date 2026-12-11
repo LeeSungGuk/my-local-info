@@ -10,17 +10,45 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-10T05:49:18.845Z",
+    "collectedAt": "2026-12-11T07:40:56.867Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10874,
+    "availableCount": 10872,
     "fetchedCount": 1131,
-    "activeCount": 1099,
-    "expiredCount": 32,
+    "activeCount": 1100,
+    "expiredCount": 31,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-311000000115",
+      "sourceId": "311000000115",
+      "title": "어르신 보행보조차 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 만65세 이상 생계·의료급여수급권자 또는 차상위계층\n○ 대상판정 기준(※ 아래 순서에 의함)\n    1. 장기요양등급외 판정자\n    2. 장기요양등급 판정 탈락자\n    3. 장기요양인정 신청은 안하였으나, 거동불편 의사소견으로 보행기가 필요하다고 인정되는 자",
+      "summary": "서울특별시 은평구에서 제공하는 보건·의료 혜택입니다. 복지용구를 지원 받지 못하는 거동이 불편한 취약계층 어르신께 보행보조차를 지원하여 활기찬 노후생활 및 사회참여 확대에 기여하고자 함",
+      "supportType": "현물",
+      "supportSummary": "복지용구를 지원 받지 못하는 거동이 불편한 취약계층 어르신께 보행보조차를 지원하여 활기찬 노후생활 및 사회참여 확대에 기여하고자 함",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004799&bnefType=all&svcId=311000000115",
+      "onlineUrl": "",
+      "inquiry": [
+        "은평구청 어르신복지과/02-351-7154"
+      ],
+      "updatedAt": "2026-12-11",
+      "registeredAt": "2021-09-23"
+    },
     {
       "id": "gov-benefit-315000000283",
       "sourceId": "315000000283",
@@ -47,7 +75,7 @@
       "inquiry": [
         "강서구청 기획예산과/02-2600-6064"
       ],
-      "updatedAt": "2026-12-09",
+      "updatedAt": "2026-12-10",
       "registeredAt": "2025-12-05"
     },
     {
@@ -76,8 +104,210 @@
       "inquiry": [
         "강서구청 기획예산과/02-2600-6064"
       ],
-      "updatedAt": "2026-12-09",
+      "updatedAt": "2026-12-10",
       "registeredAt": "2025-12-05"
+    },
+    {
+      "id": "gov-benefit-319000000184",
+      "sourceId": "319000000184",
+      "title": "동작구 효도세탁 서비스",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인||가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "관내 거동불편한 만 65세 이상 어르신\n ※ 기초생활수급자, 차상위계층, 노인맞춤돌봄서비스, 동사례관리대상자 등",
+      "summary": "서울특별시 동작구에서 제공하는 보호·돌봄 혜택입니다. 가사활동이 어려운 취약계층 어르신을 위해 이불 등 대형 세탁물 수거, 세탁, 배송까지 원스톱 지원",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "신체적·정신적 질병·장애가 있어 거동불편하거나, 가정 내 대형세탁물 세탁이 어려운 어르신 가구 대상으로 원스톱(수거, 세탁, 배달) 지원\n    ∙ 지원대상 : 관내 취약계층(기초생활수급자, 차상위) 어르신, 노인맞춤돌봄서비스, 장기요양등급자, 동사례관리 대상자(독거…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166963&bnefType=all&svcId=319000000184",
+      "onlineUrl": "",
+      "inquiry": [
+        "어르신정책과/02-820-9095"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2025-11-20"
+    },
+    {
+      "id": "gov-benefit-611000000142",
+      "sourceId": "611000000142",
+      "title": "친환경 농산물 인증비 지원",
+      "field": "농림축산어업",
+      "provider": "서울특별시",
+      "providerType": "서울시",
+      "district": "서울특별시",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 서울시에 주소지를 두고 서울시에 위치한 농지소재지에서 농업에 종사하면서 친환경농산물 인증을 받은 생산자(단체)",
+      "summary": "서울특별시에서 제공하는 농림축산어업 혜택입니다. 친환경농산물 인증 생산자에게 인증소요비용 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 친환경농산물 인증을 받은 생산자(단체)에게 60만원 이내 인증에 소요되는 비용 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004753&bnefType=all&svcId=611000000142",
+      "onlineUrl": "",
+      "inquiry": [
+        "관할 구청/02-120"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-611000019600",
+      "sourceId": "611000019600",
+      "title": "서울시 엄마 북(Book)돋움",
+      "field": "보육·교육",
+      "provider": "서울특별시",
+      "providerType": "서울시",
+      "district": "서울특별시",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "ㅇ 임신 확인 후~출산 후 6개월(서울시 임산부 교통비 지원사업 대상과 동일)\n - 신청일 기준 서울시 거주 임산부\n - 다문화가족 외국인 임산부의 경우, 부부 모두 외국인인 경우는 제외",
+      "summary": "서울특별시에서 제공하는 보육·교육 혜택입니다. 시민의 문해력 제고를 위해 태어나는 아기가 인생의 출발을  책과 함께 시작하고 임산부(예비부모)에게 양육책과 서울시 육아정보를 제공하여 서울시 양육정책에 기여",
+      "supportType": "현물",
+      "supportSummary": "ㅇ 엄마 북돋움 책꾸러미 상자 택배 배송\n -  대상: 서울시 거주 임산부(출산 후 6개월 이내)\n - 지급내용: 엄마아빠책(1권), 아이책(2권), 서울시 육아정보 리플릿, 에코백\n - 신청 : 탄생육아 몽땅정보통(https://umppa.seoul.go.kr/hm…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120101&bnefType=all&svcId=611000019600",
+      "onlineUrl": "https://umppa.seoul.go.kr/hmpg/main.do",
+      "inquiry": [
+        "서울도서관 독서문화진흥과/02-2133-0224"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2024-05-07"
+    },
+    {
+      "id": "gov-benefit-O00021400001",
+      "sourceId": "O00021400001",
+      "title": "교통약자 이동지원",
+      "field": "보호·돌봄",
+      "provider": "서울시설공단",
+      "providerType": "서울시",
+      "district": "서울특별시",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "이용대상\n① 「 교통약자의 이동편의 증진법 시행규칙 」 제6조 제1항 및  「 장애인복지법 시행규칙 」 제28조 제1항에 따른 중증보행장애인 (중증장애인이면서 보행상장애가 있는 장애인)\n시각 또는 신장장애인은 서울시각장애인 생활·이동지원센터  '복지콜'(☎1600-4…",
+      "summary": "서울시설공단에서 제공하는 보호·돌봄 혜택입니다. 보행이 어려운 장애인에게 특별교통수단 지원(유상)",
+      "supportType": "현금(감면)",
+      "supportSummary": "휠체어 탑승설비가 장착되어 있는 장애인콜택시 이용 가능",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000324&bnefType=all&svcId=O00021400001",
+      "onlineUrl": "",
+      "inquiry": [
+        "서울시설공단/02-2290-6511"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-O00021400006",
+      "sourceId": "O00021400006",
+      "title": "와상장애인 전용 장애인콜택시",
+      "field": "생활안정",
+      "provider": "서울시설공단",
+      "providerType": "서울시",
+      "district": "서울특별시",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "◎이용자격 : \n「교통약자법」제16조 제9항 및 「교통약자법 시행규칙」 제6조에 따른 중증보행장애인으로서, \n   장애 등으로 인해 앉은 자세를 유지하기 어려워 침대에 누워 이동해야하는 사람\n※ 경증 장애인, 비장애인 등은 이용 불가\n\n◎회원등록 후 이용한 구급차 이…",
+      "summary": "서울시설공단에서 제공하는 생활안정 혜택입니다. 중증보행장애인 중 ‘와상장애인(휠체어 이용이 어려워 침대에 누워서 이동해야 하는 사람)’의 이동편의 증진",
+      "supportType": "현금",
+      "supportSummary": "-이용목적 : 병원 진료(방문) 및 병원에서 자택으로 귀가 ※ 타 목적 이용 불가\n-이용한도 : 편도기준 월 10회(매월 1일부터 말일까지 기간 중)\n-이용요금(이용자 부담) : 기본요금 4,000원 및 운행에 따른 추가비용\n(자세한 이용요금은 서울시설공단 장애인콜택…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2180121&bnefType=all&svcId=O00021400006",
+      "onlineUrl": "",
+      "inquiry": [
+        "서울시설공단 장애인콜택시운영처/02-2290-6322"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2026-04-29"
+    },
+    {
+      "id": "gov-benefit-311000000132",
+      "sourceId": "311000000132",
+      "title": "장난감나라",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 장난감나라 연회비 면제\n  - 기초생활수급자, 장애영유아가정, 2자녀이상, 한부모, 다문화(외국인),국가유공자(유족)\n○ 찾아가는 장난감 붕붕이 이용요금 면제\n  - 기초생활수급자, 장애영유아, 2자녀이상(둘째임신부포함),한부모, 다문화(외국인),국가유공자(유족)…",
+      "summary": "서울특별시 은평구에서 제공하는 보호·돌봄 혜택입니다. 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영",
+      "supportType": "기타",
+      "supportSummary": "○ 장난감나라 \n    - 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영\n    - 은평구육아종합지원센터 홈페이지 회원가입➠신입회원교육 이수➠회원카드 발급 \n      ※  구산점 : 02-351-3630   별관점 : 02-355-…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100504&bnefType=all&svcId=311000000132",
+      "onlineUrl": "https://www.epmjuccic.co.kr/toy/",
+      "inquiry": [
+        "은평구육아종합지원센터/02-351-8939",
+        "장난감나라 구산점/02-351-3630",
+        "장난감나라 별관점/02-355-3632",
+        "장난감나라 북한산래미안점/02-351-4991",
+        "희망장난감도서관/02-383-5599"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2022-10-26"
+    },
+    {
+      "id": "gov-benefit-301000000141",
+      "sourceId": "301000000141",
+      "title": "서울특별시 중구 구민 생활안전보험",
+      "field": "행정·안전",
+      "provider": "서울특별시 중구",
+      "providerType": "자치구",
+      "district": "중구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "주민등록 된 주민(등록외국인 포함)",
+      "summary": "서울특별시 중구에서 제공하는 행정·안전 혜택입니다. 일상생활에서 발생할 수 있는 우발적 사고 및 재난으로 인한 인적 피해 등을 지원",
+      "supportType": "현금(보험)",
+      "supportSummary": "실손의료보험 미가입자 대상 상해의료비 최대 50만원 지원\n실손의료보험 가입자 대상 상해의료비 최대 30만원 지원\n사회재난, 자연재난 피해자 대상 상해의료비 최대 100만원 지원\n상해사망 장례비 1,000만원 한도\n만12세 이하 어린이가 통학버스 사고로 부상치료비가 발…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128730&bnefType=all&svcId=301000000141",
+      "onlineUrl": "https://www.junggu.seoul.kr/content.do?cmsid=15297",
+      "inquiry": [
+        "하나손해보험/02-6714-6835"
+      ],
+      "updatedAt": "2026-12-10",
+      "registeredAt": "2024-12-22"
     },
     {
       "id": "gov-benefit-319000000132",
@@ -165,39 +395,6 @@
       ],
       "updatedAt": "2026-12-09",
       "registeredAt": "2025-11-19"
-    },
-    {
-      "id": "gov-benefit-311000000132",
-      "sourceId": "311000000132",
-      "title": "장난감나라",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 장난감나라 연회비 면제\n  - 기초생활수급자, 장애영유아가정, 2자녀이상, 한부모, 다문화(외국인),국가유공자(유족)\n○ 찾아가는 장난감 붕붕이 이용요금 면제\n  - 기초생활수급자, 장애영유아, 2자녀이상(둘째임신부포함),한부모, 다문화(외국인),국가유공자(유족)…",
-      "summary": "서울특별시 은평구에서 제공하는 보호·돌봄 혜택입니다. 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영",
-      "supportType": "기타",
-      "supportSummary": "○ 장난감나라 \n    - 관내 영유아 가정에 연간 회원제로 장난감 및 도서 대여 서비스와 자유놀이실 운영\n    - 은평구육아종합지원센터 홈페이지 회원가입➠신입회원교육 이수➠회원카드 발급 \n      ※  구산점 : 02-351-3630   별관점 : 02-355-…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2100504&bnefType=all&svcId=311000000132",
-      "onlineUrl": "https://www.epmjuccic.co.kr/toy/",
-      "inquiry": [
-        "은평구육아종합지원센터/02-351-8939",
-        "장난감나라 구산점/02-351-3630",
-        "장난감나라 별관점/02-355-3632",
-        "장난감나라 북한산래미안점/02-351-4991",
-        "희망장난감도서관/02-383-5599"
-      ],
-      "updatedAt": "2026-12-09",
-      "registeredAt": "2022-10-26"
     },
     {
       "id": "gov-benefit-311000000135",
@@ -7790,35 +7987,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-319000000184",
-      "sourceId": "319000000184",
-      "title": "동작구 효도세탁 서비스",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인||가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "관내 거동불편한 만 65세 이상 어르신\n ※ 기초생활수급자, 차상위계층, 노인맞춤돌봄서비스, 동사례관리대상자 등",
-      "summary": "서울특별시 동작구에서 제공하는 보호·돌봄 혜택입니다. 가사활동이 어려운 취약계층 어르신을 위해 이불 등 대형 세탁물 수거, 세탁, 배송까지 원스톱 지원",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "신체적·정신적 질병·장애가 있어 거동불편하거나, 가정 내 대형세탁물 세탁이 어려운 어르신 가구 대상으로 원스톱(수거, 세탁, 배달) 지원\n    ∙ 지원대상 : 관내 취약계층(기초생활수급자, 차상위) 어르신, 노인맞춤돌봄서비스, 장기요양등급자, 동사례관리 대상자(독거…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166963&bnefType=all&svcId=319000000184",
-      "onlineUrl": "",
-      "inquiry": [
-        "어르신정책과/02-820-9095"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2025-11-20"
-    },
-    {
       "id": "gov-benefit-319000000136",
       "sourceId": "319000000136",
       "title": "유실·유기동물 입양비 지원",
@@ -13143,34 +13311,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-611000019600",
-      "sourceId": "611000019600",
-      "title": "서울시 엄마 북(Book)돋움",
-      "field": "보육·교육",
-      "provider": "서울특별시",
-      "providerType": "서울시",
-      "district": "서울특별시",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "ㅇ 임신 확인 후~출산 후 6개월(서울시 임산부 교통비 지원사업 대상과 동일)\n - 신청일 기준 서울시 거주 임산부\n - 다문화가족 외국인 임산부의 경우, 부부 모두 외국인인 경우는 제외",
-      "summary": "서울특별시에서 제공하는 보육·교육 혜택입니다. 시민의 문해력 제고를 위해 태어나는 아기가 인생의 출발을  책과 함께 시작하고 임산부(예비부모)에게 양육책과 서울시 육아정보를 제공하여 서울시 양육정책에 기여",
-      "supportType": "현물",
-      "supportSummary": "ㅇ 엄마 북돋움 책꾸러미 상자 택배 배송\n -  대상: 서울시 거주 임산부(출산 후 6개월 이내)\n - 지급내용: 엄마아빠책(1권), 아이책(2권), 서울시 육아정보 리플릿, 에코백\n - 신청 : 탄생육아 몽땅정보통(https://umppa.seoul.go.kr/hm…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2120101&bnefType=all&svcId=611000019600",
-      "onlineUrl": "https://umppa.seoul.go.kr/hmpg/main.do",
-      "inquiry": [
-        "서울도서관 독서문화진흥과/02-2133-0224"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2024-05-07"
-    },
-    {
       "id": "gov-benefit-O00081600001",
       "sourceId": "O00081600001",
       "title": "서울시민대학",
@@ -13197,62 +13337,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-O00021400001",
-      "sourceId": "O00021400001",
-      "title": "교통약자 이동지원",
-      "field": "보호·돌봄",
-      "provider": "서울시설공단",
-      "providerType": "서울시",
-      "district": "서울특별시",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "이용대상\n① 「 교통약자의 이동편의 증진법 시행규칙 」 제6조 제1항 및  「 장애인복지법 시행규칙 」 제28조 제1항에 따른 중증보행장애인 (중증장애인이면서 보행상장애가 있는 장애인)\n시각 또는 신장장애인은 서울시각장애인 생활·이동지원센터  '복지콜'(☎1600-4…",
-      "summary": "서울시설공단에서 제공하는 보호·돌봄 혜택입니다. 보행이 어려운 장애인에게 특별교통수단 지원(유상)",
-      "supportType": "현금(감면)",
-      "supportSummary": "휠체어 탑승설비가 장착되어 있는 장애인콜택시 이용 가능",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000324&bnefType=all&svcId=O00021400001",
-      "onlineUrl": "",
-      "inquiry": [
-        "서울시설공단/02-2290-6511"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-O00021400006",
-      "sourceId": "O00021400006",
-      "title": "와상장애인 전용 장애인콜택시",
-      "field": "생활안정",
-      "provider": "서울시설공단",
-      "providerType": "서울시",
-      "district": "서울특별시",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "◎이용자격 : \n「교통약자법」제16조 제9항 및 「교통약자법 시행규칙」 제6조에 따른 중증보행장애인으로서, \n   장애 등으로 인해 앉은 자세를 유지하기 어려워 침대에 누워 이동해야하는 사람\n※ 경증 장애인, 비장애인 등은 이용 불가\n\n◎회원등록 후 이용한 구급차 이…",
-      "summary": "서울시설공단에서 제공하는 생활안정 혜택입니다. 중증보행장애인 중 ‘와상장애인(휠체어 이용이 어려워 침대에 누워서 이동해야 하는 사람)’의 이동편의 증진",
-      "supportType": "현금",
-      "supportSummary": "-이용목적 : 병원 진료(방문) 및 병원에서 자택으로 귀가 ※ 타 목적 이용 불가\n-이용한도 : 편도기준 월 10회(매월 1일부터 말일까지 기간 중)\n-이용요금(이용자 부담) : 기본요금 4,000원 및 운행에 따른 추가비용\n(자세한 이용요금은 서울시설공단 장애인콜택…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2180121&bnefType=all&svcId=O00021400006",
-      "onlineUrl": "",
-      "inquiry": [
-        "서울시설공단 장애인콜택시운영처/02-2290-6322"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2026-04-29"
     },
     {
       "id": "gov-benefit-303000000323",
@@ -15360,34 +15444,6 @@
       ],
       "updatedAt": "2026-11-04",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-611000000142",
-      "sourceId": "611000000142",
-      "title": "친환경 농산물 인증비 지원",
-      "field": "농림축산어업",
-      "provider": "서울특별시",
-      "providerType": "서울시",
-      "district": "서울특별시",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 서울시에 주소지를 두고 서울시에 위치한 농지소재지에서 농업에 종사하면서 친환경농산물 인증을 받은 생산자(단체)",
-      "summary": "서울특별시에서 제공하는 농림축산어업 혜택입니다. 친환경농산물 인증 생산자에게 인증소요비용 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 친환경농산물 인증을 받은 생산자(단체)에게 60만원 이내 인증에 소요되는 비용 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004753&bnefType=all&svcId=611000000142",
-      "onlineUrl": "",
-      "inquiry": [
-        "관할 구청/02-120"
-      ],
-      "updatedAt": "2026-11-04",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-303000000336",
@@ -25227,34 +25283,6 @@
       ],
       "updatedAt": "2026-10-21",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-301000000141",
-      "sourceId": "301000000141",
-      "title": "서울특별시 중구 구민 생활안전보험",
-      "field": "행정·안전",
-      "provider": "서울특별시 중구",
-      "providerType": "자치구",
-      "district": "중구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "주민등록 된 주민(등록외국인 포함)",
-      "summary": "서울특별시 중구에서 제공하는 행정·안전 혜택입니다. 일상생활에서 발생할 수 있는 우발적 사고 및 재난으로 인한 인적 피해 등을 지원",
-      "supportType": "현금(보험)",
-      "supportSummary": "실손의료보험 미가입자 대상 상해의료비 최대 50만원 지원\n실손의료보험 가입자 대상 상해의료비 최대 30만원 지원\n사회재난, 자연재난 피해자 대상 상해의료비 최대 100만원 지원\n상해사망 장례비 1,000만원 한도\n만12세 이하 어린이가 통학버스 사고로 부상치료비가 발…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128730&bnefType=all&svcId=301000000141",
-      "onlineUrl": "https://www.junggu.seoul.kr/content.do?cmsid=15297",
-      "inquiry": [
-        "하나손해보험/02-6714-6835"
-      ],
-      "updatedAt": "2026-10-21",
-      "registeredAt": "2024-12-22"
     },
     {
       "id": "gov-benefit-301000000135",

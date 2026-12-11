@@ -10,13 +10,13 @@
   "dateText": "2026-12-23~2026-12-23",
   "timeText": "19:00~20:30",
   "target": "누구나",
-  "fee": "49000원",
+  "fee": "49,000원(1인)",
   "isFree": false,
   "organizer": "기타",
   "inquiry": "02-6012-9410",
   "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=9ef51f9499be4d3991ca6b7b68323f45&thumb=Y",
   "detailUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160478&menuNo=200011",
-  "summary": "마포구 · 인사이터홈 R2(서울 마포구 동교로 196, 4층)에서 열리는 교육/체험 행사입니다. 49000원",
+  "summary": "마포구 · 인사이터홈 R2(서울 마포구 동교로 196, 4층)에서 열리는 교육/체험 행사입니다. 49,000원(1인)",
   "organizerUrl": "https://smartstore.naver.com/hwadabi/products/13923769101",
   "ticketType": "시민",
   "description": "",
@@ -25,5 +25,5 @@
   "latitude": 37.5574756165145,
   "longitude": 126.922995104998,
   "registeredAt": "2026-12-08",
-  "collectedAt": "2026-12-10T05:49:03.340Z"
+  "collectedAt": "2026-12-11T07:40:39.196Z"
 }

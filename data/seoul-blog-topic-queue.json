@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-10T14:49:32+09:00",
+  "lastGeneratedAt": "2026-12-11T16:41:06+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5024,9 +5024,9 @@
         "데이트코스"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-11T16:41:06+09:00"
     },
     {
       "id": "seoul-analog-stationery-and-design-shops",
