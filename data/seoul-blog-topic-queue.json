@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-11T16:41:06+09:00",
+  "lastGeneratedAt": "2026-12-12T16:47:12+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5047,9 +5047,9 @@
         "연남동"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-12T16:47:12+09:00"
     },
     {
       "id": "seoul-han-river-bridge-and-island-lounges",

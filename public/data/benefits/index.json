@@ -10,17 +10,132 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-11T07:40:56.867Z",
+    "collectedAt": "2026-12-12T07:47:04.644Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10872,
+    "availableCount": 10873,
     "fetchedCount": 1131,
-    "activeCount": 1100,
-    "expiredCount": 31,
+    "activeCount": 1099,
+    "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-303000000323",
+      "sourceId": "303000000323",
+      "title": "실내공기질 측정기 대여",
+      "field": "문화·환경",
+      "provider": "서울특별시 성동구",
+      "providerType": "자치구",
+      "district": "성동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 성동구민(생활권자 포함)",
+      "summary": "서울특별시 성동구에서 제공하는 문화·환경 혜택입니다. 시민들의 실내공간 체류시간 증가, 새집증후군 등 실내공기질에 대한 관심도가 증가함에 따라 구민의 궁금증 해소 및 안전한 생활환경 조성",
+      "supportType": "현물",
+      "supportSummary": "- 성동구민을 위한 실내공기질 대여 서비스\n  \n   ○ 대       상: 성동구민(생활권자 포함)\n   ○ 대여물품: 실내공기질 측정기 \n   ○ 측정기 및 항목: (초)미세먼지, 이산화단소, 총휘발성유기화합물, 온습도 \n   ○ 대여기관: 성동구공유센터(행당동…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161616&bnefType=all&svcId=303000000323",
+      "onlineUrl": "",
+      "inquiry": [
+        "성동공유센터/02-2282-6550"
+      ],
+      "updatedAt": "2026-12-11",
+      "registeredAt": "2025-10-24"
+    },
+    {
+      "id": "gov-benefit-303000000348",
+      "sourceId": "303000000348",
+      "title": "6.25 참전유공자 위문금 지급(호국보훈의 달)",
+      "field": "생활안정",
+      "provider": "서울특별시 성동구",
+      "providerType": "자치구",
+      "district": "성동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 기념일 현재 성동구에 주민등록을 두고 거주하는 6.25참전유공자",
+      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 6.25 참전유공자 호국보훈의 달 추가 위문금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 지원금액 : 30만원 (연 1회) \n○ 지원형태 : 신청인 계좌로 계좌이체 \n  ※ 호국보훈의 달 위문금 지급 시 병급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173119&bnefType=all&svcId=303000000348",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/0222865019"
+      ],
+      "updatedAt": "2026-12-11",
+      "registeredAt": "2026-01-28"
+    },
+    {
+      "id": "gov-benefit-303000000320",
+      "sourceId": "303000000320",
+      "title": "성동구청 무료법률상담 서비스",
+      "field": "생활안정",
+      "provider": "서울특별시 성동구",
+      "providerType": "자치구",
+      "district": "성동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "성동구민, 관내 기업체 종사자, 소속 공무원 등",
+      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 무료법률상담서비스 제공을 통해 구민의 일상 속 각종 법률문제 해결을 돕고 법률복지 향상에 기여하고자 함",
+      "supportType": "기타(상담)",
+      "supportSummary": "- 무료법률상담\n\t· 대  상: 구민, 관내 기업체 종사자, 소속 공무원 등 \n\t· 일  시: 매주 월요일 14:00 ~ 17:00\n\t· 장  소: 구청 1층 전문상담실",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160059&bnefType=all&svcId=303000000320",
+      "onlineUrl": "",
+      "inquiry": [
+        "기획예산과 법제팀/02-2286-5129"
+      ],
+      "updatedAt": "2026-12-11",
+      "registeredAt": "2025-10-22"
+    },
+    {
+      "id": "gov-benefit-303000000349",
+      "sourceId": "303000000349",
+      "title": "참전유공자 배우자 복지수당 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 성동구",
+      "providerType": "자치구",
+      "district": "성동구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 신청일 현재 성동구에 주민등록을 두고 거주하는 사망 참전유공자의 배우자\n ※ 성동구 보훈예우수당 기지급자 제외(중복지급불가)\n ※ 재혼으로 가족관계등록부를 달리 하는 경우 제외\n ※ 기초생활수급자 소득 반영에 따라 미신청 또는 제외를 희망하는 경우 제외",
+      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 사망한 참전유공자의 배우자에게 복지수당 지급",
+      "supportType": "현금",
+      "supportSummary": "성동구에 주민등록을 두고 거주하고 있는 사망한 참전유공자의 배우자에게 복지수당(월 5만원) 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173121&bnefType=all&svcId=303000000349",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/0222865019"
+      ],
+      "updatedAt": "2026-12-11",
+      "registeredAt": "2026-01-28"
+    },
     {
       "id": "gov-benefit-311000000115",
       "sourceId": "311000000115",
@@ -2309,34 +2424,6 @@
       ],
       "updatedAt": "2026-11-16",
       "registeredAt": "2024-12-22"
-    },
-    {
-      "id": "gov-benefit-313000000127",
-      "sourceId": "313000000127",
-      "title": "(마포구)청년 취업준비 비용 지원사업",
-      "field": "고용·창업",
-      "provider": "서울특별시 마포구",
-      "providerType": "자치구",
-      "district": "마포구",
-      "userType": "개인",
-      "deadlineText": "2026.02.02~2026.12.11",
-      "deadlineSortKey": "2026-12-11",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 신청대상: 19세~39세 청년 중 아래 요건 모두 충족하는 자\n  - 연령 : 신청일 기준 19세 ~ 39세 이하\n  - 주소 : 신청일 기준 마포구에 주민등록을 두고 있는 청년\n  - 미취업 : 신청일 기준 미취업자 및 사업자등록사실이 없는 자\n    *민간 취…",
-      "summary": "서울특별시 마포구에서 제공하는 고용·창업 혜택입니다. 청년들의 능력개발과 구직활동 촉진",
-      "supportType": "현금",
-      "supportSummary": "○ 지원내용: 1인당 최대 10만원\n  – 자격시험 응시비용 및 면접 헤어·메이크업 비용 최대 10만원 이내 실비 지원\n   ※ 당해연도 실시한 자격시험 및 면접 응시 횟수 제한 없으나, 통합 1회 신청\n ○ 지원분야\n  – 응시료: 어학 19종, 한국사능력검정시험…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128502&bnefType=all&svcId=313000000127",
-      "onlineUrl": "",
-      "inquiry": [
-        "마포구청 문화경제국 청년정책과/02-3153-8643"
-      ],
-      "updatedAt": "2026-11-15",
-      "registeredAt": "2024-12-20"
     },
     {
       "id": "gov-benefit-315000000109",
@@ -10097,35 +10184,6 @@
       "registeredAt": "2025-10-27"
     },
     {
-      "id": "gov-benefit-303000000348",
-      "sourceId": "303000000348",
-      "title": "6.25 참전유공자 위문금 지급(호국보훈의 달)",
-      "field": "생활안정",
-      "provider": "서울특별시 성동구",
-      "providerType": "자치구",
-      "district": "성동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 기념일 현재 성동구에 주민등록을 두고 거주하는 6.25참전유공자",
-      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 6.25 참전유공자 호국보훈의 달 추가 위문금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 지원금액 : 30만원 (연 1회) \n○ 지원형태 : 신청인 계좌로 계좌이체 \n  ※ 호국보훈의 달 위문금 지급 시 병급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173119&bnefType=all&svcId=303000000348",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/0222865019"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2026-01-28"
-    },
-    {
       "id": "gov-benefit-303000000114",
       "sourceId": "303000000114",
       "title": "산후조리비용 지원",
@@ -13339,34 +13397,6 @@
       "registeredAt": "2022-07-15"
     },
     {
-      "id": "gov-benefit-303000000323",
-      "sourceId": "303000000323",
-      "title": "실내공기질 측정기 대여",
-      "field": "문화·환경",
-      "provider": "서울특별시 성동구",
-      "providerType": "자치구",
-      "district": "성동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 성동구민(생활권자 포함)",
-      "summary": "서울특별시 성동구에서 제공하는 문화·환경 혜택입니다. 시민들의 실내공간 체류시간 증가, 새집증후군 등 실내공기질에 대한 관심도가 증가함에 따라 구민의 궁금증 해소 및 안전한 생활환경 조성",
-      "supportType": "현물",
-      "supportSummary": "- 성동구민을 위한 실내공기질 대여 서비스\n  \n   ○ 대       상: 성동구민(생활권자 포함)\n   ○ 대여물품: 실내공기질 측정기 \n   ○ 측정기 및 항목: (초)미세먼지, 이산화단소, 총휘발성유기화합물, 온습도 \n   ○ 대여기관: 성동구공유센터(행당동…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2161616&bnefType=all&svcId=303000000323",
-      "onlineUrl": "",
-      "inquiry": [
-        "성동공유센터/02-2282-6550"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-10-24"
-    },
-    {
       "id": "gov-benefit-303000000108",
       "sourceId": "303000000108",
       "title": "저소득 중증 재가장애인 밑반찬 지원",
@@ -13394,35 +13424,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-303000000320",
-      "sourceId": "303000000320",
-      "title": "성동구청 무료법률상담 서비스",
-      "field": "생활안정",
-      "provider": "서울특별시 성동구",
-      "providerType": "자치구",
-      "district": "성동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "성동구민, 관내 기업체 종사자, 소속 공무원 등",
-      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 무료법률상담서비스 제공을 통해 구민의 일상 속 각종 법률문제 해결을 돕고 법률복지 향상에 기여하고자 함",
-      "supportType": "기타(상담)",
-      "supportSummary": "- 무료법률상담\n\t· 대  상: 구민, 관내 기업체 종사자, 소속 공무원 등 \n\t· 일  시: 매주 월요일 14:00 ~ 17:00\n\t· 장  소: 구청 1층 전문상담실",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160059&bnefType=all&svcId=303000000320",
-      "onlineUrl": "",
-      "inquiry": [
-        "기획예산과 법제팀/02-2286-5129"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2025-10-22"
     },
     {
       "id": "gov-benefit-303000000339",
@@ -17515,35 +17516,6 @@
       ],
       "updatedAt": "2026-10-30",
       "registeredAt": "2023-12-11"
-    },
-    {
-      "id": "gov-benefit-303000000349",
-      "sourceId": "303000000349",
-      "title": "참전유공자 배우자 복지수당 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 성동구",
-      "providerType": "자치구",
-      "district": "성동구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 신청일 현재 성동구에 주민등록을 두고 거주하는 사망 참전유공자의 배우자\n ※ 성동구 보훈예우수당 기지급자 제외(중복지급불가)\n ※ 재혼으로 가족관계등록부를 달리 하는 경우 제외\n ※ 기초생활수급자 소득 반영에 따라 미신청 또는 제외를 희망하는 경우 제외",
-      "summary": "서울특별시 성동구에서 제공하는 생활안정 혜택입니다. 사망한 참전유공자의 배우자에게 복지수당 지급",
-      "supportType": "현금",
-      "supportSummary": "성동구에 주민등록을 두고 거주하고 있는 사망한 참전유공자의 배우자에게 복지수당(월 5만원) 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2173121&bnefType=all&svcId=303000000349",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/0222865019"
-      ],
-      "updatedAt": "2026-10-30",
-      "registeredAt": "2026-01-28"
     },
     {
       "id": "gov-benefit-303000000343",
