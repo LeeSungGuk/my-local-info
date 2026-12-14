@@ -1,5 +1,14 @@
 # 변경 기록 (Change Log)
 
+## 2026-12-14
+
+### 네이버 제출용 RSS와 favicon.ico
+- `https://seoulcities.net/rss.xml`을 열었습니다. 진행 중이거나 다가오는 시즌 허브, 최근 글 30편, 최근 등록 행사 10건을 본문과 함께 담습니다. 끝난 행사는 넣지 않습니다. 매일 빌드 때 다시 만듭니다.
+- 모든 페이지의 head가 RSS 주소를 알립니다. 화면은 그대로입니다.
+- `/favicon.ico`가 404 대신 사이트 아이콘(16·32·48px)을 줍니다.
+- 네이버 서치어드바이저 RSS 제출은 병합·배포 뒤 운영자가 합니다.
+- 근거 문서: `docs/seo/2026-12-14/naver-indexing-investigation.md`, `docs/works/seo_indexing_fixes/plan.md` 6절
+
 ## 2026-12-05
 
 ### 서울 새해맞이 허브와 허브 장소 목록

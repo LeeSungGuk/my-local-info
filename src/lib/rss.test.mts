@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildRssXml,
+  collectRssItems,
+  escapeXml,
+  formatRssDate,
+  formatRssDay,
+  markdownToText,
+  type RssEvent,
+  type RssPost,
+  type RssSeasonHub,
+} from "./rss.ts";
+import { SEASON_HUBS } from "./season-hubs.ts";
+
+const TODAY = "2026-12-14";
+
+function makeEvent(id: string, overrides: Partial<RssEvent> = {}): RssEvent {
+  return {
+    id,
+    title: `행사 ${id}`,
+    summary: `${id} 요약`,
+    startDate: "2026-12-01",
+    endDate: "2026-12-31",
+    timeText: "10:00~18:00",
+    venue: "서울광장",
+    fee: " 무료",
+    target: "누구나",
+    description: "",
+    registeredAt: "2026-12-10",
+    ...overrides,
+  };
+}
+
+function makePost(slug: string, date: string): RssPost {
+  return { slug, title: `글 ${slug}`, date, content: "## 소제목\n\n본문 **강조**와 [공식 안내](https://www.seoul.go.kr/)." };
+}
+
+const hub: RssSeasonHub = {
+  slug: "test-hub",
+  name: "시험 허브",
+  title: "시험 허브 일정",
+  period: { startDate: "2026-12-01", endDate: "2027-01-31", sources: [] },
+  place: "청계천",
+  description: "시험 허브 설명입니다.",
+  intro: [{ text: "진행 중 문단", endedText: "끝난 문단", sources: [] }],
+  facts: [{ label: "시간", text: "18:00~23:00", sources: [] }],
+  checkedAt: "2026-12-05",
+};
+
+test("ended events and ended season hubs stay out of the feed", () => {
+  const items = collectRssItems({
+    posts: [],
+    events: [
+      makeEvent("seoul-event-1"),
+      makeEvent("seoul-event-2", { startDate: "2026-12-01", endDate: "2026-12-13" }),
+      makeEvent("seoul-event-3", { startDate: "2026-12-14", endDate: "" }),
+    ],
+    hubs: [hub, { ...hub, slug: "ended-hub", period: { ...hub.period, endDate: "2026-12-13" } }],
+    today: TODAY,
+  });
+
+  assert.deepEqual(
+    items.map((item) => item.link),
+    [
+      "https://seoulcities.net/events/seoul-event-1/",
+      "https://seoulcities.net/events/seoul-event-3/",
+      "https://seoulcities.net/seasons/test-hub/",
+    ],
+  );
+});
+
+test("each kind keeps only its newest items and the feed is newest first", () => {
+  const items = collectRssItems(
+    {
+      posts: [makePost("a", "2026-12-12"), makePost("b", "2026-12-14"), makePost("c", "2026-12-13")],
+      events: [
+        makeEvent("seoul-event-old", { registeredAt: "2026-11-01" }),
+        makeEvent("seoul-event-new", { registeredAt: "2026-12-13" }),
+      ],
+      hubs: [hub],
+      today: TODAY,
+    },
+    { season: 1, post: 2, event: 1 },
+  );
+
+  assert.deepEqual(
+    items.map(({ kind, publishedOn }) => `${kind} ${publishedOn}`),
+    ["post 2026-12-14", "post 2026-12-13", "event 2026-12-13", "season 2026-12-05"],
+  );
+});
+
+test("items without a usable date are skipped instead of getting a broken pubDate", () => {
+  const items = collectRssItems({
+    posts: [makePost("no-date", "")],
+    events: [makeEvent("seoul-event-1", { registeredAt: "2026/12/10" })],
+    hubs: [],
+    today: TODAY,
+  });
+
+  assert.equal(items.length, 0);
+});
+
+test("item text is the page body: post body without markdown, event facts, hub paragraphs", () => {
+  const [post] = collectRssItems({ posts: [makePost("a", "2026-12-14")], events: [], hubs: [], today: TODAY });
+  assert.equal(post.description, "소제목\n\n본문 강조와 공식 안내.");
+
+  const [event] = collectRssItems({ posts: [], events: [makeEvent("seoul-event-1")], hubs: [], today: TODAY });
+  assert.equal(
+    event.description,
+    "seoul-event-1 요약\n일정: 2026-12-01 ~ 2026-12-31\n시간: 10:00~18:00\n장소: 서울광장\n요금: 무료\n대상: 누구나",
+  );
+
+  const [season] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
+  assert.match(season.description, /^시험 허브 설명입니다\.\n/);
+  assert.match(season.description, /진행 중 문단/);
+  assert.match(season.description, /시간: 18:00~23:00/);
+  assert.doesNotMatch(season.description, /끝난 문단/);
+});
+
+test("real season hubs that have not ended are in the feed with their page urls", () => {
+  const items = collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: TODAY });
+
+  assert.ok(items.length > 0);
+  for (const item of items) {
+    assert.equal(item.kind, "season");
+    assert.match(item.link, /^https:\/\/seoulcities\.net\/seasons\/[a-z0-9-]+\/$/);
+    assert.ok(item.description.length > 100);
+  }
+  assert.equal(collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).length, 0);
+});
+
+test("pubDate uses RFC 822 in Korea time", () => {
+  assert.equal(formatRssDay("2026-12-14"), "Mon, 14 Dec 2026 00:00:00 +0900");
+  assert.equal(formatRssDate(new Date("2026-12-13T15:30:05Z")), "Mon, 14 Dec 2026 00:30:05 +0900");
+  assert.equal(formatRssDay("2027-01-01"), "Fri, 01 Jan 2027 00:00:00 +0900");
+});
+
+test("markdown symbols are removed but link text and paragraphs stay", () => {
+  assert.equal(
+    markdownToText("# 제목\n\n- [서울상상나라](https://example.com/)\n- **무료** 입장\n\n\n\n---\n끝"),
+    "제목\n\n- 서울상상나라\n- 무료 입장\n\n끝",
+  );
+});
+
+test("xml text is escaped and control characters are dropped", () => {
+  assert.equal(escapeXml(`A&B <b>"x"</b> 'y'\u0001\u000B`), "A&amp;B &lt;b&gt;&quot;x&quot;&lt;/b&gt; &apos;y&apos;");
+  assert.equal(escapeXml("줄\n바꿈\t탭"), "줄\n바꿈\t탭");
+});
+
+test("feed has the RSS 2.0 channel and one full item per entry", () => {
+  const items = collectRssItems({
+    posts: [makePost("a&b", "2026-12-14")],
+    events: [makeEvent("seoul-event-1", { title: "<무료> 공연 & 전시" })],
+    hubs: [],
+    today: TODAY,
+  });
+  const xml = buildRssXml(items, new Date("2026-12-14T00:00:00Z"));
+
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<rss version="2\.0">\n<channel>\n/);
+  assert.match(xml, /<title>서울시티<\/title>\n<link>https:\/\/seoulcities\.net\/<\/link>\n<description>[^<]+<\/description>/);
+  assert.match(xml, /<lastBuildDate>Mon, 14 Dec 2026 09:00:00 \+0900<\/lastBuildDate>/);
+  assert.equal(xml.match(/<item>/g)?.length, 2);
+  assert.match(xml, /<title>&lt;무료&gt; 공연 &amp; 전시<\/title>/);
+  assert.match(
+    xml,
+    /<link>https:\/\/seoulcities\.net\/blog\/a&amp;b\/<\/link>[\s\S]*<pubDate>Mon, 14 Dec 2026 00:00:00 \+0900<\/pubDate><guid>https:\/\/seoulcities\.net\/blog\/a&amp;b\/<\/guid>/,
+  );
+  assert.ok(xml.endsWith("</channel>\n</rss>\n"));
+});

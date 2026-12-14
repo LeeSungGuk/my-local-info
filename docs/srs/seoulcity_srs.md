@@ -189,6 +189,7 @@
 | REQ-NF-013 | 모든 페이지는 자기 주소를 가리키는 canonical과 `og:url`을 가져야 한다. | 11 | Must | Inspection | 빌드 산출물의 페이지 canonical과 `og:url`이 끝 슬래시를 포함한 자기 주소이고, 필터 쿼리 URL은 원래 목록 주소를 가리킨다. |
 | REQ-NF-014 | 사이트맵 lastmod는 실제 콘텐츠 날짜만 사용해야 한다. | 11 | Must | Inspection | 수집 시각이나 빌드 시각이 lastmod로 쓰이지 않고, 근거 날짜가 없는 페이지는 lastmod가 생략된다. |
 | REQ-NF-015 | 공공데이터 원문을 옮긴 혜택 상세 페이지는 색인 대상에서 제외해야 한다. | 11 | Must | Inspection | 혜택 상세가 `noindex, follow`이고 sitemap에 없으며, 혜택 목록은 색인 대상으로 남는다. |
+| REQ-NF-016 | 빌드는 네이버 서치어드바이저 제출용 RSS 2.0 피드 `/rss.xml`과 `/favicon.ico`를 만들어야 한다. 피드는 UTF-8이고 channel에 title·link·description을 두며, item마다 title, 절대 주소 link, 본문 description, RFC 822 한국시간(+0900) pubDate, link와 같은 guid를 둔다. 끝나지 않은 시즌 허브, 최근 글, 최근 등록 행사를 종류별 정해진 수만큼 최신순으로 담고, 끝난 행사(REQ-DATA-011)와 끝난 허브는 넣지 않는다. 모든 HTML head는 `rel="alternate" type="application/rss+xml"`로 피드를 알린다. | 11 | Should | Test | 테스트가 끝난 행사·허브 제외, 종류별 개수, 최신순, pubDate 형식, XML 이스케이프, `favicon.ico`의 정사각형 16px 이상 이미지를 확인한다. 빌드 산출물 `out/rss.xml`이 XML 파서로 읽히고 모든 link가 noindex가 아닌 사이트맵 주소이며, `out/favicon.ico`가 있고, 모든 HTML에 RSS 링크가 있다. |
 
 ## 8. Interface Requirements
 
@@ -455,6 +456,7 @@ erDiagram
 | REQ-NF-013 | 페이지별 canonical·og:url | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-014 | 실제 날짜 lastmod | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
+| REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md) |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |
 | REQ-IF-003 | 카카오맵 외부 연결 | 8.4 | PRD | 먹거리 탐색 | Must | Test |  |

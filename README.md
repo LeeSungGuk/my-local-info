@@ -188,6 +188,7 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 - 디자인 검사 후속 개선: [의도](docs/works/design_critique_fixes/intent.md), [명세](docs/works/design_critique_fixes/spec.md), [구현 계획](docs/works/design_critique_fixes/plan.md)
 - 블로그 표지 다양화: [의도](docs/works/blog_cover_diversity/intent.md), [명세](docs/works/blog_cover_diversity/spec.md), [구현 계획](docs/works/blog_cover_diversity/plan.md)
 - SEO 감사(2026-12-03): [감사 보고서 원본](docs/seo/2026-12-03/seoulcities-net-seo-analysis.md), [원인 분석](docs/seo/2026-12-03/root-cause-analysis.md)
+- 네이버 색인 조사(2026-12-14): [원인 조사와 끝난 행사 처리 추천](docs/seo/2026-12-14/naver-indexing-investigation.md)
 - `history/`: 날짜별 작업 기록
 - `change_log.md`: 주요 변경 기록
 - `docs/prd/`: 제품 요구사항 문서
