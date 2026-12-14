@@ -8,7 +8,7 @@ import { getNormalizedAdSenseId, shouldRenderAdSenseScript } from "@/lib/adsense
 import { getNormalizedGaId, shouldRenderGaScript } from "@/lib/ga-config";
 import { buildSiteStructuredData, serializeJsonLd } from "@/lib/json-ld";
 import { buildSocialMetadata, PAGE_TITLE_TEMPLATE } from "@/lib/page-metadata";
-import { SITE_URL } from "@/lib/site-config";
+import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import chatData from "../../chat-data.json";
 
 const siteUrl = SITE_URL;
@@ -81,6 +81,8 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        {/* 목록 페이지가 metadata.alternates를 덮어써서 RSS 링크는 여기 한 곳에 직접 둔다. */}
+        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
         {shouldLoadGaScript ? (
           <>
             <script
