@@ -10,17 +10,73 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-12T07:47:04.644Z",
+    "collectedAt": "2026-12-14T05:44:50.202Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10873,
-    "fetchedCount": 1131,
-    "activeCount": 1099,
-    "expiredCount": 32,
+    "availableCount": 10877,
+    "fetchedCount": 1132,
+    "activeCount": 1101,
+    "expiredCount": 31,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-312000000115",
+      "sourceId": "312000000115",
+      "title": "장·노 돌봄서비스",
+      "field": "생활안정",
+      "provider": "서울특별시 서대문구",
+      "providerType": "자치구",
+      "district": "서대문구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 미취업 장애인 15명\n○ 독거어르신 75명",
+      "summary": "서울특별시 서대문구에서 제공하는 생활안정 혜택입니다. 독거어르신을 대상으로 가정방문, 안부전화, 병원동행 등 수행 지원",
+      "supportType": "서비스(돌봄)||서비스(일자리)",
+      "supportSummary": "○ 장애인 15명이 독거어르신 75명을 가정방문, 안부전화, 병원동행 등 수행",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004124&bnefType=all&svcId=312000000115",
+      "onlineUrl": "",
+      "inquiry": [
+        "사회복지과/02-330-1908"
+      ],
+      "updatedAt": "2026-12-14",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-312000000121",
+      "sourceId": "312000000121",
+      "title": "정신적장애인 시민옹호인 양성 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 서대문구",
+      "providerType": "자치구",
+      "district": "서대문구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 정신적 장애인",
+      "summary": "서울특별시 서대문구에서 제공하는 생활안정 혜택입니다. 정신적 장애인과 지역주민의 관계망을 구축하여 자립지원",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "정신적 장애인과 지역주민을 매칭하여 운동, 요리, , 나들이, 명절행사 등 다양한 활동으로 지역사회에서의 자립을 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1005783&bnefType=all&svcId=312000000121",
+      "onlineUrl": "",
+      "inquiry": [
+        "생활보장과/02-330-1908"
+      ],
+      "updatedAt": "2026-12-14",
+      "registeredAt": "2021-09-23"
+    },
     {
       "id": "gov-benefit-303000000323",
       "sourceId": "303000000323",
