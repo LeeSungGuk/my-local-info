@@ -1,6 +1,6 @@
 # 검색 색인 설정 바로잡기 구현 계획
 
-- 상태: 운영 배포 및 확인 완료(PR #20·#21), Google·네이버 검색 등록 완료
+- 상태: 운영 배포 및 확인 완료(PR #20·#21), Google·네이버 검색 등록 완료. 네이버 색인 3개 조사 끝, RSS·favicon.ico 로컬 구현·검증 완료, PR 리뷰 대기(6절)
 - 작성일: 2026-11-05
 - 상위 목록: [works 현황](../README.md)
 - 입력: 운영 사이트 SEO 분석 결과(2026-11-05, 대화로 전달), [PRD 11절](../../prd/seoulcity_prd.md#11-seo와-신뢰-요구사항), [SRS](../../srs/seoulcity_srs.md) `REQ-NF-007`·`REQ-NF-010`
@@ -26,6 +26,11 @@
 - [x] [PR #21](https://github.com/LeeSungGuk/my-local-info/pull/21) Cursor 검사 3개 통과, squash 병합(`d9b6a2d3f`), [자동 배포 41998498823](https://github.com/LeeSungGuk/my-local-info/actions/runs/41998498823) 성공. 운영 홈 HTML과 네이버 검색봇(Yeti) 요청에서 태그 확인
 - [x] 네이버 소유확인 완료(HTML 태그, 운영자가 보안문자 입력). 사이트맵 `https://seoulcities.net/sitemap.xml` 제출(26.11.05 18:04). robots.txt는 네이버가 이미 수집한 내용(2026.11.05 00:53 기준)이 운영 파일과 같아 수집요청은 하지 않음
 - [ ] (운영자) 배포 2~4주 뒤 Search Console ‘페이지 색인 생성’ 보고서에서 색인 수와 ‘크롤링됨 - 현재 색인 생성되지 않음’ 수 확인
+- [x] 네이버 색인 3개 원인 조사(2026-12-14, [조사 보고서](../../seo/2026-12-14/naver-indexing-investigation.md)). 기술 차단 없음, 콘텐츠 품질 판단이 가장 큰 원인(추정)
+- [x] `/favicon.ico` 200, `/rss.xml` 정적 생성, 모든 HTML head에 RSS 링크(6절). 테스트 301개·lint·tsc·빌드 통과
+- [ ] RSS·favicon PR 리뷰·병합
+- [ ] (운영자) 병합·배포 뒤 서치어드바이저에 `https://seoulcities.net/rss.xml` 제출
+- [ ] 제출 2주 뒤 서치어드바이저 색인 수와 `site:seoulcities.net` 결과 다시 확인
 
 ## 1. 확인 결과
 
@@ -85,3 +90,29 @@
 - 행사 상세(로컬 133개)도 서울문화포털 원문을 옮긴 성격이다. 배포 후 색인 보고서에서 행사 페이지 상태를 보고 같은 정책을 적용할지 정한다.
 - 통합 검색 `/search/?q=`는 이제 canonical이 `/search/`로 모인다. 검색 결과 주소 자체를 noindex로 둘지는 SRS 15절 열린 질문으로 남긴다.
 - 404 페이지의 canonical(`/_not-found/`)은 noindex라 영향이 없어 그대로 둔다.
+
+## 6. 네이버 색인 후속: RSS와 favicon.ico (2026-12-14)
+
+입력은 키키 요청(2026-12-14)이다. 네이버 서치어드바이저의 색인이 11/05부터 3개이고, `/favicon.ico`가 4xx를 내고, RSS가 없다. 원인 조사와 끝난 행사 처리 추천은 [조사 보고서](../../seo/2026-12-14/naver-indexing-investigation.md)에 있다. 끝난 행사 상세는 404를 유지한다(보고서 4절, `REQ-DATA-011` 그대로).
+
+### 결정
+
+- `/favicon.ico`: `public/favicon.svg`를 16·32·48px PNG로 그린 ICO를 `public/favicon.ico`로 둔다. head의 아이콘 마크업은 바꾸지 않는다. 네이버 파비콘 안내가 같은 rel을 하나만 두라고 해서, Next.js `app/favicon.ico` 규칙(아이콘 링크를 하나 더 만든다)은 쓰지 않는다.
+- `/rss.xml`: `src/app/rss.xml/route.ts`가 빌드 때 정적으로 만든다(`dynamic = "force-static"`). 항목은 `src/lib/rss.ts`의 `collectRssItems`가 고른다.
+  - 종류별 최근 항목 수: 시즌 허브 10, 글 30, 행사 10(`RSS_ITEM_LIMITS`). 네이버 안내에 항목 수 기준이 없어 합계 50개 안팎으로 정했다. 공공데이터 값 위주인 행사 상세는 적게 담는다.
+  - 끝난 행사(`isVisibleEvent`)와 끝난 시즌 허브는 넣지 않는다. 날짜가 `YYYY-MM-DD`가 아닌 항목은 뺀다.
+  - pubDate 기준: 글 `date`, 행사 `registeredAt`, 허브 `checkedAt`. 그날 00:00 +0900을 RFC 822로 쓴다.
+  - description은 페이지 본문이다. 네이버 RSS 안내가 본문 전체를 담으라고 한다. 글은 Markdown 기호를 뺀 본문, 행사는 요약·일정·시간·장소·요금·대상, 허브는 상태별 설명·안내 문장·본문 문단·사실·장소 목록이다. 모두 XML 이스케이프하고 XML 금지 제어 문자를 지운다.
+  - link와 guid는 같은 절대 주소(끝 슬래시 포함)다.
+- RSS 링크: 루트 레이아웃 `<head>`에 `<link rel="alternate" type="application/rss+xml">`를 직접 둔다. 목록 페이지(`buildListPageMetadata`)가 `metadata.alternates`를 통째로 덮어써서 metadata API로는 일부 페이지에서 빠진다.
+- `robots.txt`는 전체 허용이라 충돌이 없다. 바꾸지 않는다.
+
+### 검증 (2026-12-14, 로컬, `origin/main` `9985ec13c` 위)
+
+- `npm run lint`, `npx tsc --noEmit`, `npm test`(301개, 새 테스트 10개), `npm run build` 통과.
+- 새 테스트: `src/lib/rss.test.mts`(끝난 행사·허브 제외, 종류별 개수와 최신순, 날짜 없는 항목 제외, 본문 구성, 실제 허브 데이터, RFC 822 +0900, Markdown 제거, XML 이스케이프, 채널 구조), `scripts/favicon-ico.test.js`(ICO 헤더, 정사각형 16px 이상 PNG, 16·32px 포함). 끝난 행사 필터, 개수 제한, 허브 필터, +0900을 하나씩 일부러 깨면 해당 테스트가 실패하는 것을 확인했다.
+- `out/rss.xml`(165,677바이트)을 Python XML 파서로 읽었다. RSS 2.0, UTF-8 선언, 항목 44개(글 30, 행사 10, 시즌 허브 4). 모든 항목의 link가 `https://seoulcities.net/.../`이고 guid와 같으며, `out/`에 HTML이 있고, noindex가 아니고, 사이트맵에 있다. pubDate 형식이 모두 맞고 최신순이다. 끝난 행사 0개. 글 description 1,362~2,396자.
+- `out/favicon.ico` 801바이트(16·32·48px PNG).
+- `origin/main` 빌드와 비교: HTML 1,683개 그대로, 사이트맵 571개 그대로(파일 내용 같음), `robots.txt` 같음, 새 파일은 `favicon.ico`와 `rss.xml` 2개. HTML 1,683개 모두 RSS 링크가 있고, 스크립트(RSC 페이로드)를 뺀 HTML은 RSS 링크 한 줄 말고 main과 같다.
+- 390×844 화면: 홈, `/events/`, 글 1편, 빛초롱 허브를 main 빌드와 headless Chrome으로 찍어 비교했다. 픽셀 차이 0.
+
