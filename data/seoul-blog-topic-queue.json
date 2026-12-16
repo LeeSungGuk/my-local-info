@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-16T16:26:30+09:00",
+  "lastGeneratedAt": "2026-12-17T07:41:48+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5162,9 +5162,9 @@
         "이색나들이"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-17T07:41:48+09:00"
     },
     {
       "id": "seoul-artisan-craft-and-workshop-alleys",

@@ -10,9 +10,9 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-16T07:26:20.423Z",
+    "collectedAt": "2026-12-16T22:41:33.311Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10860,
+    "availableCount": 10858,
     "fetchedCount": 1129,
     "activeCount": 1098,
     "expiredCount": 31,
@@ -39,17 +39,74 @@
       "supportSummary": "- 무료법률상담\n\t· 대  상: 구민, 관내 기업체 종사자, 소속 공무원 등 \n\t· 일  시: 매주 월요일 14:00 ~ 17:00\n\t· 장  소: 구청 1층 전문상담실",
       "receptionAgency": "접수기관 정보 없음",
       "applicationMethodTypes": [
-        "정부24온라인신청",
         "기타 온라인신청",
         "방문신청"
       ],
       "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2160059&bnefType=all&svcId=303000000320",
-      "onlineUrl": "https://www.sd.go.kr/main/contents.do?key=1201&amp;",
+      "onlineUrl": "",
       "inquiry": [
         "기획예산과 법제팀/02-2286-5129"
       ],
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "registeredAt": "2025-10-22"
+    },
+    {
+      "id": "gov-benefit-311000000147",
+      "sourceId": "311000000147",
+      "title": "구민 정보화교육",
+      "field": "보육·교육",
+      "provider": "서울특별시 은평구",
+      "providerType": "자치구",
+      "district": "은평구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "은평구 구민이면 누구나",
+      "summary": "서울특별시 은평구에서 제공하는 보육·교육 혜택입니다. 급변하는 디지털 시대에 구민의 실생활에 도움이 되는 다양한 정보화 교육 기회를 제공하여 디지털 역량강화 및 정보 격차해소에 기여하고자 함.",
+      "supportType": "기타(교육)",
+      "supportSummary": "3월부터 12월까지 구민의 정보화 격차 해소 및 디지털역량 강화를 위한 교육 기회를 제공하여 실생활에 도움이 될 수 있도록 지원합니다.\n\nㅇ 구민 정보화교육 안내\n  - 기간 : 2026. 3월 ~ 12월(1개월 과정)\n  - 교육장소 : 은평문화예술회관 지하1층 제…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101108&bnefType=all&svcId=311000000147",
+      "onlineUrl": "https://www.ep.go.kr/totalApply/contents.do?key=7152",
+      "inquiry": [
+        "스마트정보과/02-351-6355",
+        "스마트정보과/02-351-8432"
+      ],
+      "updatedAt": "2026-12-16",
+      "registeredAt": "2022-11-04"
+    },
+    {
+      "id": "gov-benefit-306000000226",
+      "sourceId": "306000000226",
+      "title": "중랑구 통합 교육지원센터",
+      "field": "보육·교육",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "매월 26일",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 중랑구민\n○ 관내 학교 학생",
+      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 꿈과 희망을 키우는 교육도시로 도약하기 위한 중랑구 방정환교육지원센터",
+      "supportType": "기타(교육)",
+      "supportSummary": "○ 창의적 민주시민으로 자라는 방정환 전인 교육 운영\n○ 학교와 함께 학생들을 지원하는 학교 연계 프로그램 운영\n○ 학생들의 꿈과 재능을 키워주는 진로 지원 프로그램 운영\n○ 학생의 역량과 목표 성장을 위한 진학·학습 지원 프로그램 운영",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153017&bnefType=all&svcId=306000000226",
+      "onlineUrl": "https://educenter.jungnang.go.kr/pf/listG.php",
+      "inquiry": [
+        "방정환교육지원센터/02-2094-1885"
+      ],
+      "updatedAt": "2026-12-16",
+      "registeredAt": "2025-08-28"
     },
     {
       "id": "gov-benefit-306000000222",
@@ -21943,36 +22000,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-311000000147",
-      "sourceId": "311000000147",
-      "title": "구민 정보화교육",
-      "field": "보육·교육",
-      "provider": "서울특별시 은평구",
-      "providerType": "자치구",
-      "district": "은평구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "은평구 구민이면 누구나",
-      "summary": "서울특별시 은평구에서 제공하는 보육·교육 혜택입니다. 급변하는 디지털 시대에 구민의 실생활에 도움이 되는 다양한 정보화 교육 기회를 제공하여 디지털 역량강화 및 정보 격차해소에 기여하고자 함.",
-      "supportType": "기타(교육)",
-      "supportSummary": "3월부터 12월까지 구민의 정보화 격차 해소 및 디지털역량 강화를 위한 교육 기회를 제공하여 실생활에 도움이 될 수 있도록 지원합니다.\n\nㅇ 구민 정보화교육 안내\n  - 기간 : 2026. 3월 ~ 12월(1개월 과정)\n  - 교육장소 : 은평문화예술회관 지하1층 제…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101108&bnefType=all&svcId=311000000147",
-      "onlineUrl": "",
-      "inquiry": [
-        "스마트정보과/02-351-6355",
-        "스마트정보과/02-351-8432"
-      ],
-      "updatedAt": "2026-10-26",
-      "registeredAt": "2022-11-04"
-    },
-    {
       "id": "gov-benefit-300000000135",
       "sourceId": "300000000135",
       "title": "어린이 국가예방접종 지원",
@@ -27684,34 +27711,6 @@
       "onlineUrl": "https://yw.jnmc.or.kr/M000251/S001/fw/edu/list.do?bdRoom=1",
       "inquiry": [
         "중랑양원미디어센터/02-2208-0668"
-      ],
-      "updatedAt": "2026-08-11",
-      "registeredAt": "2025-08-28"
-    },
-    {
-      "id": "gov-benefit-306000000226",
-      "sourceId": "306000000226",
-      "title": "중랑구 통합 교육지원센터",
-      "field": "보육·교육",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "매월 26일",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 중랑구민\n○ 관내 학교 학생",
-      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 꿈과 희망을 키우는 교육도시로 도약하기 위한 중랑구 방정환교육지원센터",
-      "supportType": "기타(교육)",
-      "supportSummary": "○ 창의적 민주시민으로 자라는 방정환 전인 교육 운영\n○ 학교와 함께 학생들을 지원하는 학교 연계 프로그램 운영\n○ 학생들의 꿈과 재능을 키워주는 진로 지원 프로그램 운영\n○ 학생의 역량과 목표 성장을 위한 진학·학습 지원 프로그램 운영",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153017&bnefType=all&svcId=306000000226",
-      "onlineUrl": "https://educenter.jungnang.go.kr/pf/listG.php",
-      "inquiry": [
-        "방정환교육지원센터/02-2094-1885"
       ],
       "updatedAt": "2026-08-11",
       "registeredAt": "2025-08-28"

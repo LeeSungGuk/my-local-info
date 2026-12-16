@@ -16,19 +16,19 @@
   "supportSummary": "3월부터 12월까지 구민의 정보화 격차 해소 및 디지털역량 강화를 위한 교육 기회를 제공하여 실생활에 도움이 될 수 있도록 지원합니다.\n\nㅇ 구민 정보화교육 안내\n  - 기간 : 2026. 3월 ~ 12월(1개월 과정)\n  - 교육장소 : 은평문화예술회관 지하1층 제…",
   "receptionAgency": "접수기관 정보 없음",
   "applicationMethodTypes": [
-    "정부24온라인신청",
+    "기타 온라인신청",
     "방문신청"
   ],
   "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2101108&bnefType=all&svcId=311000000147",
-  "onlineUrl": "",
+  "onlineUrl": "https://www.ep.go.kr/totalApply/contents.do?key=7152",
   "inquiry": [
     "스마트정보과/02-351-6355",
     "스마트정보과/02-351-8432"
   ],
-  "updatedAt": "2026-10-26",
+  "updatedAt": "2026-12-16",
   "registeredAt": "2022-11-04",
-  "viewCount": 1200,
-  "collectedAt": "2026-12-16T07:26:20.423Z",
+  "viewCount": 1203,
+  "collectedAt": "2026-12-16T22:41:33.311Z",
   "purpose": "급변하는 디지털 시대에 구민의 실생활에 도움이 되는 다양한 정보화 교육 기회를 제공하여 디지털 역량강화 및 정보 격차해소에 기여하고자 함.",
   "target": "은평구 구민이면 누구나",
   "selectionCriteria": "",
