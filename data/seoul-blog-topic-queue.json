@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-15T21:06:12+09:00",
+  "lastGeneratedAt": "2026-12-16T16:26:30+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5139,9 +5139,9 @@
         "도보여행"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-16T16:26:30+09:00"
     },
     {
       "id": "seoul-hands-on-safety-and-theme-experiences",

@@ -6,13 +6,13 @@
     "region": "서울특별시",
     "officialUrl": "https://data.seoul.go.kr/dataList/OA-15486/S/1/datasetView.do",
     "apiBase": "http://openapi.seoul.go.kr:8088",
-    "collectedAt": "2026-12-15T12:05:37.423Z",
+    "collectedAt": "2026-12-16T07:26:02.085Z",
     "availableCount": 19878,
-    "fetchedCount": 264,
+    "fetchedCount": 262,
     "sampleMode": false,
-    "visibleOn": "2026-12-15",
+    "visibleOn": "2026-12-16",
     "visibilityFilter": "endDateOrStartDate >= todayInSeoul",
-    "expiredByVisibilityCount": 19614
+    "expiredByVisibilityCount": 19616
   },
   "items": [
     {
@@ -2396,26 +2396,6 @@
       "summary": "종로구 · 서울역사박물관 딜쿠샤에서 열리는 전시/미술 행사입니다. 무료로 참여할 수 있는 행사입니다."
     },
     {
-      "id": "seoul-event-160300",
-      "sourceId": "160300",
-      "title": "[노화랑]최병철 개인전 [숲은 빛나고 있다.]",
-      "category": "전시/미술",
-      "district": "종로구",
-      "venue": "노화랑 1,2층 전시장",
-      "startDate": "2026-12-02",
-      "endDate": "2026-12-15",
-      "dateText": "2026-12-02~2026-12-15",
-      "timeText": "화-토, 10:00~18:00 (일,월, 공휴일 휴무)",
-      "target": "누구나",
-      "fee": "무료",
-      "isFree": true,
-      "organizer": "기타",
-      "inquiry": "02-732-3558",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=6e46e6f8f4384b759591ec214dbb14d6&thumb=Y",
-      "detailUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160300&menuNo=200009",
-      "summary": "종로구 · 노화랑 1,2층 전시장에서 열리는 전시/미술 행사입니다. 무료로 참여할 수 있는 행사입니다."
-    },
-    {
       "id": "seoul-event-160414",
       "sourceId": "160414",
       "title": "[구립증산도서관] 12월 미니멀 북큐레이션 [달마다, 나를 아끼는 습관] 하루를 담아두는 방법",
@@ -3294,26 +3274,6 @@
       "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=96d12f7512e645cd94dca899b0f928cd&thumb=Y",
       "detailUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160528&menuNo=200011",
       "summary": "관악구 · 싱글벙글교육센터 (프로그램별 상이)에서 열리는 교육/체험 행사입니다. 30,000~75,000원(준비물 별도)"
-    },
-    {
-      "id": "seoul-event-160234",
-      "sourceId": "160234",
-      "title": "서울오라토리오 특별연주회 [헨델 '메시야']",
-      "category": "클래식",
-      "district": "강동구",
-      "venue": "호원아트홀 대극장",
-      "startDate": "2026-12-15",
-      "endDate": "2026-12-15",
-      "dateText": "2026-12-15~2026-12-15",
-      "timeText": "19:30",
-      "target": "누구나",
-      "fee": "무료",
-      "isFree": true,
-      "organizer": "기타",
-      "inquiry": "02-587-9278, 9271",
-      "imageUrl": "https://culture.seoul.go.kr/cmmn/file/getImage.do?atchFileId=dbc9d56edeaf431f9e2f671a5b4e1234&thumb=Y",
-      "detailUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160234&menuNo=200008",
-      "summary": "강동구 · 호원아트홀 대극장에서 열리는 클래식 행사입니다. 무료로 참여할 수 있는 행사입니다."
     },
     {
       "id": "seoul-event-160508",
