@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/index-policy";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { PREVIOUS_PRIVACY_POLICY } from "@/lib/privacy-policy";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     title: `이전 개인정보처리방침 (${PREVIOUS_PRIVACY_POLICY.startDate} 시행)`,
     description: `서울시티가 ${PREVIOUS_PRIVACY_POLICY.startDate}부터 ${PREVIOUS_PRIVACY_POLICY.endDate}까지 적용한 이전 개인정보처리방침입니다.`,
   }),
-  robots: { index: false, follow: true },
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function PreviousPrivacyPage() {
