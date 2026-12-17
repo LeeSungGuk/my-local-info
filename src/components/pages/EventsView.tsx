@@ -6,6 +6,7 @@ import {
   filterVisibleEvents,
   getTodayInSeoul,
   selectTodayAndWeekDigest,
+  type TodayAndWeekDigest,
   sortEventsForListing,
 } from "@/lib/event-visibility";
 import { isIndoorEvent } from "@/lib/home-summary";
@@ -46,6 +47,28 @@ function localizeListEvents(L: LocaleView, events: SeoulEventSummary[]) {
   });
 }
 
+// 외국어판 오늘·이번 주 묶음. 고르기와 순서는 번역된 행사의 한국어 값으로 정하고(번역된 제목으로 다시 정렬하면 언어마다 순서가 달라진다),
+// 행사 수는 데이터 전체 수다.
+function localizeDigest<T extends { id: string }>(
+  koreanDigest: TodayAndWeekDigest<SeoulEventSummary>,
+  visibleEvents: SeoulEventSummary[],
+  localizedEvents: T[],
+  today: string,
+): TodayAndWeekDigest<T> {
+  const localizedById = new Map(localizedEvents.map((event) => [event.id, event]));
+  const { highlights } = selectTodayAndWeekDigest(
+    visibleEvents.filter((event) => localizedById.has(event.id)),
+    today,
+  );
+  return {
+    ...koreanDigest,
+    highlights: highlights.flatMap(({ event, group }) => {
+      const localized = localizedById.get(event.id);
+      return localized ? [{ event: localized, group }] : [];
+    }),
+  };
+}
+
 // 행사 목록(/events/). 한국어 경로와 외국어 경로가 함께 쓴다.
 // 외국어판은 번역된 행사만 보여 주고, 오늘·이번 주 행사 수는 데이터 전체 수다.
 export default async function EventsView({ localeCode }: { localeCode: string }) {
@@ -56,13 +79,7 @@ export default async function EventsView({ localeCode }: { localeCode: string })
   const events = sortEventsForListing(visibleEvents, today);
   const koreanDigest = selectTodayAndWeekDigest(visibleEvents, today);
   const localizedEvents = L.isKorean ? null : localizeListEvents(L, events);
-  const digest = localizedEvents
-    ? {
-        ...selectTodayAndWeekDigest(localizedEvents, today),
-        openTodayCount: koreanDigest.openTodayCount,
-        startsThisWeekCount: koreanDigest.startsThisWeekCount,
-      }
-    : koreanDigest;
+  const digest = localizedEvents ? localizeDigest(koreanDigest, visibleEvents, localizedEvents, today) : koreanDigest;
   const listHref = L.href("/events");
 
   return (

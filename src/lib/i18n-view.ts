@@ -3,6 +3,7 @@
 import { formatBenefitDeadline, getBenefitHighlight, type BenefitHighlightShape } from "./benefit-utils.ts";
 import { isMeaningfulFactValue } from "./detail-facts.ts";
 import { formatLocaleEventPeriod } from "./i18n-dates.ts";
+import { BENEFIT_CARD_TEXT_FIELDS, EVENT_CARD_TEXT_FIELDS, shownBenefitCardFields, shownEventCardFields } from "./i18n-items.ts";
 import { DEFAULT_LOCALE, getSiteLocale } from "./i18n-locales.ts";
 import { getForeignPages, localizedHref, type ForeignPage } from "./i18n-pages.ts";
 import type { MessageKey } from "./i18n-messages.ts";
@@ -90,8 +91,8 @@ export function pickMessages<K extends MessageKey>(t: Translate, keys: readonly 
   return Object.fromEntries(keys.map((key) => [key, t(key)])) as Record<K, string>;
 }
 
-// 행사 목록 카드가 보여 주는 칸. 구는 필터 값이므로 한국어로 두고, 화면에 보일 이름은 districtLabel에 둔다.
-export const EVENT_LIST_FIELDS = ["title", "category", "district", "venue", "summary", "fee"] as const;
+// 행사 목록 카드가 보여 주는 칸(i18n-items.ts). 구는 필터 값이므로 한국어로 두고, 화면에 보일 이름은 districtLabel에 둔다.
+export const EVENT_LIST_FIELDS = EVENT_CARD_TEXT_FIELDS;
 
 export interface LocalizedEventListItem {
   // 그 언어의 행사 상세가 있으면 그 주소, 없으면 한국어 상세 주소
@@ -108,14 +109,13 @@ type EventListSource = Record<(typeof EVENT_LIST_FIELDS)[number], string> & {
   isFree: boolean;
 };
 
-// 무료 행사의 카드는 요금 대신 "무료" 글자를 보여 주므로 요금 칸은 보지 않고 비운다.
+// 무료 행사의 카드는 요금 대신 "무료" 글자를 보여 주므로 요금 칸은 보지 않고 비운다(shownEventCardFields).
 export function localizeEventListItem<T extends EventListSource>(
   localeCode: string,
   event: T,
   extras: { href: string; isIndoor: boolean; noSchedule: string },
 ): (T & LocalizedEventListItem) | null {
-  const fields = event.isFree ? EVENT_LIST_FIELDS.filter((field) => field !== "fee") : EVENT_LIST_FIELDS;
-  const localized = localizeFields(localeCode, event, fields);
+  const localized = localizeFields(localeCode, event, shownEventCardFields(event));
   if (!localized) return null;
   return {
     ...localized,
@@ -129,7 +129,7 @@ export function localizeEventListItem<T extends EventListSource>(
 }
 
 // 혜택 목록 카드가 보여 주는 칸(i18n-items.ts의 BENEFIT_CARD_TEXT_FIELDS와 한 줄 소개). 분야·구는 필터 값이므로 한국어로 둔다.
-export const BENEFIT_LIST_FIELDS = ["title", "field", "district", "provider", "receptionAgency", "deadlineText"] as const;
+export const BENEFIT_LIST_FIELDS = BENEFIT_CARD_TEXT_FIELDS;
 
 type BenefitListSource = BenefitHighlightShape &
   Record<(typeof BENEFIT_LIST_FIELDS)[number], string> & {
@@ -159,7 +159,8 @@ export function localizeBenefitListItem(
   benefit: BenefitListSource,
   deadlineLabels: { alwaysOpen: string; checkDetail: string },
 ): LocalizedBenefitCard | null {
-  const localized = localizeFields(localeCode, benefit, benefitDeadlineFields(BENEFIT_LIST_FIELDS, benefit));
+  // 카드에 보이는 칸만 본다: 상시 신청이면 마감 글, 숨기는 접수 기관 값은 번역이 없어도 된다(shownBenefitCardFields).
+  const localized = localizeFields(localeCode, benefit, shownBenefitCardFields(benefit));
   if (!localized) return null;
   const highlight = translateValue(localeCode, getBenefitHighlight(benefit));
   if (highlight === MISSING) return null;

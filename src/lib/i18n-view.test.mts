@@ -157,7 +157,8 @@ test("foreign benefit lists keep translated benefits in order with Korean filter
   ];
   process.env.I18N_DATA_DIR = writeTranslationFixture(
     { en: ["card."] },
-    { en: ["청년 월세 지원", "신혼부부 전세 지원", "주거", "복지", "종로구", "종로구청", "정보 없음", "주민센터", "12월 31일까지", "월세를 지원합니다."] },
+    // 숨기는 접수 기관 값("정보 없음")은 번역이 없어도 된다.
+    { en: ["청년 월세 지원", "신혼부부 전세 지원", "주거", "복지", "종로구", "종로구청", "주민센터", "12월 31일까지", "월세를 지원합니다."] },
   );
   const cards = localizeBenefitList(getLocaleView("en"), benefits);
 

@@ -22,7 +22,7 @@ import {
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
-import { benefitCardSourcesById, eventSourcesById, getItemTranslationGroups } from "./i18n-items.ts";
+import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById, getItemTranslationGroups } from "./i18n-items.ts";
 import { BENEFIT_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
@@ -167,11 +167,16 @@ test("the district list, season hub, and situation pages wait for their own data
   );
 });
 
-test("the event list waits for its page text and the season hub names it links", () => {
-  useFixture({ ja: [...CHROME, "events.", "card."] });
+test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {
+  const firstCard = [...eventCardSourcesById().values()][0];
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
   assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
 
+  // 카드가 번역된 행사가 없으면 빈 목록이 되므로 만들지 않는다.
   useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: seasonHubLinkSources() });
+  assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
+
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: [...seasonHubLinkSources(), ...firstCard] });
   assert.deepEqual(
     getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
     ["/ja/events/"],
@@ -201,6 +206,11 @@ test("an event page appears in a language once that event's own text, hubs, and 
 });
 
 test("benefit list pages in a language follow the number of translated benefits", () => {
+  // 번역된 혜택이 없으면 빈 목록이 되므로 만들지 않는다(한글이 없는 혜택이 있으면 그 혜택만으로 1쪽이 생긴다).
+  useFixture({ "zh-hant": [...CHROME, "benefits.", "list.", "card."] });
+  const untranslated = [...benefitCardSourcesById().values()].filter((sources) => sources.length === 0).length;
+  assert.equal(getForeignPages().some((page) => page.kind === "benefits"), untranslated > 0);
+
   const translated = [...benefitCardSourcesById().values()].slice(0, 30).flat();
   useFixture({ "zh-hant": [...CHROME, "benefits.", "list.", "card."] }, { "zh-hant": translated });
   const paths = getForeignPages().filter((page) => page.kind === "benefits").map((page) => page.path);

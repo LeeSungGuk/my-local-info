@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, FOREIGN_LOCALES, getSiteLocale, localizePath, SITE_LOCALES } from "./i18n-locales.ts";
 import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
-import { benefitCardSourcesById, eventSourcesById } from "./i18n-items.ts";
+import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById } from "./i18n-items.ts";
 import { MESSAGES, messageKeysWithPrefixes } from "./i18n-messages.ts";
 import { getI18nDataDir, getTranslator, hasTranslations } from "./i18n-store.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, type SocialImage } from "./page-metadata.ts";
@@ -48,10 +48,15 @@ function withSlash(path: string) {
 
 // 행사·혜택 원문은 데이터 파일을 읽어 모으므로 빌드에서 한 번만 읽는다.
 let eventSourcesCache: Map<string, string[]> | null = null;
+let eventCardSourcesCache: Map<string, string[]> | null = null;
 let benefitSourcesCache: Map<string, string[]> | null = null;
 
 function eventSources() {
   return (eventSourcesCache ??= eventSourcesById());
+}
+
+function eventCardSources() {
+  return (eventCardSourcesCache ??= eventCardSourcesById());
 }
 
 function benefitSources() {
@@ -74,7 +79,7 @@ function benefitListPaths(benefitCount: number): string[] {
 
 // 외국어판을 만드는 페이지 종류. 블로그·먹거리(5c), 홈·검색(5d)은 다음 PR에서 더한다.
 // 행사·혜택·글 목록은 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
-// 혜택 목록은 번역된 혜택만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다.
+// 혜택 목록은 번역된 혜택만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다. 행사·혜택 목록은 번역된 항목이 없으면 만들지 않는다.
 export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   { kind: "about", messagePrefixes: ["about."], koreanPaths: () => ["/about/"] },
   { kind: "contact", messagePrefixes: ["contact."], koreanPaths: () => ["/contact/"] },
@@ -116,6 +121,9 @@ export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
     messagePrefixes: ["events.", "card."],
     sources: () => seasonHubLinkSources(),
     koreanPaths: () => ["/events/"],
+    // 카드가 번역된 행사가 하나도 없으면 빈 목록이 되므로 만들지 않는다.
+    localeKoreanPaths: (localeCode) =>
+      [...eventCardSources().values()].some((sources) => hasTranslations(localeCode, sources)) ? ["/events/"] : [],
   },
   {
     kind: "event",
@@ -127,8 +135,11 @@ export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
     kind: "benefits",
     messagePrefixes: ["benefits.", "list.", "card."],
     koreanPaths: () => benefitListPaths(benefitSources().size),
-    localeKoreanPaths: (localeCode) =>
-      benefitListPaths([...benefitSources().values()].filter((sources) => hasTranslations(localeCode, sources)).length),
+    // 번역된 혜택이 하나도 없으면 빈 목록이 되므로 만들지 않는다.
+    localeKoreanPaths: (localeCode) => {
+      const count = [...benefitSources().values()].filter((sources) => hasTranslations(localeCode, sources)).length;
+      return count > 0 ? benefitListPaths(count) : [];
+    },
   },
 ];
 
