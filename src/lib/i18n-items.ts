@@ -108,20 +108,27 @@ export function benefitCardHighlight(record: DataRecord): string {
   } satisfies HighlightSource);
 }
 
-function benefitCardItems(dataDir: string): TranslationItem[] {
-  return readIndexItems(dataDir, "benefits").map((record) => ({
-    id: String(record.id ?? ""),
-    sources: unique([...fieldSources(record, BENEFIT_CARD_TEXT_FIELDS), ...collectKoreanText(benefitCardHighlight(record))]),
-  }));
+// 상시 신청 혜택의 카드는 마감 글 대신 "상시신청" 문구를 보여 준다(i18n-view.ts benefitDeadlineFields).
+const ALWAYS_OPEN_CARD_TEXT_FIELDS = BENEFIT_CARD_TEXT_FIELDS.filter((field) => field !== "deadlineText");
+
+// shownOnly면 카드에 실제로 보이는 칸만 모은다. 번역할 원문은 모든 칸이다.
+function benefitCardItems(dataDir: string, shownOnly = false): TranslationItem[] {
+  return readIndexItems(dataDir, "benefits").map((record) => {
+    const fields = shownOnly && record.isAlwaysOpen === true ? ALWAYS_OPEN_CARD_TEXT_FIELDS : BENEFIT_CARD_TEXT_FIELDS;
+    return {
+      id: String(record.id ?? ""),
+      sources: unique([...fieldSources(record, fields), ...collectKoreanText(benefitCardHighlight(record))]),
+    };
+  });
 }
 
 export function benefitCardTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
   return benefitCardItems(dataDir).filter((item) => item.id && item.sources.length > 0);
 }
 
-// 혜택마다 카드 원문. 한글이 없는 혜택도 빈 목록으로 넣는다(외국어 목록에 그대로 보인다).
+// 혜택마다 카드에 보이는 원문. 한글이 없는 혜택도 빈 목록으로 넣는다(외국어 목록에 그대로 보인다).
 export function benefitCardSourcesById(dataDir = DATA_DIR): Map<string, string[]> {
-  return new Map(benefitCardItems(dataDir).map((item) => [item.id, item.sources]));
+  return new Map(benefitCardItems(dataDir, true).map((item) => [item.id, item.sources]));
 }
 
 // 오늘 보이는 행사마다 원문. 외국어판 행사 상세는 이 원문이 모두 번역된 행사만 만든다.

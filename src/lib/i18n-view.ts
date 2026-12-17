@@ -102,17 +102,24 @@ export interface LocalizedEventListItem {
   periodText: string;
 }
 
-type EventListSource = Record<(typeof EVENT_LIST_FIELDS)[number], string> & { startDate: string; endDate: string };
+type EventListSource = Record<(typeof EVENT_LIST_FIELDS)[number], string> & {
+  startDate: string;
+  endDate: string;
+  isFree: boolean;
+};
 
+// 무료 행사의 카드는 요금 대신 "무료" 글자를 보여 주므로 요금 칸은 보지 않고 비운다.
 export function localizeEventListItem<T extends EventListSource>(
   localeCode: string,
   event: T,
   extras: { href: string; isIndoor: boolean; noSchedule: string },
 ): (T & LocalizedEventListItem) | null {
-  const localized = localizeFields(localeCode, event, EVENT_LIST_FIELDS);
+  const fields = event.isFree ? EVENT_LIST_FIELDS.filter((field) => field !== "fee") : EVENT_LIST_FIELDS;
+  const localized = localizeFields(localeCode, event, fields);
   if (!localized) return null;
   return {
     ...localized,
+    fee: event.isFree ? "" : localized.fee,
     district: event.district,
     href: extras.href,
     districtLabel: localized.district,
@@ -152,7 +159,7 @@ export function localizeBenefitListItem(
   benefit: BenefitListSource,
   deadlineLabels: { alwaysOpen: string; checkDetail: string },
 ): LocalizedBenefitCard | null {
-  const localized = localizeFields(localeCode, benefit, BENEFIT_LIST_FIELDS);
+  const localized = localizeFields(localeCode, benefit, benefitDeadlineFields(BENEFIT_LIST_FIELDS, benefit));
   if (!localized) return null;
   const highlight = translateValue(localeCode, getBenefitHighlight(benefit));
   if (highlight === MISSING) return null;

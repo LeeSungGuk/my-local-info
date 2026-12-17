@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  benefitCardSourcesById,
   benefitCardTranslationItems,
   eventTranslationItems,
   foodPlaceTranslationItems,
@@ -81,6 +82,18 @@ test("benefit sources are the card fields and the card's one-line highlight, and
   assert.deepEqual(foodPlaceTranslationItems(dir), [
     { id: "f1", sources: ["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1", "분식"] },
   ]);
+});
+
+test("an always-open benefit's shown sources leave out the deadline text its card replaces, and its translation sources keep it", () => {
+  const dir = fixtureDataDir();
+  const benefit = { id: "b2", title: "상시 지원", field: "주거", deadlineText: "상시신청(예산 소진 시까지)", isAlwaysOpen: true, summary: "" };
+  writeJson(dir, "benefits/index.json", { items: [benefit, { ...benefit, id: "b3", isAlwaysOpen: false }] });
+
+  assert.deepEqual(benefitCardSourcesById(dir), new Map([
+    ["b2", ["상시 지원", "주거"]],
+    ["b3", ["상시 지원", "주거", "상시신청(예산 소진 시까지)"]],
+  ]));
+  assert.ok(benefitCardTranslationItems(dir).every((item) => item.sources.includes("상시신청(예산 소진 시까지)")));
 });
 
 const post = {
