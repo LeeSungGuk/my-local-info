@@ -1,0 +1,1348 @@
+{
+  "sources": {
+    "seoul-dictionary": {
+      "name": "서울시 외국어 표기 사전",
+      "url": "https://news.seoul.go.kr/culture/dictionaryseoul",
+      "license": "공공누리 제4유형"
+    },
+    "ntok": {
+      "name": "국립극장 영문 누리집",
+      "url": "https://www.ntok.go.kr/ntok-en/"
+    },
+    "korea-net": {
+      "name": "Korea.net(대한민국 정부 공식 누리집)",
+      "url": "https://www.korea.net/"
+    },
+    "shin-in-ryu": {
+      "name": "신인류 공식 유튜브 채널",
+      "url": "https://www.youtube.com/@shin_in_ryu"
+    }
+  },
+  "terms": [
+    {
+      "ko": "종로구",
+      "category": "district",
+      "names": {
+        "en": "Jongno-gu",
+        "ja": "チョンノ区",
+        "zh-hans": "钟路区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "종로구",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%A2%85%EB%A1%9C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "중구",
+      "category": "district",
+      "names": {
+        "en": "Jung-gu",
+        "ja": "チュン区",
+        "zh-hans": "中区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "중구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%A4%91%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(중구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "용산구",
+      "category": "district",
+      "names": {
+        "en": "Yongsan-gu",
+        "ja": "ヨンサン区",
+        "zh-hans": "龙山区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "용산구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%9A%A9%EC%82%B0%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(용산구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "성동구",
+      "category": "district",
+      "names": {
+        "en": "Seongdong-gu",
+        "ja": "ソンドン区",
+        "zh-hans": "城东区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "성동구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%B1%EB%8F%99%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(성동구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "광진구",
+      "category": "district",
+      "names": {
+        "en": "Gwangjin-gu",
+        "ja": "クァンジン区",
+        "zh-hans": "广津区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "광진구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B4%91%EC%A7%84%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(광진구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "동대문구",
+      "category": "district",
+      "names": {
+        "en": "Dongdaemun-gu",
+        "ja": "トンデムン区",
+        "zh-hans": "东大门区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "동대문구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%8F%99%EB%8C%80%EB%AC%B8%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(동대문구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "중랑구",
+      "category": "district",
+      "names": {
+        "en": "Jungnang-gu",
+        "ja": "チュンナン区",
+        "zh-hans": "中浪区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "중랑구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%A4%91%EB%9E%91%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(중랑구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "성북구",
+      "category": "district",
+      "names": {
+        "en": "Seongbuk-gu",
+        "ja": "ソンブク区",
+        "zh-hans": "城北区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "성북구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%B1%EB%B6%81%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(성북구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "강북구",
+      "category": "district",
+      "names": {
+        "en": "Gangbuk-gu",
+        "ja": "カンブク区",
+        "zh-hans": "江北区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "강북구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%95%EB%B6%81%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(강북구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "도봉구",
+      "category": "district",
+      "names": {
+        "en": "Dobong-gu",
+        "ja": "トボン区",
+        "zh-hans": "道峰区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "도봉구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%8F%84%EB%B4%89%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(도봉구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "노원구",
+      "category": "district",
+      "names": {
+        "en": "Nowon-gu",
+        "ja": "ノウォン区",
+        "zh-hans": "芦原区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "노원구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%85%B8%EC%9B%90%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(노원구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "은평구",
+      "category": "district",
+      "names": {
+        "en": "Eunpyeong-gu",
+        "ja": "ウンピョン区",
+        "zh-hans": "恩平区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "은평구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%9D%80%ED%8F%89%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(은평구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "서대문구",
+      "category": "district",
+      "names": {
+        "en": "Seodaemun-gu",
+        "ja": "ソデムン区",
+        "zh-hans": "西大门区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서대문구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(서대문구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "마포구",
+      "category": "district",
+      "names": {
+        "en": "Mapo-gu",
+        "ja": "マポ区",
+        "zh-hans": "麻浦区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "마포구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%A7%88%ED%8F%AC%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(마포구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "양천구",
+      "category": "district",
+      "names": {
+        "en": "Yangcheon-gu",
+        "ja": "ヤンチョン区",
+        "zh-hans": "阳川区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "양천구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%96%91%EC%B2%9C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(양천구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "강서구",
+      "category": "district",
+      "names": {
+        "en": "Gangseo-gu",
+        "ja": "カンソ区",
+        "zh-hans": "江西区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "강서구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%95%EC%84%9C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(강서구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "구로구",
+      "category": "district",
+      "names": {
+        "en": "Guro-gu",
+        "ja": "クロ区",
+        "zh-hans": "九老区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "구로구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B5%AC%EB%A1%9C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(구로구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "금천구",
+      "category": "district",
+      "names": {
+        "en": "Geumcheon-gu",
+        "ja": "クムチョン区",
+        "zh-hans": "衿川区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "금천구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B8%88%EC%B2%9C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(금천구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "영등포구",
+      "category": "district",
+      "names": {
+        "en": "Yeongdeungpo-gu",
+        "ja": "ヨンドゥンポ(永登浦)区",
+        "zh-hans": "永登浦区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "영등포구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(영등포구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "동작구",
+      "category": "district",
+      "names": {
+        "en": "Dongjak-gu",
+        "ja": "トンジャク区",
+        "zh-hans": "铜雀区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "동작구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%8F%99%EC%9E%91%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(동작구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "관악구",
+      "category": "district",
+      "names": {
+        "en": "Gwanak-gu",
+        "ja": "クァナク区",
+        "zh-hans": "冠岳区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "관악구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B4%80%EC%95%85%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(관악구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "서초구",
+      "category": "district",
+      "names": {
+        "en": "Seocho-gu",
+        "ja": "ソチョ区",
+        "zh-hans": "瑞草区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서초구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%B4%88%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(서초구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "강남구",
+      "category": "district",
+      "names": {
+        "en": "Gangnam-gu",
+        "ja": "カンナム区",
+        "zh-hans": "江南区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "강남구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%95%EB%82%A8%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(강남구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "송파구",
+      "category": "district",
+      "names": {
+        "en": "Songpa-gu",
+        "ja": "ソンパ区",
+        "zh-hans": "松坡区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "송파구청",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%86%A1%ED%8C%8C%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전에 구 이름만 있는 행이 없어, 구 이름으로 시작하는 기관 행(송파구청 등)에 공통으로 쓴 구 표기를 옮겼다."
+    },
+    {
+      "ko": "강동구",
+      "category": "district",
+      "names": {
+        "en": "Gangdong-gu",
+        "ja": "カンドン区",
+        "zh-hans": "江东区"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "강동구",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%95%EB%8F%99%EA%B5%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울역",
+      "category": "station",
+      "names": {
+        "en": "Seoul Station",
+        "ja": "ソウル駅",
+        "zh-hans": "首尔站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "잠실역",
+      "category": "station",
+      "names": {
+        "en": "Jamsil Station",
+        "ja": "チャムシル駅",
+        "zh-hans": "蚕室站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "잠실역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%9E%A0%EC%8B%A4%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "종각역",
+      "category": "station",
+      "names": {
+        "en": "Jonggak Station",
+        "ja": "チョンガク駅",
+        "zh-hans": "钟阁站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "종각역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%A2%85%EA%B0%81%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "광화문역",
+      "category": "station",
+      "names": {
+        "en": "Gwanghwamun Station",
+        "ja": "クァンファムン駅",
+        "zh-hans": "光化门站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "광화문역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B4%91%ED%99%94%EB%AC%B8%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "뚝섬역",
+      "category": "station",
+      "names": {
+        "en": "Ttukseom Station",
+        "ja": "トゥクソム駅",
+        "zh-hans": "纛岛站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "뚝섬역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%9A%9D%EC%84%AC%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "여의도역",
+      "category": "station",
+      "names": {
+        "en": "Yeouido Station",
+        "ja": "ヨイド駅",
+        "zh-hans": "汝矣岛站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "여의도역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%97%AC%EC%9D%98%EB%8F%84%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "경복궁역",
+      "category": "station",
+      "names": {
+        "en": "Gyeongbokgung Station",
+        "ja": "キョンボックン駅",
+        "zh-hans": "景福宫站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "경복궁역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B2%BD%EB%B3%B5%EA%B6%81%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "시청역",
+      "category": "station",
+      "names": {
+        "en": "City Hall Station",
+        "ja": "シチョン駅",
+        "zh-hans": "市厅站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "시청역",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%8B%9C%EC%B2%AD%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "삼성역",
+      "category": "station",
+      "names": {
+        "en": "Samseong Station",
+        "ja": "サムソン(三成)駅",
+        "zh-hans": "三成站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "삼성역(무역센터)",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%82%BC%EC%84%B1%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "용산역",
+      "category": "station",
+      "names": {
+        "en": "Yongsan Station",
+        "ja": "ヨンサン駅",
+        "zh-hans": "龙山站"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "용산역(서부법원,검찰청입구)",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%9A%A9%EC%82%B0%EC%97%AD",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전의 역 행(용산역(서부법원,검찰청입구))에서 괄호 안 출구 안내를 뺐다."
+    },
+    {
+      "ko": "경복궁",
+      "category": "palace",
+      "names": {
+        "en": "Gyeongbokgung Palace",
+        "ja": "キョンボックン(景福宮)",
+        "zh-hans": "景福宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "경복궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B2%BD%EB%B3%B5%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "창덕궁",
+      "category": "palace",
+      "names": {
+        "en": "Changdeokgung Palace",
+        "ja": "チャンドックン(昌徳宮)",
+        "zh-hans": "昌德宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "창덕궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%B0%BD%EB%8D%95%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "창경궁",
+      "category": "palace",
+      "names": {
+        "en": "Changgyeonggung Palace",
+        "ja": "チャンギョングン(昌慶宮)",
+        "zh-hans": "昌庆宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "창경궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%B0%BD%EA%B2%BD%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "덕수궁",
+      "category": "palace",
+      "names": {
+        "en": "Deoksugung Palace",
+        "ja": "トクスグン(徳寿宮)",
+        "zh-hans": "德寿宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "덕수궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%8D%95%EC%88%98%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "경희궁",
+      "category": "palace",
+      "names": {
+        "en": "Gyeonghuigung Palace",
+        "ja": "キョンヒグン(慶熙宮)",
+        "zh-hans": "庆熙宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "경희궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B2%BD%ED%9D%AC%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "운현궁",
+      "category": "palace",
+      "names": {
+        "en": "Unhyeongung Palace",
+        "ja": "ウンヒョングン(雲峴宮)",
+        "zh-hans": "云岘宫"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "운현궁",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%9A%B4%ED%98%84%EA%B6%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "종묘",
+      "category": "palace",
+      "names": {
+        "en": "Jongmyo Shrine",
+        "ja": "チョンミョ(宗廟)",
+        "zh-hans": "宗庙"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "종묘",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%A2%85%EB%AC%98",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "광장시장",
+      "category": "market",
+      "names": {
+        "en": "Gwangjang Market",
+        "ja": "クァンジャン(広蔵)市場",
+        "zh-hans": "广藏市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "광장시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B4%91%EC%9E%A5%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "남대문시장",
+      "category": "market",
+      "names": {
+        "en": "Namdaemun Market",
+        "ja": "ナムデムン(南大門)市場",
+        "zh-hans": "南大门市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "남대문시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "통인시장",
+      "category": "market",
+      "names": {
+        "en": "Tongin Market",
+        "ja": "トンイン(通仁)市場",
+        "zh-hans": "通仁市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "통인시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%ED%86%B5%EC%9D%B8%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "망원시장",
+      "category": "market",
+      "names": {
+        "en": "Mangwon Market",
+        "ja": "マンウォン(望遠)市場",
+        "zh-hans": "望远市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "망원시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%A7%9D%EC%9B%90%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "경동시장",
+      "category": "market",
+      "names": {
+        "en": "Gyeongdong Market",
+        "ja": "キョンドン(京東)市場",
+        "zh-hans": "京东市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "경동시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B2%BD%EB%8F%99%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "노량진수산시장",
+      "category": "market",
+      "names": {
+        "en": "Noryangjin Wholesale Fisheries Market",
+        "ja": "ノリャンジン(鷺梁津)水産市場",
+        "zh-hans": "鹭梁津水产市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "노량진수산시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%85%B8%EB%9F%89%EC%A7%84%EC%88%98%EC%82%B0%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "영천시장",
+      "category": "market",
+      "names": {
+        "en": "Yeongcheon Market",
+        "zh-hans": "灵泉市场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "영천시장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%98%81%EC%B2%9C%EC%8B%9C%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "사전의 일본어 표기(ヨンチョ（永川）市場)는 읽기와 한자가 중국어 표기(灵泉)와 맞지 않아 넣지 않았다."
+    },
+    {
+      "ko": "국립중앙박물관",
+      "category": "museum",
+      "names": {
+        "en": "National Museum of Korea",
+        "ja": "国立中央博物館",
+        "zh-hans": "国立中央博物馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "국립중앙박물관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B5%AD%EB%A6%BD%EC%A4%91%EC%95%99%EB%B0%95%EB%AC%BC%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "국립민속박물관",
+      "category": "museum",
+      "names": {
+        "en": "The National Folk Museum of Korea",
+        "ja": "国立民俗博物館",
+        "zh-hans": "国立民俗博物馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "국립민속박물관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B5%AD%EB%A6%BD%EB%AF%BC%EC%86%8D%EB%B0%95%EB%AC%BC%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울역사박물관",
+      "category": "museum",
+      "names": {
+        "en": "Seoul Museum of History",
+        "ja": "ソウル歴史博物館",
+        "zh-hans": "首尔历史博物馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울역사박물관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EC%97%AD%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울시립미술관",
+      "category": "museum",
+      "names": {
+        "en": "Seoul Museum of Art",
+        "ja": "ソウル市立美術館",
+        "zh-hans": "首尔市立美术馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울시립미술관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%AF%B8%EC%88%A0%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "국립현대미술관",
+      "category": "museum",
+      "names": {
+        "en": "National Museum of Modern and Contemporary Art, Korea",
+        "ja": "国立現代美術館",
+        "zh-hans": "现代国立美术馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "국립현대미술관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B5%AD%EB%A6%BD%ED%98%84%EB%8C%80%EB%AF%B8%EC%88%A0%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "간송미술관",
+      "category": "museum",
+      "names": {
+        "en": "Kansong Art Museum",
+        "ja": "カンソン(澗松)美術館",
+        "zh-hans": "涧松美术馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "간송미술관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%84%EC%86%A1%EB%AF%B8%EC%88%A0%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울시립과학관",
+      "category": "museum",
+      "names": {
+        "en": "Seoul Science Center",
+        "ja": "ソウル市立科学館",
+        "zh-hans": "首尔市立科学馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울시립과학관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EA%B3%BC%ED%95%99%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울시립북서울미술관",
+      "category": "museum",
+      "aliases": [
+        "서울시립 북서울미술관",
+        "북서울미술관"
+      ],
+      "names": {
+        "en": "Buk Seoul Museum of Art",
+        "ja": "ソウル市立北ソウル美術館",
+        "zh-hans": "首尔市立北首尔美术馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "북서울미술관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%B6%81%EC%84%9C%EC%9A%B8%EB%AF%B8%EC%88%A0%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        },
+        {
+          "id": "seoul-dictionary",
+          "term": "서울시립북서울미술관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%B6%81%EC%84%9C%EC%9A%B8%EB%AF%B8%EC%88%A0%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "'서울시립북서울미술관' 행의 영어는 본관 이름(Seoul Museum of Art)이라 영어만 '북서울미술관' 행을 쓴다."
+    },
+    {
+      "ko": "세종문화회관",
+      "category": "venue",
+      "names": {
+        "en": "Sejong Center for the Performing Arts",
+        "ja": "セジョン(世宗)文化会館",
+        "zh-hans": "世宗文化会馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "세종문화회관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%B8%EC%A2%85%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "국립극장",
+      "category": "venue",
+      "names": {
+        "en": "National Theater of Korea",
+        "ja": "国立劇場",
+        "zh-hans": "国立剧场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "국립극장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B5%AD%EB%A6%BD%EA%B7%B9%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "해오름극장",
+      "category": "venue",
+      "names": {
+        "en": "Haeoreum Grand Theater",
+        "ja": "ヘオルム劇場",
+        "zh-hans": "日升剧场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "해오름극장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%ED%95%B4%EC%98%A4%EB%A6%84%EA%B7%B9%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "예술의전당",
+      "category": "venue",
+      "names": {
+        "en": "Seoul Arts Center",
+        "ja": "芸術の殿堂",
+        "zh-hans": "艺术殿堂"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "예술의전당",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%98%88%EC%88%A0%EC%9D%98%EC%A0%84%EB%8B%B9",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "강동아트센터",
+      "category": "venue",
+      "names": {
+        "en": "Gangdong Arts Center",
+        "ja": "カンドン(江東)アートセンター",
+        "zh-hans": "江东艺术中心"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "강동아트센터",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B0%95%EB%8F%99%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "마포아트센터",
+      "category": "venue",
+      "names": {
+        "en": "Mapo Arts Center",
+        "ja": "マポ(麻浦)アートセンター",
+        "zh-hans": "麻浦艺术中心"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "마포아트센터",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%A7%88%ED%8F%AC%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "충무아트센터",
+      "category": "venue",
+      "names": {
+        "en": "Chungmu Arts Center",
+        "ja": "チュンム(忠武)アートセンター",
+        "zh-hans": "忠武艺术中心"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "충무아트센터",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%B6%A9%EB%AC%B4%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "하늘극장",
+      "category": "venue",
+      "aliases": [
+        "국립극장 하늘극장"
+      ],
+      "names": {
+        "en": "Haneul Round Theater"
+      },
+      "sources": [
+        {
+          "id": "ntok",
+          "term": "Haneul Round Theater",
+          "url": "https://www.ntok.go.kr/ntok-en/cm/cntnts/cntntsView.do?mi=21571&cntntsId=2632",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "국립극장 안의 공연장이다. 중국어·일본어 공식 표기는 찾지 못했다."
+    },
+    {
+      "ko": "북서울꿈의숲아트센터",
+      "category": "venue",
+      "aliases": [
+        "꿈의숲아트센터",
+        "꿈의숲 아트센터"
+      ],
+      "names": {
+        "en": "Dream Forest Art Center",
+        "ja": "夢の森アートセンター",
+        "zh-hans": "梦之林艺术中心"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "꿈의숲 아트센터",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%BF%88%EC%9D%98%EC%88%B2",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "동대문디자인플라자",
+      "category": "venue",
+      "aliases": [
+        "DDP"
+      ],
+      "names": {
+        "en": "Dongdaemun Design Plaza",
+        "ja": "トンデムンデザインプラザ",
+        "zh-hans": "东大门设计广场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "동대문디자인플라자",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%8F%99%EB%8C%80%EB%AC%B8%EB%94%94%EC%9E%90%EC%9D%B8%ED%94%8C%EB%9D%BC%EC%9E%90",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "노들섬",
+      "category": "place",
+      "names": {
+        "en": "Nodeulseom Island",
+        "ja": "ノドゥルソム（ノドゥル島）",
+        "zh-hans": "鹭得岛"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "노들섬",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%85%B8%EB%93%A4%EC%84%AC",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울빛초롱축제",
+      "category": "festival",
+      "names": {
+        "en": "Seoul Lantern Festival",
+        "ja": "ソウル・ランタンフェスティバル",
+        "zh-hans": "首尔灯节"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울빛초롱축제",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EB%B9%9B%EC%B4%88%EB%A1%B1%EC%B6%95%EC%A0%9C",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울윈터페스타",
+      "category": "festival",
+      "aliases": [
+        "서울윈터페스티벌"
+      ],
+      "names": {
+        "en": "Seoul Winter Festa"
+      },
+      "sources": [
+        {
+          "id": "korea-net",
+          "term": "Seoul Winter Festa",
+          "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=283308",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "중국어·일본어 공식 표기는 찾지 못했다."
+    },
+    {
+      "ko": "광화문 마켓",
+      "category": "festival",
+      "aliases": [
+        "광화문마켓"
+      ],
+      "names": {
+        "en": "Gwanghwamun Market"
+      },
+      "sources": [
+        {
+          "id": "korea-net",
+          "term": "Gwanghwamun Market",
+          "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=283308",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "중국어·일본어 공식 표기는 찾지 못했다."
+    },
+    {
+      "ko": "광화문광장",
+      "category": "place",
+      "names": {
+        "en": "Gwanghwamun Square",
+        "ja": "クァンファムン(光化門)広場",
+        "zh-hans": "光化门广场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "광화문광장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EA%B4%91%ED%99%94%EB%AC%B8",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "서울광장",
+      "category": "place",
+      "names": {
+        "en": "Seoul Plaza",
+        "ja": "ソウル広場",
+        "zh-hans": "首尔广场"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울광장",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EA%B4%91%EC%9E%A5",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "보신각",
+      "category": "place",
+      "names": {
+        "en": "Bosingak Pavilion",
+        "ja": "ポシンガク(普信閣)",
+        "zh-hans": "普信阁"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "보신각",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EB%B3%B4%EC%8B%A0%EA%B0%81",
+          "checkedOn": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "ko": "신인류",
+      "category": "artist",
+      "names": {
+        "en": "SHIN IN RYU",
+        "ja": "SHIN IN RYU",
+        "zh-hans": "SHIN IN RYU",
+        "zh-hant": "SHIN IN RYU"
+      },
+      "sources": [
+        {
+          "id": "shin-in-ryu",
+          "term": "SHIN IN RYU",
+          "url": "https://www.youtube.com/@shin_in_ryu",
+          "checkedOn": "2026-12-17"
+        }
+      ],
+      "note": "밴드 이름이다. 뜻(새로운 인류)을 옮기지 않고 밴드가 공식 채널에 쓰는 로마자 이름을 쓴다."
+    }
+  ]
+}
