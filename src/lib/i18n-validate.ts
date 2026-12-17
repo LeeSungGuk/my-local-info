@@ -63,6 +63,8 @@ interface NumberPart {
   values: number[];
   unit: number;
   label: string;
+  // 바로 뒤에 "월"이 붙은 숫자
+  month: boolean;
 }
 
 // 숫자와 바로 뒤 단위(만·천·億·万 등)를 읽고, 단위로 이어진 수 표현("1만 5천", "1万5千")을 한 묶음으로 모은다.
@@ -80,8 +82,8 @@ function numberGroups(text: string, units: Record<string, number>): NumberPart[]
       groups.push(current);
       current = [];
     }
-    current.push({ values: parseNumberToken(match[1]), unit, label: match[0].trim() });
     lastEnd = start + match[0].length;
+    current.push({ values: parseNumberToken(match[1]), unit, label: match[0].trim(), month: /^\s*월/.test(normalized.slice(lastEnd)) });
   }
   if (current.length > 0) groups.push(current);
   return groups;
@@ -91,17 +93,54 @@ function groupTotal(group: NumberPart[]) {
   return group.reduce((sum, part) => sum + (part.values[0] ?? 0) * part.unit, 0);
 }
 
-// 원문 숫자마다 인정하는 값: 그 숫자, 단위를 곱한 값, 이어진 수 표현의 합
-function sourceNumbers(text: string): Array<{ allowed: Set<number>; label: string }> {
-  return numberGroups(text, KOREAN_UNITS).flatMap((group) => {
-    const total = groupTotal(group);
-    return group.flatMap((part) =>
-      part.values.map((value) => ({ allowed: new Set([value, value * part.unit, total]), label: part.label })),
-    );
-  });
+interface SourceNumber {
+  allowed: Set<number>;
+  label: string;
+  // 월 숫자는 영어 달 이름(December)으로 옮겨도 된다.
+  month?: boolean;
 }
 
-function translationNumbers(text: string): Set<number> {
+// 점으로 쓴 날짜("2026.12.05", "2026. 12. 5.", "12.5.(금)")와 시각("18:30")은 소수나 한 덩어리 수가 아니다.
+const DOTTED_YEAR_DATE = /(?<![\d.])(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?(?!\d)/g;
+const DOTTED_MONTH_DAY = /(?<![\d.])(\d{1,2})\.\s*(\d{1,2})\.(?!\d)/g;
+const CLOCK_TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g;
+
+function plainNumber(digits: string, month = false): SourceNumber {
+  return { allowed: new Set([Number(digits)]), label: digits, ...(month ? { month } : {}) };
+}
+
+// 원문 숫자마다 인정하는 값. 단위가 붙은 수는 단위를 곱한 값이나 이어진 수 표현의 합만 인정한다(5천만 → 50,000,000).
+// 24시간 시각은 12시간제로 옮겨도 되고(18:00 → 6:00 p.m.), 정각의 ":00"은 빠져도 된다.
+function sourceNumbers(text: string): SourceNumber[] {
+  const tokens: SourceNumber[] = [];
+  const rest = withoutUrls(text.normalize("NFKC"))
+    .replace(DOTTED_YEAR_DATE, (_match, year: string, month: string, day: string) => {
+      tokens.push(plainNumber(year), plainNumber(month, true), plainNumber(day));
+      return " ";
+    })
+    .replace(DOTTED_MONTH_DAY, (_match, month: string, day: string) => {
+      tokens.push(plainNumber(month, true), plainNumber(day));
+      return " ";
+    })
+    .replace(CLOCK_TIME, (_match, hour: string, minute: string) => {
+      const value = Number(hour);
+      tokens.push({ allowed: new Set([value, value > 12 ? value - 12 : value]), label: `${hour}:${minute}` });
+      if (minute !== "00") tokens.push(plainNumber(minute));
+      return " ";
+    });
+  for (const group of numberGroups(rest, KOREAN_UNITS)) {
+    const total = groupTotal(group);
+    for (const part of group) {
+      for (const value of part.values) {
+        const allowed = new Set([part.unit > 1 ? value * part.unit : value, total]);
+        tokens.push({ allowed, label: part.label, ...(part.month ? { month: true } : {}) });
+      }
+    }
+  }
+  return tokens;
+}
+
+function translationNumbers(text: string): { values: Set<number>; months: Set<number> } {
   const values = new Set<number>();
   for (const group of numberGroups(text, { ...CJK_UNITS, ...WORD_UNITS })) {
     values.add(groupTotal(group));
@@ -112,17 +151,23 @@ function translationNumbers(text: string): Set<number> {
       }
     }
   }
-  for (const match of text.normalize("NFKC").matchAll(MONTH_PATTERN)) {
-    const month = MONTHS.findIndex((names) => names.includes(match[1].toLowerCase()));
-    if (month >= 0) values.add(month + 1);
+  const normalized = withoutUrls(text.normalize("NFKC"));
+  // 번역문이 점 날짜를 그대로 두었을 때("12.5.")도 각 숫자를 찾을 수 있게 한다.
+  for (const match of normalized.matchAll(/\d+(?:\.\s*\d+)+/g)) {
+    for (const part of match[0].split(".")) values.add(Number(part.trim()));
   }
-  return values;
+  const months = new Set<number>();
+  for (const match of normalized.matchAll(MONTH_PATTERN)) {
+    const month = MONTHS.findIndex((names) => names.includes(match[1].toLowerCase()));
+    if (month >= 0) months.add(month + 1);
+  }
+  return { values, months };
 }
 
 function missingNumbers(source: string, text: string): string[] {
-  const available = translationNumbers(text);
+  const { values, months } = translationNumbers(text);
   return sourceNumbers(source)
-    .filter((token) => ![...token.allowed].some((value) => available.has(value)))
+    .filter((token) => ![...token.allowed].some((value) => values.has(value) || (token.month === true && months.has(value))))
     .map((token) => token.label);
 }
 
@@ -147,14 +192,19 @@ function textOutsideParentheses(text: string) {
 
 // ─── 생각 글 ───
 
+// 번역에 대해 말하는 문장만 잡는다. "the user's consent", "Here is how to apply.", "Let's take a look." 같은 평범한 번역문은 통과한다.
 const REASONING_PATTERNS: RegExp[] = [
   /<\/?think(?:ing)?>/i,
-  /\b(?:the user|the source text|the original text|as an ai)\b/i,
-  /\bI (?:will|need to|should|must|have to) (?:translate|keep|use|check|make sure)\b/i,
-  /^\s*(?:here(?:'s| is| are)|below is|okay,|ok,|sure,|let me|let's)\b/im,
-  /^\s*\*{0,2}(?:translation|translated text|thinking|thought process|analysis)\*{0,2}\s*[:：]/im,
-  /(?:以下(?:は|に|が).{0,12}翻訳|翻訳(?:文|結果)\s*[:：])/,
-  /(?:以下是.{0,12}(?:翻译|翻譯)|(?:翻译|翻譯|译文|譯文)(?:如下|[:：]))/,
+  /\b(?:the source text|the original (?:korean )?text|as an ai\b)/i,
+  /\bthe user (?:wants|asked|is asking|requested|provided)\b/i,
+  /\b(?:I(?:'ll| will| need to| should| must| have to| am going to)|let me) translate\b/i,
+  /^\s*(?:here(?:'s| is| are)|below (?:is|are))\s+(?:the|your|my)\s+(?:\w+\s+)?translations?\b/im,
+  /^\s*(?:okay|ok|sure|alright)[,.!]\s*(?:here|I(?:'ll| will)|let me)\b/im,
+  /^\s*\*{0,2}(?:translation|translated text|thinking|thought process)\*{0,2}\s*[:：]/im,
+  /^\s*(?:以下|下記)(?:は|が).{0,6}翻訳(?:文|結果)?(?:です|になります|[:：])/m,
+  /^\s*翻訳(?:文|結果)\s*[:：]/m,
+  /^\s*(?:以下是|下面是).{0,8}(?:翻译|翻譯|译文|譯文)(?:如下)?\s*(?:[:：。]|$)/m,
+  /^\s*(?:译文|譯文|翻译结果|翻譯結果)\s*[:：]/m,
 ];
 
 // ─── 문장 수 ───

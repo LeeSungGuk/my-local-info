@@ -19,9 +19,11 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # 일괄 번역(translate.yml)과 같은 저장소 커밋이 겹치지 않게 차례로 돈다.
+    # queue: max: 기다리는 작업을 새 작업이 취소하지 않고 줄을 세운다(기본값이면 기다리던 매일 배포가 취소될 수 있다).
     concurrency:
       group: site-data-commit
       cancel-in-progress: false
+      queue: max
 
     steps:
       - name: Checkout repository

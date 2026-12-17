@@ -21,6 +21,26 @@ test("natural translations pass, including dates, times, money units, and phone 
   assert.deepEqual(problems("매일 18:00~23:00", "毎日１８:００〜２３:００", { localeCode: "ja" }), []);
 });
 
+test("dotted dates and 24-hour times may use the target language's natural format", () => {
+  assert.deepEqual(problems("12.5.(금) 19:30", "Fri, Dec. 5, 19:30"), []);
+  assert.deepEqual(problems("12.5.(금) 19:30", "12月5日（金）19:30", { localeCode: "ja" }), []);
+  assert.deepEqual(problems("2026.12.05 ~ 2026.12.31", "December 5, 2026 – December 31, 2026"), []);
+  assert.deepEqual(problems("2026.12.05 ~ 2026.12.31", "2026年12月5日～2026年12月31日", { localeCode: "ja" }), []);
+  assert.deepEqual(problems("2026.12.05 ~ 2026.12.31", "2026.12.05 – 2026.12.31"), []);
+  assert.deepEqual(problems("매일 18:00 시작", "Starts daily at 6 p.m."), []);
+  assert.deepEqual(problems("매일 18:30 시작", "Starts daily at 6:30 p.m."), []);
+  assert.deepEqual(problems("평점 4.5점", "Rated 4.5"), []);
+  assert.match(problems("12.5.(금) 19:30", "Fri, Dec. 6, 19:30").join(), /숫자.*5/);
+  assert.match(problems("매일 18:30 시작", "Starts daily at 6 p.m.").join(), /숫자.*30/);
+});
+
+test("a number with a unit counts only at its full value, and month names count only for months", () => {
+  assert.match(problems("최대 5천만원 지원", "Up to 5 million won").join(), /숫자.*5천만/);
+  assert.match(problems("입장료 3만 원", "Admission KRW 3").join(), /숫자.*3만/);
+  assert.match(problems("참가자 5명, 12월 3일", "Participants on December 3").join(), /숫자.*5/);
+  assert.deepEqual(problems("참가자 5명, 12월 3일", "5 participants on December 3"), []);
+});
+
 test("an empty translation fails", () => {
   assert.deepEqual(problems("홈", "  "), ["번역문이 비어 있습니다."]);
 });
@@ -59,7 +79,23 @@ test("leaked reasoning or notes fail", () => {
   ]) {
     assert.match(problems("서울 행사 안내", text, { localeCode: "en" }).join(), /생각 글/, text);
   }
+  for (const text of [
+    "Okay, here is the result. Seoul events",
+    "The user wants a translation. Seoul events",
+    "翻訳結果：ソウルのイベント",
+    "译文：首尔活动",
+  ]) {
+    assert.match(problems("서울 행사 안내", text, { localeCode: "en" }).join(), /생각 글/, text);
+  }
   assert.match(problems("홈", `Home. ${"This text keeps going on and on. ".repeat(4)}`).join(), /지나치게 깁니다/);
+});
+
+test("ordinary sentences that look like notes pass", () => {
+  assert.deepEqual(problems("이용자의 동의를 받습니다.", "We obtain the user's consent."), []);
+  assert.deepEqual(problems("신청 방법은 다음과 같습니다.", "Here is how to apply."), []);
+  assert.deepEqual(problems("함께 알아볼까요?", "Let's take a look together."), []);
+  assert.deepEqual(problems("통번역 서비스 안내", "以下は通訳・翻訳サービスのご案内", { localeCode: "ja" }), []);
+  assert.deepEqual(problems("통번역 지원", "翻译服务：免费", { localeCode: "zh-hans" }), []);
 });
 
 test("sentence counts ignore abbreviations, decimals, and ellipses", () => {

@@ -34,10 +34,11 @@ jobs:
   translate:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    # 매일 배포의 데이터 커밋과 겹치지 않게 차례로 돈다.
+    # 매일 배포의 데이터 커밋과 겹치지 않게 차례로 돈다. 기다리는 매일 배포를 취소하지 않게 줄을 세운다(queue: max).
     concurrency:
       group: site-data-commit
       cancel-in-progress: false
+      queue: max
     env:
       I18N_LOCALES: ${{ inputs.locales }}
       I18N_GROUPS: ${{ inputs.groups }}

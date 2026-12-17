@@ -53,5 +53,10 @@ test("the bulk translation runs only by hand, and only the translation step gets
   const withKey = job.steps.filter((item) => JSON.stringify(item.env ?? {}).includes("GEMINI_API_KEY"));
   assert.deepEqual(withKey.map((item) => item.name), ["Translate"]);
   assert.match(step(job, "Commit and push translations").run, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)/);
-  assert.equal(job.concurrency.group, readWorkflow("deploy.yml").jobs["update-and-deploy"].concurrency.group);
+  const deployConcurrency = readWorkflow("deploy.yml").jobs["update-and-deploy"].concurrency;
+  assert.equal(job.concurrency.group, deployConcurrency.group);
+  // 기본 queue(single)이면 새로 들어온 작업이 기다리던 매일 배포를 취소한다.
+  assert.equal(job.concurrency.queue, "max");
+  assert.equal(deployConcurrency.queue, "max");
+  assert.equal(deployConcurrency["cancel-in-progress"], false);
 });
