@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { getDistrictIndexVerdicts, getDistrictSitemapPaths, type DistrictIndexVerdict } from "@/lib/districts";
 import { getAllSituations } from "@/lib/situations";
 import { getSeasonHubSitemapPaths } from "@/lib/season-hubs";
@@ -11,10 +10,9 @@ import { addLanguageVersions } from "@/lib/i18n-pages";
 
 // 색인 기준은 이 파일 한 곳에서 정한다. NOINDEX_ROBOTS를 쓰는 페이지는 getSitemapPages에 넣지 않는다.
 // 외국어판은 한국어판을 따른다: 한국어판이 사이트맵에 있을 때만 넣고, 한국어판이 noindex면 외국어판도 noindex다.
-// 빌드 뒤 scripts/check-build-output.js가 out/ 기준으로 둘이 겹치지 않는지 확인한다.
-
-// 사이트 안 이동과 링크 전달은 유지한다.
-export const NOINDEX_ROBOTS = { index: false, follow: true } satisfies Metadata["robots"];
+// 외국어판을 언어·페이지 종류별로 아직 색인하지 않는 설정은 index-policy-config.ts의 FOREIGN_INDEX_POLICY에 있다.
+// 빌드 뒤 scripts/check-build-output.js가 out/ 기준으로 둘이 겹치지 않는지, hreflang 쌍이 색인 페이지끼리인지 확인한다.
+export { FOREIGN_INDEX_POLICY, isForeignKindIndexed, NOINDEX_ROBOTS, withNoindex } from "@/lib/index-policy-config";
 
 export interface SitemapPage {
   path: string;

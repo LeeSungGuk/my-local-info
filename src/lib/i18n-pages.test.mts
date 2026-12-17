@@ -5,6 +5,7 @@ import {
   buildLocalizedPageMetadata,
   FOREIGN_PAGE_KINDS,
   getForeignPages,
+  getIndexedForeignPages,
   getLanguageAlternates,
   getLocaleHomes,
   localizedHref,
@@ -27,6 +28,8 @@ import { BENEFIT_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
+import { isForeignKindIndexed, type ForeignIndexPolicy } from "./index-policy-config.ts";
+import { LANGUAGE_VERSIONS_META } from "./i18n-targets.ts";
 
 const CHROME = ["site.", "chrome.", "nav.", "footer.", "language."];
 
@@ -107,6 +110,39 @@ test("sitemap gets the foreign version right after its Korean page with the same
       ["/en/about/", "2026-12-01", ["ko", "en", "x-default"]],
     ],
   );
+});
+
+test("foreign pages the index policy keeps closed stay out of hreflang and the sitemap, and opening them puts them back", () => {
+  const pages = [
+    { localeCode: "en", kind: "about", koreanPath: "/about/", path: "/en/about/" },
+    { localeCode: "en", kind: "event", koreanPath: "/events/e1/", path: "/en/events/e1/" },
+    { localeCode: "ja", kind: "event", koreanPath: "/events/e1/", path: "/ja/events/e1/" },
+  ];
+  const korean = [{ path: "/about" }, { path: "/events/e1", lastModified: "2026-12-01" }];
+
+  // 기본 설정: 행사 상세 외국어판은 색인하지 않는다.
+  const indexed = getIndexedForeignPages(pages);
+  assert.deepEqual(indexed.map((page) => page.path), ["/en/about/"]);
+  assert.equal(getLanguageAlternates("/events/e1/", indexed), undefined);
+  // hreflang은 없고, 언어 메뉴만 읽는 meta에 모든 언어판을 적는다.
+  const eventMetadata = withLanguageAlternates({ title: "행사" }, "/events/e1/", indexed, pages);
+  assert.equal(eventMetadata.alternates, undefined);
+  assert.deepEqual(eventMetadata.other, {
+    [LANGUAGE_VERSIONS_META]: '{"ko":"/events/e1/","en":"/en/events/e1/","ja":"/ja/events/e1/"}',
+  });
+  assert.equal(withLanguageAlternates({ title: "소개" }, "/about/", indexed, pages).other, undefined);
+  assert.deepEqual(addLanguageVersions(korean, indexed).map((page) => page.path), ["/about", "/en/about/", "/events/e1"]);
+
+  // 영어 행사 상세만 연 설정: 영어판만 hreflang·사이트맵에 들어간다.
+  const englishEvents: ForeignIndexPolicy = { noindexKinds: ["event"], noindexKindsByLocale: { en: [] } };
+  const opened = getIndexedForeignPages(pages, (localeCode, kind) => isForeignKindIndexed(localeCode, kind, englishEvents));
+  assert.deepEqual(Object.keys(getLanguageAlternates("/events/e1/", opened) ?? {}), ["ko", "en", "x-default"]);
+  assert.deepEqual(addLanguageVersions(korean, opened).map((page) => page.path), [
+    "/about",
+    "/en/about/",
+    "/events/e1",
+    "/en/events/e1/",
+  ]);
 });
 
 test("localizedHref uses the foreign page when it exists and keeps Korean otherwise", () => {

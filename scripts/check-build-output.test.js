@@ -73,18 +73,22 @@ test("check-build-output prints the sitemap and noindex counts when the output i
 
 const SITE = "https://seoulcities.net";
 
-// pages: { 경로: { lang, links: { hreflang: 경로 } } }, sitemap: [{ path, links }]
+// pages: { 경로: { lang, links: { hreflang: 경로 }, robots, menu: { 언어: 경로 } } }, sitemap: [{ path, links }]
 function writeLanguageOut(pages, sitemap) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "build-output-lang-"));
   outDirs.push(outDir);
-  for (const [urlPath, { lang, links = {} }] of Object.entries(pages)) {
+  for (const [urlPath, { lang, links = {}, robots = "", menu }] of Object.entries(pages)) {
     const tags = Object.entries(links)
       .map(([hreflang, target]) => `<link rel="alternate" hrefLang="${hreflang}" href="${SITE}${target}"/>`)
       .join("");
+    const menuMeta = menu
+      ? `<meta name="seoulcity-language-versions" content="${JSON.stringify(menu).replace(/"/g, "&quot;")}"/>`
+      : "";
+    const meta = (robots ? `<meta name="robots" content="${robots}"/>` : "") + menuMeta;
     fs.mkdirSync(path.join(outDir, urlPath), { recursive: true });
     fs.writeFileSync(
       path.join(outDir, urlPath, "index.html"),
-      `<html lang="${lang}"><head><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"/>${tags}</head></html>`,
+      `<html lang="${lang}"><head><link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"/>${meta}${tags}</head></html>`,
     );
   }
   const urls = sitemap
@@ -111,7 +115,45 @@ test("checkLanguageVersions passes for reciprocal hreflang pages that match the 
     [{ path: "/" }, { path: "/about/", links: ABOUT_LINKS }, { path: "/en/about/", links: ABOUT_LINKS }],
   );
 
-  assert.deepEqual(checkLanguageVersions(outDir), { linkedPages: 2, errors: [] });
+  assert.deepEqual(checkLanguageVersions(outDir), { linkedPages: 2, foreignIndexed: 1, foreignNoindex: 0, errors: [] });
+});
+
+test("checkLanguageVersions accepts a noindex foreign page without hreflang and keeps it out of the pairs", () => {
+  const outDir = writeLanguageOut(
+    {
+      "/about/": { lang: "ko", links: ABOUT_LINKS },
+      "/en/about/": { lang: "en", links: ABOUT_LINKS },
+      "/events/e1/": { lang: "ko", menu: { ko: "/events/e1/", en: "/en/events/e1/" } },
+      "/en/events/e1/": { lang: "en", robots: "noindex, follow", menu: { ko: "/events/e1/", en: "/en/events/e1/" } },
+    },
+    [{ path: "/about/", links: ABOUT_LINKS }, { path: "/en/about/", links: ABOUT_LINKS }, { path: "/events/e1/" }],
+  );
+
+  assert.deepEqual(checkLanguageVersions(outDir), { linkedPages: 2, foreignIndexed: 1, foreignNoindex: 1, errors: [] });
+});
+
+test("checkLanguageVersions reports a language menu address that points to a missing page", () => {
+  const outDir = writeLanguageOut({ "/events/e1/": { lang: "ko", menu: { ko: "/events/e1/", ja: "/ja/events/e1/" } } }, [
+    { path: "/events/e1/" },
+  ]);
+
+  assert.deepEqual(checkLanguageVersions(outDir).errors, ["언어 메뉴 ja 대상 페이지가 없습니다: /events/e1/ -> /ja/events/e1/"]);
+});
+
+test("checkLanguageVersions reports hreflang on a noindex page and hreflang that points to a noindex page", () => {
+  const links = { ko: "/events/e1/", en: "/en/events/e1/", "x-default": "/events/e1/" };
+  const outDir = writeLanguageOut(
+    {
+      "/events/e1/": { lang: "ko", links },
+      "/en/events/e1/": { lang: "en", links, robots: "noindex, follow" },
+    },
+    [{ path: "/events/e1/", links }],
+  );
+
+  const { errors } = checkLanguageVersions(outDir);
+
+  assert.ok(errors.includes("noindex 페이지에 hreflang이 있습니다: /en/events/e1/"));
+  assert.ok(errors.includes("hreflang en 대상이 noindex입니다: /events/e1/ -> https://seoulcities.net/en/events/e1/"));
 });
 
 test("checkLanguageVersions reports missing, one-way, and self-mismatched hreflang links", () => {
@@ -129,7 +171,7 @@ test("checkLanguageVersions reports missing, one-way, and self-mismatched hrefla
 
   assert.ok(errors.includes("hreflang ja 대상 페이지가 없습니다: /about/ -> https://seoulcities.net/ja/about/"));
   assert.ok(errors.includes("hreflang이 서로 같지 않습니다: /about/ <-> https://seoulcities.net/en/about/"));
-  assert.ok(errors.includes("외국어 페이지에 hreflang이 없습니다: /en/contact/ (lang=en)"));
+  assert.ok(errors.includes("색인하는 외국어 페이지에 hreflang이 없습니다: /en/contact/ (lang=en)"));
   assert.ok(errors.includes("hreflang에 x-default가 없습니다: /en/notice/"));
   assert.ok(errors.includes("hreflang en이 자기 주소가 아닙니다: /en/notice/"));
   assert.ok(errors.includes("사이트맵 언어별 주소가 페이지 hreflang과 다릅니다: /about/"));

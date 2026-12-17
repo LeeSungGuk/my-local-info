@@ -1,12 +1,14 @@
 // 외국어판 페이지 목록. 번역이 모두 준비된 (언어, 페이지)만 만든다.
 // 번역이 하나도 없으면 외국어 페이지는 0개이고, 언어 메뉴·첫 진입 카드·hreflang·사이트맵 언어 항목도 생기지 않는다.
-// 외국어판의 색인 여부와 사이트맵 포함 여부는 한국어판을 따른다(index-policy.ts).
+// 외국어판의 색인 여부와 사이트맵 포함 여부는 한국어판을 따르고, 색인 설정(index-policy-config.ts)에서 끈 언어·종류는 noindex다.
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, FOREIGN_LOCALES, getSiteLocale, localizePath, SITE_LOCALES } from "./i18n-locales.ts";
 import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
 import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById } from "./i18n-items.ts";
 import { MESSAGES, messageKeysWithPrefixes } from "./i18n-messages.ts";
 import { getI18nDataDir, getTranslator, hasTranslations } from "./i18n-store.ts";
+import { isForeignKindIndexed } from "./index-policy-config.ts";
+import { languageVersionsMeta } from "./i18n-targets.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, type SocialImage } from "./page-metadata.ts";
 import {
   districtListPageSources,
@@ -186,8 +188,27 @@ export function findForeignPage(localeCode: string, koreanPath: string, pages = 
   return pages.find((page) => page.localeCode === localeCode && page.koreanPath === koreanPath);
 }
 
-// 한 페이지의 언어별 주소(hreflang). 외국어판이 없으면 undefined다. x-default는 언어 선택 카드가 있는 한국어판이다.
-export function getLanguageAlternates(koreanPath: string, pages = getForeignPages()): Record<string, string> | undefined {
+// 색인하는 외국어판. 색인 설정에서 끈 언어·종류를 뺀다. hreflang과 사이트맵 언어 항목은 이 페이지만 쓴다.
+const indexedPagesCache = new WeakMap<readonly ForeignPage[], ForeignPage[]>();
+
+export function getIndexedForeignPages(
+  pages: readonly ForeignPage[] = getForeignPages(),
+  isIndexed: (localeCode: string, kind: string) => boolean = isForeignKindIndexed,
+): ForeignPage[] {
+  if (isIndexed !== isForeignKindIndexed) return pages.filter((page) => isIndexed(page.localeCode, page.kind));
+  const cached = indexedPagesCache.get(pages);
+  if (cached) return cached;
+  const indexed = pages.filter((page) => isForeignKindIndexed(page.localeCode, page.kind));
+  indexedPagesCache.set(pages, indexed);
+  return indexed;
+}
+
+// 한 페이지의 언어별 주소(hreflang). 색인하는 외국어판이 없으면 undefined다. x-default는 언어 선택 카드가 있는 한국어판이다.
+// pages는 색인하는 외국어판 목록이다(getIndexedForeignPages).
+export function getLanguageAlternates(
+  koreanPath: string,
+  pages: readonly ForeignPage[] = getIndexedForeignPages(),
+): Record<string, string> | undefined {
   const versions = pages.filter((page) => page.koreanPath === koreanPath);
   if (versions.length === 0) return undefined;
 
@@ -205,22 +226,32 @@ export function getLanguageAlternates(koreanPath: string, pages = getForeignPage
 }
 
 // 페이지 metadata에 hreflang을 더한다. 외국어판이 없으면 metadata를 그대로 돌려준다.
-export function withLanguageAlternates(metadata: Metadata, koreanPath: string, pages = getForeignPages()): Metadata {
+// 색인 설정에서 끈 언어판은 hreflang에 넣지 않고, 언어 메뉴만 읽는 meta에 모든 언어판을 적는다.
+export function withLanguageAlternates(
+  metadata: Metadata,
+  koreanPath: string,
+  pages = getIndexedForeignPages(),
+  allPages: readonly ForeignPage[] = getForeignPages(),
+): Metadata {
   const languages = getLanguageAlternates(koreanPath, pages);
-  if (!languages) return metadata;
-  return {
-    ...metadata,
-    alternates: { ...metadata.alternates, canonical: metadata.alternates?.canonical ?? "./", languages },
-  };
+  const versions = getLanguageAlternates(koreanPath, allPages);
+  let result = metadata;
+  if (languages) {
+    result = { ...result, alternates: { ...result.alternates, canonical: result.alternates?.canonical ?? "./", languages } };
+  }
+  if (versions && Object.keys(versions).length !== Object.keys(languages ?? {}).length) {
+    result = { ...result, other: { ...result.other, ...languageVersionsMeta(versions) } };
+  }
+  return result;
 }
 
 // 언어판 페이지의 메타데이터. 외국어판은 그 언어의 사이트 이름, og:locale, 기본 공유 이미지 설명을 쓰고,
-// 외국어판이 있으면 hreflang을 붙인다. 한국어판은 buildPageMetadata와 같다.
+// 색인하는 외국어판이 있으면 hreflang을 붙인다. 한국어판은 buildPageMetadata와 같다.
 export function buildLocalizedPageMetadata(
   localeCode: string,
   koreanPath: string,
   input: { title: string; description: string; type?: "website" | "article"; image?: SocialImage },
-  pages = getForeignPages(),
+  pages = getIndexedForeignPages(),
 ): Metadata {
   const locale = getSiteLocale(localeCode);
   const t = getTranslator(localeCode);
@@ -256,10 +287,10 @@ export function getLocaleHomes(pages = getForeignPages()): Record<string, string
 }
 
 // 사이트맵: 한국어 페이지에 언어별 주소를 달고, 그 외국어판을 바로 뒤에 넣는다.
-// 한국어판이 사이트맵에 있을 때만 외국어판이 들어가므로 둘의 색인 기준이 같다.
+// 한국어판이 사이트맵에 있을 때만 외국어판이 들어가므로 둘의 색인 기준이 같다. pages는 색인하는 외국어판 목록이다.
 export function addLanguageVersions<T extends { path: string; lastModified?: string; alternates?: Record<string, string> }>(
   sitemapPages: T[],
-  pages = getForeignPages(),
+  pages = getIndexedForeignPages(),
 ): T[] {
   if (pages.length === 0) return sitemapPages;
   return sitemapPages.flatMap((page) => {
