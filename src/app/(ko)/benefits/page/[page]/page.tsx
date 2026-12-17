@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import BenefitsListPage from "@/components/BenefitsListPage";
-import { BENEFIT_LIST_PAGES, buildListPageMetadata, getExtraPageNumbers } from "@/lib/list-pagination";
+import BenefitsView, { buildBenefitsMetadata } from "@/components/pages/BenefitsView";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { BENEFIT_LIST_PAGES, getExtraPageNumbers } from "@/lib/list-pagination";
 import { getAllBenefits } from "@/lib/public-benefits";
 
 interface PageProps {
@@ -16,10 +17,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { page } = await params;
-  return buildListPageMetadata(BENEFIT_LIST_PAGES, Number(page));
+  return buildBenefitsMetadata(DEFAULT_LOCALE, `/benefits/page/${page}/`);
 }
 
 export default async function BenefitsListPageN({ params }: PageProps) {
   const { page } = await params;
-  return <BenefitsListPage benefits={await getAllBenefits()} currentPage={Number(page)} />;
+  return <BenefitsView localeCode={DEFAULT_LOCALE} koreanPath={`/benefits/page/${page}/`} />;
 }

@@ -1,9 +1,8 @@
-import BenefitsListPage from "@/components/BenefitsListPage";
-import { BENEFIT_LIST_PAGES, buildListPageMetadata } from "@/lib/list-pagination";
-import { getAllBenefits } from "@/lib/public-benefits";
+import BenefitsView, { buildBenefitsMetadata } from "@/components/pages/BenefitsView";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
 
-export const metadata = buildListPageMetadata(BENEFIT_LIST_PAGES, 1);
+export const metadata = buildBenefitsMetadata(DEFAULT_LOCALE, "/benefits/");
 
-export default async function BenefitsPage() {
-  return <BenefitsListPage benefits={await getAllBenefits()} currentPage={1} />;
+export default function BenefitsPage() {
+  return <BenefitsView localeCode={DEFAULT_LOCALE} koreanPath="/benefits/" />;
 }

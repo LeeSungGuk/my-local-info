@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatLocaleDateWithWeekday, formatLocaleEventPeriod } from "./i18n-dates.ts";
+import { formatKstDateTime } from "./detail-facts.ts";
+import {
+  formatLocaleDateWithWeekday,
+  formatLocaleEventPeriod,
+  formatLocaleKstDateTime,
+  formatLocaleShortDate,
+  formatLocaleWeekday,
+} from "./i18n-dates.ts";
 import { formatHubDate } from "./season-hubs.ts";
 import { formatEventPeriod } from "./seoul-events.ts";
 
@@ -32,4 +39,20 @@ test("foreign event periods are a date range, a single date, or the translated n
 test("a date that is not YYYY-MM-DD is shown as written instead of a wrong date", () => {
   assert.equal(formatLocaleDateWithWeekday("en", "2026.12.11"), "2026.12.11");
   assert.equal(formatLocaleEventPeriod("en", { startDate: "2026.12.11", endDate: "" }, "-"), "2026.12.11");
+});
+
+test("short dates drop the year within the same year, and weekdays are full names", () => {
+  assert.equal(formatLocaleShortDate("en", "2026-12-11", "2026-12-08"), "Fri, Dec 11");
+  assert.equal(formatLocaleShortDate("en", "2027-01-02", "2026-12-08"), "Jan 2, 2027");
+  assert.match(formatLocaleShortDate("ja", "2026-12-11", "2026-12-08"), /^12月11日.*金/);
+  assert.equal(formatLocaleWeekday("ko", "2026-12-11"), "금요일");
+  assert.equal(formatLocaleWeekday("en", "2026-12-11"), "Friday");
+  assert.equal(formatLocaleWeekday("zh-hans", "2026-12-11"), "星期五");
+});
+
+test("collection times keep the Korean format and use Seoul time in other languages", () => {
+  const collectedAt = "2026-12-17T12:20:00.000Z";
+  assert.equal(formatLocaleKstDateTime("ko", collectedAt), formatKstDateTime(collectedAt));
+  assert.match(formatLocaleKstDateTime("en", collectedAt), /^Dec 17, 2026.*9:20\sPM$/);
+  assert.equal(formatLocaleKstDateTime("en", "not a date"), "not a date");
 });

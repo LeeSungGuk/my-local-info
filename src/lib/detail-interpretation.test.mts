@@ -4,6 +4,7 @@ import {
   getBenefitInterpretationSections,
   getEventInterpretationSections,
 } from "./detail-interpretation.ts";
+import { EVENTS_MESSAGES } from "./messages/events.ts";
 
 test("event interpretation builds audience and checklist sections from existing fields", () => {
   const sections = getEventInterpretationSections({
@@ -107,6 +108,40 @@ test("benefit interpretation skips placeholder agency text", () => {
       items: [
         "상시신청으로 보여도 실제 접수 가능 여부나 예산 상황은 달라질 수 있어 공식 안내를 다시 보는 편이 안전합니다.",
       ],
+    },
+  ]);
+});
+
+test("foreign event guide sentences use translated text and values but decide from the Korean fields", () => {
+  const sections = getEventInterpretationSections(
+    {
+      title: "서울 야외 영화제",
+      category: "축제",
+      district: "서울특별시",
+      venue: "문화비축기지",
+      startDate: "2026-04-20",
+      endDate: "2026-04-22",
+      timeText: "",
+      target: "정보 없음",
+      isFree: false,
+      fee: "10,000원",
+      detailUrl: "",
+      organizerUrl: "",
+    },
+    { m: (key) => `[en] ${EVENTS_MESSAGES[key]}`, ts: (value) => `[en] ${value}` },
+  );
+
+  assert.deepEqual(sections, [
+    {
+      title: "[en] 이런 분께 먼저 맞아요",
+      items: [
+        "[en] 유료 행사이므로 방문 전에 비용 정보를 먼저 확인하는 편이 좋습니다.",
+        "[en] [en] 서울특별시 일정과 함께 묶어 보기 쉬운 행사입니다.",
+      ],
+    },
+    {
+      title: "[en] 방문 전에 확인할 것",
+      items: ["[en] 행사 일정은 변경될 수 있어 방문 전에 한 번 더 확인하는 편이 안전합니다."],
     },
   ]);
 });

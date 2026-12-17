@@ -6,6 +6,9 @@ import EventPoster from "./design/EventPoster";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { isOngoingEvent } from "@/lib/event-visibility";
 import { isIndoorEvent } from "@/lib/home-summary";
+import { fillMessage, formatMessage } from "@/lib/i18n-format";
+import type { LocalizedEventListItem } from "@/lib/i18n-view";
+import { EVENTS_CATALOG_KEYS, EVENTS_MESSAGES, type EventsCatalogText } from "@/lib/messages/events";
 
 interface EventItem {
   id: string;
@@ -21,12 +24,19 @@ interface EventItem {
   imageUrl?: string;
 }
 
+// 외국어판 행사는 번역한 칸과 함께 구 이름, 실내 여부, 그 언어의 기간 표기를 들고 온다(i18n-view.ts). 구는 필터 값이라 한국어 그대로다.
+type CatalogEvent = EventItem & Partial<LocalizedEventListItem>;
+
+// 외국어판 필터의 화면 글자와 목록 주소
+export interface EventsCatalogLocale {
+  text: EventsCatalogText;
+  listPath: string;
+  // 기준 날짜를 그 언어 표기로
+  todayLabel: string;
+}
+
 const ALL_DISTRICTS = "전체";
-const EVENT_VIEW_LABELS: Record<string, string> = {
-  ongoing: "오늘 진행 중 행사",
-  free: "무료 행사",
-  indoor: "실내 추천",
-};
+const KOREAN_TEXT = Object.fromEntries(EVENTS_CATALOG_KEYS.map((key) => [key, EVENTS_MESSAGES[key]])) as EventsCatalogText;
 const URL_CHANGE_EVENT = "events-catalog-url-change";
 
 function subscribeToSearchParams(callback: () => void) {
@@ -62,10 +72,20 @@ function formatEventPeriod(event: Pick<EventItem, "startDate" | "endDate">) {
 export default function EventsCatalog({
   events,
   today,
+  locale,
 }: {
-  events: EventItem[];
+  events: CatalogEvent[];
   today: string;
+  locale?: EventsCatalogLocale;
 }) {
+  const m = locale?.text ?? KOREAN_TEXT;
+  const listPath = locale?.listPath ?? "/events";
+  const todayLabel = locale?.todayLabel ?? today;
+  const viewLabels: Record<string, string> = {
+    ongoing: m["events.viewOngoing"],
+    free: m["events.viewFree"],
+    indoor: m["events.viewIndoor"],
+  };
   const [pagination, setPagination] = useState({
     filterKey: "",
     visibleCount: 24,
@@ -92,7 +112,7 @@ export default function EventsCatalog({
     }
 
     if (selectedView === "indoor") {
-      return isIndoorEvent(event);
+      return event.isIndoor ?? isIndoorEvent(event);
     }
 
     return true;
@@ -104,6 +124,9 @@ export default function EventsCatalog({
   }, {});
 
   const districts = Object.keys(districtCounts).sort((a, b) => a.localeCompare(b, "ko"));
+  const districtLabels = new Map(events.map((event) => [event.district, event.districtLabel ?? event.district]));
+  const districtLabel = (district: string) =>
+    district === ALL_DISTRICTS ? m["events.allDistricts"] : (districtLabels.get(district) ?? district);
   const districtParam = searchParams.get("district") || ALL_DISTRICTS;
   const selectedDistrict = districtParam === ALL_DISTRICTS || districtCounts[districtParam]
     ? districtParam
@@ -118,10 +141,11 @@ export default function EventsCatalog({
       : baseEvents.filter((event) => event.district === selectedDistrict);
   const visibleEventsToRender = filteredEvents.slice(0, visibleCount);
   const hasMoreEvents = filteredEvents.length > visibleCount;
+  const selectedDistrictName = selectedDistrict === ALL_DISTRICTS ? m["events.allSeoul"] : districtLabel(selectedDistrict);
   const mobileFilterSummary = [
-    EVENT_VIEW_LABELS[selectedView] ?? "전체 행사",
-    selectedDistrict === ALL_DISTRICTS ? "서울 전체" : selectedDistrict,
-    `${filteredEvents.length}건`,
+    viewLabels[selectedView] ?? m["events.viewAll"],
+    selectedDistrictName,
+    formatMessage(m["events.count"], { count: filteredEvents.length }),
   ].join(" · ");
 
   function selectDistrict(nextDistrict: string) {
@@ -144,7 +168,7 @@ export default function EventsCatalog({
   }
 
   function resetCatalogFilters() {
-    window.history.replaceState(null, "", "/events");
+    window.history.replaceState(null, "", listPath);
     window.dispatchEvent(new Event(URL_CHANGE_EVENT));
     setIsMobileFiltersOpen(false);
   }
@@ -154,39 +178,40 @@ export default function EventsCatalog({
       <>
         <div className="flex flex-col gap-3">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">지역으로 빠르게 보기</h2>
+            <h2 className="text-xl font-bold text-gray-900">{m["events.filterHeading"]}</h2>
             <p className="mt-2 text-sm leading-relaxed text-gray-600">
-              원하는 구를 선택하면 해당 지역에서 {today} 기준 지금 볼 만한 행사만 바로 볼 수 있습니다.
+              {fillMessage(m["events.filterIntro"], { today: todayLabel })}
             </p>
           </div>
           <div className="text-sm text-gray-500">
             {selectedDistrict === ALL_DISTRICTS
-              ? `전체 ${baseEvents.length}건`
-              : `${selectedDistrict} ${filteredEvents.length}건`}
+              ? formatMessage(m["events.filterTotal"], { count: baseEvents.length })
+              : formatMessage(m["events.filterDistrictCount"], { district: districtLabel(selectedDistrict), count: filteredEvents.length })}
           </div>
         </div>
 
-        {EVENT_VIEW_LABELS[selectedView] ? (
+        {viewLabels[selectedView] ? (
           <div className="mt-6 rounded-xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-relaxed text-sky-800">
-            현재 보기: <strong>{EVENT_VIEW_LABELS[selectedView]}</strong>
+            {fillMessage(m["events.currentView"], { view: <strong key="view">{viewLabels[selectedView]}</strong> })}
             <Link
-              href="/events"
+              href={listPath}
               onClick={(event) => {
                 event.preventDefault();
                 resetCatalogFilters();
               }}
               className="ml-2 font-semibold underline underline-offset-4"
             >
-              전체로 돌아가기
+              {m["events.backToAll"]}
             </Link>
           </div>
         ) : null}
 
         <div className="mt-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">지역</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{m["events.regionLabel"]}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <DistrictChip
               district={ALL_DISTRICTS}
+              label={districtLabel(ALL_DISTRICTS)}
               count={baseEvents.length}
               isActive={selectedDistrict === ALL_DISTRICTS}
               onClick={selectDistrict}
@@ -195,6 +220,7 @@ export default function EventsCatalog({
               <DistrictChip
                 key={district}
                 district={district}
+                label={districtLabel(district)}
                 count={districtCounts[district]}
                 isActive={selectedDistrict === district}
                 onClick={selectDistrict}
@@ -204,7 +230,7 @@ export default function EventsCatalog({
         </div>
 
         <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
-          종료된 일정은 자동으로 숨기고, 시작일 기준으로 정렬해 보여줍니다.
+          {m["events.filterNote"]}
         </div>
       </>
     );
@@ -213,16 +239,16 @@ export default function EventsCatalog({
   if (baseEvents.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-10 text-center">
-        <p className="text-lg font-semibold text-gray-900">선택한 조건에 맞는 행사가 없습니다.</p>
+        <p className="text-lg font-semibold text-gray-900">{m["events.noMatchTitle"]}</p>
         <p className="mt-2 text-sm text-gray-600">
-          {today} 기준으로 다시 집계한 결과이며, 다른 조건으로 둘러보실 수 있습니다.
+          {fillMessage(m["events.noMatchBody"], { today: todayLabel })}
         </p>
         <div className="mt-4">
           <Link
-            href="/events"
+            href={listPath}
             className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-100"
           >
-            전체 행사 보기
+            {m["events.seeAllEvents"]}
           </Link>
         </div>
       </div>
@@ -239,11 +265,11 @@ export default function EventsCatalog({
           className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
         >
           <div>
-            <p className="text-sm font-semibold text-slate-900">지역 필터</p>
+            <p className="text-sm font-semibold text-slate-900">{m["events.mobileFilter"]}</p>
             <p className="mt-1 text-xs text-slate-500">{mobileFilterSummary}</p>
           </div>
           <span className="text-sm font-semibold text-sky-700">
-            {isMobileFiltersOpen ? "닫기" : "열기"}
+            {isMobileFiltersOpen ? m["events.close"] : m["events.open"]}
           </span>
         </button>
         {isMobileFiltersOpen ? (
@@ -260,14 +286,14 @@ export default function EventsCatalog({
       <div>
         <div className="mb-5 flex items-center justify-between">
           <p className="text-sm text-slate-500">
-            {selectedDistrict === ALL_DISTRICTS ? "서울 전체" : selectedDistrict} 행사 {filteredEvents.length}건
+            {fillMessage(m["events.listCount"], { district: selectedDistrictName, count: filteredEvents.length })}
           </p>
         </div>
 
         {filteredEvents.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-sky-200 bg-white p-10 text-center">
-            <p className="text-lg font-semibold text-gray-900">선택한 구에 표시할 행사가 없습니다.</p>
-            <p className="mt-2 text-sm text-gray-600">다른 구를 선택하거나 전체 보기를 이용해 주세요.</p>
+            <p className="text-lg font-semibold text-gray-900">{m["events.noDistrictTitle"]}</p>
+            <p className="mt-2 text-sm text-gray-600">{m["events.noDistrictBody"]}</p>
           </div>
         ) : (
           <>
@@ -277,14 +303,14 @@ export default function EventsCatalog({
                   key={event.id}
                   className={`${index >= 4 ? "deferred-card " : ""}overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(64,48,31,0.08)]`}
                 >
-                  <Link href={`/events/${event.id}`} aria-label={`${event.title} 상세 보기`} className="block p-3 pb-0"><EventPoster imageUrl={event.imageUrl} title={event.title} /></Link>
+                  <Link href={event.href ?? `/events/${event.id}`} aria-label={formatMessage(m["events.posterLabel"], { title: event.title })} className="block p-3 pb-0"><EventPoster imageUrl={event.imageUrl} title={event.title} alt={formatMessage(m["events.posterAlt"], { title: event.title })} /></Link>
                   <div className="p-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
                         {event.category}
                       </span>
                       <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                        {event.district}
+                        {event.districtLabel ?? event.district}
                       </span>
                     </div>
 
@@ -299,23 +325,23 @@ export default function EventsCatalog({
                     <ul className="mt-5 space-y-2 border-t border-slate-200 pt-4 text-sm text-slate-700">
                       <li className="flex items-start gap-2">
                         <LineIcon name="calendar" className="mt-0.5 h-4 w-4 text-sky-600" />
-                        <span><span className="sr-only">일정 </span>{formatEventPeriod(event)}</span>
+                        <span><span className="sr-only">{`${m["events.srSchedule"]} `}</span>{event.periodText ?? formatEventPeriod(event)}</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <LineIcon name="pin" className="mt-0.5 h-4 w-4 text-sky-600" />
-                        <span><span className="sr-only">장소 </span>{event.venue}</span>
+                        <span><span className="sr-only">{`${m["events.srVenue"]} `}</span>{event.venue}</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <LineIcon name="ticket" className="mt-0.5 h-4 w-4 text-sky-600" />
-                        <span><span className="sr-only">요금 </span>{event.isFree ? "무료" : event.fee}</span>
+                        <span><span className="sr-only">{`${m["events.srFee"]} `}</span>{event.isFree ? m["events.free"] : event.fee}</span>
                       </li>
                     </ul>
 
                     <Link
-                      href={`/events/${event.id}`}
+                      href={event.href ?? `/events/${event.id}`}
                       className="mt-6 inline-flex items-center text-sm font-semibold text-sky-700 transition-colors hover:text-sky-800"
                     >
-                      자세히 보기
+                      {m["events.readMore"]}
                       <svg aria-hidden="true" className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
@@ -337,7 +363,7 @@ export default function EventsCatalog({
                   }
                   className="inline-flex items-center rounded-full border border-sky-200 bg-white px-6 py-3 text-sm font-semibold text-sky-700 shadow-sm transition-colors hover:bg-sky-50"
                 >
-                  행사 더 보기
+                  {m["events.showMore"]}
                   <span className="ml-2 text-slate-400">
                     {visibleEventsToRender.length}/{filteredEvents.length}
                   </span>
@@ -353,11 +379,13 @@ export default function EventsCatalog({
 
 function DistrictChip({
   district,
+  label,
   count,
   isActive,
   onClick,
 }: {
   district: string;
+  label: string;
   count: number;
   isActive: boolean;
   onClick: (district: string) => void;
@@ -373,7 +401,7 @@ function DistrictChip({
           : "border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
       }`}
     >
-      {district} {count}
+      {label} {count}
     </button>
   );
 }

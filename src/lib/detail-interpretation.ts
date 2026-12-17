@@ -1,3 +1,6 @@
+import { formatMessage } from "./i18n-format.ts";
+import { EVENTS_MESSAGES, type EventsMessageKey } from "./messages/events.ts";
+
 export interface InterpretationSection {
   title: string;
   items: string[];
@@ -78,29 +81,41 @@ function createSection(title: string, items: string[]): InterpretationSection | 
   return { title, items: visibleItems };
 }
 
+// 행사 안내 문장의 글자와 데이터 값 번역. 한국어는 원문 그대로다.
+export interface EventInterpretationText {
+  m: (key: EventsMessageKey) => string;
+  ts: (value: string) => string;
+}
+
+const KOREAN_EVENT_TEXT: EventInterpretationText = { m: (key) => EVENTS_MESSAGES[key], ts: (value) => value };
+
+// 문장에 넣을지는 한국어 원문으로 정하고, 넣는 값은 번역한 원문을 다듬어 쓴다.
 export function getEventInterpretationSections(
-  event: EventInterpretationInput
+  event: EventInterpretationInput,
+  { m, ts }: EventInterpretationText = KOREAN_EVENT_TEXT,
 ): InterpretationSection[] {
-  const audienceSection = createSection("이런 분께 먼저 맞아요", [
+  const audienceSection = createSection(m("event.audienceHeading"), [
     hasMeaningfulText(event.target)
-      ? `${normalizeText(event.target)} 안내가 있어 대상에 맞는지 먼저 가볍게 확인하기 좋습니다.`
+      ? formatMessage(m("event.audienceTarget"), { target: normalizeText(ts(event.target)) })
       : "",
     event.isFree
-      ? "무료 행사라 일정만 맞으면 부담 없이 들러보기 좋습니다."
+      ? m("event.audienceFree")
       : hasMeaningfulText(event.fee)
-        ? `유료 행사이므로 방문 전에 비용 정보를 먼저 확인하는 편이 좋습니다.`
+        ? m("event.audiencePaid")
         : "",
-    hasMeaningfulText(event.district) ? `${normalizeText(event.district)} 일정과 함께 묶어 보기 쉬운 행사입니다.` : "",
+    hasMeaningfulText(event.district)
+      ? formatMessage(m("event.audienceDistrict"), { district: normalizeText(ts(event.district)) })
+      : "",
   ]);
 
-  const checklistSection = createSection("방문 전에 확인할 것", [
+  const checklistSection = createSection(m("event.checklistHeading"), [
     hasMeaningfulText(event.timeText)
-      ? "운영 시간은 현장 사정으로 달라질 수 있어 방문 직전에 다시 확인하는 편이 안전합니다."
+      ? m("event.checkTime")
       : hasMeaningfulText(event.startDate) || hasMeaningfulText(event.endDate)
-        ? "행사 일정은 변경될 수 있어 방문 전에 한 번 더 확인하는 편이 안전합니다."
+        ? m("event.checkSchedule")
         : "",
     hasMeaningfulText(event.detailUrl) || hasMeaningfulText(event.organizerUrl)
-      ? "행사 세부 일정이나 변경 여부는 공식 상세 페이지에서 한 번 더 확인하세요."
+      ? m("event.checkOfficial")
       : "",
   ]);
 

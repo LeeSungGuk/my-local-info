@@ -4,9 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 import SeoulCover from "./SeoulCover";
 
-export default function EventPoster({ imageUrl, title, className = "", preload = false }: {
+// alt는 외국어판이 그 언어로 넘긴다. 없으면 "{제목} 포스터"다.
+export default function EventPoster({ imageUrl, title, alt, className = "", preload = false }: {
   imageUrl?: string;
   title: string;
+  alt?: string;
   className?: string;
   preload?: boolean;
 }) {
@@ -22,7 +24,7 @@ export default function EventPoster({ imageUrl, title, className = "", preload =
   return (
     <div className={`event-poster ${className}`}>
       {safeUrl && safeUrl !== failedUrl ? (
-        <Image src={safeUrl} alt={`${title} 포스터`} fill preload={preload} fetchPriority={preload ? "high" : undefined} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 380px" className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]" onError={() => setFailedUrl(safeUrl)} />
+        <Image src={safeUrl} alt={alt ?? `${title} 포스터`} fill preload={preload} fetchPriority={preload ? "high" : undefined} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 380px" className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]" onError={() => setFailedUrl(safeUrl)} />
       ) : <SeoulCover kind="events" />}
     </div>
   );

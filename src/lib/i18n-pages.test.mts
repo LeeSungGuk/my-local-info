@@ -15,12 +15,16 @@ import { MESSAGES } from "./i18n-messages.ts";
 import {
   districtListPageSources,
   districtPageSources,
+  eventOverrideTranslationSources,
   getTranslationSources,
   privacyTranslationSources,
+  seasonHubLinkSources,
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
-import { getSeasonHubBySlug, SEASON_HUBS } from "./season-hubs.ts";
+import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById, getItemTranslationGroups } from "./i18n-items.ts";
+import { BENEFIT_LIST_PAGES, getPageCount } from "./list-pagination.ts";
+import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 
@@ -163,8 +167,62 @@ test("the district list, season hub, and situation pages wait for their own data
   );
 });
 
+test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {
+  const firstCard = [...eventCardSourcesById().values()][0];
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
+  assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
+
+  // 카드가 번역된 행사가 없으면 빈 목록이 되므로 만들지 않는다.
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: seasonHubLinkSources() });
+  assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
+
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: [...seasonHubLinkSources(), ...firstCard] });
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
+    ["/ja/events/"],
+  );
+});
+
+test("an event page appears in a language once that event's own text, hubs, and source names are translated", () => {
+  const [eventId, sources] = [...eventSourcesById()].find(([id]) => getSeasonHubsForEvent(id).length > 0) ?? [];
+  assert.ok(eventId && sources, "a visible event linked to a season hub");
+  useFixture({ en: [...CHROME, "event.", "card."] }, { en: sources });
+  assert.deepEqual(getForeignPages().filter((page) => page.kind === "event"), []);
+
+  useFixture(
+    { en: [...CHROME, "event.", "card."] },
+    {
+      en: [
+        ...sources,
+        ...seasonHubLinkSources(getSeasonHubsForEvent(eventId)),
+        ...eventOverrideTranslationSources(eventId),
+      ],
+    },
+  );
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "event").map((page) => page.path),
+    [`/en/events/${eventId}/`],
+  );
+});
+
+test("benefit list pages in a language follow the number of translated benefits", () => {
+  // 번역된 혜택이 없으면 빈 목록이 되므로 만들지 않는다(한글이 없는 혜택이 있으면 그 혜택만으로 1쪽이 생긴다).
+  useFixture({ "zh-hant": [...CHROME, "benefits.", "list.", "card."] });
+  const untranslated = [...benefitCardSourcesById().values()].filter((sources) => sources.length === 0).length;
+  assert.equal(getForeignPages().some((page) => page.kind === "benefits"), untranslated > 0);
+
+  const translated = [...benefitCardSourcesById().values()].slice(0, 30).flat();
+  useFixture({ "zh-hant": [...CHROME, "benefits.", "list.", "card."] }, { "zh-hant": translated });
+  const paths = getForeignPages().filter((page) => page.kind === "benefits").map((page) => page.path);
+  // 앞 30개 혜택만 번역하면 24개씩 2쪽이다(같은 원문을 쓰는 다른 혜택이 있으면 더 늘 수 있다).
+  assert.deepEqual(paths.slice(0, 2), ["/zh-hant/benefits/", "/zh-hant/benefits/page/2/"]);
+  assert.ok(paths.length < getPageCount(BENEFIT_LIST_PAGES, benefitCardSourcesById().size));
+  assert.ok(paths.every((path, index) => index === 0 || path === `/zh-hant/benefits/page/${index + 1}/`));
+});
+
 test("every page's text is in the translation tool's source list, so a full translation makes every page", () => {
-  const toolSources = new Set([...Object.values(MESSAGES), ...getTranslationSources()]);
+  const itemSources = getItemTranslationGroups().flatMap((group) => group.items.flatMap((item) => item.sources));
+  const toolSources = new Set([...Object.values(MESSAGES), ...getTranslationSources(), ...itemSources]);
   for (const kind of FOREIGN_PAGE_KINDS) {
     for (const koreanPath of kind.koreanPaths()) {
       const missing = [...(kind.sources?.() ?? []), ...(kind.pathSources?.(koreanPath) ?? [])].filter(
@@ -175,8 +233,9 @@ test("every page's text is in the translation tool's source list, so a full tran
     }
   }
 
-  useFixture({ en: [""] }, { en: getTranslationSources() });
-  const expected = 5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3;
+  useFixture({ en: [""] }, { en: [...getTranslationSources(), ...itemSources] });
+  const benefitPages = getPageCount(BENEFIT_LIST_PAGES, benefitCardSourcesById().size);
+  const expected = 5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3 + 1 + eventSourcesById().size + benefitPages;
   assert.equal(getForeignPages().length, expected);
   assert.equal(new Set(getForeignPages().map((page) => page.path)).size, expected);
 });

@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getBlogCardTitle } from "./blog-card-title.ts";
+import { isMeaningfulFactValue } from "./detail-facts.ts";
 import { applyEventFieldOverrides } from "./event-overrides.ts";
 import { filterVisibleEvents, getTodayInSeoul } from "./event-visibility.ts";
 import { collectKoreanText } from "./i18n-sources.ts";
@@ -108,13 +109,59 @@ export function benefitCardHighlight(record: DataRecord): string {
   } satisfies HighlightSource);
 }
 
-export function benefitCardTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
-  return readIndexItems(dataDir, "benefits")
-    .map((record) => ({
+// 혜택 카드에 실제로 보이는 칸. 상시 신청 혜택은 마감 글 대신 "상시신청" 문구를, 접수 기관이 "정보 없음" 같은 값이면 칸을 숨긴다.
+// 외국어 혜택 목록(i18n-view.ts localizeBenefitListItem)과 쪽 수가 이 칸만 번역됐는지 본다.
+export function shownBenefitCardFields(record: { isAlwaysOpen?: unknown; receptionAgency?: unknown }) {
+  return BENEFIT_CARD_TEXT_FIELDS.filter((field) => {
+    if (field === "deadlineText") return record.isAlwaysOpen !== true;
+    if (field === "receptionAgency") {
+      return isMeaningfulFactValue(typeof record.receptionAgency === "string" ? record.receptionAgency : "");
+    }
+    return true;
+  });
+}
+
+// shownOnly면 카드에 실제로 보이는 칸만 모은다. 번역할 원문은 모든 칸이다.
+function benefitCardItems(dataDir: string, shownOnly = false): TranslationItem[] {
+  return readIndexItems(dataDir, "benefits").map((record) => {
+    const fields = shownOnly ? shownBenefitCardFields(record) : BENEFIT_CARD_TEXT_FIELDS;
+    return {
       id: String(record.id ?? ""),
-      sources: unique([...fieldSources(record, BENEFIT_CARD_TEXT_FIELDS), ...collectKoreanText(benefitCardHighlight(record))]),
-    }))
-    .filter((item) => item.id && item.sources.length > 0);
+      sources: unique([...fieldSources(record, fields), ...collectKoreanText(benefitCardHighlight(record))]),
+    };
+  });
+}
+
+export function benefitCardTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
+  return benefitCardItems(dataDir).filter((item) => item.id && item.sources.length > 0);
+}
+
+// 혜택마다 카드에 보이는 원문. 한글이 없는 혜택도 빈 목록으로 넣는다(외국어 목록에 그대로 보인다).
+export function benefitCardSourcesById(dataDir = DATA_DIR): Map<string, string[]> {
+  return new Map(benefitCardItems(dataDir, true).map((item) => [item.id, item.sources]));
+}
+
+// 오늘 보이는 행사마다 원문. 외국어판 행사 상세는 이 원문이 모두 번역된 행사만 만든다.
+export function eventSourcesById(dataDir = DATA_DIR, today = getTodayInSeoul()): Map<string, string[]> {
+  return new Map(eventTranslationItems(dataDir, today).map((item) => [item.id, item.sources]));
+}
+
+// 행사 목록 카드에 보이는 칸(i18n-view.ts localizeEventListItem). 무료 행사는 요금 대신 "무료" 글자를 보여 준다.
+export const EVENT_CARD_TEXT_FIELDS = ["title", "category", "district", "venue", "summary", "fee"] as const;
+
+export function shownEventCardFields(record: { isFree?: unknown }) {
+  return record.isFree === true ? EVENT_CARD_TEXT_FIELDS.filter((field) => field !== "fee") : EVENT_CARD_TEXT_FIELDS;
+}
+
+// 오늘 보이는 행사마다 목록 카드에 보이는 원문. 외국어 행사 목록은 이 원문이 모두 번역된 행사가 하나라도 있을 때만 만든다.
+export function eventCardSourcesById(dataDir = DATA_DIR, today = getTodayInSeoul()): Map<string, string[]> {
+  const summaries = readIndexItems(dataDir, "events") as Array<DataRecord & { startDate: string; endDate: string }>;
+  return new Map(
+    filterVisibleEvents(summaries, today).map((summary) => [
+      String(summary.id ?? ""),
+      unique(fieldSources(summary, shownEventCardFields({ isFree: summary.isFree }))),
+    ]),
+  );
 }
 
 export function foodPlaceTranslationItems(dataDir = DATA_DIR): TranslationItem[] {

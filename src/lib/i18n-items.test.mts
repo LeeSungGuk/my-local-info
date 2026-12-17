@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  benefitCardSourcesById,
   benefitCardTranslationItems,
+  eventCardSourcesById,
   eventTranslationItems,
   foodPlaceTranslationItems,
   getItemTranslationGroups,
@@ -81,6 +83,46 @@ test("benefit sources are the card fields and the card's one-line highlight, and
   assert.deepEqual(foodPlaceTranslationItems(dir), [
     { id: "f1", sources: ["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1", "분식"] },
   ]);
+});
+
+test("a benefit's shown sources leave out text its card hides, and its translation sources keep it", () => {
+  const dir = fixtureDataDir();
+  const benefit = {
+    id: "b2",
+    title: "상시 지원",
+    field: "주거",
+    receptionAgency: "접수기관 정보 없음",
+    deadlineText: "상시신청(예산 소진 시까지)",
+    isAlwaysOpen: true,
+    summary: "",
+  };
+  writeJson(dir, "benefits/index.json", {
+    items: [benefit, { ...benefit, id: "b3", isAlwaysOpen: false, receptionAgency: "주민센터" }],
+  });
+
+  // 상시 신청 카드는 마감 글 대신 "상시신청"을, 접수 기관이 "정보 없음"이면 칸을 숨긴다.
+  assert.deepEqual(benefitCardSourcesById(dir), new Map([
+    ["b2", ["상시 지원", "주거"]],
+    ["b3", ["상시 지원", "주거", "주민센터", "상시신청(예산 소진 시까지)"]],
+  ]));
+  assert.ok(benefitCardTranslationItems(dir).every((item) => item.sources.includes("상시신청(예산 소진 시까지)")));
+});
+
+test("event card sources are today's event list card text, without the fee of a free event", () => {
+  const dir = fixtureDataDir();
+  const event = { title: "빛 축제", category: "축제", district: "종로구", venue: "광장", summary: "", fee: "무료", startDate: "2026-12-01", endDate: "2026-12-31" };
+  writeJson(dir, "events/index.json", {
+    items: [
+      { ...event, id: "e1", isFree: true },
+      { ...event, id: "e2", isFree: false, fee: "성인 1만 원" },
+      { ...event, id: "e3", endDate: "2026-12-10" },
+    ],
+  });
+
+  assert.deepEqual(eventCardSourcesById(dir, "2026-12-18"), new Map([
+    ["e1", ["빛 축제", "축제", "종로구", "광장"]],
+    ["e2", ["빛 축제", "축제", "종로구", "광장", "성인 1만 원"]],
+  ]));
 });
 
 const post = {

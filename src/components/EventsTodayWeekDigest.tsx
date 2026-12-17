@@ -1,11 +1,16 @@
 import Link from "@/components/SiteLink";
 import type { TodayAndWeekDigest, TodayAndWeekGroup } from "@/lib/event-visibility";
-import { formatHubDate } from "@/lib/season-hubs";
+import { formatLocaleDateWithWeekday, formatLocaleShortDate, formatLocaleWeekday } from "@/lib/i18n-dates";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { fillMessage, formatMessage } from "@/lib/i18n-messages";
+import { getLocaleView, type LocaleView } from "@/lib/i18n-view";
 
 interface DigestEvent {
   id: string;
   title: string;
   district: string;
+  // 외국어판은 구 이름을 번역해 따로 둔다(구는 한국어 값 그대로).
+  districtLabel?: string;
   startDate: string;
   endDate: string;
 }
@@ -22,33 +27,40 @@ function formatShortDate(date: string, today: string) {
   return year === parseDate(today).year ? `${month}.${day}(${weekday})` : `${year}.${month}.${day}`;
 }
 
-function formatShortPeriod(first: string, last: string, today: string) {
-  return first === last ? formatShortDate(first, today) : `${formatShortDate(first, today)} ~ ${formatShortDate(last, today)}`;
+// 한국어는 "12.11(금)" 표기, 외국어는 그 언어의 짧은 날짜다.
+function formatShortPeriod(localeCode: string, first: string, last: string, today: string) {
+  const format = (date: string) =>
+    localeCode === DEFAULT_LOCALE ? formatShortDate(date, today) : formatLocaleShortDate(localeCode, date, today);
+  return first === last ? format(first) : `${format(first)} ~ ${format(last)}`;
 }
 
-function formatGroupLabel(group: TodayAndWeekGroup, startDate: string) {
+function formatGroupLabel(L: LocaleView, group: TodayAndWeekGroup, startDate: string) {
   if (group === "startsToday") {
-    return "오늘 시작";
+    return L.t("events.digestStartsToday");
   }
 
   if (group === "ongoing") {
-    return "진행 중";
+    return L.t("events.digestOngoing");
   }
 
-  return `${parseDate(startDate).weekday}요일 시작`;
+  return formatMessage(L.t("events.digestStartsOn"), { weekday: formatLocaleWeekday(L.localeCode, startDate) });
 }
 
 export default function EventsTodayWeekDigest({
   digest,
   listAnchor,
+  localeCode = DEFAULT_LOCALE,
 }: {
   digest: TodayAndWeekDigest<DigestEvent>;
   listAnchor: string;
+  localeCode?: string;
 }) {
   if (digest.highlights.length === 0) {
     return null;
   }
 
+  const L = getLocaleView(localeCode);
+  const { t } = L;
   const { today, openTodayCount, startsThisWeekCount } = digest;
 
   return (
@@ -56,39 +68,39 @@ export default function EventsTodayWeekDigest({
       <div className="rounded-3xl border border-sky-100 bg-white p-4 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="today-week-heading" className="text-lg font-extrabold text-slate-950 sm:text-xl">
-            오늘·이번 주 서울 행사
+            {t("events.digestHeading")}
           </h2>
-          <p className="text-xs text-slate-500">{formatHubDate(today)} 기준</p>
+          <p className="text-xs text-slate-500">{fillMessage(t("events.digestAsOf"), { date: formatLocaleDateWithWeekday(localeCode, today) })}</p>
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-700">
-          <strong className="font-bold text-slate-950">오늘 열리는 행사 {openTodayCount}건</strong>
+          <strong className="font-bold text-slate-950">{fillMessage(t("events.digestOpenToday"), { count: openTodayCount })}</strong>
           {startsThisWeekCount !== null ? (
             <>
               <span className="text-slate-400"> · </span>
-              <strong className="font-bold text-slate-950">이번 주 새로 시작 {startsThisWeekCount}건</strong>
+              <strong className="font-bold text-slate-950">{fillMessage(t("events.digestStartsThisWeek"), { count: startsThisWeekCount })}</strong>
             </>
           ) : null}
         </p>
         <ul className="mt-2 divide-y divide-slate-100">
           {digest.highlights.map(({ event, group }) => (
             <li key={event.id}>
-              <Link href={`/events/${event.id}`} className="flex items-center gap-3 py-2 hover:text-sky-800">
+              <Link href={L.href(`/events/${event.id}`)} className="flex items-center gap-3 py-2 hover:text-sky-800">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-slate-900 sm:text-base">{event.title}</span>
                   <span className="block text-xs text-slate-500">
-                    {formatShortPeriod(event.startDate || event.endDate, event.endDate || event.startDate, today)} ·{" "}
-                    {event.district}
+                    {formatShortPeriod(localeCode, event.startDate || event.endDate, event.endDate || event.startDate, today)} ·{" "}
+                    {event.districtLabel ?? event.district}
                   </span>
                 </span>
                 <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700">
-                  {formatGroupLabel(group, event.startDate)}
+                  {formatGroupLabel(L, group, event.startDate)}
                 </span>
               </Link>
             </li>
           ))}
         </ul>
         <a href={`#${listAnchor}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-900">
-          아래 전체 목록 보기
+          {t("events.digestSeeAll")}
         </a>
       </div>
     </section>

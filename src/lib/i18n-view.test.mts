@@ -4,10 +4,14 @@ import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getForeignPages } from "./i18n-pages.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import {
+  benefitFilterLabels,
   getLocaleView,
   localizeBenefitCard,
+  localizeBenefitList,
+  localizeEventListItem,
   localizeFields,
   localizeItems,
+  pickMessages,
   POST_CARD_FIELDS,
   POST_COVER_CARD_FIELDS,
 } from "./i18n-view.ts";
@@ -100,4 +104,81 @@ test("foreign links go to the foreign page when it exists and to the Korean page
   assert.equal(view.href("/about"), "/en/about/");
   assert.equal(view.href("/districts/jongno"), "/districts/jongno");
   assert.equal(view.langTag, "en");
+});
+
+test("event list items keep the Korean district for filters and carry the label, link, indoor flag, and period", () => {
+  const event = {
+    id: "e1",
+    title: "서울 빛 축제",
+    category: "축제",
+    district: "종로구",
+    venue: "DDP",
+    summary: "밤에 걷는 빛 축제",
+    fee: "성인 1만 원",
+    isFree: false,
+    startDate: "2026-12-11",
+    endDate: "2027-01-31",
+  };
+  const extras = { href: "/en/events/e1/", isIndoor: true, noSchedule: "No schedule" };
+  useSources(["서울 빛 축제", "축제", "종로구", "밤에 걷는 빛 축제"]);
+  assert.equal(localizeEventListItem("en", event, extras), null);
+  // 무료 행사 카드는 요금 대신 "무료" 글자를 보여 주므로 요금 번역이 없어도 남고 요금 칸은 빈다.
+  assert.equal(localizeEventListItem("en", { ...event, fee: "무료", isFree: true }, extras)?.fee, "");
+
+  useSources(["서울 빛 축제", "축제", "종로구", "밤에 걷는 빛 축제", "성인 1만 원"]);
+  const item = localizeEventListItem("en", event, extras);
+  assert.equal(item?.district, "종로구");
+  assert.equal(item?.districtLabel, "[en] 종로구");
+  assert.equal(item?.title, "[en] 서울 빛 축제");
+  assert.equal(item?.href, "/en/events/e1/");
+  assert.equal(item?.isIndoor, true);
+  assert.equal(item?.fee, "[en] 성인 1만 원");
+  assert.equal(item?.periodText.replace(/\s+/g, " "), "Dec 11, 2026 – Jan 31, 2027");
+});
+
+test("foreign benefit lists keep translated benefits in order with Korean filter values and translated labels", () => {
+  const base = {
+    field: "주거",
+    district: "종로구",
+    provider: "종로구청",
+    receptionAgency: "정보 없음",
+    deadlineText: "",
+    isAlwaysOpen: true,
+    deadlineSortKey: "9999-12-31",
+    summary: "월세를 지원합니다.",
+    supportSummary: "",
+  };
+  const benefits = [
+    { ...base, id: "b1", title: "청년 월세 지원" },
+    { ...base, id: "b2", title: "번역 안 된 혜택" },
+    { ...base, id: "b3", title: "신혼부부 전세 지원", field: "복지", receptionAgency: "주민센터", isAlwaysOpen: false, deadlineText: "12월 31일까지" },
+    // 상시 신청 카드는 마감 글 대신 "상시신청" 글자를 보여 주므로 마감 글 번역이 없어도 남는다.
+    { ...base, id: "b4", title: "청년 월세 지원", deadlineText: "상시신청(예산 소진 시까지)" },
+  ];
+  process.env.I18N_DATA_DIR = writeTranslationFixture(
+    { en: ["card."] },
+    // 숨기는 접수 기관 값("정보 없음")은 번역이 없어도 된다.
+    { en: ["청년 월세 지원", "신혼부부 전세 지원", "주거", "복지", "종로구", "종로구청", "주민센터", "12월 31일까지", "월세를 지원합니다."] },
+  );
+  const cards = localizeBenefitList(getLocaleView("en"), benefits);
+
+  assert.deepEqual(cards.map((card) => card.id), ["b1", "b3", "b4"]);
+  assert.equal(cards[2].deadlineLabel, "[en] 상시신청");
+  assert.equal(cards[0].field, "주거");
+  assert.equal(cards[0].fieldLabel, "[en] 주거");
+  assert.equal(cards[0].receptionAgency, "", "a placeholder reception agency stays hidden");
+  assert.equal(cards[0].deadlineLabel, "[en] 상시신청");
+  assert.equal(cards[1].receptionAgency, "[en] 주민센터");
+  assert.equal(cards[1].deadlineLabel, "[en] 12월 31일까지");
+  assert.equal(cards[1].highlight, "[en] 월세를 지원합니다.");
+  assert.deepEqual(benefitFilterLabels(cards), { 주거: "[en] 주거", 종로구: "[en] 종로구", 복지: "[en] 복지" });
+});
+
+test("pickMessages hands a browser component only the keys it uses, in the page language", () => {
+  process.env.I18N_DATA_DIR = writeTranslationFixture({ ja: ["events."] });
+  assert.deepEqual(pickMessages(getLocaleView("ja").t, ["events.count", "events.close"]), {
+    "events.count": "[ja] {count}건",
+    "events.close": "[ja] 닫기",
+  });
+  assert.deepEqual(pickMessages(getLocaleView("ko").t, ["events.count"]), { "events.count": "{count}건" });
 });
