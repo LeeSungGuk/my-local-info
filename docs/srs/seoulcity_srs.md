@@ -31,6 +31,7 @@
 - 공식 링크, 출처, 수집 시각, 정정 요청 경로
 - 정적 사이트 배포, 검색 인덱스 생성, 기본 SEO와 신뢰 요구사항
 - 한국어 UI 문구와 공공정보 안전 표현
+- 한국어(기본)와 English·日本語·简体中文·繁體中文 외국어판, 언어 선택과 언어별 SEO(2026-12-17 추가)
 
 ### 3.3 Out of Scope
 
@@ -40,6 +41,7 @@
 - 공공기관 원문을 대체하는 법적·행정적 안내
 - 모든 서울 25개 구에 대한 동일 수준의 에디토리얼 가이드 보장
 - 실시간 데이터 조회형 애플리케이션
+- 혜택 상세 페이지의 외국어판
 
 ## 4. Product Context
 
@@ -170,6 +172,15 @@
 | REQ-FUNC-030 | 서비스는 Cloudflare AI 기반 간단한 서울 정보 도우미 챗봇을 제공해야 한다. | 7 | Should | Test | 챗봇 UI가 접근 가능하고 서울 정보 안내 목적에 맞게 동작한다. |
 | REQ-FUNC-031 | 챗봇은 공공기관 원문을 대체하는 확정적 안내를 제공하지 않아야 한다. | 7, 10 | Must | Review | 챗봇 안내 문구 또는 응답 정책이 공식 확인 필요성을 보존한다. |
 
+### 6.10 다국어
+
+| ID | Requirement statement | Source PRD section | Priority | Verification method | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- |
+| REQ-FUNC-039 | 한국어 주소는 그대로 두고, 외국어판은 `/en/`, `/ja/`, `/zh-hans/`, `/zh-hant/` 아래 같은 경로에 둔다. 외국어판은 그 페이지에 필요한 화면 글자와 내용이 모두 번역됐을 때만 만들고, 각 언어판의 `html lang`은 그 언어(`en`, `ja`, `zh-Hans`, `zh-Hant`)다. | 8.10 | Must | Test | 번역이 없으면 빌드 산출물에 외국어 페이지가 0개다. 번역이 준비된 페이지만 외국어 경로에 생기고 `html lang`이 맞다. 한국어 HTML은 언어 구조 전과 같다(404 제외). |
+| REQ-FUNC-040 | 외국어판이 하나라도 있으면, 언어를 저장하지 않은 첫 방문 사용자에게 화면 일부를 덮는 언어 카드(모바일은 아래쪽 시트)를 보인다. 카드는 SVG 국기와 언어 이름을 보이고 브라우저 언어를 미리 고른다. 고르면 그 언어판으로 옮기고 브라우저에 저장하며, 닫으면 지금 언어를 저장한다. 자동으로 옮기지 않고 한국어 HTML에 카드를 넣지 않는다. | 8.10 | Must | Test | 390px에서 카드가 아래쪽 시트이고 가로 넘침이 없다. 고른 뒤 다시 오면 카드가 없다. 정적 HTML에는 카드가 없다. |
+| REQ-FUNC-041 | 외국어판이 하나라도 있으면 모든 페이지 머리글에 국기 언어 메뉴를 둔다. 메뉴는 페이지 head의 hreflang 링크로 같은 페이지의 다른 언어판으로 옮기고, 그 페이지의 언어판이 없으면 그 언어의 홈으로, 홈도 없으면 고를 수 없게 표시한다. 고른 언어는 저장한다. | 8.10 | Must | Test | 메뉴의 이동 주소가 hreflang과 같다. 없는 언어는 `aria-disabled`이고, 지금 언어는 `aria-current`다. |
+| REQ-FUNC-042 | 매일 수집하는 글과 데이터는 배포 흐름에서 자동 번역하고 캐시한다. 이미 번역한 문장은 다시 번역하지 않고, 요청 한도에 걸리면 멈췄다가 이어서 한다. 번역 결과는 검증하고, 실패하면 한 번 다시 번역한 뒤 또 실패하면 그 항목의 외국어판을 만들지 않는다. | 8.10 | Must | Test | 테스트가 캐시 건너뛰기, 한도 뒤 이어서 하기, 검증 실패 처리를 확인한다. |
+
 ## 7. Non-Functional Requirements
 
 | ID | Requirement statement | Source PRD section | Priority | Verification method | Acceptance criteria |
@@ -189,6 +200,8 @@
 | REQ-NF-013 | 모든 페이지는 자기 주소를 가리키는 canonical과 `og:url`을 가져야 한다. | 11 | Must | Inspection | 빌드 산출물의 페이지 canonical과 `og:url`이 끝 슬래시를 포함한 자기 주소이고, 필터 쿼리 URL은 원래 목록 주소를 가리킨다. |
 | REQ-NF-014 | 사이트맵 lastmod는 실제 콘텐츠 날짜만 사용해야 한다. | 11 | Must | Inspection | 수집 시각이나 빌드 시각이 lastmod로 쓰이지 않고, 근거 날짜가 없는 페이지는 lastmod가 생략된다. |
 | REQ-NF-015 | 공공데이터 원문을 옮긴 혜택 상세 페이지는 색인 대상에서 제외해야 한다. | 11 | Must | Inspection | 혜택 상세가 `noindex, follow`이고 sitemap에 없으며, 혜택 목록은 색인 대상으로 남는다. |
+| REQ-NF-017 | 외국어판이 있는 페이지는 hreflang(ko, 준비된 외국어, x-default=한국어)과 언어별 자기 canonical·`og:locale`을 갖고, 사이트맵에는 각 언어판 주소와 같은 언어 링크를 둔다. 색인 기준은 `src/lib/index-policy.ts` 하나를 따라 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않는다. 언어판의 JSON-LD는 그 언어로 만든다. | 11 | Must | Inspection | 빌드 검사(`scripts/check-build-output.js`)가 외국어 페이지의 hreflang·x-default, 자기 주소, 대상 페이지 존재, 서로 같은 hreflang, 사이트맵 언어 링크와 페이지 hreflang 일치를 확인하고 어긋나면 실패한다. |
+| REQ-NF-018 | 배포 파일 수는 Cloudflare Pages Free 한도(20,000개)의 90%인 18,000개 이하여야 한다. 빌드는 `.txt` 파일을 설정 단계(`src/lib/deploy-files.ts`)에 맞춰 지우고 남은 파일을 세며, 넘으면 실패한다. 사이트 안 링크는 지운 `.txt`를 요청하지 않아야 한다. | 12 | Must | Test | 18,001개면 빌드가 실패하고 18,000개면 통과한다. 운영 빌드에서 링크 클릭 이동은 `index.txt` 한 번이고, 이동과 스크롤 중 404 요청이 0건이다. |
 | REQ-NF-016 | 빌드는 네이버 서치어드바이저 제출용 RSS 2.0 피드 `/rss.xml`과 `/favicon.ico`를 만들어야 한다. 피드는 UTF-8이고 channel에 title·link·description을 두며, item마다 title, 절대 주소 link, 본문 description, RFC 822 한국시간(+0900) pubDate, link와 같은 guid를 둔다. 끝나지 않은 시즌 허브, 최근 글, 최근 등록 행사를 종류별 정해진 수만큼 최신순으로 담고, 끝난 행사(REQ-DATA-011)와 끝난 허브는 넣지 않는다. 모든 HTML head는 `rel="alternate" type="application/rss+xml"`로 피드를 알린다. | 11 | Should | Test | 테스트가 끝난 행사·허브 제외, 종류별 개수, 최신순, pubDate 형식, XML 이스케이프, `favicon.ico`의 정사각형 16px 이상 이미지를 확인한다. 빌드 산출물 `out/rss.xml`이 XML 파서로 읽히고 모든 link가 noindex가 아닌 사이트맵 주소이며, `out/favicon.ico`가 있고, 모든 HTML에 RSS 링크가 있다. |
 
 ## 8. Interface Requirements
@@ -223,6 +236,7 @@
 | REQ-DATA-014 | 블로그 글은 `src/content/posts`의 Markdown 정보글을 원천으로 사용해야 한다. | 9, 8.7 | Must | Inspection | 블로그 글이 Markdown 파일로 관리된다. |
 | REQ-DATA-015 | 공개 블로그 글은 `region: 서울`, `sourceType: 정보글` 기준을 만족해야 한다. | 8.7 | Must | Inspection | 공개 목록에 노출되는 글이 두 frontmatter 기준을 만족한다. |
 | REQ-DATA-016 | AI 보조 작성 글은 AI 활용 사실과 공식 확인 필요성을 데이터 또는 표시 규칙으로 보존해야 한다. | 10 | Must | Review | 블로그 상세 또는 콘텐츠 안내에서 AI 활용과 공식 확인 안내가 보인다. |
+| REQ-DATA-018 | 번역은 `data/i18n/<언어>.json`에 원문 글자의 해시(sha256 앞 16자)를 키로 원문과 번역문을 함께 저장한다. 원문이 바뀌면 그 번역은 쓰지 않는다. | 8.10, 9 | Must | Test | 테스트가 원문이 다른 항목과 빈 번역을 버리고 한국어로 돌아가는 것을 확인한다. |
 | REQ-DATA-017 | 수집한 행사 값이 공식 누리집과 달라 방문자가 헛걸음할 수 있으면, 수집 파일을 고치지 않고 `src/lib/event-overrides.ts`의 덮어쓰기(행사 ID, 항목, 적을 때의 수집 값, 공식 값, 공식 출처 URL, 확인 날짜)로 행사 상세의 값을 바꿔야 한다. 덮어쓰는 항목은 행사 상세에만 보이는 운영 시간, 문의, 이용 대상으로 한정하고, 행사 상세는 그 항목 옆에 공식 출처 링크와 확인 날짜를 보이며 JSON-LD Event도 덮어쓴 값으로 만든다. 빌드는 수집 값이 공식 값과 같아졌거나, 적어 둔 수집 값과 달라졌거나, 행사 상세가 없어진 덮어쓰기를 로그로 알리고 실패하지 않는다. | 8.2, 9 | Should | Test | 덮어쓴 행사 상세 HTML에 공식 값과 출처 링크가 나오고 수집 값이 없다. 테스트로 세 가지 빌드 알림과 알림·읽기 실패에도 종료 코드 0을 확인한다. |
 
 ## 10. Constraints
@@ -437,6 +451,10 @@ erDiagram
 | REQ-FUNC-029 | 정정 요청 구분 | 8.9 | PRD | 정정 요청 | Must | Review |  |
 | REQ-FUNC-030 | 서울 정보 챗봇 | 7 | PRD | 보조 안내 | Should | Test | 범위는 PRD 15의 열린 질문과 함께 관리 |
 | REQ-FUNC-031 | 챗봇 공식 확인 보존 | 7, 10 | PRD | 안전 안내 | Must | Review |  |
+| REQ-FUNC-039 | 언어 주소와 준비된 페이지만 외국어판 | 8.10 | PRD, works `multilingual` | 외국어 사용자 탐색 | Must | Test | 2026-12-17 추가, PR 2(구조, 외국어판 가능 페이지는 소개 하나). 번역은 PR 3·4 |
+| REQ-FUNC-040 | 첫 방문 언어 카드 | 8.10 | PRD, works `multilingual` | 언어 선택 | Must | Test | 2026-12-17 추가, PR 2 |
+| REQ-FUNC-041 | 머리글 국기 언어 메뉴 | 8.10 | PRD, works `multilingual` | 언어 전환 | Must | Test | 2026-12-17 추가, PR 2 |
+| REQ-FUNC-042 | 매일 자동 번역·캐시·검증 | 8.10 | PRD, works `multilingual` | 외국어판 최신성 | Must | Test | 2026-12-17 추가, PR 4 예정(미구현) |
 | REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1). 2026-12-04 모든 구의 주요 버튼을 구 페이지로 바꿈(PR 2). 2026-12-05 타일을 구 페이지 링크로 바꿔 홈 정적 HTML에 25개 구 링크(PR 6) |
 | REQ-FUNC-033 | 혜택 목록 지역 주소 필터 | 8.3, 8.1 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-034 | 검색 군더더기 단어 제외·일부 단어 결과 | 8.8, 6.4 | PRD, works `design_critique_fixes` | 통합 검색 | Should | Test | 2026-11-02 추가, 로컬 구현 |
@@ -456,6 +474,8 @@ erDiagram
 | REQ-NF-013 | 페이지별 canonical·og:url | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-014 | 실제 날짜 lastmod | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포. 2026-12-17부터 빌드 검사가 사이트맵의 noindex 페이지를 막음(works `multilingual` PR 1) |
+| REQ-NF-017 | 언어별 hreflang·canonical·사이트맵 | 11 | PRD, works `multilingual` | SEO | Must | Inspection | 2026-12-17 추가, PR 2 |
+| REQ-NF-018 | 배포 파일 18,000개 이하 | 12 | PRD, works `multilingual` | 안정 운영 | Must | Test | 2026-12-17 추가, PR 2(`.txt` 설정 D, 16,268→4,211) |
 | REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md) |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |
@@ -480,6 +500,7 @@ erDiagram
 | REQ-DATA-014 | Markdown 글 원천 | 9, 8.7 | PRD | 콘텐츠 운영 | Must | Inspection |  |
 | REQ-DATA-015 | 공개 글 필터 | 8.7 | PRD | 콘텐츠 노출 | Must | Inspection |  |
 | REQ-DATA-016 | AI·공식 확인 보존 | 10 | PRD | 콘텐츠 신뢰 | Must | Review |  |
+| REQ-DATA-018 | 번역 저장 형식 | 8.10, 9 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 2 |
 | REQ-DATA-017 | 행사 공식 값 덮어쓰기 | 8.2, 9 | PRD, works `season_hubs` | 공식 정보 확인 | Should | Test | 2026-12-05 추가. 빛초롱·광화문 마켓 상세의 운영 시간과 문의 4건. 2026-12-05 스케이트장 운영 시간·이용 대상 2건 |
 | REQ-CON-001 | 예약·결제·신청 대행 제외 | 7 | PRD | 범위 제한 | Must | Review |  |
 | REQ-CON-002 | 계정·개인화 제외 | 7 | PRD | 범위 제한 | Must | Review |  |

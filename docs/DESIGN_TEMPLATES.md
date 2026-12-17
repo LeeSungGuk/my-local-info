@@ -50,7 +50,7 @@ magazine 템플릿을 적용하되 색상은 현재 것을 유지해줘.
 - 공통 색상·글꼴·반응형 스타일: `src/app/globals.css`
 - 홈 첫 화면: `src/components/HomeHero.tsx`
 - 가이드 표지·행사 포스터: `src/components/design/`
-- 먹거리 목록·구별 상세: `src/app/food/`, `src/app/districts/[slug]/food/`, `src/components/food/`
+- 먹거리 목록·구별 상세: `src/app/(ko)/food/`, `src/app/(ko)/districts/[slug]/food/`, `src/components/food/`
 - 공통 탐색: `src/components/Header.tsx`, `src/components/Footer.tsx`
 
 디자인은 기존 Next.js 코드에 적용되며, 템플릿 폴더 이름으로 변경을 요청할 때마다 해당 자료에 맞춰 코드를 수정합니다.
