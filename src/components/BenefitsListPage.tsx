@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import BenefitCardGrid from "@/components/BenefitCardGrid";
 import BenefitsCatalog from "@/components/BenefitsCatalog";
 import ListPagination from "@/components/ListPagination";

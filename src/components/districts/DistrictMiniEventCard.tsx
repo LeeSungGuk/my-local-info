@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { formatEventPeriod, type SeoulEventSummary } from "@/lib/seoul-events";
 
 export default function DistrictMiniEventCard({

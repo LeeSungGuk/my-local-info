@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { HomeSummaryMetrics } from "@/lib/home-summary";
 
 interface HomeSeoulSummaryProps {

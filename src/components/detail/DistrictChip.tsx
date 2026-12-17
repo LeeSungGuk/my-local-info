@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { getDistrictByName } from "@/lib/districts";
 
 const chipClassName = "rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-600";

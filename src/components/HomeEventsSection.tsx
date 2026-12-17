@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { SeoulEventSummary } from "@/lib/seoul-events";
 import { filterVisibleEvents, sortEventsForListing } from "@/lib/event-visibility";
 import { useTodayInSeoul } from "@/lib/use-today-in-seoul";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import { formatBenefitDeadline, getBenefitHighlight } from "@/lib/benefit-utils";
 import type { PublicBenefitSummary } from "@/lib/public-benefits";
 

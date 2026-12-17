@@ -26,10 +26,13 @@
 ## 프로젝트 구조
 
 ```text
-src/app                 App Router 페이지와 레이아웃
+src/app/(ko)            한국어 페이지와 한국어 루트 레이아웃(주소에는 `(ko)`가 붙지 않음)
+src/app/[lang]          외국어 페이지(`/en/`, `/ja/`, `/zh-hans/`, `/zh-hant/`)와 외국어 루트 레이아웃
+src/app                 사이트맵, robots, RSS, 404(`global-not-found.tsx`), 공통 CSS
 src/components          공통 UI 컴포넌트
 src/lib                 데이터 로더, 검색, 정렬, 요약 로직
 src/content/posts       블로그 Markdown 파일
+data/i18n               언어별 번역 저장 파일(`<언어>.json`, 원문 해시 → 원문·번역문). 아직 없음
 public/data/events      서울 행사 JSON 데이터
 public/data/benefits    공공 혜택 JSON 데이터
 public/data/food        서울 먹거리 JSON 데이터
@@ -59,6 +62,16 @@ docs                    운영·SEO 관련 보조 문서
 | `/blog` | 서울 생활 정보글 목록 |
 | `/blog/[slug]` | 블로그 상세 |
 | `/about`, `/notice`, `/privacy`, `/contact`, `/disclosure` | 서비스 소개와 운영 고지 |
+| `/en/...`, `/ja/...`, `/zh-hans/...`, `/zh-hant/...` | 외국어판. 번역이 준비된 페이지만 만듭니다(아래 "다국어") |
+
+## 다국어
+
+- 언어 목록은 `src/lib/i18n-locales.ts`에 있습니다. 한국어 주소는 그대로이고 외국어는 앞에 언어 경로가 붙습니다.
+- 화면 글자 원문은 `src/lib/i18n-messages.ts`, 번역은 `data/i18n/<언어>.json`입니다. 번역은 원문 글자의 해시로 찾으므로 원문을 고치면 그 문장은 다시 번역해야 합니다.
+- 외국어 페이지는 그 페이지에 필요한 글자(머리글·바닥글과 페이지 글자)가 모두 번역됐을 때만 만듭니다(`src/lib/i18n-pages.ts`). 번역이 없으면 외국어 페이지, 언어 메뉴, hreflang, 사이트맵 언어 항목이 모두 생기지 않습니다.
+- 외국어판이 있는 페이지는 hreflang(ko, 외국어, x-default=한국어)과 언어별 canonical을 갖고, 사이트맵에도 같은 언어 항목이 들어갑니다. 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않습니다(`src/lib/index-policy.ts`).
+- 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.
+- 검증 빌드용으로 `I18N_DATA_DIR`에 다른 번역 폴더를 줄 수 있습니다. 이 값으로 만든 번역 파일은 커밋하지 않습니다.
 
 ## 데이터 소스
 
@@ -162,7 +175,11 @@ npx wrangler pages deploy out --project-name=my-local-info
 
 `npm run build`는 Next.js 빌드 전에 공유·검색용 이미지를 준비합니다. 만든 PNG는 git에 넣지 않습니다(`.gitignore`).
 
-`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
+`npm run build`는 Next.js 빌드 뒤 `npm run prune:build-output`(`scripts/prune-build-output.mjs`)으로 배포 폴더를 줄입니다. 원본 항목 데이터(`out/data/*/items`)를 지우고, 페이지마다 `.txt` 파일을 `src/lib/deploy-files.ts`의 단계에 맞춰 지운 뒤 파일 수를 셉니다. Cloudflare Pages Free 한도(20,000개)의 90%인 18,000개를 넘으면 빌드가 실패합니다. 지금 단계는 한국어 페이지 `index.html`·`index.txt`만 두기, 외국어 페이지 `index.html`만 두기입니다.
+
+- 사이트 안 링크는 `next/link` 대신 `@/components/SiteLink`를 씁니다(lint가 막음). SiteLink는 대상 페이지의 단계에 맞춰 미리 받기를 끄거나 일반 `<a>`로 바뀌어, 지운 `.txt`를 요청하지 않습니다. 그래서 한국어 페이지 클릭 이동은 그대로지만 링크를 미리 받지 않아 클릭 뒤 `index.txt`를 한 번 받습니다. 한국어와 외국어 사이 이동은 페이지를 새로 읽습니다.
+
+`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 외국어판이 있는 페이지는 hreflang이 서로 맞는지, 사이트맵 언어 항목이 페이지와 같은지도 확인합니다. 모든 HTML head에 RSS 링크가 없으면 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
 
 - `npm run build:blog-cover-pngs`: `public/blog-covers`의 SVG 커버마다 1200×630 PNG를 만듭니다. 블로그 글의 `og:image`·`twitter:image`·BlogPosting `image`가 이 PNG를 씁니다. 화면의 커버는 SVG 그대로입니다.
 - 행사는 포스터를 이 사이트로 복사해 제공하지 않습니다(주인 결정으로 끔, 2026-12-04). 이용 조건이 분명하지 않아서입니다. 행사 Event JSON-LD에는 `image`를 넣지 않고, 행사 상세 `og:image`는 기본 OG 이미지를 씁니다. 화면의 포스터는 서울문화포털 원본 주소를 그대로 씁니다.
@@ -206,6 +223,7 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 
 - UI 문구는 기본적으로 한국어 톤을 유지합니다.
 - 데이터 원천이 JSON인지 Markdown인지 먼저 확인한 뒤 수정합니다.
+- 사이트 안 링크는 `@/components/SiteLink`를 씁니다.
 - 구조화 데이터(JSON-LD)는 `src/lib/json-ld.ts`의 `serializeJsonLd`로 직렬화합니다. `<`를 이스케이프해 데이터가 `script` 태그를 종료하지 않도록 합니다.
 - `.env.local`과 API 키는 절대 노출하지 않습니다.
 - 생성 산출물이나 의존성 디렉터리는 커밋하지 않습니다.

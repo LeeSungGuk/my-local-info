@@ -24,10 +24,17 @@ type SocialMetadataInput = {
   description: string;
   type?: "website" | "article";
   image?: SocialImage;
+  // 외국어판은 그 언어의 사이트 이름과 og:locale을 준다. 기본값은 한국어판이다.
+  siteName?: string;
+  ogLocale?: string;
 };
 
-export function withSiteName(pageTitle: string) {
-  return PAGE_TITLE_TEMPLATE.replace("%s", pageTitle);
+export function buildTitleTemplate(siteName: string = SITE_NAME) {
+  return `%s | ${siteName}`;
+}
+
+export function withSiteName(pageTitle: string, siteName: string = SITE_NAME) {
+  return buildTitleTemplate(siteName).replace("%s", pageTitle);
 }
 
 export function fitPageTitle(title: string) {
@@ -94,14 +101,16 @@ export function buildSocialMetadata({
   description,
   type = "website",
   image = DEFAULT_OG_IMAGE,
+  siteName = SITE_NAME,
+  ogLocale = "ko_KR",
 }: SocialMetadataInput): Metadata {
   return {
     openGraph: {
       title,
       description,
       url: "./",
-      siteName: SITE_NAME,
-      locale: "ko_KR",
+      siteName,
+      locale: ogLocale,
       type,
       images: [image],
     },
@@ -115,12 +124,12 @@ export function buildSocialMetadata({
 }
 
 // 페이지 title은 레이아웃의 PAGE_TITLE_TEMPLATE으로 브랜드가 붙는다. openGraph·twitter에는 템플릿이 적용되지 않아 직접 붙인다.
-export function buildPageMetadata({ title, description, type, image }: SocialMetadataInput): Metadata {
+export function buildPageMetadata({ title, description, type, image, siteName, ogLocale }: SocialMetadataInput): Metadata {
   const pageTitle = fitPageTitle(title);
 
   return {
     title: pageTitle,
     description,
-    ...buildSocialMetadata({ title: withSiteName(pageTitle), description, type, image }),
+    ...buildSocialMetadata({ title: withSiteName(pageTitle, siteName), description, type, image, siteName, ogLocale }),
   };
 }
