@@ -7,6 +7,7 @@ import { formatKstDateTime } from "@/lib/detail-facts";
 import { getBenefitInterpretationSections } from "@/lib/detail-interpretation";
 import { formatBenefitDeadline, getBenefitHighlight } from "@/lib/benefit-utils";
 import { getAllBenefits, getBenefitById } from "@/lib/public-benefits";
+import { NOINDEX_ROBOTS } from "@/lib/index-policy";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 export async function generateStaticParams() {
@@ -33,8 +34,8 @@ export async function generateMetadata({
       title: benefit.title,
       description: getBenefitHighlight(benefit) || benefit.summary,
     }),
-    // 공공데이터 원문 위주의 대량 페이지라 색인하지 않는다. 사이트 안 이동과 링크 전달은 유지한다.
-    robots: { index: false, follow: true },
+    // 공공데이터 원문 위주의 대량 페이지라 색인하지 않는다.
+    robots: NOINDEX_ROBOTS,
   };
 }
 

@@ -450,12 +450,12 @@ erDiagram
 | REQ-NF-007 | canonical sitemap | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-008 | robots sitemap 위치 | 11 | PRD | SEO | Must | Inspection |  |
 | REQ-NF-009 | JSON-LD 표시 정보 일치 | 11 | PRD | 신뢰 | Must | Review |  |
-| REQ-NF-010 | 검색 URL 색인 정책 | 11, 15 | PRD | SEO | Should | Inspection | 필터 쿼리 URL은 canonical로 원래 주소 지정(2026-11-05, works `seo_indexing_fixes`). `/search/` 전체 noindex로 열린 질문 정리(2026-12-03, `docs/seo/2026-12-03/root-cause-analysis.md` 3단계) |
+| REQ-NF-010 | 검색 URL 색인 정책 | 11, 15 | PRD | SEO | Should | Inspection | 필터 쿼리 URL은 canonical로 원래 주소 지정(2026-11-05, works `seo_indexing_fixes`). `/search/` 전체 noindex로 열린 질문 정리(2026-12-03, `docs/seo/2026-12-03/root-cause-analysis.md` 3단계). 2026-12-17부터 빌드 검사가 사이트맵의 noindex 페이지를 막음(works `multilingual` PR 1) |
 | REQ-NF-011 | 한국어 UI | 10 | PRD | 콘텐츠 톤 | Must | Review |  |
 | REQ-NF-012 | 공공정보 참고 표현 | 10 | PRD | 안전 표현 | Must | Review |  |
 | REQ-NF-013 | 페이지별 canonical·og:url | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-014 | 실제 날짜 lastmod | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
-| REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
+| REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포. 2026-12-17부터 빌드 검사가 사이트맵의 noindex 페이지를 막음(works `multilingual` PR 1) |
 | REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md) |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |

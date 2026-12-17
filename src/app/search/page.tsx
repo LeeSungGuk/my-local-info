@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SearchResultsView from "@/components/SearchResultsView";
+import { NOINDEX_ROBOTS } from "@/lib/index-policy";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
     title: "통합 검색",
     description: "서울시 행사, 혜택, 먹거리, 블로그를 한 번에 검색하세요.",
   }),
-  robots: { index: false, follow: true },
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function SearchPage() {

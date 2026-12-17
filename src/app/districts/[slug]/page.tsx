@@ -24,6 +24,7 @@ import { absolutePageUrl } from "@/lib/site-config";
 import { getEventsIndex, type SeoulEventSummary } from "@/lib/seoul-events";
 import { getBenefitsIndex, type PublicBenefitSummary } from "@/lib/public-benefits";
 import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib/district-map";
+import { NOINDEX_ROBOTS } from "@/lib/index-policy";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { getSeasonHubsForDistrict } from "@/lib/season-hubs";
 
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { items } = await getBenefitsIndex();
   const verdict = getDistrictIndexVerdicts(items).find((candidate) => candidate.district === district);
 
-  return verdict?.indexed ? metadata : { ...metadata, robots: { index: false, follow: true } };
+  return verdict?.indexed ? metadata : { ...metadata, robots: NOINDEX_ROBOTS };
 }
 
 export default async function DistrictDetailPage({ params }: PageProps) {
