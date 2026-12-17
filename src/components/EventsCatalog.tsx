@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import LineIcon from "@/components/design/LineIcon";
 import EventPoster from "./design/EventPoster";
 import { useMemo, useState, useSyncExternalStore } from "react";

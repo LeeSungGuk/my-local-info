@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { Post } from "@/lib/posts";
 import { getBlogCardTitle } from "@/lib/blog-card-title";
 import ListPagination from "@/components/ListPagination";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { GuidedDistrict } from "@/lib/districts";
 
 export default function DistrictCard({ district }: { district: GuidedDistrict }) {

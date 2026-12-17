@@ -7,8 +7,10 @@ import { getBenefitsIndex } from "@/lib/public-benefits";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getExtraPageNumbers, getListPagePath } from "@/lib/list-pagination";
+import { addLanguageVersions } from "@/lib/i18n-pages";
 
 // 색인 기준은 이 파일 한 곳에서 정한다. NOINDEX_ROBOTS를 쓰는 페이지는 getSitemapPages에 넣지 않는다.
+// 외국어판은 한국어판을 따른다: 한국어판이 사이트맵에 있을 때만 넣고, 한국어판이 noindex면 외국어판도 noindex다.
 // 빌드 뒤 scripts/check-build-output.js가 out/ 기준으로 둘이 겹치지 않는지 확인한다.
 
 // 사이트 안 이동과 링크 전달은 유지한다.
@@ -17,6 +19,8 @@ export const NOINDEX_ROBOTS = { index: false, follow: true } satisfies Metadata[
 export interface SitemapPage {
   path: string;
   lastModified?: string;
+  // 언어별 주소(hreflang). 외국어판이 있는 페이지만 있다.
+  alternates?: Record<string, string>;
 }
 
 function getLatestDate(values: Array<string | undefined>) {
@@ -79,5 +83,5 @@ export async function getSitemapPages(): Promise<{ pages: SitemapPage[]; distric
     })),
   ];
 
-  return { pages, districtVerdicts };
+  return { pages: addLanguageVersions(pages), districtVerdicts };
 }

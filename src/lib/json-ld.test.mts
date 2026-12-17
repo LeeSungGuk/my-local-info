@@ -3,6 +3,7 @@ import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
   buildBreadcrumbList,
+  buildOrganizationStructuredData,
   buildSiteStructuredData,
   serializeJsonLd,
   SITE_LOGO,
@@ -52,10 +53,32 @@ test("website structured data links the organization and offers site search", ()
   assert.equal(website.url, "https://seoulcities.net/");
   assert.deepEqual(website.publisher, { "@id": SITE_ORGANIZATION["@id"] });
   assert.equal(
-    website.potentialAction.target.urlTemplate,
+    website.potentialAction?.target.urlTemplate,
     "https://seoulcities.net/search/?q={search_term_string}",
   );
-  assert.equal(website.potentialAction["query-input"], "required name=search_term_string");
+  assert.equal(website.potentialAction?.["query-input"], "required name=search_term_string");
+  assert.equal(website.inLanguage, "ko-KR");
+});
+
+test("foreign website structured data uses the locale home and language without site search", () => {
+  const data = buildSiteStructuredData("Description", {
+    homePath: "/en/",
+    name: "Seoulcity",
+    inLanguage: "en",
+    includeSearchAction: false,
+  });
+  const [organization, website] = data["@graph"];
+
+  assert.equal(organization, SITE_ORGANIZATION);
+  assert.equal(website["@id"], "https://seoulcities.net/en/#website");
+  assert.equal(website.url, "https://seoulcities.net/en/");
+  assert.equal(website.name, "Seoulcity");
+  assert.equal(website.inLanguage, "en");
+  assert.equal("potentialAction" in website, false);
+});
+
+test("organization-only structured data has no website node", () => {
+  assert.deepEqual(buildOrganizationStructuredData()["@graph"], [SITE_ORGANIZATION]);
 });
 
 test("breadcrumb items are numbered in order with trailing-slash urls", () => {

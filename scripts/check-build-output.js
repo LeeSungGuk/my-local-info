@@ -58,15 +58,90 @@ function checkSitemapRobots(outDir = DEFAULT_OUT_DIR) {
   return { sitemapPaths, noindexPages, missing, noindexInSitemap };
 }
 
+function readHtmlLang(html) {
+  return html.match(/<html[^>]*\slang="([^"]*)"/)?.[1] ?? "";
+}
+
+// <link rel="alternate" hrefLang="en" href="..."/>를 {언어: 주소}로 읽는다. RSS 링크처럼 hreflang이 없는 것은 뺀다.
+function readHreflangs(html) {
+  const links = {};
+  for (const [tag] of html.matchAll(/<link\s[^>]*>/g)) {
+    if (!/\srel="alternate"/.test(tag)) continue;
+    const lang = tag.match(/\shreflang="([^"]+)"/i)?.[1];
+    const href = tag.match(/\shref="([^"]+)"/)?.[1];
+    if (lang && href) links[lang] = href;
+  }
+  return links;
+}
+
+function sameLinks(a, b) {
+  const keys = Object.keys(a).sort();
+  return keys.join("|") === Object.keys(b).sort().join("|") && keys.every((key) => a[key] === b[key]);
+}
+
+// 사이트맵 <url>마다 언어별 주소(xhtml:link)를 읽는다.
+function readSitemapAlternates(outDir) {
+  const xml = fs.readFileSync(path.join(outDir, "sitemap.xml"), "utf8");
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].flatMap(([, block]) => {
+    const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const links = Object.fromEntries(
+      [...block.matchAll(/<xhtml:link[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"/g)].map((match) => [match[1], match[2]]),
+    );
+    return loc && Object.keys(links).length > 0 ? [{ urlPath: new URL(loc).pathname, links }] : [];
+  });
+}
+
+// 언어판 연결 검사: hreflang이 있는 페이지는 자기 주소를 자기 html lang으로 가리키고, x-default가 있고,
+// 가리키는 페이지가 모두 있고 같은 묶음을 서로 가리켜야 한다. 한국어가 아닌 페이지는 hreflang이 있어야 한다.
+// 사이트맵의 언어별 주소는 그 페이지의 hreflang과 같아야 한다.
+function checkLanguageVersions(outDir = DEFAULT_OUT_DIR) {
+  const errors = [];
+  const pages = new Map();
+  for (const file of listHtmlFiles(outDir).filter((item) => item.endsWith(`${path.sep}index.html`))) {
+    const html = fs.readFileSync(file, "utf8");
+    pages.set(toUrlPath(outDir, file), { lang: readHtmlLang(html), links: readHreflangs(html) });
+  }
+
+  let linkedPages = 0;
+  for (const [urlPath, { lang, links }] of pages) {
+    if (Object.keys(links).length === 0) {
+      if (lang && lang !== "ko") errors.push(`외국어 페이지에 hreflang이 없습니다: ${urlPath} (lang=${lang})`);
+      continue;
+    }
+    linkedPages += 1;
+    if (!links["x-default"]) errors.push(`hreflang에 x-default가 없습니다: ${urlPath}`);
+    if (!links[lang] || new URL(links[lang]).pathname !== urlPath) {
+      errors.push(`hreflang ${lang}이 자기 주소가 아닙니다: ${urlPath}`);
+    }
+    for (const [hreflang, href] of Object.entries(links)) {
+      if (hreflang === "x-default") continue;
+      const target = pages.get(new URL(href).pathname);
+      if (!target) errors.push(`hreflang ${hreflang} 대상 페이지가 없습니다: ${urlPath} -> ${href}`);
+      else if (!sameLinks(target.links, links)) errors.push(`hreflang이 서로 같지 않습니다: ${urlPath} <-> ${href}`);
+    }
+  }
+
+  for (const { urlPath, links } of readSitemapAlternates(outDir)) {
+    const page = pages.get(urlPath);
+    if (!page || !sameLinks(page.links, links)) errors.push(`사이트맵 언어별 주소가 페이지 hreflang과 다릅니다: ${urlPath}`);
+  }
+
+  return { linkedPages, errors };
+}
+
 function main() {
   const outDir = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_OUT_DIR;
   const { sitemapPaths, noindexPages, missing, noindexInSitemap } = checkSitemapRobots(outDir);
+  const { linkedPages, errors } = checkLanguageVersions(outDir);
 
-  console.log(`[build-output] 사이트맵 ${sitemapPaths.length}개, noindex 페이지 ${noindexPages.length}개`);
+  console.log(
+    `[build-output] 사이트맵 ${sitemapPaths.length}개, noindex 페이지 ${noindexPages.length}개, hreflang 페이지 ${linkedPages}개`,
+  );
 
-  if (missing.length > 0 || noindexInSitemap.length > 0) {
+  if (missing.length > 0 || noindexInSitemap.length > 0 || errors.length > 0) {
     for (const urlPath of missing) console.error(`[build-output] 사이트맵 주소에 페이지가 없습니다: ${urlPath}`);
     for (const urlPath of noindexInSitemap) console.error(`[build-output] 사이트맵에 noindex 페이지가 있습니다: ${urlPath}`);
+    for (const error of errors) console.error(`[build-output] ${error}`);
     process.exit(1);
   }
 }
@@ -75,4 +150,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { checkSitemapRobots };
+module.exports = { checkSitemapRobots, checkLanguageVersions };

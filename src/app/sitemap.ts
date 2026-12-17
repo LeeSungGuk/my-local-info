@@ -5,9 +5,13 @@ import { absolutePageUrl } from "@/lib/site-config";
 
 export const dynamic = "force-static";
 
-function toSitemapEntry({ path, lastModified }: SitemapPage): MetadataRoute.Sitemap[number] {
+function toSitemapEntry({ path, lastModified, alternates }: SitemapPage): MetadataRoute.Sitemap[number] {
   const url = absolutePageUrl(path);
-  return lastModified ? { url, lastModified } : { url };
+  return {
+    url,
+    ...(lastModified ? { lastModified } : {}),
+    ...(alternates ? { alternates: { languages: alternates } } : {}),
+  };
 }
 
 // 기준선 근처(20~24건) 구는 데이터가 조금만 줄어도 noindex로 바뀌므로 로그에 따로 표시한다.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/SiteLink";
 import type { SituationGuide } from "@/lib/situations";
 import SeoulCover from "./design/SeoulCover";
 

@@ -22,28 +22,53 @@ export const SITE_ORGANIZATION = {
   sameAs: ["https://github.com/LeeSungGuk/my-local-info"],
 };
 
-export function buildSiteStructuredData(description: string) {
+interface SiteStructuredDataOptions {
+  // 외국어판은 그 언어의 홈 주소·이름·언어를 쓴다. 기본값은 한국어판이다.
+  homePath?: string;
+  name?: string;
+  inLanguage?: string;
+  // 그 언어의 검색 페이지가 있을 때만 검색 동작을 넣는다.
+  includeSearchAction?: boolean;
+}
+
+export function buildSiteStructuredData(
+  description: string,
+  { homePath = "/", name = SITE_NAME, inLanguage = "ko-KR", includeSearchAction = true }: SiteStructuredDataOptions = {},
+) {
+  const url = absolutePageUrl(homePath);
   const website = {
     "@type": "WebSite",
-    "@id": `${homeUrl}#website`,
-    name: SITE_NAME,
-    url: homeUrl,
+    "@id": `${url}#website`,
+    name,
+    url,
     description,
-    inLanguage: "ko-KR",
+    inLanguage,
     publisher: { "@id": SITE_ORGANIZATION["@id"] },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${absolutePageUrl("/search")}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
+    ...(includeSearchAction
+      ? {
+          potentialAction: {
+            "@type": "SearchAction",
+            target: {
+              "@type": "EntryPoint",
+              urlTemplate: `${absolutePageUrl("/search")}?q={search_term_string}`,
+            },
+            "query-input": "required name=search_term_string",
+          },
+        }
+      : {}),
   };
 
   return {
     "@context": "https://schema.org",
     "@graph": [SITE_ORGANIZATION, website] as const,
+  };
+}
+
+// 그 언어의 홈이 아직 없는 외국어 페이지는 언어와 무관한 운영 주체 정보만 둔다.
+export function buildOrganizationStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [SITE_ORGANIZATION] as const,
   };
 }
 
