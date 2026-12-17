@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-// 번역 워크플로 규칙(라온 결정): 매일 번역은 저장소 변수로 켜야만 돌고, 상한이 있으며, 실패해도 한국어 배포를 막지 않는다.
-// 일괄 번역은 수동 실행만 받는다. 키는 번역 단계에만 넘긴다.
+// 번역 워크플로 규칙(라온·키키 결정): 매일 번역은 저장소 변수로 켜야만 돌고, 상한이 있으며, 실패해도 한국어 배포를 막지 않는다.
+// 매일 번역은 따로 커밋해 그 커밋만 되돌릴 수 있다.
+// 일괄 번역은 수동 실행만 받고, main이 아니라 검토 브랜치에 커밋해 사람이 PR에서 확인한 뒤 병합한다. 키는 번역 단계에만 넘긴다.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -41,10 +42,18 @@ test("a build broken by new translations falls back to a build without them, and
   assert.equal(fallback.if, "steps.build.outcome == 'failure'");
   assert.match(fallback.run, /git checkout -- data\/i18n/);
   assert.match(fallback.run, /npm run build/);
-  assert.match(step(job, "Commit and push changes").run, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)\\\.json/);
+  const commit = step(job, "Commit and push changes").run;
+  assert.match(commit, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)\\\.json/);
+  // 데이터 커밋에는 번역 파일을 넣지 않고, 번역은 "자동 번역" 커밋 하나로 따로 남긴다.
+  const dataAdd = commit.slice(commit.indexOf("git add -- \\"), commit.indexOf('git commit -m "자동 업데이트'));
+  assert.ok(dataAdd.includes("public/data"));
+  assert.doesNotMatch(dataAdd, /data\/i18n/);
+  assert.match(commit, /git add -- data\/i18n\n\s*if ! git diff --staged --quiet; then\n\s*git commit -m "자동 번역: 새 원문 번역"/);
+  assert.equal(job.concurrency.queue, "max");
+  assert.equal(job.concurrency["cancel-in-progress"], false);
 });
 
-test("the bulk translation runs only by hand, and only the translation step gets the key", () => {
+test("the bulk translation runs only by hand, commits only to the review branch, and only the translation step gets the key", () => {
   const workflow = readWorkflow("translate.yml");
   const triggers = workflow.on ?? workflow[true];
 
@@ -52,11 +61,24 @@ test("the bulk translation runs only by hand, and only the translation step gets
   const job = workflow.jobs.translate;
   const withKey = job.steps.filter((item) => JSON.stringify(item.env ?? {}).includes("GEMINI_API_KEY"));
   assert.deepEqual(withKey.map((item) => item.name), ["Translate"]);
-  assert.match(step(job, "Commit and push translations").run, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)/);
-  const deployConcurrency = readWorkflow("deploy.yml").jobs["update-and-deploy"].concurrency;
-  assert.equal(job.concurrency.group, deployConcurrency.group);
-  // 기본 queue(single)이면 새로 들어온 작업이 기다리던 매일 배포를 취소한다.
+
+  assert.equal(job.env.REVIEW_BRANCH, "i18n/bulk-translation");
+  const push = step(job, "Commit and push to review branch").run;
+  assert.match(push, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)/);
+  // main으로는 밀지 않는다. 모든 push는 검토 브랜치로만 간다.
+  const pushes = workflow.jobs.translate.steps.flatMap((item) => (item.run ?? "").split("\n").filter((line) => /git push/.test(line)));
+  assert.ok(pushes.length > 0);
+  for (const line of pushes) assert.match(line, /HEAD:refs\/heads\/\$REVIEW_BRANCH/, line);
+  assert.match(step(job, "Prepare review branch").run, /git merge --no-edit origin\/main/);
+
+  const names = job.steps.map((item) => item.name);
+  assert.ok(names.indexOf("Build") < names.indexOf("Commit and push to review branch"));
+  assert.ok(names.indexOf("Review report") < names.indexOf("Open or update review pull request"));
+  assert.match(step(job, "Review report").run, /--review /);
+  assert.match(step(job, "Open or update review pull request").run, /gh pr create --base main --head "\$REVIEW_BRANCH"/);
+
+  // 일괄 번역끼리만 차례로 돈다(매일 배포와 묶지 않는다). 기다리는 실행은 취소하지 않는다.
+  assert.notEqual(job.concurrency.group, readWorkflow("deploy.yml").jobs["update-and-deploy"].concurrency.group);
   assert.equal(job.concurrency.queue, "max");
-  assert.equal(deployConcurrency.queue, "max");
-  assert.equal(deployConcurrency["cancel-in-progress"], false);
+  assert.deepEqual(workflow.permissions, { contents: "write", "pull-requests": "write" });
 });

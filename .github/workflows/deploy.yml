@@ -18,7 +18,7 @@ jobs:
   update-and-deploy:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # 일괄 번역(translate.yml)과 같은 저장소 커밋이 겹치지 않게 차례로 돈다.
+    # 예약 실행과 수동 실행이 겹쳐도 데이터 커밋이 겹치지 않게 차례로 돈다.
     # queue: max: 기다리는 작업을 새 작업이 취소하지 않고 줄을 세운다(기본값이면 기다리던 매일 배포가 취소될 수 있다).
     concurrency:
       group: site-data-commit
@@ -153,17 +153,26 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          committed=false
           git add -- \
             data/seoul-blog-topic-queue.json \
-            data/i18n \
             public/blog-covers \
             public/data \
             src/content/posts
-          if git diff --staged --quiet; then
-            echo "변경사항 없음"
-          else
+          if ! git diff --staged --quiet; then
             git commit -m "자동 업데이트: 공공데이터 수집 및 블로그 글 생성"
+            committed=true
+          fi
+          # 번역은 따로 커밋한다. 번역만 되돌릴 때 이 커밋 하나를 git revert 하면 된다.
+          git add -- data/i18n
+          if ! git diff --staged --quiet; then
+            git commit -m "자동 번역: 새 원문 번역"
+            committed=true
+          fi
+          if [ "$committed" = true ]; then
             git push
+          else
+            echo "변경사항 없음"
           fi
 
       - name: Deploy to Cloudflare Pages
