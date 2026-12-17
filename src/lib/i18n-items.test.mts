@@ -38,10 +38,23 @@ function fixtureDataDir() {
     latitude: 37.5,
   });
   writeJson(dir, "benefits/index.json", {
-    items: [{ id: "b1", title: "청년 월세 지원", field: "주거", district: "서울특별시", provider: "서울특별시", receptionAgency: "주민센터", summary: "카드에 안 나오는 요약" }],
+    items: [
+      {
+        id: "b1",
+        title: "청년 월세 지원",
+        field: "주거",
+        district: "서울특별시",
+        provider: "서울특별시",
+        receptionAgency: "주민센터",
+        deadlineText: "매월 1일~10일",
+        summary: "서울특별시에서 제공하는 주거 혜택입니다. ○ 월 20만 원을 지원합니다.",
+        supportSummary: "카드에 안 나오는 지원 내용",
+        targetSummary: "카드에 안 나오는 대상",
+      },
+    ],
   });
   writeJson(dir, "food/index.json", {
-    items: [{ id: "f1", name: "할머니국수", category: "한식", district: "종로구", area: "익선동", status: "영업", roadAddress: "서울특별시 종로구 수표로 1", address: "", phone: "02-000-0000" }],
+    items: [{ id: "f1", name: "할머니국수", category: "한식", district: "종로구", area: "익선동", status: "영업", roadAddress: "서울특별시 종로구 수표로 1", address: "", mainMenu: "분식", phone: "02-000-0000" }],
   });
   return dir;
 }
@@ -58,12 +71,15 @@ test("event sources cover today's events only, with detail fields and official o
   assert.equal(new Set(sources).size, sources.length);
 });
 
-test("benefit sources are the card fields only, and food sources are the place card fields", () => {
+test("benefit sources are the card fields and the card's one-line highlight, and food sources are the place card fields", () => {
   const dir = fixtureDataDir();
 
-  assert.deepEqual(benefitCardTranslationItems(dir), [{ id: "b1", sources: ["청년 월세 지원", "주거", "서울특별시", "주민센터"] }]);
+  // 한 줄 소개는 요약에서 수집 문장("…에서 제공하는 … 혜택입니다.")과 글머리 기호를 뺀 글이다.
+  assert.deepEqual(benefitCardTranslationItems(dir), [
+    { id: "b1", sources: ["청년 월세 지원", "주거", "서울특별시", "주민센터", "매월 1일~10일", "월 20만 원을 지원합니다."] },
+  ]);
   assert.deepEqual(foodPlaceTranslationItems(dir), [
-    { id: "f1", sources: ["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1"] },
+    { id: "f1", sources: ["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1", "분식"] },
   ]);
 });
 

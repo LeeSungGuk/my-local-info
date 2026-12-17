@@ -4,6 +4,7 @@
 // 번역 도구가 Next 없이 돌 수 있도록 데이터 파일을 직접 읽고 상대 경로로만 가져온다.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getBlogCardTitle } from "./blog-card-title.ts";
 import { applyEventFieldOverrides } from "./event-overrides.ts";
 import { filterVisibleEvents, getTodayInSeoul } from "./event-visibility.ts";
@@ -28,10 +29,11 @@ export const EVENT_TEXT_FIELDS = [
 ] as const;
 
 // 혜택 목록 카드가 보여 주는 칸. 혜택 상세는 외국어판이 없다.
-export const BENEFIT_CARD_TEXT_FIELDS = ["title", "field", "district", "provider", "receptionAgency"] as const;
+// 카드의 한 줄 소개(getBenefitHighlight)는 요약을 한국어 규칙으로 다듬은 글이라 칸 대신 그 글을 원문으로 넣는다.
+export const BENEFIT_CARD_TEXT_FIELDS = ["title", "field", "district", "provider", "receptionAgency", "deadlineText"] as const;
 
 // 먹거리 장소 카드가 보여 주는 칸
-export const FOOD_PLACE_TEXT_FIELDS = ["name", "category", "district", "area", "status", "roadAddress", "address"] as const;
+export const FOOD_PLACE_TEXT_FIELDS = ["name", "category", "district", "area", "status", "roadAddress", "address", "mainMenu"] as const;
 
 export interface TranslationItem {
   id: string;
@@ -96,8 +98,23 @@ export function eventTranslationItems(dataDir = DATA_DIR, today = getTodayInSeou
     .filter((item) => item.id && item.sources.length > 0);
 }
 
+type HighlightSource = Parameters<typeof getBenefitHighlight>[0];
+
+// 혜택 카드가 보여 주는 한 줄 소개. 요약 칸이 없거나 비면 빈 글이다.
+export function benefitCardHighlight(record: DataRecord): string {
+  return getBenefitHighlight({
+    summary: typeof record.summary === "string" ? record.summary : "",
+    supportSummary: typeof record.supportSummary === "string" ? record.supportSummary : "",
+  } satisfies HighlightSource);
+}
+
 export function benefitCardTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
-  return toItems(readIndexItems(dataDir, "benefits"), BENEFIT_CARD_TEXT_FIELDS);
+  return readIndexItems(dataDir, "benefits")
+    .map((record) => ({
+      id: String(record.id ?? ""),
+      sources: unique([...fieldSources(record, BENEFIT_CARD_TEXT_FIELDS), ...collectKoreanText(benefitCardHighlight(record))]),
+    }))
+    .filter((item) => item.id && item.sources.length > 0);
 }
 
 export function foodPlaceTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
