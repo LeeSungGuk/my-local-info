@@ -13,14 +13,19 @@
 //   --retry-failed                       검사를 두 번 통과하지 못해 건너뛴 원문도 다시 번역한다
 //   --no-prune                           지금 원문 목록에 없는 번역을 지우지 않는다
 //   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-4-hydrogen
+//   --result-json 파일                    번역 결과(언어별 새 번역·재번역·실패·비용)를 JSON으로 남긴다
+//
+//   node scripts/translate-site.mts --review 보고서.md [--result-json 파일] [--review-chars 300] [--review-seed 값]
+//     번역 검토 보고서(상태 표, 이번 실행, 고유명사 확인, 실패 원문, 표본 30개)를 쓴다(AI를 부르지 않는다)
 //
 // 키는 GEMINI_API_KEY 환경 변수로만 받는다. 키 값은 어디에도 출력하지 않는다.
 // 한도·상한에 걸려 멈추면 그때까지의 번역을 저장하고 0으로 끝난다. 다시 실행하면 남은 원문부터 이어서 한다.
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { createGeminiTranslator, DEFAULT_TRANSLATION_MODEL } from "../src/lib/i18n-gemini.ts";
 import { readGlossary } from "../src/lib/i18n-glossary.ts";
+import { buildReviewReport } from "../src/lib/i18n-review.ts";
 import { getItemTranslationGroups } from "../src/lib/i18n-items.ts";
 import { FOREIGN_LOCALES } from "../src/lib/i18n-locales.ts";
 import { TRANSLATION_SOURCE_GROUPS } from "../src/lib/i18n-sources.ts";
@@ -52,6 +57,10 @@ const { values: args } = parseArgs({
     "retry-failed": { type: "boolean", default: false },
     "no-prune": { type: "boolean", default: false },
     model: { type: "string" },
+    "result-json": { type: "string" },
+    review: { type: "string" },
+    "review-chars": { type: "string" },
+    "review-seed": { type: "string" },
   },
 });
 
@@ -240,6 +249,7 @@ async function run() {
     ...results.flatMap((result) => result.errors.map((error) => `- ${result.localeCode} 오류: ${error}`)),
   ]);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+  if (args["result-json"]) writeFileSync(args["result-json"], `${JSON.stringify(results, null, 2)}\n`);
   // 키·모델 설정 오류처럼 다시 해도 소용없는 오류만 실패로 끝낸다. 한도·상한은 정상 멈춤이다.
   if (results.some((result) => result.stopReason === "error")) process.exit(1);
 }
@@ -252,5 +262,24 @@ function readFileOrEmpty(localeCode: string) {
   }
 }
 
-if (args.estimate) estimate();
+// 번역 검토 보고서. 일괄 번역 PR 본문과 실행 요약에 쓴다.
+function review(outputPath: string) {
+  const resultPath = args["result-json"];
+  const runResults = resultPath && existsSync(resultPath) ? (JSON.parse(readFileSync(resultPath, "utf8")) as RunResult[]) : undefined;
+  const markdown = buildReviewReport({
+    title: `번역 검토 (${today})`,
+    units,
+    locales,
+    files: Object.fromEntries(locales.map((code) => [code, readTranslationFile(code, dataDir)])),
+    glossary,
+    runResults,
+    seed: args["review-seed"] ?? today,
+    maxChars: numberOption(args["review-chars"], "I18N_REVIEW_CHARS") ?? 300,
+  });
+  writeFileSync(outputPath, `${markdown}\n`);
+  console.log(`[번역] 검토 보고서를 썼습니다: ${outputPath} (${count(markdown.length)}자)`);
+}
+
+if (args.review) review(args.review);
+else if (args.estimate) estimate();
 else await run();

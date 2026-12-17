@@ -194,6 +194,8 @@ export type StopReason = "done" | "max-units" | "max-cost" | "deadline" | "rate-
 export interface RunResult {
   localeCode: string;
   translated: number;
+  // 첫 번역이 검사에 걸려 다시 번역한 원문 수(다시 번역해 통과한 것과 또 걸린 것 모두)
+  retried: number;
   failed: number;
   pending: number;
   requests: number;
@@ -294,6 +296,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
   const result: RunResult = {
     localeCode,
     translated: 0,
+    retried: 0,
     failed: 0,
     pending: 0,
     requests: 0,
@@ -380,6 +383,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
         continue;
       }
       // 한 번 더: 문제를 알려 주고 그 원문만 보낸다.
+      result.retried += 1;
       const hints = glossaryHintsFor(glossary, localeCode, [unit.source]);
       const retry = await send(
         { localeCode, markdown: unit.markdown, items: [{ id: "0", source: unit.source }], glossary: hints, problems },

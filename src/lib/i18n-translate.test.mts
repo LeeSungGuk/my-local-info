@@ -137,7 +137,7 @@ test("a translation that fails the check is sent again alone with its problems, 
   assert.equal(calls[1].items.length, 1);
   assert.match(calls[1].problems?.join() ?? "", /숫자/);
   assert.equal(file.entries[sourceKey("입장료 3,000원")].text, "(입장료) 3,000(원)");
-  assert.equal(result.translated, 2);
+  assert.deepEqual([result.translated, result.retried, result.failed], [2, 1, 0]);
 });
 
 test("a source that fails twice is recorded and skipped until --retry-failed", async () => {
@@ -146,7 +146,7 @@ test("a source that fails twice is recorded and skipped until --retry-failed", a
 
   const first = await translateLocale({ ...base, localeCode: "en", units: units("입장료 3,000원"), file, translator: broken.translator });
 
-  assert.equal(first.failed, 1);
+  assert.deepEqual([first.translated, first.retried, first.failed], [0, 1, 1]);
   assert.equal(file.entries[sourceKey("입장료 3,000원")], undefined);
   assert.equal(file.failed?.[sourceKey("입장료 3,000원")]?.failedOn, "2026-12-18");
   assert.match(file.failed?.[sourceKey("입장료 3,000원")]?.problems.join() ?? "", /숫자/);
