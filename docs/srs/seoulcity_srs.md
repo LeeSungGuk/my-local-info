@@ -476,7 +476,7 @@ erDiagram
 | REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포. 2026-12-17부터 빌드 검사가 사이트맵의 noindex 페이지를 막음(works `multilingual` PR 1) |
 | REQ-NF-017 | 언어별 hreflang·canonical·사이트맵 | 11 | PRD, works `multilingual` | SEO | Must | Inspection | 2026-12-17 추가, PR 2 |
 | REQ-NF-018 | 배포 파일 18,000개 이하 | 12 | PRD, works `multilingual` | 안정 운영 | Must | Test | 2026-12-17 추가, PR 2(`.txt` 설정 D, 16,268→4,211) |
-| REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md) |
+| REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md). 2026-12-17부터 빌드 검사가 모든 HTML의 RSS 링크를 확인(works `multilingual` PR 2) |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |
 | REQ-IF-003 | 카카오맵 외부 연결 | 8.4 | PRD | 먹거리 탐색 | Must | Test |  |

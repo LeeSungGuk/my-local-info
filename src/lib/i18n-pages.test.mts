@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   addLanguageVersions,
+  buildLocalizedPageMetadata,
   getForeignPages,
   getLanguageAlternates,
   getLocaleHomes,
@@ -9,6 +10,7 @@ import {
   withLanguageAlternates,
 } from "./i18n-pages.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
+import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 
 const CHROME = ["site.", "chrome.", "nav.", "footer.", "language."];
 
@@ -79,4 +81,21 @@ test("localizedHref uses the foreign page when it exists and keeps Korean otherw
   assert.equal(localizedHref("en", "/#situations", pages), "/#situations");
   assert.equal(localizedHref("ko", "/about", pages), "/about");
   assert.deepEqual(getLocaleHomes(pages), { ko: "/", en: null, ja: null, "zh-hans": null, "zh-hant": null });
+});
+
+test("localized page metadata keeps Korean as is and localizes the foreign site name, og:locale, and image alt", () => {
+  useFixture({ en: [...CHROME, "about."] });
+  const pages = getForeignPages();
+  const input = { title: "소개", description: "설명" };
+
+  const korean = buildLocalizedPageMetadata("ko", "/about/", input, pages);
+  assert.deepEqual({ ...korean, alternates: undefined }, { ...buildPageMetadata(input), alternates: undefined });
+  assert.deepEqual(Object.keys(korean.alternates?.languages ?? {}), ["ko", "en", "x-default"]);
+
+  const english = buildLocalizedPageMetadata("en", "/about/", input, pages);
+  const og = english.openGraph as { siteName?: string; locale?: string; images?: Array<{ alt: string }> };
+  assert.equal(og.siteName, "[en] 서울시티");
+  assert.equal(og.locale, "en_US");
+  assert.equal(og.images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
+  assert.equal((english.twitter as { images?: Array<{ alt: string }> }).images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
 });

@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, getSiteLocale, SITE_LOCALES } from "@/lib/i18n-locales"
 import { getForeignPages, getLocaleHomes, hasForeignPages, localizedHref } from "@/lib/i18n-pages";
 import { getTranslator } from "@/lib/i18n-store";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { SITE_NAME } from "@/lib/site-config";
 import { SITE_FONT_CLASS_NAME } from "@/lib/site-fonts";
 import chatData from "../../chat-data.json";
 
@@ -39,13 +40,12 @@ const LANGUAGE_OPTIONS: LanguageOption[] = SITE_LOCALES.map(({ code, nativeName,
 interface SiteDocumentProps {
   localeCode: string;
   structuredData: unknown;
-  head?: ReactNode;
   children: ReactNode;
 }
 
 // 한국어·외국어 루트 레이아웃과 404 페이지가 함께 쓰는 문서 틀(html, 머리말, 꼬리말, 언어 메뉴).
 // 링크는 그 언어판이 있으면 그 언어판으로, 없으면 한국어판으로 간다.
-export default function SiteDocument({ localeCode, structuredData, head, children }: SiteDocumentProps) {
+export default function SiteDocument({ localeCode, structuredData, children }: SiteDocumentProps) {
   const locale = getSiteLocale(localeCode) ?? SITE_LOCALES[0];
   const t = getTranslator(locale.code);
   const pages = getForeignPages();
@@ -59,7 +59,8 @@ export default function SiteDocument({ localeCode, structuredData, head, childre
       {/* 루트 레이아웃이 그리는 문서 틀이라 App Router 방식대로 <head>를 직접 쓴다. 규칙은 app/ 밖 파일을 pages 방식으로 본다. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
-        {head}
+        {/* 모든 문서(외국어판·404 포함)가 RSS를 알린다. 목록 페이지가 metadata.alternates를 덮어써서 metadata 대신 여기 둔다. */}
+        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
         {shouldLoadGaScript ? (
           <>
             <script

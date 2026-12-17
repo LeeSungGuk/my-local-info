@@ -91,7 +91,8 @@
 - 국기는 SVG(KR, US, JP, CN, TW)다.
 - 배포 파일 줄이기: `scripts/prune-build-output.mjs`가 `next build` 뒤 원본 항목 데이터(`out/data/*/items`)와 `.txt`를 `src/lib/deploy-files.ts`의 설정 D에 맞춰 지우고, 18,000개를 넘으면 빌드를 실패시킨다. `deploy.yml`의 같은 원본 데이터 지우기 단계 두 곳은 이 단계로 옮겨 지웠다.
 - 링크: 사이트 안 링크는 모두 `src/components/SiteLink.tsx`를 쓴다(`next/link` 직접 사용은 lint가 막음). 한국어 → 한국어는 Next 클릭 이동(미리 받기 끔), 대상에 `index.txt`가 없거나 한국어와 외국어 사이를 오가면 일반 `<a>`(끝 슬래시 붙임)다.
-- 빌드 검사(`scripts/check-build-output.js`)에 언어판 검사를 더했다: 외국어 페이지의 hreflang·x-default, 자기 주소, 대상 페이지 존재, 서로 같은 hreflang, 사이트맵 언어 항목과 페이지 hreflang 일치.
+- 빌드 검사(`scripts/check-build-output.js`)에 언어판 검사를 더했다: 외국어 페이지의 hreflang·x-default, 자기 주소, 대상 페이지 존재, 서로 같은 hreflang, 사이트맵 언어 항목과 페이지 hreflang 일치. 모든 HTML(외국어판·404 포함)의 RSS 링크도 확인한다(Bugbot 지적 뒤 더함).
+- 외국어판 메타데이터는 `buildLocalizedPageMetadata` 하나로 만든다. 그 언어의 사이트 이름, `og:locale`, 기본 공유 이미지 설명(`og:image:alt`)을 쓴다.
 
 ### 미리 받기를 끈 영향
 
@@ -118,8 +119,8 @@
 
 ### 검증 (2026-12-17, 로컬, `origin/main` `8a34bb0a2` 위)
 
-- `npm run lint`, `npx tsc --noEmit`, `npm test`(335개, 새 테스트 30개), `npm run build` 통과.
-- main 빌드와 비교: 사이트맵 바이트 단위로 같음(608개), noindex 1,104개 같음, HTML 1,717개. 스크립트·빌드 ID 주석·글꼴 클래스 해시를 빼면 404 페이지 3개만 다르다(제목 "404: 페이지를 찾을 수 없습니다", 한국어 문구, 잘못된 canonical `/_not-found/` 없앰). CSS는 언어 메뉴·404용 규칙 16개만 더해지고 지워진 규칙이 없다. RSS는 빌드 시각만 다르다.
+- `npm run lint`, `npx tsc --noEmit`, `npm test`(337개, 새 테스트 32개), `npm run build` 통과.
+- main 빌드와 비교: 사이트맵 바이트 단위로 같음(608개), noindex 1,104개 같음, HTML 1,717개. 스크립트·빌드 ID 주석·글꼴 클래스 해시를 빼면 404 페이지 3개만 다르다(제목 "404: 페이지를 찾을 수 없습니다", 한국어 문구, 잘못된 canonical `/_not-found/` 없앰). RSS 링크는 모든 HTML에 그대로 있다. CSS는 언어 메뉴·404용 규칙 16개만 더해지고 지워진 규칙이 없다. RSS는 빌드 시각만 다르다.
 - 클릭 이동(운영 빌드, 없는 파일에 404를 주는 로컬 서버, Chrome): 한국어 페이지 19곳(행사·행사 상세·블로그·2쪽·글·혜택·2쪽·혜택 상세·구·구 상세·구 먹거리·먹거리·홈·상황·시즌 허브·소개·검색·문의)을 눌러 이동했다. 매번 `index.txt` 1개(200)만 받았고 페이지를 새로 읽지 않았다. 뒤로 가기는 요청이 없었다.
 - 미리 받기 404: 페이지 이동, 끝까지 스크롤, 모든 링크에 마우스 올리기를 하는 동안 서버 요청 110개가 모두 200이었고 조각 `.txt` 요청 0개, 404 0개다.
 - 외국어 이동(번역 표본 빌드): 첫 카드 English, 언어 메뉴 English → 日本語 → 한국어, 영어 페이지 머리글의 한국어 페이지 링크가 모두 HTML 1개 요청으로 페이지를 새로 읽었다. `index.txt`를 먼저 받지 않는다. 요청 93개 모두 200.

@@ -4,7 +4,8 @@
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, FOREIGN_LOCALES, getSiteLocale, localizePath, SITE_LOCALES } from "./i18n-locales.ts";
 import { MESSAGES, messageKeysWithPrefixes } from "./i18n-messages.ts";
-import { hasTranslations } from "./i18n-store.ts";
+import { getTranslator, hasTranslations } from "./i18n-store.ts";
+import { buildPageMetadata, DEFAULT_OG_IMAGE, type SocialImage } from "./page-metadata.ts";
 import { absolutePageUrl } from "./site-config.ts";
 
 // 모든 외국어 페이지가 쓰는 머리말·꼬리말·언어 메뉴 글자
@@ -79,6 +80,27 @@ export function withLanguageAlternates(metadata: Metadata, koreanPath: string, p
     ...metadata,
     alternates: { ...metadata.alternates, canonical: metadata.alternates?.canonical ?? "./", languages },
   };
+}
+
+// 언어판 페이지의 메타데이터. 외국어판은 그 언어의 사이트 이름, og:locale, 기본 공유 이미지 설명을 쓰고,
+// 외국어판이 있으면 hreflang을 붙인다. 한국어판은 buildPageMetadata와 같다.
+export function buildLocalizedPageMetadata(
+  localeCode: string,
+  koreanPath: string,
+  input: { title: string; description: string; type?: "website" | "article"; image?: SocialImage },
+  pages = getForeignPages(),
+): Metadata {
+  const locale = getSiteLocale(localeCode);
+  const t = getTranslator(localeCode);
+  const foreign =
+    locale && locale.code !== DEFAULT_LOCALE
+      ? {
+          siteName: t("site.name"),
+          ogLocale: locale.ogLocale,
+          image: input.image ?? { ...DEFAULT_OG_IMAGE, alt: t("site.homeTitle") },
+        }
+      : {};
+  return withLanguageAlternates(buildPageMetadata({ ...input, ...foreign }), koreanPath, pages);
 }
 
 // 이 언어로 갈 수 있는 주소. 외국어판이 있으면 그 주소, 없으면 한국어 주소다. "#"·"?" 뒤는 그대로 붙인다.

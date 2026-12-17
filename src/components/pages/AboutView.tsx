@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { getSiteLocale } from "@/lib/i18n-locales";
-import { withLanguageAlternates } from "@/lib/i18n-pages";
+import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
 import { getTranslator } from "@/lib/i18n-store";
-import { buildPageMetadata } from "@/lib/page-metadata";
 
 export const ABOUT_PATH = "/about/";
 
 // 소개 페이지. 한국어 경로(src/app/(ko)/about)와 외국어 경로(src/app/[lang])가 함께 쓴다.
 export function buildAboutMetadata(localeCode: string): Metadata {
   const t = getTranslator(localeCode);
-  const locale = getSiteLocale(localeCode);
-  const metadata = buildPageMetadata({
+  return buildLocalizedPageMetadata(localeCode, ABOUT_PATH, {
     title: t("about.metaTitle"),
     description: t("about.metaDescription"),
-    ...(locale && locale.pathPrefix ? { siteName: t("site.name"), ogLocale: locale.ogLocale } : {}),
   });
-  return withLanguageAlternates(metadata, ABOUT_PATH);
 }
 
 export default function AboutView({ localeCode }: { localeCode: string }) {

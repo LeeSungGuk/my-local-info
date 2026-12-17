@@ -129,19 +129,34 @@ function checkLanguageVersions(outDir = DEFAULT_OUT_DIR) {
   return { linkedPages, errors };
 }
 
+// 모든 HTML head가 RSS 피드를 알리는지 확인한다(SRS REQ-NF-016). 외국어판과 404도 같다.
+function hasRssLink(html) {
+  return (html.match(/<link\b[^>]*>/gi) ?? []).some(
+    (tag) => /\brel="alternate"/i.test(tag) && /\btype="application\/rss\+xml"/i.test(tag),
+  );
+}
+
+function checkRssLinks(outDir = DEFAULT_OUT_DIR) {
+  return listHtmlFiles(outDir)
+    .filter((file) => !hasRssLink(fs.readFileSync(file, "utf8")))
+    .map((file) => toUrlPath(outDir, file));
+}
+
 function main() {
   const outDir = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_OUT_DIR;
   const { sitemapPaths, noindexPages, missing, noindexInSitemap } = checkSitemapRobots(outDir);
   const { linkedPages, errors } = checkLanguageVersions(outDir);
+  const withoutRss = checkRssLinks(outDir);
 
   console.log(
     `[build-output] 사이트맵 ${sitemapPaths.length}개, noindex 페이지 ${noindexPages.length}개, hreflang 페이지 ${linkedPages}개`,
   );
 
-  if (missing.length > 0 || noindexInSitemap.length > 0 || errors.length > 0) {
+  if (missing.length > 0 || noindexInSitemap.length > 0 || errors.length > 0 || withoutRss.length > 0) {
     for (const urlPath of missing) console.error(`[build-output] 사이트맵 주소에 페이지가 없습니다: ${urlPath}`);
     for (const urlPath of noindexInSitemap) console.error(`[build-output] 사이트맵에 noindex 페이지가 있습니다: ${urlPath}`);
     for (const error of errors) console.error(`[build-output] ${error}`);
+    for (const urlPath of withoutRss) console.error(`[build-output] RSS 링크가 없는 페이지입니다: ${urlPath}`);
     process.exit(1);
   }
 }
@@ -150,4 +165,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { checkSitemapRobots, checkLanguageVersions };
+module.exports = { checkSitemapRobots, checkLanguageVersions, checkRssLinks };

@@ -179,7 +179,7 @@ npx wrangler pages deploy out --project-name=my-local-info
 
 - 사이트 안 링크는 `next/link` 대신 `@/components/SiteLink`를 씁니다(lint가 막음). SiteLink는 대상 페이지의 단계에 맞춰 미리 받기를 끄거나 일반 `<a>`로 바뀌어, 지운 `.txt`를 요청하지 않습니다. 그래서 한국어 페이지 클릭 이동은 그대로지만 링크를 미리 받지 않아 클릭 뒤 `index.txt`를 한 번 받습니다. 한국어와 외국어 사이 이동은 페이지를 새로 읽습니다.
 
-`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 외국어판이 있는 페이지는 hreflang이 서로 맞는지, 사이트맵 언어 항목이 페이지와 같은지도 확인합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
+`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 외국어판이 있는 페이지는 hreflang이 서로 맞는지, 사이트맵 언어 항목이 페이지와 같은지도 확인합니다. 모든 HTML head에 RSS 링크가 없으면 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
 
 - `npm run build:blog-cover-pngs`: `public/blog-covers`의 SVG 커버마다 1200×630 PNG를 만듭니다. 블로그 글의 `og:image`·`twitter:image`·BlogPosting `image`가 이 PNG를 씁니다. 화면의 커버는 SVG 그대로입니다.
 - 행사는 포스터를 이 사이트로 복사해 제공하지 않습니다(주인 결정으로 끔, 2026-12-04). 이용 조건이 분명하지 않아서입니다. 행사 Event JSON-LD에는 `image`를 넣지 않고, 행사 상세 `og:image`는 기본 OG 이미지를 씁니다. 화면의 포스터는 서울문화포털 원본 주소를 그대로 씁니다.

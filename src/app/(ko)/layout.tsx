@@ -4,7 +4,7 @@ import SiteDocument from "@/components/SiteDocument";
 import { MESSAGES } from "@/lib/i18n-messages";
 import { buildSiteStructuredData } from "@/lib/json-ld";
 import { buildSocialMetadata, PAGE_TITLE_TEMPLATE } from "@/lib/page-metadata";
-import { SITE_NAME, SITE_URL } from "@/lib/site-config";
+import { SITE_URL } from "@/lib/site-config";
 
 // 한국어판 루트 레이아웃. 외국어판은 src/app/[lang]/layout.tsx가 따로 <html lang>을 정한다.
 const siteUrl = SITE_URL;
@@ -43,14 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <SiteDocument
-      localeCode="ko"
-      structuredData={siteStructuredData}
-      head={
-        // 목록 페이지가 metadata.alternates를 덮어써서 RSS 링크는 여기 한 곳에 직접 둔다.
-        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
-      }
-    >
+    <SiteDocument localeCode="ko" structuredData={siteStructuredData}>
       {children}
     </SiteDocument>
   );

@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
-const { checkLanguageVersions, checkSitemapRobots } = require("./check-build-output.js");
+const { checkLanguageVersions, checkRssLinks, checkSitemapRobots } = require("./check-build-output.js");
 
 const SCRIPT = path.join(__dirname, "check-build-output.js");
 const outDirs = [];
@@ -14,13 +14,16 @@ test.after(() => {
   for (const dir of outDirs) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-function writeOut(pages, sitemapPaths) {
+const RSS_LINK = '<link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml"/>';
+
+function writeOut(pages, sitemapPaths, { withoutRss = [] } = {}) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "build-output-"));
   outDirs.push(outDir);
   for (const [urlPath, robots] of Object.entries(pages)) {
     const meta = robots ? `<meta name="robots" content="${robots}"/>` : "";
     fs.mkdirSync(path.join(outDir, urlPath), { recursive: true });
-    fs.writeFileSync(path.join(outDir, urlPath, "index.html"), `<html><head>${meta}</head><body></body></html>`);
+    const rss = withoutRss.includes(urlPath) ? "" : RSS_LINK;
+    fs.writeFileSync(path.join(outDir, urlPath, "index.html"), `<html><head>${rss}${meta}</head><body></body></html>`);
   }
   const urls = sitemapPaths.map((urlPath) => `<url><loc>https://seoulcities.net${urlPath}</loc></url>`).join("");
   fs.writeFileSync(path.join(outDir, "sitemap.xml"), `<?xml version="1.0"?><urlset>${urls}</urlset>`);
@@ -139,4 +142,14 @@ test("check-build-output exits with an error when hreflang links are broken", ()
 
   assert.equal(run.status, 1);
   assert.match(run.stderr, /hreflang en 대상 페이지가 없습니다/);
+});
+
+test("checkRssLinks reports pages whose head does not announce the RSS feed, and the build fails", () => {
+  const outDir = writeOut({ "/": "", "/404/": "noindex", "/en/about/": "" }, ["/"], { withoutRss: ["/404/"] });
+
+  assert.deepEqual(checkRssLinks(outDir), ["/404/"]);
+
+  const run = spawnSync(process.execPath, [SCRIPT, outDir], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /RSS 링크가 없는 페이지입니다: \/404\//);
 });
