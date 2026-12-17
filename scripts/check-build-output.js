@@ -74,6 +74,17 @@ function readHreflangs(html) {
   return links;
 }
 
+// noindex라 hreflang에 넣지 않은 언어판 주소. 언어 메뉴만 읽는 meta다(src/lib/i18n-targets.ts LANGUAGE_VERSIONS_META).
+function readMenuVersions(html) {
+  const content = html.match(/<meta name="seoulcity-language-versions" content="([^"]*)"/)?.[1];
+  if (!content) return {};
+  try {
+    return JSON.parse(content.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&"));
+  } catch {
+    return { invalid: "" };
+  }
+}
+
 function sameLinks(a, b) {
   const keys = Object.keys(a).sort();
   return keys.join("|") === Object.keys(b).sort().join("|") && keys.every((key) => a[key] === b[key]);
@@ -92,23 +103,43 @@ function readSitemapAlternates(outDir) {
 }
 
 // 언어판 연결 검사: hreflang이 있는 페이지는 자기 주소를 자기 html lang으로 가리키고, x-default가 있고,
-// 가리키는 페이지가 모두 있고 같은 묶음을 서로 가리켜야 한다. 한국어가 아닌 페이지는 hreflang이 있어야 한다.
+// 가리키는 페이지가 모두 있고 같은 묶음을 서로 가리켜야 한다. hreflang 쌍은 색인하는 페이지끼리만 맺는다:
+// noindex 페이지에는 hreflang이 없어야 하고, 색인하는 외국어 페이지에는 hreflang이 있어야 한다
+// (색인 설정에서 끈 외국어판은 noindex라 hreflang이 없다, src/lib/index-policy-config.ts).
 // 사이트맵의 언어별 주소는 그 페이지의 hreflang과 같아야 한다.
 function checkLanguageVersions(outDir = DEFAULT_OUT_DIR) {
   const errors = [];
   const pages = new Map();
   for (const file of listHtmlFiles(outDir).filter((item) => item.endsWith(`${path.sep}index.html`))) {
     const html = fs.readFileSync(file, "utf8");
-    pages.set(toUrlPath(outDir, file), { lang: readHtmlLang(html), links: readHreflangs(html) });
+    pages.set(toUrlPath(outDir, file), {
+      lang: readHtmlLang(html),
+      links: readHreflangs(html),
+      noindex: isNoindex(html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? ""),
+      menuVersions: readMenuVersions(html),
+    });
+  }
+
+  // 언어 메뉴 주소가 모두 있는 페이지를 가리키는지 본다.
+  for (const [urlPath, { menuVersions }] of pages) {
+    for (const [lang, target] of Object.entries(menuVersions)) {
+      if (!pages.has(target)) errors.push(`언어 메뉴 ${lang} 대상 페이지가 없습니다: ${urlPath} -> ${target}`);
+    }
   }
 
   let linkedPages = 0;
-  for (const [urlPath, { lang, links }] of pages) {
+  let foreignIndexed = 0;
+  let foreignNoindex = 0;
+  for (const [urlPath, { lang, links, noindex }] of pages) {
+    const foreign = Boolean(lang) && lang !== "ko";
+    if (foreign && noindex) foreignNoindex += 1;
+    else if (foreign) foreignIndexed += 1;
     if (Object.keys(links).length === 0) {
-      if (lang && lang !== "ko") errors.push(`외국어 페이지에 hreflang이 없습니다: ${urlPath} (lang=${lang})`);
+      if (foreign && !noindex) errors.push(`색인하는 외국어 페이지에 hreflang이 없습니다: ${urlPath} (lang=${lang})`);
       continue;
     }
     linkedPages += 1;
+    if (noindex) errors.push(`noindex 페이지에 hreflang이 있습니다: ${urlPath}`);
     if (!links["x-default"]) errors.push(`hreflang에 x-default가 없습니다: ${urlPath}`);
     if (!links[lang] || new URL(links[lang]).pathname !== urlPath) {
       errors.push(`hreflang ${lang}이 자기 주소가 아닙니다: ${urlPath}`);
@@ -117,6 +148,7 @@ function checkLanguageVersions(outDir = DEFAULT_OUT_DIR) {
       if (hreflang === "x-default") continue;
       const target = pages.get(new URL(href).pathname);
       if (!target) errors.push(`hreflang ${hreflang} 대상 페이지가 없습니다: ${urlPath} -> ${href}`);
+      else if (target.noindex) errors.push(`hreflang ${hreflang} 대상이 noindex입니다: ${urlPath} -> ${href}`);
       else if (!sameLinks(target.links, links)) errors.push(`hreflang이 서로 같지 않습니다: ${urlPath} <-> ${href}`);
     }
   }
@@ -126,7 +158,7 @@ function checkLanguageVersions(outDir = DEFAULT_OUT_DIR) {
     if (!page || !sameLinks(page.links, links)) errors.push(`사이트맵 언어별 주소가 페이지 hreflang과 다릅니다: ${urlPath}`);
   }
 
-  return { linkedPages, errors };
+  return { linkedPages, foreignIndexed, foreignNoindex, errors };
 }
 
 // 모든 HTML head가 RSS 피드를 알리는지 확인한다(SRS REQ-NF-016). 외국어판과 404도 같다.
@@ -145,11 +177,12 @@ function checkRssLinks(outDir = DEFAULT_OUT_DIR) {
 function main() {
   const outDir = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_OUT_DIR;
   const { sitemapPaths, noindexPages, missing, noindexInSitemap } = checkSitemapRobots(outDir);
-  const { linkedPages, errors } = checkLanguageVersions(outDir);
+  const { linkedPages, foreignIndexed, foreignNoindex, errors } = checkLanguageVersions(outDir);
   const withoutRss = checkRssLinks(outDir);
 
   console.log(
-    `[build-output] 사이트맵 ${sitemapPaths.length}개, noindex 페이지 ${noindexPages.length}개, hreflang 페이지 ${linkedPages}개`,
+    `[build-output] 사이트맵 ${sitemapPaths.length}개, noindex 페이지 ${noindexPages.length}개, hreflang 페이지 ${linkedPages}개, ` +
+      `외국어 페이지 ${foreignIndexed + foreignNoindex}개(색인 ${foreignIndexed}, noindex ${foreignNoindex})`,
   );
 
   if (missing.length > 0 || noindexInSitemap.length > 0 || errors.length > 0 || withoutRss.length > 0) {

@@ -23,7 +23,7 @@ import { absolutePageUrl } from "@/lib/site-config";
 import { getEventsIndex, type SeoulEventSummary } from "@/lib/seoul-events";
 import { getBenefitsIndex, type PublicBenefitSummary } from "@/lib/public-benefits";
 import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib/district-map";
-import { NOINDEX_ROBOTS } from "@/lib/index-policy";
+import { withNoindex } from "@/lib/index-policy";
 import { getSeasonHubsForDistrict } from "@/lib/season-hubs";
 import { fillMessage, formatMessage } from "@/lib/i18n-messages";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
@@ -60,7 +60,7 @@ export async function buildDistrictMetadata(localeCode: string, koreanPath: stri
   const { items } = await getBenefitsIndex();
   const verdict = getDistrictIndexVerdicts(items).find((candidate) => candidate.district === district);
 
-  return verdict?.indexed ? metadata : { ...metadata, robots: NOINDEX_ROBOTS };
+  return verdict?.indexed ? metadata : withNoindex(metadata);
 }
 
 // 외국어판의 행사·혜택·글 목록은 번역된 항목만 보여 준다. 행사·혜택 수는 데이터 전체 수다.

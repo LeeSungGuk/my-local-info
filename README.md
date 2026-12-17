@@ -73,7 +73,8 @@ docs                    운영·SEO 관련 보조 문서
 - 고유명사 용어집 `data/i18n/glossary.json`에는 구 25개와 역·궁궐·시장·박물관·공연장·축제의 공식 외국어 이름, 출처 링크, 확인 날짜가 있습니다. 번역 도구가 이 이름을 그대로 쓰게 합니다. 형식 검사는 `src/lib/i18n-glossary.ts`입니다.
 - 외국어 페이지는 그 페이지에 필요한 글자(머리글·바닥글과 페이지 글자)가 모두 번역됐을 때만 만듭니다(`src/lib/i18n-pages.ts`). 번역이 없으면 외국어 페이지, 언어 메뉴, hreflang, 사이트맵 언어 항목이 모두 생기지 않습니다.
 - 외국어판이 있는 페이지는 hreflang(ko, 외국어, x-default=한국어)과 언어별 canonical을 갖고, 사이트맵에도 같은 언어 항목이 들어갑니다. 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않습니다(`src/lib/index-policy.ts`).
-- 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.
+- 외국어판을 언어·페이지 종류별로 아직 색인하지 않는 설정은 `src/lib/index-policy-config.ts`의 `FOREIGN_INDEX_POLICY` 한 곳입니다. 지금은 외국어 행사 상세를 noindex로 시작합니다(블로그 글은 5c에서 더함). 여기서 끈 외국어판은 사이트맵과 hreflang(한국어판 쪽 포함)에서 빠지고, 사용자는 그대로 볼 수 있습니다. hreflang 쌍은 양쪽이 모두 색인 대상일 때만 넣습니다.
+- 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. noindex라 hreflang에 없는 언어판은 메뉴만 읽는 meta(`seoulcity-language-versions`)에서 읽습니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.
 - 행사·혜택 카드·먹거리·블로그 글처럼 매일 바뀌는 항목의 원문은 `src/lib/i18n-items.ts`가 모읍니다. 칸 목록(`EVENT_TEXT_FIELDS` 등)이 번역 도구와 외국어판 화면의 기준입니다.
 - 외국어판 화면은 `src/components/pages/`의 View 하나를 한국어 경로와 외국어 경로(`src/app/[lang]/[[...path]]/page.tsx`)가 함께 씁니다. 지금 외국어판이 있는 페이지는 고정 페이지 4개(소개·문의·고지·개인정보), 공지, 구 목록, 구 25개, 시즌 허브, 상황 페이지, 행사 목록·행사 상세, 혜택 목록입니다(혜택 상세는 외국어판이 없습니다). 행사·혜택·블로그 카드는 번역된 항목만 보이고(`src/lib/i18n-view.ts`), 날짜는 언어별 형식으로 씁니다(`src/lib/i18n-dates.ts`). 외국어판 혜택 목록은 번역된 혜택만 24개씩 나누고, 필터는 빌드가 만든 `/{언어}/data/benefits.json`을 받습니다. 필터 값(구·분야)은 한국어 그대로입니다. 외국어판이 아직 없는 페이지로 가는 링크는 한국어판으로 갑니다.
 - 번역 도구 `scripts/translate-site.mts`가 원문을 `gemini-4-hydrogen`으로 옮겨 `data/i18n/<언어>.json`에 쌓습니다(아래 "번역 명령"). 이미 번역한 원문은 건너뛰고, 번역문은 저장 전에 검사합니다(`src/lib/i18n-validate.ts`: 자리 표시, 주소, 숫자, 괄호 밖 한글, 생각 글, 문장 수, Markdown 구조). 검사에 걸리면 문제를 알려 주고 한 번 다시 번역하고, 또 걸리면 그 원문을 `failed`에 적고 외국어판에서 뺍니다.
@@ -216,7 +217,7 @@ npx wrangler pages deploy out --project-name=my-local-info
 
 - 사이트 안 링크는 `next/link` 대신 `@/components/SiteLink`를 씁니다(lint가 막음). SiteLink는 대상 페이지의 단계에 맞춰 미리 받기를 끄거나 일반 `<a>`로 바뀌어, 지운 `.txt`를 요청하지 않습니다. 그래서 한국어 페이지 클릭 이동은 그대로지만 링크를 미리 받지 않아 클릭 뒤 `index.txt`를 한 번 받습니다. 한국어와 외국어 사이 이동은 페이지를 새로 읽습니다.
 
-`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 외국어판이 있는 페이지는 hreflang이 서로 맞는지, 사이트맵 언어 항목이 페이지와 같은지도 확인합니다. 모든 HTML head에 RSS 링크가 없으면 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
+`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 외국어판이 있는 페이지는 hreflang이 서로 맞는지, 사이트맵 언어 항목이 페이지와 같은지, hreflang 쌍이 색인 페이지끼리인지(noindex 페이지에 hreflang이 없고, 색인하는 외국어 페이지에는 있는지), 언어 메뉴 meta가 있는 페이지를 가리키는지도 확인합니다. 모든 HTML head에 RSS 링크가 없으면 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
 
 - `npm run build:blog-cover-pngs`: `public/blog-covers`의 SVG 커버마다 1200×630 PNG를 만듭니다. 블로그 글의 `og:image`·`twitter:image`·BlogPosting `image`가 이 PNG를 씁니다. 화면의 커버는 SVG 그대로입니다.
 - 행사는 포스터를 이 사이트로 복사해 제공하지 않습니다(주인 결정으로 끔, 2026-12-04). 이용 조건이 분명하지 않아서입니다. 행사 Event JSON-LD에는 `image`를 넣지 않고, 행사 상세 `og:image`는 기본 OG 이미지를 씁니다. 화면의 포스터는 서울문화포털 원본 주소를 그대로 씁니다.

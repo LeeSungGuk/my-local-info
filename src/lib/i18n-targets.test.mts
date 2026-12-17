@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readAlternateLinks, resolveLocaleTargets, toSitePath } from "./i18n-targets.ts";
+import {
+  LANGUAGE_VERSIONS_META,
+  languageVersionsMeta,
+  parseLanguageVersions,
+  readAlternateLinks,
+  resolveLocaleTargets,
+  toSitePath,
+} from "./i18n-targets.ts";
 
 test("toSitePath keeps only the path and query of absolute site URLs", () => {
   assert.equal(toSitePath("https://seoulcities.net/en/about/"), "/en/about/");
@@ -31,4 +38,28 @@ test("readAlternateLinks reads hreflang links and skips x-default", () => {
     ko: "https://seoulcities.net/about/",
     en: "https://seoulcities.net/en/about/",
   });
+});
+
+test("the menu-only language versions meta keeps noindex language versions reachable from the language menu", () => {
+  const meta = languageVersionsMeta({
+    ko: "https://seoulcities.net/events/e1/",
+    en: "https://seoulcities.net/en/events/e1/",
+    "x-default": "https://seoulcities.net/events/e1/",
+  });
+  assert.deepEqual(meta, { [LANGUAGE_VERSIONS_META]: '{"ko":"/events/e1/","en":"/en/events/e1/"}' });
+
+  const root = {
+    querySelectorAll: (selector: string) =>
+      selector.startsWith("meta") ? [{ getAttribute: () => meta[LANGUAGE_VERSIONS_META] }] : [],
+  } as unknown as Pick<Document, "querySelectorAll">;
+  const homes = { ko: "/", en: null, ja: null, "zh-hans": null, "zh-hant": null };
+  assert.deepEqual(resolveLocaleTargets(readAlternateLinks(root), homes), {
+    ko: "/events/e1/",
+    en: "/en/events/e1/",
+    ja: null,
+    "zh-hans": null,
+    "zh-hant": null,
+  });
+  assert.deepEqual(parseLanguageVersions("not json"), {});
+  assert.deepEqual(parseLanguageVersions('{"en":1}'), {});
 });

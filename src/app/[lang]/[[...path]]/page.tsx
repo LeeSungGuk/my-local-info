@@ -14,7 +14,7 @@ import SeasonHubView, { buildSeasonHubMetadata } from "@/components/pages/Season
 import SituationView, { buildSituationMetadata } from "@/components/pages/SituationView";
 import { BUILD_PLACEHOLDER_SEGMENT } from "@/lib/deploy-files";
 import { findForeignPage, getForeignPages } from "@/lib/i18n-pages";
-import { NOINDEX_ROBOTS } from "@/lib/index-policy";
+import { isForeignKindIndexed, NOINDEX_ROBOTS, withNoindex } from "@/lib/index-policy";
 
 // 외국어판 페이지 하나가 모든 외국어 주소를 맡는다. 페이지 종류마다 한국어판과 같은 화면(View)을 그 언어로 그린다.
 // koreanPath는 그 페이지의 한국어 주소("/districts/jongno/")로, 구·시즌 허브처럼 주소마다 다른 페이지가 무엇을 그릴지 정한다.
@@ -52,11 +52,14 @@ export function generateStaticParams() {
   return pages.map((page) => ({ lang: page.localeCode, path: page.koreanPath.split("/").filter(Boolean) }));
 }
 
+// 색인 설정에서 끈 언어·종류의 외국어판은 noindex이고 hreflang이 없다(index-policy-config.ts).
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { lang, path } = await params;
   const page = findForeignPage(lang, toKoreanPath(path));
   const view = page ? PAGE_VIEWS[page.kind] : undefined;
-  return page && view ? view.metadata(lang, page.koreanPath) : { robots: NOINDEX_ROBOTS };
+  if (!page || !view) return { robots: NOINDEX_ROBOTS };
+  const metadata = await view.metadata(lang, page.koreanPath);
+  return isForeignKindIndexed(page.localeCode, page.kind) ? metadata : withNoindex(metadata);
 }
 
 export default async function ForeignPage({ params }: { params: PageParams }) {
