@@ -12,7 +12,7 @@ import {
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
-import { getLocaleView, localizeItems, POST_COVER_CARD_FIELDS } from "@/lib/i18n-view";
+import { getLocaleView, localizedSearchHref, localizeItems, POST_COVER_CARD_FIELDS } from "@/lib/i18n-view";
 
 const SITUATION_RELATED_POST_COUNT = 3;
 
@@ -68,7 +68,8 @@ export default function SituationView({ localeCode, koreanPath }: { localeCode: 
     notFound();
   }
 
-  const { t, ts, href, isKorean, langTag } = getLocaleView(localeCode);
+  const L = getLocaleView(localeCode);
+  const { t, ts, href, isKorean, langTag } = L;
   const relatedPosts = localizeItems(
     localeCode,
     getRelatedPostsForSituation(situation, getAllPosts()),
@@ -92,8 +93,7 @@ export default function SituationView({ localeCode, koreanPath }: { localeCode: 
       datePublished: post.date,
     })),
   };
-  // 외국어판은 그 언어의 검색어로 그 언어의 통합 검색을 연다(검색 목록은 번역된 글만 담는다).
-  const searchHref = href(`/search?q=${encodeURIComponent(ts(situation.searchIntent))}`);
+  const searchHref = localizedSearchHref(L, situation.searchIntent);
 
   return (
     <div className="site-page min-h-screen pb-20 pt-12 sm:pt-20">

@@ -16,6 +16,8 @@ export const SEARCH_MESSAGES = {
   "search.typeBenefit": "혜택",
   "search.typeFood": "먹거리",
   "search.typeBlog": "블로그",
+  "search.free": "무료",
+  "search.paid": "유료",
   "search.allDistricts": "전체 지역",
   "search.queryLabel": "검색어",
   "search.queryPlaceholder": "성동구 무료 전시, 청년 혜택",

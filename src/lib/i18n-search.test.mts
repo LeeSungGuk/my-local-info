@@ -102,9 +102,9 @@ test("a foreign search index holds only items whose shown text is translated, in
   assert.deepEqual(index.counts, { event: 1, benefit: 1, food: 1, blog: 1 });
   assert.equal(index.generatedAt, "2026-12-16T22:41:33.311Z");
 
-  // 화면에 보이는 글은 모두 번역문이다(번역문은 "[en] 원문" 꼴). 음식점 지도 검색은 한국어 주소로 한다.
+  // 화면에 보이는 글과 검색어는 모두 번역문이다(번역문은 "[en] 원문" 꼴). 음식점 지도 검색은 한국어 주소로 한다.
   for (const item of index.items) {
-    const shown = [item.typeLabel, item.title, item.summary, item.category, item.district, item.provider, item.venue, item.dateLabel, ...item.tags];
+    const shown = [item.typeLabel, item.title, item.summary, item.category, item.district, item.provider, item.venue, item.dateLabel, ...item.tags, ...item.keywords];
     for (const text of shown) {
       if (HANGUL.test(text)) assert.ok(text.split(" · ").every((part) => part.startsWith("[en] ")), `${item.id}: ${text}`);
     }
@@ -115,6 +115,7 @@ test("a foreign search index holds only items whose shown text is translated, in
   assert.equal(event.district, "[en] 종로구");
   assert.doesNotMatch(event.dateLabel, HANGUL);
   assert.equal(event.isActive, true);
+  assert.ok(event.tags.includes("[en] 무료"));
   assert.equal(benefit.summary, `[en] ${getBenefitHighlight(BENEFIT)}`);
   assert.equal(benefit.venue, "[en] 성동구청");
   assert.equal(benefit.dateLabel, "[en] 2026-12-01까지");
@@ -148,4 +149,42 @@ test("foreign search results link to the foreign page when it exists and to the 
     index.items.map((item) => item.href),
     ["/events/e1", "/benefits/b1", `/en/blog/${post.slug}/`, "/blog/p1"],
   );
+});
+
+test("foreign search terms carry translated hidden fields like the Korean index and drop untranslated ones", () => {
+  const event = { ...EVENT, organizer: "서울문화재단", target: "누구나", fee: "" } as SeoulEventSummary;
+  const benefit = { ...BENEFIT, providerType: "구청", inquiry: ["02-120"] } as PublicBenefitSummary;
+  const post = { ...POST, content: "## 길 안내\n\n**북악산** 둘레길을 걷습니다." } as Post;
+  process.env.I18N_DATA_DIR = writeTranslationFixture(
+    { en: ["site.", "chrome.", "nav.", "footer.", "language.", "search.", "card."] },
+    { en: [...SOURCES, "서울문화재단", "분식", post.content] },
+  );
+  const index = buildLocalizedSearchIndex(getLocaleView("en", getForeignPages()), {
+    events: [event],
+    benefits: [benefit],
+    foodPlaces: [PLACE],
+    posts: [post],
+    today: TODAY,
+    generatedAt: "",
+  });
+  const [eventItem, benefitItem, foodItem, postItem] = index.items;
+
+  // 행사: 번역된 주최는 제공처와 검색어에 들어가고, 번역이 없는 대상("누구나")은 빠진다.
+  assert.equal(eventItem.provider, "[en] 서울문화재단");
+  assert.ok(eventItem.keywords.includes("[en] 서울문화재단"));
+  assert.ok(eventItem.keywords.includes("[en] 겨울 밤 축제"));
+  assert.ok(!eventItem.keywords.some((keyword) => keyword.includes("누구나")));
+  // 혜택: 번역 원문이 아닌 칸은 한글이 있으면 빠지고, 한글이 없는 전화번호는 남는다.
+  assert.ok(!benefitItem.tags.some((tag) => HANGUL.test(tag) && !tag.startsWith("[en] ")));
+  assert.ok(benefitItem.keywords.includes("02-120"));
+  // 음식점: 카드에 없는 대표 메뉴도 번역이 있으면 태그와 검색어에 들어간다.
+  assert.ok(foodItem.tags.includes("[en] 분식"));
+  assert.ok(foodItem.keywords.includes("[en] 분식"));
+  // 글: 본문 번역이 있으면 Markdown 기호를 뺀 앞부분을 검색어에 넣는다(한국어 목록과 같다).
+  assert.ok(postItem.keywords.includes("[en] 길 안내 북악산 둘레길을 걷습니다."));
+  for (const item of index.items) {
+    for (const keyword of item.keywords) {
+      if (HANGUL.test(keyword)) assert.ok(keyword.startsWith("[en] "), `${item.id}: ${keyword}`);
+    }
+  }
 });

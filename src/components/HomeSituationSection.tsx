@@ -1,12 +1,11 @@
 import Link from "@/components/SiteLink";
 import { formatMessage } from "@/lib/i18n-format";
 import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
-import { getLocaleView } from "@/lib/i18n-view";
+import { getLocaleView, localizedSearchHref } from "@/lib/i18n-view";
 import type { SituationGuide } from "@/lib/situations";
 import { coverText } from "./HomeHero";
 import SeoulCover from "./design/SeoulCover";
 
-// 통합 검색 링크는 그 언어의 검색어(상황 안내의 번역)로 그 언어의 통합 검색을 연다.
 export default function HomeSituationSection({ situations, localeCode = DEFAULT_LOCALE }: { situations: SituationGuide[]; localeCode?: string }) {
   const L = getLocaleView(localeCode);
   const { t, ts } = L;
@@ -31,7 +30,7 @@ export default function HomeSituationSection({ situations, localeCode = DEFAULT_
                 <p className="mt-3 line-clamp-3 text-xs leading-6 text-slate-500 sm:text-sm sm:leading-7">{ts(situation.summary)}</p>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-x-2 border-t border-slate-200 pt-2">
                   <Link href={href} className="section-link">{`${t("home.readMore")} `}<span aria-hidden="true">→</span></Link>
-                  <Link href={L.href("/search?q=" + encodeURIComponent(ts(situation.searchIntent)))} className="section-link">{`${t("home.situationSearch")} `}<span aria-hidden="true">→</span></Link>
+                  <Link href={localizedSearchHref(L, situation.searchIntent)} className="section-link">{`${t("home.situationSearch")} `}<span aria-hidden="true">→</span></Link>
                 </div>
               </div>
             </article>

@@ -41,6 +41,14 @@ export function getLocaleView(localeCode: string, pages: ForeignPage[] = getFore
   };
 }
 
+// 통합 검색 링크. 그 언어의 검색이 있으면 번역된 검색어로 그 언어 검색에, 없으면 한국어 검색어로 한국어 검색에 간다.
+// 외국어 검색은 번역된 글에서, 한국어 검색은 한국어 글에서 찾기 때문이다.
+export function localizedSearchHref(L: LocaleView, koreanQuery: string, translatedQuery = L.ts(koreanQuery)): string {
+  const searchPath = L.href("/search");
+  const query = !L.isKorean && searchPath !== "/search" ? translatedQuery : koreanQuery;
+  return `${searchPath}?q=${encodeURIComponent(query)}`;
+}
+
 const HANGUL = /[\uAC00-\uD7A3]/;
 const MISSING = Symbol("missing");
 

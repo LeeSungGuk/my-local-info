@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
 const { getTodayInSeoul, isVisibleEvent } = require("../src/lib/event-visibility.ts");
+const { stripMarkdown } = require("../src/lib/markdown-text.ts");
 
 const ROOT_DIR = path.join(__dirname, "..");
 const POSTS_DIR = path.join(ROOT_DIR, "src", "content", "posts");
@@ -11,22 +12,6 @@ const BENEFITS_INDEX_PATH = path.join(ROOT_DIR, "public", "data", "benefits", "i
 const FOOD_INDEX_PATH = path.join(ROOT_DIR, "public", "data", "food", "index.json");
 const CHAT_SEARCH_INDEX_PATH = path.join(ROOT_DIR, "public", "data", "search-index.json");
 const UNIFIED_SEARCH_INDEX_PATH = path.join(ROOT_DIR, "public", "data", "search", "index.json");
-
-function stripMarkdown(value) {
-  return String(value || "")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]+)]\([^)]*\)/g, "$1")
-    .replace(/^#{1,6}\s+/gm, "")
-    .replace(/^[\s>*-]*[-*+]\s+/gm, "")
-    .replace(/^\s*\d+\.\s+/gm, "")
-    .replace(/~~([^~]+)~~/g, "$1")
-    .replace(/[*_>#|]/g, "")
-    .replace(/-{3,}/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function normalizeDate(value) {
   if (value instanceof Date) {

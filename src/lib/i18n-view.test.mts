@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getForeignPages } from "./i18n-pages.ts";
+import { searchPageSources } from "./i18n-sources.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import {
   benefitFilterLabels,
   getLocaleView,
   localizeBenefitCard,
   localizeBenefitList,
+  localizedSearchHref,
   localizeEventListItem,
   localizeFields,
   localizeFoodPlace,
@@ -139,6 +141,25 @@ test("a foreign food place needs only its shown fields translated, and the place
   assert.equal(localizeFoodPlace("en", { ...place, roadAddress: "" }), null);
   assert.deepEqual([...(localizeFoodPlaces("en", [place, { ...place, id: "f2", name: "새 식당" }])?.keys() ?? [])], ["f1"]);
   assert.equal(localizeFoodPlaces("ko", [place]), null);
+});
+
+test("search links use the translated query only when that language has its own search page", () => {
+  // 영어는 통합 검색이 있고 일본어는 없다. 일본어도 검색어 번역은 있다.
+  process.env.I18N_DATA_DIR = writeTranslationFixture(
+    { en: ["site.", "chrome.", "nav.", "footer.", "language.", "search.", "card."], ja: ["site.", "chrome.", "nav.", "footer.", "language."] },
+    { en: [...searchPageSources(), "공원 산책", "익선동"], ja: ["공원 산책", "익선동"] },
+  );
+  const pages = getForeignPages();
+
+  assert.equal(localizedSearchHref(getLocaleView("ko", pages), "공원 산책"), `/search?q=${encodeURIComponent("공원 산책")}`);
+  assert.equal(localizedSearchHref(getLocaleView("en", pages), "공원 산책"), `/en/search/?q=${encodeURIComponent("[en] 공원 산책")}`);
+  // 일본어 검색이 없으면 한국어 검색에 한국어 검색어로 간다. 번역된 검색어로는 한국어 글을 찾지 못한다.
+  assert.equal(localizedSearchHref(getLocaleView("ja", pages), "공원 산책"), `/search?q=${encodeURIComponent("공원 산책")}`);
+  // 구 페이지처럼 한국어 검색어와 번역할 글이 다를 때
+  const ja = getLocaleView("ja", pages);
+  const en = getLocaleView("en", pages);
+  assert.equal(localizedSearchHref(ja, "서울 익선동", ja.ts("익선동")), `/search?q=${encodeURIComponent("서울 익선동")}`);
+  assert.equal(localizedSearchHref(en, "서울 익선동", en.ts("익선동")), `/en/search/?q=${encodeURIComponent("[en] 익선동")}`);
 });
 
 test("foreign links go to the foreign page when it exists and to the Korean page otherwise", () => {
