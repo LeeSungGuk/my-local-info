@@ -1,32 +1,41 @@
 import Link from "@/components/SiteLink";
+import { formatMessage } from "@/lib/i18n-format";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { getLocaleView, localizedSearchHref } from "@/lib/i18n-view";
 import type { SituationGuide } from "@/lib/situations";
+import { coverText } from "./HomeHero";
 import SeoulCover from "./design/SeoulCover";
 
-export default function HomeSituationSection({ situations }: { situations: SituationGuide[] }) {
+export default function HomeSituationSection({ situations, localeCode = DEFAULT_LOCALE }: { situations: SituationGuide[]; localeCode?: string }) {
+  const L = getLocaleView(localeCode);
+  const { t, ts } = L;
   return (
     <section id="situations" className="home-section">
       <div className="home-section-top">
         <div>
-          <h2 className="section-heading">어떤 하루를 보내고 싶나요?</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-500">지금 내 상황에 가까운 서울부터 만나보세요.</p>
+          <h2 className="section-heading">{t("home.situationsHeading")}</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-500">{t("home.situationsIntro")}</p>
         </div>
-        <span className="hidden text-xs text-slate-500 sm:block">상황별 가이드 <span className="ml-2 rounded-full border border-slate-200 px-2 py-1">0{situations.length}</span></span>
+        <span className="hidden text-xs text-slate-500 sm:block">{`${t("home.situationsCount")} `}<span className="ml-2 rounded-full border border-slate-200 px-2 py-1">0{situations.length}</span></span>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-7">
-        {situations.map((situation) => (
-          <article key={situation.slug} className="editorial-card">
-            <Link href={situation.href} className="block" aria-label={situation.title + " 가이드 보기"}><SeoulCover kind={situation.slug} /></Link>
-            <div className="px-1 pt-5">
-              <p className="text-xs font-semibold text-sky-700">{situation.eyebrow}</p>
-              <h3 className="mt-2 text-base font-bold tracking-tight sm:text-lg"><Link href={situation.href} className="hover:text-sky-700">{situation.cardTitle}</Link></h3>
-              <p className="mt-3 line-clamp-3 text-xs leading-6 text-slate-500 sm:text-sm sm:leading-7">{situation.summary}</p>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-x-2 border-t border-slate-200 pt-2">
-                <Link href={situation.href} className="section-link">자세히 보기 <span aria-hidden="true">→</span></Link>
-                <Link href={"/search?q=" + encodeURIComponent(situation.searchIntent)} className="section-link">통합 검색 보기 <span aria-hidden="true">→</span></Link>
+        {situations.map((situation) => {
+          const href = L.href(situation.href);
+          return (
+            <article key={situation.slug} className="editorial-card">
+              <Link href={href} className="block" aria-label={formatMessage(t("home.situationCoverLink"), { title: ts(situation.title) })}><SeoulCover kind={situation.slug} {...coverText(L, situation.slug)} /></Link>
+              <div className="px-1 pt-5">
+                <p className="text-xs font-semibold text-sky-700">{ts(situation.eyebrow)}</p>
+                <h3 className="mt-2 text-base font-bold tracking-tight sm:text-lg"><Link href={href} className="hover:text-sky-700">{ts(situation.cardTitle)}</Link></h3>
+                <p className="mt-3 line-clamp-3 text-xs leading-6 text-slate-500 sm:text-sm sm:leading-7">{ts(situation.summary)}</p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-x-2 border-t border-slate-200 pt-2">
+                  <Link href={href} className="section-link">{`${t("home.readMore")} `}<span aria-hidden="true">→</span></Link>
+                  <Link href={localizedSearchHref(L, situation.searchIntent)} className="section-link">{`${t("home.situationSearch")} `}<span aria-hidden="true">→</span></Link>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

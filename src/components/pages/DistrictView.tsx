@@ -32,6 +32,7 @@ import {
   EVENT_CARD_FIELDS,
   getLocaleView,
   localizeBenefitCard,
+  localizedSearchHref,
   localizeItems,
   POST_CARD_FIELDS,
   type LocaleView,
@@ -191,7 +192,7 @@ export default async function DistrictView({ localeCode, koreanPath }: { localeC
                     {district.guide.nearbyAreas.map((area) => (
                       <Link
                         key={area}
-                        href={L.href(`/search?q=${encodeURIComponent(`서울 ${area}`)}`)}
+                        href={localizedSearchHref(L, `서울 ${area}`, ts(area))}
                         className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
                       >
                         {ts(area)}

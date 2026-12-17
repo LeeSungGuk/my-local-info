@@ -3,12 +3,25 @@
 import Link from "@/components/SiteLink";
 import LineIcon from "@/components/design/LineIcon";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { fillMessage, formatMessage } from "@/lib/i18n-format";
+import { pickSearchText, SEARCH_RESULTS_KEYS, type SearchResultsText } from "@/lib/messages/search";
 import { filterSearchItems, getSearchDistricts, searchItems } from "@/lib/search-utils";
 import type { SearchFilters, SearchIndexData, SearchIndexItem } from "@/lib/search-types";
 import { getAllSituations } from "@/lib/situations";
 
 const SITUATIONS = getAllSituations();
+
+// 외국어판 검색 화면의 글자, 그 언어의 검색 목록 주소, 결과가 없을 때 보여 줄 상황별 가이드(이름·주소)
+export interface SearchResultsLocale {
+  text: SearchResultsText;
+  indexUrl: string;
+  situations: { slug: string; href: string; title: string }[];
+}
+
+const KOREAN_TEXT = pickSearchText(SEARCH_RESULTS_KEYS);
+// 지역 필터를 고르지 않은 값. 주소에는 넣지 않고 화면에는 "전체 지역" 글자로 보인다.
+const ALL_DISTRICTS = "전체 지역";
 
 const EMPTY_INDEX: SearchIndexData = {
   generatedAt: "",
@@ -22,11 +35,11 @@ const EMPTY_INDEX: SearchIndexData = {
 };
 
 const SEARCH_TYPE_OPTIONS = [
-  { label: "전체", value: "all" },
-  { label: "행사", value: "event" },
-  { label: "혜택", value: "benefit" },
-  { label: "먹거리", value: "food" },
-  { label: "블로그", value: "blog" },
+  { labelKey: "search.typeAll", value: "all" },
+  { labelKey: "search.typeEvent", value: "event" },
+  { labelKey: "search.typeBenefit", value: "benefit" },
+  { labelKey: "search.typeFood", value: "food" },
+  { labelKey: "search.typeBlog", value: "blog" },
 ] as const;
 
 function typeClassName(type: SearchIndexItem["type"]) {
@@ -55,7 +68,10 @@ function cardAccentClassName(type: SearchIndexItem["type"]) {
   }
 }
 
-export default function SearchResultsView() {
+export default function SearchResultsView({ locale }: { locale?: SearchResultsLocale }) {
+  const m = locale?.text ?? KOREAN_TEXT;
+  const indexUrl = locale?.indexUrl ?? "/data/search/index.json";
+  const situations = locale?.situations ?? SITUATIONS;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -65,7 +81,7 @@ export default function SearchResultsView() {
   useEffect(() => {
     let isMounted = true;
 
-    fetch("/data/search/index.json")
+    fetch(indexUrl)
       .then((response) => response.json())
       .then((data: SearchIndexData) => {
         if (isMounted) {
@@ -81,34 +97,37 @@ export default function SearchResultsView() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [indexUrl]);
 
   const filters: SearchFilters = {
     query: searchParams.get("q") || "",
     type: (searchParams.get("type") as SearchFilters["type"]) || "all",
-    district: searchParams.get("district") || "전체 지역",
+    district: searchParams.get("district") || ALL_DISTRICTS,
     activeOnly: searchParams.get("active") !== "0",
   };
 
   const { items: results, matchMode } = searchItems(index.items, filters);
   const districtBaseItems = filterSearchItems(index.items, {
     ...filters,
-    district: "전체 지역",
+    district: ALL_DISTRICTS,
   });
   const districts = getSearchDistricts(districtBaseItems);
   const hasQuery = filters.query.trim().length > 0;
-  const selectedTypeLabel =
-    SEARCH_TYPE_OPTIONS.find((option) => option.value === filters.type)?.label ?? "전체";
+  const selectedTypeOption = SEARCH_TYPE_OPTIONS.find((option) => option.value === filters.type);
+  const selectedTypeLabel = m[selectedTypeOption?.labelKey ?? "search.typeAll"];
+  const districtLabel = (district: string) => (district === ALL_DISTRICTS ? m["search.allDistricts"] : district);
   const activeSummaryItems = [
-    hasQuery ? `검색어: ${filters.query}` : "검색어 없음",
-    filters.type === "all" ? "유형: 전체" : `유형: ${selectedTypeLabel}`,
-    filters.district === "전체 지역" ? "지역: 전체" : `지역: ${filters.district}`,
-    filters.activeOnly ? "현재 참고 가능한 정보만" : "모든 상태 포함",
+    hasQuery ? formatMessage(m["search.summaryQuery"], { query: filters.query }) : m["search.summaryNoQuery"],
+    formatMessage(m["search.summaryType"], { type: filters.type === "all" ? m["search.typeAll"] : selectedTypeLabel }),
+    formatMessage(m["search.summaryDistrict"], {
+      district: filters.district === ALL_DISTRICTS ? m["search.typeAll"] : filters.district,
+    }),
+    filters.activeOnly ? m["search.summaryActive"] : m["search.summaryAllStates"],
   ];
   const mobileFilterSummary = [
-    filters.type === "all" ? "전체 유형" : selectedTypeLabel,
-    filters.district,
-    filters.activeOnly ? "현재 정보만" : "전체 상태",
+    filters.type === "all" ? m["search.mobileAllTypes"] : selectedTypeLabel,
+    districtLabel(filters.district),
+    filters.activeOnly ? m["search.mobileActive"] : m["search.mobileAllStates"],
   ].join(" · ");
 
   function updateParams(next: Partial<SearchFilters>) {
@@ -131,7 +150,7 @@ export default function SearchResultsView() {
       params.delete("type");
     }
 
-    if (nextDistrict && nextDistrict !== "전체 지역") {
+    if (nextDistrict && nextDistrict !== ALL_DISTRICTS) {
       params.set("district", nextDistrict);
     } else {
       params.delete("district");
@@ -159,7 +178,7 @@ export default function SearchResultsView() {
           }}
         >
           <label htmlFor="search-results-query" className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-            검색어
+            {m["search.queryLabel"]}
           </label>
           <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex items-center gap-3 rounded-xl bg-white px-3 py-3 text-slate-400 shadow-sm ring-1 ring-slate-200/70 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#80573c]">
@@ -177,7 +196,7 @@ export default function SearchResultsView() {
                 name="query"
                 type="search"
                 defaultValue={filters.query}
-                placeholder="성동구 무료 전시, 청년 혜택"
+                placeholder={m["search.queryPlaceholder"]}
                 className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
               />
             </div>
@@ -185,13 +204,13 @@ export default function SearchResultsView() {
               type="submit"
               className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
             >
-              이 조건으로 검색
+              {m["search.submit"]}
             </button>
           </div>
         </form>
 
         <div className="mt-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">유형</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{m["search.typeHeading"]}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {SEARCH_TYPE_OPTIONS.map((option) => {
               const isActive = filters.type === option.value;
@@ -207,7 +226,7 @@ export default function SearchResultsView() {
                       : "border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
                   }`}
                 >
-                  {option.label}
+                  {m[option.labelKey]}
                 </button>
               );
             })}
@@ -215,9 +234,9 @@ export default function SearchResultsView() {
         </div>
 
         <div className="mt-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">지역</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{m["search.districtHeading"]}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {["전체 지역", ...districts].map((district) => {
+            {[ALL_DISTRICTS, ...districts].map((district) => {
               const isActive = filters.district === district;
 
               return (
@@ -231,7 +250,7 @@ export default function SearchResultsView() {
                       : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
                   }`}
                 >
-                  {district}
+                  {districtLabel(district)}
                 </button>
               );
             })}
@@ -246,7 +265,7 @@ export default function SearchResultsView() {
               onChange={(event) => updateParams({ activeOnly: event.target.checked })}
               className="h-4 w-4 rounded border-slate-300 text-sky-600"
             />
-            진행 중이거나 현재 참고 가능한 정보만 보기
+            {m["search.activeOnly"]}
           </label>
         </div>
       </>
@@ -258,17 +277,17 @@ export default function SearchResultsView() {
       <header className={hasQuery ? "mb-5" : "mb-10"}>
         {hasQuery ? (
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
-            검색 결과를 먼저 보여주고, 필요한 경우 아래 필터로 더 좁힐 수 있습니다.
+            {m["search.leadWithQuery"]}
           </p>
         ) : (
           <>
             <p className="mt-5 text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              서울의 행사, 혜택, 먹거리와 정보글을
+              {m["search.introLine1"]}
               <br />
-              한 번에 찾아보세요
+              {m["search.introLine2"]}
             </p>
             <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              검색어 하나로 여러 영역을 함께 살펴보고, 지역과 유형 필터로 더 빠르게 좁힐 수 있습니다.
+              {m["search.lead"]}
             </p>
           </>
         )}
@@ -283,11 +302,11 @@ export default function SearchResultsView() {
           className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left shadow-[0_8px_24px_rgba(15,23,42,0.04)]"
         >
           <div>
-            <p className="text-sm font-semibold text-slate-900">검색 필터</p>
+            <p className="text-sm font-semibold text-slate-900">{m["search.filters"]}</p>
             <p className="mt-1 text-xs text-slate-500">{mobileFilterSummary}</p>
           </div>
           <span className="text-sm font-semibold text-sky-700">
-            {isMobileFiltersOpen ? "닫기" : "열기"}
+            {isMobileFiltersOpen ? m["search.close"] : m["search.open"]}
           </span>
         </button>
         {isMobileFiltersOpen ? (
@@ -306,25 +325,35 @@ export default function SearchResultsView() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-sky-700">
-                {hasQuery ? "현재 검색어" : "통합 검색"}
+                {hasQuery ? m["search.currentQuery"] : m["search.title"]}
               </p>
               <h2 className="mt-2 text-2xl font-bold text-slate-900">
-                {hasQuery ? (
+                {!hasQuery ? (
+                  m["search.emptyHeading"]
+                ) : locale ? (
+                  fillMessage(m["search.resultsFor"], {
+                    query: (
+                      <Fragment key="query">
+                        <span className="text-slate-500">“</span>
+                        {filters.query}
+                        <span className="text-slate-500">”</span>
+                      </Fragment>
+                    ),
+                  })
+                ) : (
                   <>
                     <span className="text-slate-500">“</span>
                     {filters.query}
                     <span className="text-slate-500">”</span> 검색 결과
                   </>
-                ) : (
-                  "원하는 서울 정보를 바로 찾아보세요"
                 )}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                행사, 혜택, 먹거리, 블로그를 한 번에 검색합니다. 지역과 유형을 함께 좁히면 더 빨리 찾을 수 있습니다.
+                {m["search.description"]}
               </p>
             </div>
             <div className="rounded-2xl bg-sky-50 px-4 py-3 text-right text-sm font-semibold text-sky-700">
-              검색 결과 {results.length}건
+              {fillMessage(m["search.resultCount"], { count: results.length })}
             </div>
           </div>
 
@@ -341,27 +370,27 @@ export default function SearchResultsView() {
 
           {hasQuery && matchMode === "partial" ? (
             <p className="mt-4 text-sm leading-relaxed text-slate-600">
-              모든 단어가 들어간 결과가 없어, 일부 단어가 맞는 결과를 많이 맞은 순서로 보여드립니다.
+              {m["search.partial"]}
             </p>
           ) : null}
         </div>
 
         {!filters.query.trim() ? (
           <div className="mt-5 rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
-            <p className="text-lg font-semibold text-slate-900">찾고 싶은 서울 정보를 검색해 보세요.</p>
+            <p className="text-lg font-semibold text-slate-900">{m["search.promptTitle"]}</p>
             <p className="mt-2 text-sm text-slate-600">
-              예: 성동구 무료 전시, 청년 혜택, 비 오는 날 실내 코스
+              {m["search.promptExample"]}
             </p>
           </div>
         ) : results.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
-            <p className="text-lg font-semibold text-slate-900">조건에 맞는 검색 결과가 없습니다.</p>
+            <p className="text-lg font-semibold text-slate-900">{m["search.noResultsTitle"]}</p>
             <p className="mt-2 text-sm text-slate-600">
-              검색어를 조금 더 넓게 쓰거나 지역/유형 필터를 풀어보세요.
+              {m["search.noResultsBody"]}
             </p>
-            <p className="mt-6 text-sm font-semibold text-slate-700">상황별 가이드에서 찾아보기</p>
+            <p className="mt-6 text-sm font-semibold text-slate-700">{m["search.situationsHeading"]}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {SITUATIONS.map((situation) => (
+              {situations.map((situation) => (
                 <Link
                   key={situation.slug}
                   href={situation.href}
@@ -434,11 +463,11 @@ export default function SearchResultsView() {
                         rel="noopener noreferrer"
                         className="text-sm font-semibold text-sky-700 hover:text-sky-800"
                       >
-                        카카오맵에서 보기
+                        {m["search.mapLink"]}
                       </a>
                     ) : (
                       <Link href={item.href} className="text-sm font-semibold text-sky-700 hover:text-sky-800">
-                        자세히 보기
+                        {m["search.readMore"]}
                       </Link>
                     )}
                   </div>

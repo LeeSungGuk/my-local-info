@@ -10,6 +10,7 @@ import {
   type District,
   type GuidedDistrict,
 } from "./districts.ts";
+import { shortDistrictName } from "./district-map.ts";
 import { EVENT_FIELD_OVERRIDES, getEventFieldOverrides } from "./event-overrides.ts";
 import {
   getAllFoodDistrictEditorials,
@@ -138,6 +139,25 @@ export function situationTranslationSources(): string[] {
   return unique(collectKoreanText(getAllSituations()));
 }
 
+// 홈 구 지도 타일의 짧은 구 이름("강남"). 구 이름은 구 안내 원문(districtTranslationSources)에 있다.
+export function homeMapTranslationSources(): string[] {
+  return unique(SEOUL_DISTRICTS.map((district) => shortDistrictName(district.name)));
+}
+
+// 홈(/): 상황 안내, 25개 구 이름과 짧은 이름. 행사·혜택·글 카드는 번역된 항목만 보여 주므로 넣지 않는다.
+export function homePageSources(): string[] {
+  return unique([
+    ...situationTranslationSources(),
+    ...SEOUL_DISTRICTS.map((district) => district.name),
+    ...homeMapTranslationSources(),
+  ]);
+}
+
+// 통합 검색(/search/): 결과가 없을 때 보여 주는 상황별 가이드 이름. 검색 항목은 번역된 것만 담으므로 넣지 않는다.
+export function searchPageSources(): string[] {
+  return unique(collectKoreanText(getAllSituations().map((situation) => situation.title)));
+}
+
 // 먹거리 페이지의 상황별 추천과 구별 먹거리 안내(food.ts). 지도 검색어는 한국어 지도 검색에 쓰므로 뺀다.
 export function foodGuideTranslationSources(): string[] {
   return unique([
@@ -193,6 +213,7 @@ export const TRANSLATION_SOURCE_GROUPS: readonly { group: string; sources: () =>
   { group: "districts", sources: districtTranslationSources },
   { group: "seasons", sources: seasonHubTranslationSources },
   { group: "situations", sources: situationTranslationSources },
+  { group: "home", sources: homeMapTranslationSources },
   { group: "food-guide", sources: foodGuideTranslationSources },
   { group: "event-overrides", sources: () => eventOverrideTranslationSources() },
 ];

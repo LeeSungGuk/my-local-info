@@ -5,6 +5,16 @@ import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useState } from "react";
 import { getSuggestionItems } from "@/lib/search-utils";
 import type { SearchIndexData } from "@/lib/search-types";
+import { pickSearchText, SEARCH_BOX_KEYS, type SearchBoxText } from "@/lib/messages/search";
+
+// 외국어판 홈 검색창의 글자와 그 언어의 검색 목록·통합 검색 주소
+export interface HomeSearchLocale {
+  text: SearchBoxText;
+  indexUrl: string;
+  searchPath: string;
+}
+
+const KOREAN_TEXT = pickSearchText(SEARCH_BOX_KEYS);
 
 const EMPTY_INDEX: SearchIndexData = {
   generatedAt: "",
@@ -32,7 +42,10 @@ function typeBadgeClassName(type: string) {
   }
 }
 
-export default function HomeUnifiedSearch() {
+export default function HomeUnifiedSearch({ locale }: { locale?: HomeSearchLocale }) {
+  const m = locale?.text ?? KOREAN_TEXT;
+  const indexUrl = locale?.indexUrl ?? "/data/search/index.json";
+  const searchPath = locale?.searchPath ?? "/search";
   const router = useRouter();
   const [index, setIndex] = useState<SearchIndexData>(EMPTY_INDEX);
   const [query, setQuery] = useState("");
@@ -42,7 +55,7 @@ export default function HomeUnifiedSearch() {
   useEffect(() => {
     let isMounted = true;
 
-    fetch("/data/search/index.json")
+    fetch(indexUrl)
       .then((response) => response.json())
       .then((data: SearchIndexData) => {
         if (isMounted) {
@@ -58,7 +71,7 @@ export default function HomeUnifiedSearch() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [indexUrl]);
 
   const suggestions = deferredQuery.trim()
     ? getSuggestionItems(index.items, deferredQuery, 6)
@@ -68,11 +81,11 @@ export default function HomeUnifiedSearch() {
     const trimmedQuery = query.trim();
 
     if (!trimmedQuery) {
-      router.push("/search");
+      router.push(searchPath);
       return;
     }
 
-    router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`);
+    router.push(`${searchPath}?q=${encodeURIComponent(trimmedQuery)}`);
     setIsOpen(false);
   }
 
@@ -97,20 +110,20 @@ export default function HomeUnifiedSearch() {
                     d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
                   />
                 </svg>
-                <span className="sr-only">통합 검색</span>
+                <span className="sr-only">{m["search.title"]}</span>
 
                 <input
                   type="text"
                   inputMode="search"
                   autoComplete="off"
-                  aria-label="통합 검색"
+                  aria-label={m["search.title"]}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   onFocus={() => setIsOpen(true)}
                   onBlur={() => {
                     window.setTimeout(() => setIsOpen(false), 120);
                   }}
-                  placeholder="지역, 행사, 가고 싶은 곳"
+                  placeholder={m["search.boxPlaceholder"]}
                   className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
                 />
 
@@ -122,7 +135,7 @@ export default function HomeUnifiedSearch() {
                       setIsOpen(false);
                     }}
                     className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-                    aria-label="검색어 지우기"
+                    aria-label={m["search.clear"]}
                   >
                     <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -140,7 +153,7 @@ export default function HomeUnifiedSearch() {
                 type="submit"
                 className="button-primary shrink-0 !px-4"
               >
-                통합 검색
+                {m["search.title"]}
               </button>
             </div>
           </form>
@@ -149,7 +162,7 @@ export default function HomeUnifiedSearch() {
         {isOpen && suggestions.length > 0 ? (
           <div className="search-suggestions absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto">
             <div className="border-b border-slate-100 px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-              빠른 검색 결과
+              {m["search.quickResults"]}
             </div>
             <div className="divide-y divide-slate-100">
               {suggestions.map((item) => {

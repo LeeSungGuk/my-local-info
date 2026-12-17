@@ -11,8 +11,10 @@ import { DISCLOSURE_MESSAGES } from "./messages/disclosure.ts";
 import { DISTRICTS_MESSAGES } from "./messages/districts.ts";
 import { EVENTS_MESSAGES } from "./messages/events.ts";
 import { FOOD_MESSAGES } from "./messages/food.ts";
+import { HOME_MESSAGES } from "./messages/home.ts";
 import { NOTICE_MESSAGES } from "./messages/notice.ts";
 import { PRIVACY_MESSAGES } from "./messages/privacy.ts";
+import { SEARCH_MESSAGES } from "./messages/search.ts";
 import { SEASON_MESSAGES } from "./messages/seasons.ts";
 import { SITUATION_MESSAGES } from "./messages/situations.ts";
 
@@ -80,8 +82,10 @@ export const MESSAGES = {
   ...DISTRICTS_MESSAGES,
   ...EVENTS_MESSAGES,
   ...FOOD_MESSAGES,
+  ...HOME_MESSAGES,
   ...NOTICE_MESSAGES,
   ...PRIVACY_MESSAGES,
+  ...SEARCH_MESSAGES,
   ...SEASON_MESSAGES,
   ...SITUATION_MESSAGES,
 } as const;

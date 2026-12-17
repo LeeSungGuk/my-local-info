@@ -88,6 +88,20 @@ test("sortEventsForListing breaks ties by end date, district, then title", () =>
   );
 });
 
+test("sortEventsForListing keeps the given order for same-date events when byName is off", () => {
+  // 외국어판은 한국어 제목 순으로 넘긴 목록을 번역된 제목으로 다시 섞지 않는다.
+  const events = [
+    { title: "Zoo", district: "중구", startDate: "2026-12-14", endDate: "2026-12-20" },
+    { title: "Art", district: "강남구", startDate: "2026-12-14", endDate: "2026-12-20" },
+    { title: "Early", district: "중구", startDate: "2026-12-14", endDate: "2026-12-15" },
+  ];
+
+  assert.deepEqual(
+    sortEventsForListing(events, "2026-12-12", { byName: false }).map((event) => event.title),
+    ["Early", "Zoo", "Art"],
+  );
+});
+
 test("sortEventsForListing counts the upcoming week across a month boundary", () => {
   const events = [
     { title: "1월 7일 시작", startDate: "2027-01-07", endDate: "2027-01-07" },
