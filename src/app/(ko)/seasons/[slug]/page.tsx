@@ -21,6 +21,12 @@ import {
 } from "@/lib/season-hubs";
 import { getEventsIndex } from "@/lib/seoul-events";
 import { absolutePageUrl } from "@/lib/site-config";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { fillMessage, formatMessage } from "@/lib/i18n-messages";
+import { getTranslator } from "@/lib/i18n-store";
+
+// 외국어판은 행사 항목 번역과 함께 다음 PR에서 만든다. 지금은 한국어 글자를 메시지 목록에서 읽는다.
+const t = getTranslator(DEFAULT_LOCALE);
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -78,14 +84,14 @@ export default async function SeasonHubPage({ params }: PageProps) {
           <span aria-hidden="true" className="mr-1">
             ←
           </span>
-          행사 목록으로 돌아가기
+          {t("season.backLink")}
         </Link>
 
         <section className="mt-6 rounded-3xl border border-amber-100 bg-white p-6 shadow-soft sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <SeasonHubStatusChip status={status} />
             <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800">
-              서울 시즌 안내
+              {t("season.badge")}
             </span>
           </div>
           <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
@@ -110,19 +116,18 @@ export default async function SeasonHubPage({ params }: PageProps) {
 
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-extrabold text-slate-950">
-            {status === "ended" ? "지난 행사 일정·장소·요금" : "일정·장소·요금"}
+            {status === "ended" ? t("season.factsHeadingEnded") : t("season.factsHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-slate-100">
-            <FactRow label="기간" text={formatHubPeriod(hub.period)} sources={hub.period.sources} />
+            <FactRow label={t("season.periodLabel")} text={formatHubPeriod(hub.period)} sources={hub.period.sources} />
             {hub.facts.map((fact) => (
               <FactRow key={fact.label} label={fact.label} text={fact.text} sources={fact.sources} />
             ))}
           </dl>
           <p className="mt-5 text-xs leading-5 text-slate-500">
-            공식 누리집을 {formatHubDate(hub.checkedAt)}
-            {status === "ended"
-              ? "에 확인한 내용입니다."
-              : "에 확인한 내용입니다. 운영이 바뀔 수 있으니 방문 전에 공식 누리집을 확인해 주세요."}
+            {fillMessage(t(status === "ended" ? "season.checkedEnded" : "season.checkedActive"), {
+              date: formatHubDate(hub.checkedAt),
+            })}
           </p>
         </section>
 
@@ -138,12 +143,12 @@ export default async function SeasonHubPage({ params }: PageProps) {
         ) : null}
 
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
-          <h2 className="text-2xl font-extrabold text-slate-950">공식 누리집</h2>
+          <h2 className="text-2xl font-extrabold text-slate-950">{t("season.officialLinksHeading")}</h2>
           <div className="mt-4 flex flex-wrap gap-3">
             {hub.officialLinks.map((link) => (
               <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="button-secondary">
                 {link.label}
-                <span className="sr-only">(새 창)</span>
+                <span className="sr-only">{t("season.newWindow")}</span>
                 <span aria-hidden="true">↗</span>
               </a>
             ))}
@@ -152,21 +157,30 @@ export default async function SeasonHubPage({ params }: PageProps) {
         </section>
 
         <section className="mt-8 rounded-3xl border border-sky-100 bg-white p-6 shadow-soft sm:p-8">
-          <h2 className="text-2xl font-extrabold text-slate-950">서울시티에서 이어 보기</h2>
+          <h2 className="text-2xl font-extrabold text-slate-950">{t("season.continueHeading")}</h2>
           <ul className="mt-4 space-y-3">
             {mainEvent ? (
-              <HubLinkItem href={`/events/${mainEvent.id}`} label={mainEvent.title} note="행사 상세" />
+              <HubLinkItem href={`/events/${mainEvent.id}`} label={mainEvent.title} note={t("season.eventDetailNote")} />
             ) : null}
             {relatedEvents.map((event) => (
-              <HubLinkItem key={event.id} href={`/events/${event.id}`} label={event.title} note="함께 볼 행사" />
+              <HubLinkItem
+                key={event.id}
+                href={`/events/${event.id}`}
+                label={event.title}
+                note={t("season.relatedEventNote")}
+              />
             ))}
             {district ? (
-              <HubLinkItem href={`/districts/${district.slug}`} label={`${district.name} 행사·혜택`} note="구 페이지" />
+              <HubLinkItem
+                href={`/districts/${district.slug}`}
+                label={formatMessage(t("season.districtLinkLabel"), { district: district.name })}
+                note={t("season.districtPageNote")}
+              />
             ) : null}
           </ul>
         </section>
 
-        <SeasonHubLinks className="mt-8" hubs={otherHubs} today={today} heading="다른 시즌 안내" />
+        <SeasonHubLinks className="mt-8" hubs={otherHubs} today={today} heading={t("season.otherHubsHeading")} />
       </div>
     </div>
   );
@@ -175,7 +189,7 @@ export default async function SeasonHubPage({ params }: PageProps) {
 function SourceLinks({ sources }: { sources: OfficialSource[] }) {
   return (
     <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
-      <span>출처</span>
+      <span>{t("season.sourcesLabel")}</span>
       {sources.map((source) => (
         <a
           key={source.url}
@@ -185,7 +199,7 @@ function SourceLinks({ sources }: { sources: OfficialSource[] }) {
           className="underline underline-offset-2 hover:text-sky-700"
         >
           {source.label}
-          <span className="sr-only">(새 창)</span>
+          <span className="sr-only">{t("season.newWindow")}</span>
         </a>
       ))}
     </p>
@@ -204,17 +218,21 @@ function LinkAnnouncements({ links }: { links: HubLink[] }) {
 
   return [...byVia.values()].map(({ via, labels }) => (
     <p key={via.url} className="mt-4 text-xs leading-5 text-slate-500">
-      {labels.join("·")} 주소는{" "}
-      <a
-        href={via.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline underline-offset-2 hover:text-sky-700"
-      >
-        {via.label}
-        <span className="sr-only">(새 창)</span>
-      </a>
-      에서 안내한 링크입니다.
+      {fillMessage(t("season.viaNotice"), {
+        labels: labels.join("·"),
+        via: (
+          <a
+            key="via"
+            href={via.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-sky-700"
+          >
+            {via.label}
+            <span className="sr-only">{t("season.newWindow")}</span>
+          </a>
+        ),
+      })}
     </p>
   ));
 }
@@ -244,7 +262,7 @@ function SpotItem({ spot }: { spot: SpotCopy }) {
           href={`/districts/${district.slug}`}
           className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-sky-700 hover:text-sky-900"
         >
-          {district.name} 행사·혜택 보기
+          {fillMessage(t("season.spotDistrictLink"), { district: district.name })}
         </Link>
       ) : null}
     </li>
@@ -278,8 +296,8 @@ function getStructuredData(hub: SeasonHub, description: string) {
         description,
       },
       buildBreadcrumbList([
-        { name: "홈", path: "/" },
-        { name: "행사·축제", path: "/events" },
+        { name: t("nav.home"), path: "/" },
+        { name: t("season.breadcrumbEvents"), path: "/events" },
         { name: hub.name, path },
       ]),
     ],

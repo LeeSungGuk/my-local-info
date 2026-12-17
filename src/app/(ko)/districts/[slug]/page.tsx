@@ -27,6 +27,12 @@ import { filterByDistrict, isSeoulWideBenefit, SEOUL_WIDE_DISTRICT } from "@/lib
 import { NOINDEX_ROBOTS } from "@/lib/index-policy";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { getSeasonHubsForDistrict } from "@/lib/season-hubs";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { fillMessage, formatMessage } from "@/lib/i18n-messages";
+import { getTranslator } from "@/lib/i18n-store";
+
+// 외국어판은 행사·혜택 항목 번역과 함께 다음 PR에서 만든다. 지금은 한국어 글자를 메시지 목록에서 읽는다.
+const t = getTranslator(DEFAULT_LOCALE);
 
 interface PageProps {
   params: Promise<{
@@ -84,7 +90,9 @@ export default async function DistrictDetailPage({ params }: PageProps) {
   const otherDistricts = getNeighborDistricts(district);
   const copy = getDistrictPageCopy(district);
   const structuredData = getStructuredData(district, copy.title, district.guide?.summary ?? copy.description);
-  const officialLinks = [{ label: `${district.name}청`, url: district.officeUrl }];
+  const officialLinks = [
+    { label: formatMessage(t("district.officeLink"), { district: district.name }), url: district.officeUrl },
+  ];
 
   return (
     <div className="site-page min-h-screen">
@@ -101,13 +109,13 @@ export default async function DistrictDetailPage({ params }: PageProps) {
           <span aria-hidden="true" className="mr-1">
             ←
           </span>
-          구별 가이드로 돌아가기
+          {t("district.backLink")}
         </Link>
 
         <section className="mt-6 grid gap-8 rounded-3xl border border-sky-100 bg-white p-6 shadow-soft sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
-              {district.guide ? `${district.name} 로컬 가이드` : district.name}
+              {district.guide ? formatMessage(t("district.guideBadge"), { district: district.name }) : district.name}
             </span>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
               {copy.heading}
@@ -135,12 +143,18 @@ export default async function DistrictDetailPage({ params }: PageProps) {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-            <HeroStat label="진행 예정 행사" value={`${allDistrictEvents.length}건`} />
-            <HeroStat label="무료 행사" value={`${freeEventCount}건`} />
             <HeroStat
-              label="구 혜택"
-              value={`${allDistrictBenefits.length}건`}
-              note={`서울 전체 대상 ${seoulWideBenefitCount}건 별도`}
+              label={t("district.statUpcomingEvents")}
+              value={formatMessage(t("district.countValue"), { count: String(allDistrictEvents.length) })}
+            />
+            <HeroStat
+              label={t("district.statFreeEvents")}
+              value={formatMessage(t("district.countValue"), { count: String(freeEventCount) })}
+            />
+            <HeroStat
+              label={t("district.statBenefits")}
+              value={formatMessage(t("district.countValue"), { count: String(allDistrictBenefits.length) })}
+              note={formatMessage(t("district.statSeoulWideNote"), { count: String(seoulWideBenefitCount) })}
             />
           </div>
         </section>
@@ -149,7 +163,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
           className="mt-10"
           hubs={getSeasonHubsForDistrict(district.slug)}
           today={today}
-          heading={`${district.name} 시즌 축제 안내`}
+          heading={formatMessage(t("district.seasonHubsHeading"), { district: district.name })}
         />
 
         {district.guide ? (
@@ -164,7 +178,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               <div className="space-y-6">
                 <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft">
                   <h2 className="mt-2 text-xl font-extrabold text-slate-950">
-                    함께 묶기 좋은 권역
+                    {t("district.nearbyAreasHeading")}
                   </h2>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {district.guide.nearbyAreas.map((area) => (
@@ -181,7 +195,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
 
                 <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft">
                   <h2 className="mt-2 text-xl font-extrabold text-slate-950">
-                    상황별로 바로 보기
+                    {t("district.situationsHeading")}
                   </h2>
                   <div className="mt-4 space-y-3">
                     {district.guide.recommendedSituations.map((situation) => (
@@ -204,10 +218,10 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
               <div className="rounded-3xl border border-emerald-100 bg-white p-6 shadow-soft sm:p-8">
                 <p className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-600">
-                  Half-Day Routes
+                  {t("district.routesEyebrow")}
                 </p>
                 <h2 className="mt-2 text-2xl font-extrabold text-slate-950">
-                  반나절 코스 예시
+                  {t("district.routesHeading")}
                 </h2>
                 <div className="mt-6 space-y-4">
                   {district.guide.halfDayRoutes.map((route) => (
@@ -228,7 +242,10 @@ export default async function DistrictDetailPage({ params }: PageProps) {
               </div>
 
               <div className="rounded-3xl border border-blue-100 bg-white p-6 shadow-soft sm:p-8">
-                <BenefitsPanelHeader district={district} heading={`${district.name} 생활 혜택`} />
+                <BenefitsPanelHeader
+                  district={district}
+                  heading={formatMessage(t("district.benefitsHeading"), { district: district.name })}
+                />
 
                 {districtBenefits.length > 0 ? (
                   <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -237,10 +254,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                     ))}
                   </div>
                 ) : (
-                  <EmptyState
-                    title="현재 연결된 혜택이 없습니다."
-                    text="공공데이터포털 혜택 데이터가 갱신되면 이 영역도 함께 바뀝니다."
-                  />
+                  <EmptyState title={t("district.noBenefitsTitle")} text={t("district.noBenefitsText")} />
                 )}
 
                 <SeoulWideBenefitNote count={seoulWideBenefitCount} />
@@ -260,16 +274,16 @@ export default async function DistrictDetailPage({ params }: PageProps) {
             <section className="mt-10 rounded-3xl border border-blue-100 bg-white p-6 shadow-soft sm:p-8">
               <BenefitsPanelHeader
                 district={district}
-                heading={`${district.name} 생활 혜택 ${allDistrictBenefits.length}건`}
+                heading={formatMessage(t("district.benefitsHeadingWithCount"), {
+                  district: district.name,
+                  count: String(allDistrictBenefits.length),
+                })}
               />
 
               {allDistrictBenefits.length > 0 ? (
                 <BenefitFieldGroups benefits={allDistrictBenefits} />
               ) : (
-                <EmptyState
-                  title="현재 연결된 혜택이 없습니다."
-                  text="공공데이터포털 혜택 데이터가 갱신되면 이 영역도 함께 바뀝니다."
-                />
+                <EmptyState title={t("district.noBenefitsTitle")} text={t("district.noBenefitsText")} />
               )}
 
               <SeoulWideBenefitNote count={seoulWideBenefitCount} />
@@ -280,7 +294,7 @@ export default async function DistrictDetailPage({ params }: PageProps) {
         <section className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-soft sm:p-8">
             <h2 className="mt-2 text-2xl font-extrabold text-slate-950">
-              같이 읽기 좋은 서울 정보글
+              {t("district.postsHeading")}
             </h2>
             {relatedPosts.length > 0 ? (
               <div className="mt-6 grid gap-4">
@@ -301,17 +315,14 @@ export default async function DistrictDetailPage({ params }: PageProps) {
                 ))}
               </div>
             ) : (
-              <EmptyState
-                title="아직 직접 연결된 정보글이 없습니다."
-                text="서울 동네별 정보글이 늘어나면 이 영역에 자동으로 연결됩니다."
-              />
+              <EmptyState title={t("district.noPostsTitle")} text={t("district.noPostsText")} />
             )}
           </div>
 
           <div className="space-y-6">
             <section className="rounded-3xl border border-slate-100 bg-white p-6 shadow-soft">
               <h2 className="text-xl font-extrabold text-slate-950">
-                공식 확인 링크
+                {t("district.officialLinksHeading")}
               </h2>
               <div className="mt-4 space-y-3">
                 {officialLinks.map((link) => (
@@ -344,14 +355,14 @@ export default async function DistrictDetailPage({ params }: PageProps) {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="mt-2 text-2xl font-extrabold text-slate-950">
-                다른 구도 이어서 보기
+                {t("district.otherDistrictsHeading")}
               </h2>
             </div>
             <Link
               href="/districts"
               className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
             >
-              전체 구 보기
+              {t("district.allDistrictsLink")}
             </Link>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -395,7 +406,7 @@ function DistrictEventsPanel({
           href={`/events?district=${encodeURIComponent(district.name)}`}
           className="inline-flex min-h-11 items-center rounded-xl border border-sky-200 px-4 text-sm font-bold text-sky-700 transition-colors hover:bg-sky-50"
         >
-          전체 행사에서 찾기
+          {t("district.findInAllEvents")}
         </Link>
       </div>
 
@@ -406,10 +417,7 @@ function DistrictEventsPanel({
           ))}
         </div>
       ) : (
-        <EmptyState
-          title="현재 연결된 구별 행사가 없습니다."
-          text="서울 전체 행사 데이터가 갱신되면 이 영역도 함께 바뀝니다."
-        />
+        <EmptyState title={t("district.noEventsTitle")} text={t("district.noEventsText")} />
       )}
     </div>
   );
@@ -427,7 +435,7 @@ function BenefitsPanelHeader({ district, heading }: { district: District; headin
         href={`/benefits?district=${encodeURIComponent(district.name)}`}
         className="inline-flex min-h-11 items-center rounded-xl border border-blue-200 px-4 text-sm font-bold text-blue-700 transition-colors hover:bg-blue-50"
       >
-        전체 혜택에서 찾기
+        {t("district.findInAllBenefits")}
       </Link>
     </div>
   );
@@ -440,7 +448,9 @@ function BenefitFieldGroups({ benefits }: { benefits: PublicBenefitSummary[] }) 
         <section key={field} className="rounded-2xl border border-blue-100 bg-blue-50/30 p-5">
           <h3 className="flex items-baseline justify-between gap-3 font-bold text-slate-950">
             {field}
-            <span className="text-sm font-semibold text-blue-700">{items.length}건</span>
+            <span className="text-sm font-semibold text-blue-700">
+              {fillMessage(t("district.countValue"), { count: items.length })}
+            </span>
           </h3>
           <ul className="mt-3 divide-y divide-blue-100">
             {items.map((benefit) => (
@@ -464,12 +474,12 @@ function BenefitFieldGroups({ benefits }: { benefits: PublicBenefitSummary[] }) 
 function SeoulWideBenefitNote({ count }: { count: number }) {
   return (
     <p className="mt-6 text-sm leading-6 text-slate-600">
-      서울 전체를 대상으로 하는 혜택 {count}건은 따로 모았습니다.{" "}
+      {fillMessage(t("district.seoulWideNote"), { count })}{" "}
       <Link
         href={`/benefits?district=${encodeURIComponent(SEOUL_WIDE_DISTRICT)}`}
         className="inline-flex min-h-11 items-center font-bold text-blue-700 underline underline-offset-4"
       >
-        서울 전체 대상 혜택 보기
+        {t("district.seoulWideLink")}
       </Link>
     </p>
   );
@@ -483,14 +493,14 @@ function DistrictFoodSection({ district }: { district: GuidedDistrict }) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h2 className="mt-2 text-2xl font-extrabold text-slate-950">
-            나들이 전후 식사도 같이 보기
+            {t("district.foodHeading")}
           </h2>
         </div>
         <Link
           href={getDistrictFoodHref(district)}
           className="inline-flex min-h-11 items-center rounded-xl border border-emerald-200 px-4 text-sm font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
         >
-          {district.name} 먹거리 보기
+          {fillMessage(t("district.foodLink"), { district: district.name })}
         </Link>
       </div>
       {foodIntents.length > 0 ? (
@@ -548,8 +558,8 @@ function getStructuredData(district: District, name: string, description: string
         description,
       },
       buildBreadcrumbList([
-        { name: "홈", path: "/" },
-        { name: "구별 가이드", path: "/districts" },
+        { name: t("nav.home"), path: "/" },
+        { name: t("nav.districts"), path: "/districts" },
         { name: district.name, path },
       ]),
     ],

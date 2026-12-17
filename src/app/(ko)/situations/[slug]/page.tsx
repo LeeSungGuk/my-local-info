@@ -12,6 +12,11 @@ import {
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { getTranslator } from "@/lib/i18n-store";
+
+// 외국어판은 블로그 글 번역과 함께 다음 PR에서 만든다. 지금은 한국어 글자를 메시지 목록에서 읽는다.
+const t = getTranslator(DEFAULT_LOCALE);
 
 interface PageProps {
   params: Promise<{
@@ -126,7 +131,7 @@ export default async function SituationPage({ params }: PageProps) {
               d="M15 19l-7-7 7-7"
             />
           </svg>
-          상황별 코스로 돌아가기
+          {t("situation.backLink")}
         </Link>
 
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
@@ -155,19 +160,18 @@ export default async function SituationPage({ params }: PageProps) {
           </div>
 
           <aside className={`rounded-[2rem] border p-6 shadow-soft ${accent.panel}`}>
-            <p className="text-sm font-bold text-slate-500">통합 검색어</p>
+            <p className="text-sm font-bold text-slate-500">{t("situation.searchLabel")}</p>
             <p className="mt-3 text-2xl font-bold text-slate-950">
               {situation.searchIntent}
             </p>
             <p className="mt-4 leading-7 text-slate-600">
-              이 페이지는 검색 결과를 더 보는 대신, 먼저 확인해야 할 기준과 관련
-              글을 한 번에 묶어 보여줍니다.
+              {t("situation.searchLead")}
             </p>
             <Link
               href={searchHref}
               className={`mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md px-5 text-sm font-bold text-white transition-colors ${accent.button}`}
             >
-              이 조건으로 통합 검색
+              {t("situation.searchLink")}
             </Link>
           </aside>
         </div>
@@ -190,10 +194,10 @@ export default async function SituationPage({ params }: PageProps) {
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="mb-2 text-sm font-bold tracking-[0.18em] text-sky-600">
-                RELATED POSTS
+                {t("situation.relatedEyebrow")}
               </p>
               <h2 className="text-2xl font-bold text-slate-950">
-                같이 보면 좋은 글
+                {t("situation.relatedHeading")}
               </h2>
             </div>
           </div>
@@ -233,8 +237,7 @@ export default async function SituationPage({ params }: PageProps) {
             </div>
           ) : (
             <p className="rounded-2xl bg-slate-50 p-5 text-slate-500">
-              연결된 추천 글이 아직 없습니다. 관련 서울 코스 글이 발행되면 이
-              영역에 자동으로 표시됩니다.
+              {t("situation.noRelatedPosts")}
             </p>
           )}
         </div>
@@ -243,7 +246,7 @@ export default async function SituationPage({ params }: PageProps) {
       <section className="mx-auto mt-12 grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-bold text-slate-950">
-            방문 전 체크리스트
+            {t("situation.checklistHeading")}
           </h2>
           <ul className="mt-5 space-y-3">
             {situation.checklist.map((item) => (
@@ -258,24 +261,22 @@ export default async function SituationPage({ params }: PageProps) {
         </div>
 
         <div className="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
-          <h2 className="text-2xl font-bold text-slate-950">공식 확인 안내</h2>
+          <h2 className="text-2xl font-bold text-slate-950">{t("situation.officialHeading")}</h2>
           <p className="mt-4 leading-7 text-slate-600">
-            이 페이지는 상황별 선택 기준을 정리한 안내 페이지입니다. 실제 운영
-            시간, 예약 여부, 휴관일, 요금은 연결된 글 안의 공식 확인 링크나 각
-            장소의 공식 홈페이지에서 방문 전에 다시 확인하세요.
+            {t("situation.officialText")}
           </p>
           <Link
             href="/blog"
             className={`mt-6 inline-flex rounded-full px-5 py-3 text-sm font-bold text-white transition-colors ${accent.button}`}
           >
-            서울 코스 글 더 보기
+            {t("situation.morePostsLink")}
           </Link>
         </div>
       </section>
 
       <section className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
         <h2 className="mb-5 text-2xl font-bold text-slate-950">
-          다른 상황도 보기
+          {t("situation.otherHeading")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {otherSituations.map((candidate) => (

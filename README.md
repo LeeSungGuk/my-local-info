@@ -32,7 +32,7 @@ src/app                 사이트맵, robots, RSS, 404(`global-not-found.tsx`), 
 src/components          공통 UI 컴포넌트
 src/lib                 데이터 로더, 검색, 정렬, 요약 로직
 src/content/posts       블로그 Markdown 파일
-data/i18n               언어별 번역 저장 파일(`<언어>.json`, 원문 해시 → 원문·번역문). 아직 없음
+data/i18n               고유명사 용어집(`glossary.json`)과 언어별 번역 저장 파일(`<언어>.json`, 원문 해시 → 원문·번역문, 아직 없음)
 public/data/events      서울 행사 JSON 데이터
 public/data/benefits    공공 혜택 JSON 데이터
 public/data/food        서울 먹거리 JSON 데이터
@@ -68,6 +68,9 @@ docs                    운영·SEO 관련 보조 문서
 
 - 언어 목록은 `src/lib/i18n-locales.ts`에 있습니다. 한국어 주소는 그대로이고 외국어는 앞에 언어 경로가 붙습니다.
 - 화면 글자 원문은 `src/lib/i18n-messages.ts`, 번역은 `data/i18n/<언어>.json`입니다. 번역은 원문 글자의 해시로 찾으므로 원문을 고치면 그 문장은 다시 번역해야 합니다.
+- 고정 페이지와 구·시즌 허브·상황 페이지의 글자는 페이지마다 `src/lib/messages/` 파일에 두고 `i18n-messages.ts`가 합칩니다. 링크·날짜·숫자 같은 값은 `{email}`처럼 자리 표시로 쓰고 `fillMessage`·`formatMessage`로 채웁니다. 번역문도 같은 자리 표시를 지켜야 합니다.
+- 데이터 파일에 있는 페이지 원문(개인정보 표, 구·시즌 허브·상황 안내 글)은 옮기지 않고 한국어 원문 그대로 번역 키로 씁니다(`getSourceTranslator`). 번역할 고정 글 전체 목록은 `src/lib/i18n-sources.ts`가 모읍니다.
+- 고유명사 용어집 `data/i18n/glossary.json`에는 구 25개와 역·궁궐·시장·박물관·공연장·축제의 공식 외국어 이름, 출처 링크, 확인 날짜가 있습니다. 번역 도구가 이 이름을 그대로 쓰게 합니다. 형식 검사는 `src/lib/i18n-glossary.ts`입니다.
 - 외국어 페이지는 그 페이지에 필요한 글자(머리글·바닥글과 페이지 글자)가 모두 번역됐을 때만 만듭니다(`src/lib/i18n-pages.ts`). 번역이 없으면 외국어 페이지, 언어 메뉴, hreflang, 사이트맵 언어 항목이 모두 생기지 않습니다.
 - 외국어판이 있는 페이지는 hreflang(ko, 외국어, x-default=한국어)과 언어별 canonical을 갖고, 사이트맵에도 같은 언어 항목이 들어갑니다. 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않습니다(`src/lib/index-policy.ts`).
 - 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.

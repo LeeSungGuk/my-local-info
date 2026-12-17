@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import AboutView, { buildAboutMetadata } from "@/components/pages/AboutView";
+import ContactView, { buildContactMetadata } from "@/components/pages/ContactView";
+import DisclosureView, { buildDisclosureMetadata } from "@/components/pages/DisclosureView";
+import NoticeView, { buildNoticeMetadata } from "@/components/pages/NoticeView";
+import PrivacyView, { buildPrivacyMetadata } from "@/components/pages/PrivacyView";
 import { BUILD_PLACEHOLDER_SEGMENT } from "@/lib/deploy-files";
 import { findForeignPage, getForeignPages } from "@/lib/i18n-pages";
 import { NOINDEX_ROBOTS } from "@/lib/index-policy";
@@ -10,6 +14,10 @@ export const dynamicParams = false;
 
 const PAGE_VIEWS: Record<string, { View: ComponentType<{ localeCode: string }>; metadata: (localeCode: string) => Metadata }> = {
   about: { View: AboutView, metadata: buildAboutMetadata },
+  contact: { View: ContactView, metadata: buildContactMetadata },
+  disclosure: { View: DisclosureView, metadata: buildDisclosureMetadata },
+  notice: { View: NoticeView, metadata: buildNoticeMetadata },
+  privacy: { View: PrivacyView, metadata: buildPrivacyMetadata },
 };
 
 type PageParams = Promise<{ lang: string; path?: string[] }>;
