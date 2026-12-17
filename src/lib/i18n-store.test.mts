@@ -4,7 +4,15 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { MESSAGES } from "./i18n-messages.ts";
-import { getSourceTranslator, getTranslator, readTranslations, sourceKey } from "./i18n-store.ts";
+import { readFileSync } from "node:fs";
+import {
+  getSourceTranslator,
+  getTranslator,
+  readTranslationFile,
+  readTranslations,
+  sourceKey,
+  writeTranslationFile,
+} from "./i18n-store.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 
 test("sourceKey is a stable 16-character hash of the source text", () => {
@@ -46,4 +54,43 @@ test("getSourceTranslator translates data text by its Korean source and keeps un
   assert.equal(getSourceTranslator("en")("종로구"), "[en] 종로구");
   assert.equal(getSourceTranslator("en")("마포구"), "마포구");
   assert.equal(getSourceTranslator("ko")("종로구"), "종로구");
+});
+
+test("a broken translation file counts as no translations instead of stopping the build", (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), "i18n-store-"));
+  writeFileSync(path.join(dir, "en.json"), "{ not json");
+  t.mock.method(console, "warn", () => {});
+
+  assert.equal(readTranslations("en", dir).size, 0);
+  assert.deepEqual(readTranslationFile("en", dir), { entries: {}, failed: {} });
+});
+
+test("writeTranslationFile sorts keys, keeps failures only when there are some, and refreshes the cache", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "i18n-store-"));
+  assert.equal(readTranslations("ja", dir).size, 0);
+
+  writeTranslationFile(
+    "ja",
+    {
+      entries: {
+        [sourceKey("홈")]: { source: "홈", text: "ホーム" },
+        [sourceKey("블로그")]: { source: "블로그", text: "ブログ" },
+      },
+      failed: {},
+    },
+    dir,
+  );
+
+  const saved = JSON.parse(readFileSync(path.join(dir, "ja.json"), "utf8"));
+  assert.deepEqual(Object.keys(saved.entries), [sourceKey("홈"), sourceKey("블로그")].sort());
+  assert.equal("failed" in saved, false);
+  assert.equal(readTranslations("ja", dir).get(sourceKey("홈")), "ホーム");
+
+  writeTranslationFile(
+    "ja",
+    { entries: {}, failed: { [sourceKey("옛 글")]: { source: "옛 글", problems: ["숫자"], failedOn: "2026-12-18" } } },
+    dir,
+  );
+  assert.equal(readTranslations("ja", dir).size, 0);
+  assert.deepEqual(Object.keys(readTranslationFile("ja", dir).failed), [sourceKey("옛 글")]);
 });

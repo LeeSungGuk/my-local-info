@@ -18,6 +18,12 @@ jobs:
   update-and-deploy:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # 예약 실행과 수동 실행이 겹쳐도 데이터 커밋이 겹치지 않게 차례로 돈다.
+    # queue: max: 기다리는 작업을 새 작업이 취소하지 않고 줄을 세운다(기본값이면 기다리던 매일 배포가 취소될 수 있다).
+    concurrency:
+      group: site-data-commit
+      cancel-in-progress: false
+      queue: max
 
     steps:
       - name: Checkout repository
@@ -79,8 +85,51 @@ jobs:
       - name: Test
         run: npm test
 
+      # 매일 번역. 저장소 변수 I18N_DAILY_TRANSLATION이 'true'일 때만 돈다(기본은 꺼짐).
+      # 첫 일괄 번역(translate.yml)을 승인받아 끝낸 뒤 켠다. 캐시가 빈 채로 켜면 이 단계가 첫 전체 번역을 대신 하게 된다.
+      # 한 번에 번역할 원문 수·비용·시간 상한을 넘으면 그날은 나머지를 건너뛰고, 실패해도 한국어 배포는 계속한다.
+      - name: Translate new text
+        id: translate
+        if: vars.I18N_DAILY_TRANSLATION == 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node scripts/translate-site.mts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          I18N_MAX_UNITS: ${{ vars.I18N_DAILY_MAX_UNITS || '600' }}
+          I18N_MAX_COST_USD: ${{ vars.I18N_DAILY_MAX_COST_USD || '0.5' }}
+          I18N_MAX_MINUTES: "15"
+
+      # 번역 단계가 시간 초과로 끊겨도 배치마다 저장한 번역이 있을 수 있어 파일 변경으로 판단한다.
+      - name: Check translation changes
+        id: i18n
+        if: steps.translate.outcome != 'skipped'
+        run: |
+          if [ -n "$(git status --porcelain -- data/i18n)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build
+        id: build
+        # 새 번역이 있을 때만 실패를 넘기고 아래에서 새 번역 없이 다시 빌드한다.
+        continue-on-error: ${{ steps.i18n.outputs.changed == 'true' }}
         run: npm run build
+        env:
+          NEXT_PUBLIC_ADSENSE_ID: ${{ secrets.NEXT_PUBLIC_ADSENSE_ID }}
+          NEXT_PUBLIC_ADSENSE_SLOT_HOME: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_HOME }}
+          NEXT_PUBLIC_ADSENSE_SLOT_BLOG: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_BLOG }}
+          NEXT_PUBLIC_COUPANG_PARTNER_ID: ${{ secrets.NEXT_PUBLIC_COUPANG_PARTNER_ID }}
+          NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
+
+      - name: Build without new translations
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::warning::새 번역을 넣은 빌드가 실패해 이번 번역을 버리고 한국어 배포를 계속합니다."
+          git checkout -- data/i18n
+          git clean -fdq -- data/i18n
+          npm run build
         env:
           NEXT_PUBLIC_ADSENSE_ID: ${{ secrets.NEXT_PUBLIC_ADSENSE_ID }}
           NEXT_PUBLIC_ADSENSE_SLOT_HOME: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_HOME }}
@@ -93,7 +142,7 @@ jobs:
           unexpected_files="$(
             git -c core.quotepath=false status --porcelain --untracked-files=all \
               | sed 's/^...//' \
-              | grep -vE '^(data/seoul-blog-topic-queue\.json|public/blog-covers/|public/data/|src/content/posts/)' \
+              | grep -vE '^(data/seoul-blog-topic-queue\.json|data/i18n/(en|ja|zh-hans|zh-hant)\.json|public/blog-covers/|public/data/|src/content/posts/)' \
               || true
           )"
           if [ -n "$unexpected_files" ]; then
@@ -104,16 +153,26 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          committed=false
           git add -- \
             data/seoul-blog-topic-queue.json \
             public/blog-covers \
             public/data \
             src/content/posts
-          if git diff --staged --quiet; then
-            echo "변경사항 없음"
-          else
+          if ! git diff --staged --quiet; then
             git commit -m "자동 업데이트: 공공데이터 수집 및 블로그 글 생성"
+            committed=true
+          fi
+          # 번역은 따로 커밋한다. 번역만 되돌릴 때 이 커밋 하나를 git revert 하면 된다.
+          git add -- data/i18n
+          if ! git diff --staged --quiet; then
+            git commit -m "자동 번역: 새 원문 번역"
+            committed=true
+          fi
+          if [ "$committed" = true ]; then
             git push
+          else
+            echo "변경사항 없음"
           fi
 
       - name: Deploy to Cloudflare Pages

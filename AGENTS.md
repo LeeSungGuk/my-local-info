@@ -65,7 +65,7 @@
 
 ## Data and Safety Notes
 - Treat `.env.local` and any API keys as sensitive. Never expose secrets in code, docs, or sample outputs.
-- `scripts/fetch-seoul-events.js` and `scripts/fetch-seoul-food.js` require `SEOUL_OPEN_DATA_API_KEY`, `scripts/fetch-public-benefits.js` requires `PUBLIC_DATA_API_KEY`, and `scripts/generate-blog-post.js` requires `GEMINI_API_KEY`. Do not assume the data-generation scripts are runnable unless those environment variables are configured.
+- `scripts/fetch-seoul-events.js` and `scripts/fetch-seoul-food.js` require `SEOUL_OPEN_DATA_API_KEY`, `scripts/fetch-public-benefits.js` requires `PUBLIC_DATA_API_KEY`, and `scripts/generate-blog-post.js` and `scripts/translate-site.mts` require `GEMINI_API_KEY`. Translation calls are paid; use `node scripts/translate-site.mts --estimate` (no API calls) unless a paid run is approved. Do not assume the data-generation scripts are runnable unless those environment variables are configured.
 - Do not commit generated artifacts or dependency directories. Respect `.gitignore` and keep it updated if new generated output appears.
 - Avoid changing `package-lock.json` unless dependency changes are necessary for the task.
 
