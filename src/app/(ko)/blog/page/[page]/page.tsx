@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import BlogPostList from "@/components/BlogPostList";
+import BlogListView, { buildBlogListMetadata } from "@/components/pages/BlogListView";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { BLOG_LIST_PAGES, getExtraPageNumbers } from "@/lib/list-pagination";
 import { getAllPosts } from "@/lib/posts";
-import {
-  BLOG_LIST_PAGES,
-  buildListPageMetadata,
-  getExtraPageNumbers,
-  getListPageItems,
-  getPageCount,
-} from "@/lib/list-pagination";
 
 interface PageProps {
   params: Promise<{ page: string }>;
@@ -21,20 +16,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { page } = await params;
-  return buildListPageMetadata(BLOG_LIST_PAGES, Number(page));
+  return buildBlogListMetadata(DEFAULT_LOCALE, `/blog/page/${page}/`);
 }
 
 export default async function BlogListPageN({ params }: PageProps) {
   const { page } = await params;
-  const posts = getAllPosts();
-  const currentPage = Number(page);
-
-  return (
-    <BlogPostList
-      posts={getListPageItems(BLOG_LIST_PAGES, posts, currentPage)}
-      totalCount={posts.length}
-      currentPage={currentPage}
-      pageCount={getPageCount(BLOG_LIST_PAGES, posts.length)}
-    />
-  );
+  return <BlogListView localeCode={DEFAULT_LOCALE} koreanPath={`/blog/page/${page}/`} />;
 }

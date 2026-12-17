@@ -17,9 +17,9 @@ export interface ForeignIndexPolicy {
 // 여기서 끈 외국어판은 noindex이고 사이트맵에 넣지 않으며, hreflang 쌍(한국어판 쪽 포함)에서도 뺀다. 사용자는 그대로 볼 수 있다.
 // 켜 둔 종류는 한국어판 규칙을 따른다(한국어판이 noindex면 외국어판도 noindex).
 // 예: 영어 행사 상세만 열려면 noindexKindsByLocale에 { en: [] }를 적는다.
-// 종류: event = 행사 상세
+// 종류: event = 행사 상세, post = 블로그 글
 export const FOREIGN_INDEX_POLICY: ForeignIndexPolicy = {
-  noindexKinds: ["event"],
+  noindexKinds: ["event", "post"],
   noindexKindsByLocale: {},
 };
 

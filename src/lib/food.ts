@@ -519,8 +519,8 @@ export async function getAllFoodPlaces(): Promise<FoodPlace[]> {
   return [...index.items].sort(sortFoodPlaces);
 }
 
-export async function getFeaturedFoodPlaces(limit = 12): Promise<FoodPlace[]> {
-  const places = await getAllFoodPlaces();
+// 외국어판은 번역된 장소만 골라 같은 기준으로 다시 뽑는다(FoodView, DistrictFoodView).
+export function selectFeaturedFoodPlaces(places: FoodPlace[], limit = 12): FoodPlace[] {
   return selectDiverseFoodPlaces(places, {
     limit,
     maxPerDistrict: 1,
@@ -529,14 +529,21 @@ export async function getFeaturedFoodPlaces(limit = 12): Promise<FoodPlace[]> {
   });
 }
 
-export async function getFoodPlacesByDistrictName(districtName: string): Promise<FoodPlace[]> {
-  const places = await getAllFoodPlaces();
+export async function getFeaturedFoodPlaces(limit = 12): Promise<FoodPlace[]> {
+  return selectFeaturedFoodPlaces(await getAllFoodPlaces(), limit);
+}
+
+export function selectDistrictFoodPlaces(places: FoodPlace[], districtName: string): FoodPlace[] {
   const districtPlaces = places.filter((place) => place.district === districtName);
   return selectDiverseFoodPlaces(districtPlaces, {
     limit: districtPlaces.length,
     maxPerArea: 3,
     maxPerCategory: 4,
   });
+}
+
+export async function getFoodPlacesByDistrictName(districtName: string): Promise<FoodPlace[]> {
+  return selectDistrictFoodPlaces(await getAllFoodPlaces(), districtName);
 }
 
 export async function getFoodPlacesByDistrictSlug(slug: string): Promise<FoodPlace[]> {

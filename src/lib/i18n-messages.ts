@@ -4,11 +4,13 @@
 // 고정 페이지의 글자는 페이지마다 messages/ 아래 파일에 두고 여기서 합친다.
 // 글 안의 링크·날짜 같은 값은 "{email}"처럼 자리 표시로 쓰고 fillMessage로 채운다. 번역문도 같은 자리 표시를 지켜야 한다.
 import { BENEFITS_MESSAGES } from "./messages/benefits.ts";
+import { BLOG_MESSAGES } from "./messages/blog.ts";
 import { CARD_MESSAGES } from "./messages/cards.ts";
 import { CONTACT_MESSAGES } from "./messages/contact.ts";
 import { DISCLOSURE_MESSAGES } from "./messages/disclosure.ts";
 import { DISTRICTS_MESSAGES } from "./messages/districts.ts";
 import { EVENTS_MESSAGES } from "./messages/events.ts";
+import { FOOD_MESSAGES } from "./messages/food.ts";
 import { NOTICE_MESSAGES } from "./messages/notice.ts";
 import { PRIVACY_MESSAGES } from "./messages/privacy.ts";
 import { SEASON_MESSAGES } from "./messages/seasons.ts";
@@ -71,11 +73,13 @@ export const MESSAGES = {
     "일부 블로그 콘텐츠는 공식 자료, 공개 데이터, 서울 생활형 주제를 바탕으로 AI를 활용해 초안을 구성합니다. AI가 작성한 요약은 실제 운영 시간, 요금, 예약 조건, 신청 기준의 변동을 모두 보장하지 않으므로 방문이나 신청 전에는 반드시 공식 원문을 다시 확인해야 합니다.",
 
   ...BENEFITS_MESSAGES,
+  ...BLOG_MESSAGES,
   ...CARD_MESSAGES,
   ...CONTACT_MESSAGES,
   ...DISCLOSURE_MESSAGES,
   ...DISTRICTS_MESSAGES,
   ...EVENTS_MESSAGES,
+  ...FOOD_MESSAGES,
   ...NOTICE_MESSAGES,
   ...PRIVACY_MESSAGES,
   ...SEASON_MESSAGES,

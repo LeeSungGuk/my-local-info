@@ -1,8 +1,22 @@
 import type { FoodPlace } from "@/lib/food";
 import { getFoodPlaceMapSearchUrl } from "@/lib/food";
+import { formatLocaleDate } from "@/lib/i18n-dates";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { formatMessage } from "@/lib/i18n-messages";
+import { getTranslator } from "@/lib/i18n-store";
 
-export default function FoodPlaceCard({ place }: { place: FoodPlace }) {
-  const address = place.roadAddress || place.address || "주소 정보 없음";
+// 외국어판은 번역한 장소(localizeFoodPlace)와 한국어 원문 주소로 만든 지도 검색 주소(mapHref)를 넘긴다.
+export default function FoodPlaceCard({
+  place,
+  localeCode = DEFAULT_LOCALE,
+  mapHref = getFoodPlaceMapSearchUrl(place),
+}: {
+  place: FoodPlace;
+  localeCode?: string;
+  mapHref?: string;
+}) {
+  const t = getTranslator(localeCode);
+  const address = place.roadAddress || place.address || t("food.noAddress");
   const updatedAt = place.updatedAt || place.licenseDate || "";
 
   return (
@@ -28,25 +42,25 @@ export default function FoodPlaceCard({ place }: { place: FoodPlace }) {
       <dl className="mt-auto grid gap-2 pt-6 text-xs text-slate-500">
         {place.licenseDate ? (
           <div className="flex items-center justify-between gap-3">
-            <dt className="font-semibold text-slate-500">인허가일</dt>
-            <dd className="font-bold text-slate-700">{place.licenseDate}</dd>
+            <dt className="font-semibold text-slate-500">{t("food.licenseDate")}</dt>
+            <dd className="font-bold text-slate-700">{formatLocaleDate(localeCode, place.licenseDate)}</dd>
           </div>
         ) : null}
         {updatedAt ? (
           <div className="flex items-center justify-between gap-3">
-            <dt className="font-semibold text-slate-500">데이터 갱신</dt>
-            <dd className="font-bold text-slate-700">{updatedAt}</dd>
+            <dt className="font-semibold text-slate-500">{t("food.dataUpdated")}</dt>
+            <dd className="font-bold text-slate-700">{formatLocaleDate(localeCode, updatedAt)}</dd>
           </div>
         ) : null}
       </dl>
       <a
-        href={getFoodPlaceMapSearchUrl(place)}
+        href={mapHref}
         target="_blank"
         rel="noopener noreferrer"
         className="button-primary mt-6 self-start"
-        aria-label={`${place.name} 카카오맵에서 확인 (새 창)`}
+        aria-label={formatMessage(t("food.placeMapAria"), { name: place.name })}
       >
-        카카오맵에서 확인
+        {t("food.placeMapLink")}
         <span aria-hidden="true" className="ml-1">
           ↗
         </span>

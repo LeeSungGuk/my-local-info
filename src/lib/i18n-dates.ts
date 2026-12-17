@@ -23,6 +23,13 @@ function dateFormat(localeCode: string, weekday: boolean): Intl.DateTimeFormat {
   });
 }
 
+// 날짜(글 작성일, 인허가일 등). 한국어는 원문 표기("2026-12-11") 그대로다. 읽을 수 없는 값은 그대로 둔다.
+export function formatLocaleDate(localeCode: string, date: string): string {
+  if (localeCode === DEFAULT_LOCALE) return date;
+  const time = toUtc(date);
+  return time === null ? date : dateFormat(localeCode, false).format(time);
+}
+
 // 요일을 붙인 날짜. 한국어는 시즌 허브 표기("2026년 12월 11일(금)")다.
 export function formatLocaleDateWithWeekday(localeCode: string, date: string): string {
   if (localeCode === DEFAULT_LOCALE) return formatHubDate(date);

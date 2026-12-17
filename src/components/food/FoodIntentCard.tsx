@@ -1,7 +1,13 @@
 import type { FoodIntent } from "@/lib/food";
 import { buildKakaoMapSearchUrl } from "@/lib/food";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { formatMessage } from "@/lib/i18n-messages";
+import { getTranslator } from "@/lib/i18n-store";
 
-export default function FoodIntentCard({ intent }: { intent: FoodIntent }) {
+// 외국어판은 번역한 추천(FOOD_INTENT_FIELDS)을 넘긴다. 지도 검색어는 한국어 그대로다.
+export default function FoodIntentCard({ intent, localeCode = DEFAULT_LOCALE }: { intent: FoodIntent; localeCode?: string }) {
+  const t = getTranslator(localeCode);
+
   return (
     <article className="food-intent-card">
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -37,9 +43,9 @@ export default function FoodIntentCard({ intent }: { intent: FoodIntent }) {
         target="_blank"
         rel="noopener noreferrer"
         className="section-link mt-auto justify-between border-t border-slate-200 pt-3"
-        aria-label={`${intent.title} 카카오맵에서 검색 (새 창)`}
+        aria-label={formatMessage(t("food.intentMapAria"), { title: intent.title })}
       >
-        카카오맵에서 검색
+        {t("food.intentMapLink")}
         <span aria-hidden="true">
           ↗
         </span>

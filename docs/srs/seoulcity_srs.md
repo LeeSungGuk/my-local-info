@@ -453,7 +453,7 @@ erDiagram
 | REQ-FUNC-029 | 정정 요청 구분 | 8.9 | PRD | 정정 요청 | Must | Review |  |
 | REQ-FUNC-030 | 서울 정보 챗봇 | 7 | PRD | 보조 안내 | Should | Test | 범위는 PRD 15의 열린 질문과 함께 관리 |
 | REQ-FUNC-031 | 챗봇 공식 확인 보존 | 7, 10 | PRD | 안전 안내 | Must | Review |  |
-| REQ-FUNC-039 | 언어 주소와 준비된 페이지만 외국어판 | 8.10 | PRD, works `multilingual` | 외국어 사용자 탐색 | Must | Test | 2026-12-17 추가, PR 2(구조, 외국어판 가능 페이지는 소개 하나). PR 3에서 문의·고지·공지·개인정보를 더함. 번역문은 PR 4. PR 5a에서 구 목록·구 25개·시즌 허브·상황(주소별 판정, 번역된 항목만). PR 5b에서 행사 목록·행사 상세·혜택 목록(혜택 상세 제외) |
+| REQ-FUNC-039 | 언어 주소와 준비된 페이지만 외국어판 | 8.10 | PRD, works `multilingual` | 외국어 사용자 탐색 | Must | Test | 2026-12-17 추가, PR 2(구조, 외국어판 가능 페이지는 소개 하나). PR 3에서 문의·고지·공지·개인정보를 더함. 번역문은 PR 4. PR 5a에서 구 목록·구 25개·시즌 허브·상황(주소별 판정, 번역된 항목만). PR 5b에서 행사 목록·행사 상세·혜택 목록(혜택 상세 제외). PR 5c(#59)에서 블로그 목록·블로그 글·먹거리·구 먹거리 |
 | REQ-FUNC-040 | 첫 방문 언어 카드 | 8.10 | PRD, works `multilingual` | 언어 선택 | Must | Test | 2026-12-17 추가, PR 2 |
 | REQ-FUNC-041 | 머리글 국기 언어 메뉴 | 8.10 | PRD, works `multilingual` | 언어 전환 | Must | Test | 2026-12-17 추가, PR 2 |
 | REQ-FUNC-042 | 매일 자동 번역·캐시·검증 | 8.10 | PRD, works `multilingual` | 외국어판 최신성 | Must | Test | 2026-12-17 추가. PR 4 번역 도구·워크플로(매일 단계는 꺼 둔 채 병합). 항목 외국어판 화면은 PR 5 |
@@ -476,7 +476,7 @@ erDiagram
 | REQ-NF-013 | 페이지별 canonical·og:url | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-014 | 실제 날짜 lastmod | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포 |
 | REQ-NF-015 | 혜택 상세 색인 제외 | 11 | PRD, works `seo_indexing_fixes` | SEO | Must | Inspection | 2026-11-05 추가, PR #20 병합·운영 배포. 2026-12-17부터 빌드 검사가 사이트맵의 noindex 페이지를 막음(works `multilingual` PR 1) |
-| REQ-NF-017 | 언어별 hreflang·canonical·사이트맵 | 11 | PRD, works `multilingual` | SEO | Must | Inspection | 2026-12-17 추가, PR 2. 2026-12-18 외국어 색인 설정(키키 결정, #58): 외국어 행사 상세·블로그 글 noindex로 시작, hreflang은 색인 쌍만 |
+| REQ-NF-017 | 언어별 hreflang·canonical·사이트맵 | 11 | PRD, works `multilingual` | SEO | Must | Inspection | 2026-12-17 추가, PR 2. 2026-12-18 외국어 색인 설정(키키 결정, #58): 외국어 행사 상세·블로그 글 noindex로 시작, hreflang은 색인 쌍만. 블로그 글 설정은 PR 5c에서 켬 |
 | REQ-NF-018 | 배포 파일 18,000개 이하 | 12 | PRD, works `multilingual` | 안정 운영 | Must | Test | 2026-12-17 추가, PR 2(`.txt` 설정 D, 16,268→4,211) |
 | REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md). 2026-12-17부터 빌드 검사가 모든 HTML의 RSS 링크를 확인(works `multilingual` PR 2) |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |

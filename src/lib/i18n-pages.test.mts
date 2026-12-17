@@ -11,20 +11,30 @@ import {
   localizedHref,
   withLanguageAlternates,
 } from "./i18n-pages.ts";
-import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
+import { getDistrictBySlug, getGuidedDistrictBySlug, getGuidedDistricts, SEOUL_DISTRICTS } from "./districts.ts";
 import { MESSAGES } from "./i18n-messages.ts";
 import {
+  districtFoodPageSources,
   districtListPageSources,
   districtPageSources,
   eventOverrideTranslationSources,
+  foodPageSources,
   getTranslationSources,
   privacyTranslationSources,
   seasonHubLinkSources,
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
-import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById, getItemTranslationGroups } from "./i18n-items.ts";
-import { BENEFIT_LIST_PAGES, getPageCount } from "./list-pagination.ts";
+import {
+  benefitCardSourcesById,
+  eventCardSourcesById,
+  eventSourcesById,
+  getItemTranslationGroups,
+  postCardSources,
+  postPageSources,
+} from "./i18n-items.ts";
+import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getPageCount } from "./list-pagination.ts";
+import { getAllPosts } from "./posts.ts";
 import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
@@ -271,7 +281,61 @@ test("every page's text is in the translation tool's source list, so a full tran
 
   useFixture({ en: [""] }, { en: [...getTranslationSources(), ...itemSources] });
   const benefitPages = getPageCount(BENEFIT_LIST_PAGES, benefitCardSourcesById().size);
-  const expected = 5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3 + 1 + eventSourcesById().size + benefitPages;
+  const posts = getAllPosts().length;
+  const blogPages = getPageCount(BLOG_LIST_PAGES, posts);
+  const foodPages = 1 + getGuidedDistricts().length;
+  const expected =
+    5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3 + 1 + eventSourcesById().size + benefitPages + blogPages + posts + foodPages;
   assert.equal(getForeignPages().length, expected);
   assert.equal(new Set(getForeignPages().map((page) => page.path)).size, expected);
+});
+
+test("blog list pages are cut by the number of posts whose card text is translated, and a post page needs its body", () => {
+  const posts = getAllPosts();
+  const cards = posts.slice(0, 30).flatMap(postCardSources);
+  useFixture({ en: [...CHROME, "blog.", "list."] }, { en: [...cards, ...postPageSources(posts[0])] });
+  const pages = getForeignPages();
+
+  // 앞 30개 글의 카드만 번역하면 24개씩 2쪽이다(같은 원문을 쓰는 다른 글이 있으면 더 늘 수 있다).
+  const listPaths = pages.filter((page) => page.kind === "blog").map((page) => page.path);
+  assert.deepEqual(listPaths.slice(0, 2), ["/en/blog/", "/en/blog/page/2/"]);
+  assert.ok(listPaths.length < getPageCount(BLOG_LIST_PAGES, posts.length));
+  // 글 페이지는 본문까지 번역된 글만 있다.
+  assert.deepEqual(
+    pages.filter((page) => page.kind === "post").map((page) => page.path),
+    [`/en/blog/${posts[0].slug}/`],
+  );
+
+  useFixture({ en: [...CHROME, "blog.", "list."] });
+  assert.deepEqual(getForeignPages(), []);
+});
+
+test("foreign blog posts are noindex by default, so they have no hreflang and only the language menu meta", () => {
+  const post = getAllPosts()[0];
+  useFixture({ en: [...CHROME, "blog.", "list."] }, { en: [...postCardSources(post), ...postPageSources(post)] });
+  const pages = getForeignPages();
+  const koreanPath = `/blog/${post.slug}/`;
+
+  assert.deepEqual(pages.map((page) => page.kind), ["blog", "post"]);
+  assert.deepEqual(getIndexedForeignPages(pages).map((page) => page.kind), ["blog"]);
+  assert.equal(getLanguageAlternates(koreanPath), undefined);
+  const metadata = buildLocalizedPageMetadata("ko", koreanPath, { title: "글", description: "요약" });
+  assert.equal(metadata.alternates?.languages, undefined);
+  assert.deepEqual(metadata.other, { [LANGUAGE_VERSIONS_META]: `{"ko":"${koreanPath}","en":"/en${koreanPath}"}` });
+  assert.deepEqual(Object.keys(getLanguageAlternates("/blog/") ?? {}), ["ko", "en", "x-default"]);
+});
+
+test("the food page waits for the food guides and district names, and a district food page for its own district text", () => {
+  const jongno = getGuidedDistrictBySlug("jongno");
+  assert.ok(jongno);
+  assert.ok(foodPageSources().includes("강동구"));
+  assert.ok(districtFoodPageSources(jongno).includes(jongno.guide.summary));
+
+  useFixture({ en: [...CHROME, "food."] }, { en: districtFoodPageSources(jongno) });
+  assert.deepEqual(getForeignPages().map((page) => page.path), ["/en/districts/jongno/food/"]);
+
+  useFixture({ en: [...CHROME, "food."] }, { en: foodPageSources() });
+  assert.deepEqual(getForeignPages().map((page) => page.path), ["/en/food/"]);
+  assert.equal(localizedHref("en", "/food#district-guides"), "/en/food/#district-guides");
+  assert.equal(localizedHref("en", "/districts/jongno/food"), "/districts/jongno/food");
 });
