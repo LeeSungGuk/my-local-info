@@ -110,7 +110,7 @@ function plainNumber(digits: string, month = false): SourceNumber {
 }
 
 // 원문 숫자마다 인정하는 값. 단위가 붙은 수는 단위를 곱한 값이나 이어진 수 표현의 합만 인정한다(5천만 → 50,000,000).
-// 24시간 시각은 12시간제로 옮겨도 되고(18:00 → 6:00 p.m.), 정각의 ":00"은 빠져도 된다.
+// 24시간 시각은 12시간제로 옮겨도 되고(18:00 → 6:00 p.m., 00:25 → 12:25 a.m.), 정각의 ":00"은 빠져도 된다.
 function sourceNumbers(text: string): SourceNumber[] {
   const tokens: SourceNumber[] = [];
   const rest = withoutUrls(text.normalize("NFKC"))
@@ -124,7 +124,9 @@ function sourceNumbers(text: string): SourceNumber[] {
     })
     .replace(CLOCK_TIME, (_match, hour: string, minute: string) => {
       const value = Number(hour);
-      tokens.push({ allowed: new Set([value, value > 12 ? value - 12 : value]), label: `${hour}:${minute}` });
+      // 12시간제 시: 0시·24시는 12(a.m.), 13~23시는 1~11(p.m.)
+      const twelveHour = value % 12 === 0 ? 12 : value % 12;
+      tokens.push({ allowed: new Set([value, twelveHour]), label: `${hour}:${minute}` });
       if (minute !== "00") tokens.push(plainNumber(minute));
       return " ";
     });

@@ -29,6 +29,9 @@ test("dotted dates and 24-hour times may use the target language's natural forma
   assert.deepEqual(problems("2026.12.05 ~ 2026.12.31", "2026.12.05 – 2026.12.31"), []);
   assert.deepEqual(problems("매일 18:00 시작", "Starts daily at 6 p.m."), []);
   assert.deepEqual(problems("매일 18:30 시작", "Starts daily at 6:30 p.m."), []);
+  assert.deepEqual(problems("00:25 출발", "Departs at 12:25 a.m."), []);
+  assert.deepEqual(problems("00:00 마감", "Closes at 12 a.m."), []);
+  assert.deepEqual(problems("12:00 시작", "Starts at 12 p.m."), []);
   assert.deepEqual(problems("평점 4.5점", "Rated 4.5"), []);
   assert.match(problems("12.5.(금) 19:30", "Fri, Dec. 6, 19:30").join(), /숫자.*5/);
   assert.match(problems("매일 18:30 시작", "Starts daily at 6 p.m.").join(), /숫자.*30/);
