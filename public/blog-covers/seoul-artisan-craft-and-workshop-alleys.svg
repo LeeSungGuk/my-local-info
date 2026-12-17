@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="craft" data-cover-scene="craft-materials" data-cover-palette="sage">
+  <title id="cover-title">장인의 손길과 창작의 열기가 모인 골목, 서울 공방 거리 산책</title>
+  <desc id="cover-desc">실과 공예 재료가 놓인 창작 테이블. 분류: 구별분위기. 추천 장소: 종로구 안국동 서울공예박물관, 종로구 북촌 가회동 공방길, 성동구 성수동 수제화거리</desc>
+  <rect width="1600" height="900" fill="#F7F3EB"/>
+  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#DEE5D8"/>
+  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
+  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="140" y="410" width="720" height="23" rx="7" fill="#F7F3EB"/><path d="M170 435L160 570" fill="none" /><path d="M830 435L840 570" fill="none" /><circle cx="345" cy="300" r="89" fill="#728668"/><path d="M292 233Q423 261 300 375M327 213Q464 287 340 388M302 347L510 388" fill="none" /><rect x="590" y="202" width="118" height="204" rx="8" fill="#F7F3EB"/><path d="M611 205L583 133M644 205L663 122M682 205L725 147" fill="none" /></g>
+</svg>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-17T07:41:48+09:00",
+  "lastGeneratedAt": "2026-12-18T04:48:25+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5185,9 +5185,9 @@
         "로컬크리에이터"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-18T04:48:25+09:00"
     },
     {
       "id": "seoul-downtown-office-worker-lunch-alleys",
