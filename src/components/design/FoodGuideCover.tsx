@@ -1,4 +1,5 @@
 import type { GuideDistrictSlug } from "@/lib/districts";
+import { FOOD_MESSAGES } from "@/lib/messages/food";
 
 const covers: Record<GuideDistrictSlug, { tone: string; art: "bowl" | "cup" | "picnic"; number: string }> = {
   jongno: { tone: "peach", art: "bowl", number: "01" },
@@ -17,10 +18,13 @@ export default function FoodGuideCover({
   districtSlug,
   districtName,
   area,
+  tagline = FOOD_MESSAGES["food.coverTagline"],
 }: {
   districtSlug: GuideDistrictSlug;
   districtName: string;
   area: string;
+  // 외국어판은 그 언어의 "산책과 한 끼"를 넘긴다.
+  tagline?: string;
 }) {
   const cover = covers[districtSlug];
 
@@ -53,7 +57,7 @@ export default function FoodGuideCover({
           </>
         )}
       </svg>
-      <p className="seoul-cover-title">{districtName},<br />산책과 한 끼</p>
+      <p className="seoul-cover-title">{districtName},<br />{tagline}</p>
       <p className="seoul-cover-note">{area}</p>
     </div>
   );

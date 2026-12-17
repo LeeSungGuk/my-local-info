@@ -1,13 +1,22 @@
 // 페이지 화면(View)이 쓰는 언어별 도구. 한국어판과 외국어판이 같은 화면을 그리고, 한국어는 지금 화면과 같은 값을 쓴다.
 // 행사·혜택·글 같은 항목은 화면에 보이는 칸이 모두 번역된 것만 외국어판 목록에 남긴다(번역된 항목만 보여 준다).
 import { formatBenefitDeadline, getBenefitHighlight, type BenefitHighlightShape } from "./benefit-utils.ts";
+import { getBlogCardTitle } from "./blog-card-title.ts";
 import { isMeaningfulFactValue } from "./detail-facts.ts";
 import { formatLocaleEventPeriod } from "./i18n-dates.ts";
-import { BENEFIT_CARD_TEXT_FIELDS, EVENT_CARD_TEXT_FIELDS, shownBenefitCardFields, shownEventCardFields } from "./i18n-items.ts";
+import type { FoodDistrictEditorial, FoodIntent, FoodPlace } from "./food.ts";
+import {
+  BENEFIT_CARD_TEXT_FIELDS,
+  EVENT_CARD_TEXT_FIELDS,
+  shownBenefitCardFields,
+  shownEventCardFields,
+  shownFoodPlaceFields,
+} from "./i18n-items.ts";
 import { DEFAULT_LOCALE, getSiteLocale } from "./i18n-locales.ts";
 import { getForeignPages, localizedHref, type ForeignPage } from "./i18n-pages.ts";
 import type { MessageKey } from "./i18n-messages.ts";
 import { getSourceTranslator, getTranslator, translateText, type Translate } from "./i18n-store.ts";
+import type { Post } from "./posts.ts";
 
 export interface LocaleView {
   localeCode: string;
@@ -70,6 +79,46 @@ export const BENEFIT_CARD_FIELDS = ["title", "field", "district", "deadlineText"
 export const POST_CARD_FIELDS = ["title", "summary", "category"] as const;
 // 표지 그림이 있는 글 카드는 그림 설명도 보여 준다.
 export const POST_COVER_CARD_FIELDS = [...POST_CARD_FIELDS, "coverAlt"] as const;
+
+// 블로그 카드(목록)가 보여 주는 칸. 카드 제목은 getBlogCardTitle 값을 cardTitle에 넣어 둔다(i18n-items.ts postCardSources).
+export const POST_LIST_CARD_FIELDS = ["cardTitle", "summary", "category", "tags"] as const;
+// 글 페이지 아래 관련 글 카드는 카드 제목과 요약만 보여 준다.
+export const RELATED_POST_CARD_FIELDS = ["cardTitle", "summary"] as const;
+
+export type PostCard<T extends Post = Post> = T & { cardTitle: string };
+
+// 블로그 카드 목록. 한국어는 글 그대로(카드 제목만 채움)이고, 외국어는 보이는 칸이 모두 번역된 글만 순서대로 남긴다.
+export function localizePostCards<T extends Post>(
+  localeCode: string,
+  posts: readonly T[],
+  fields: readonly (keyof PostCard<T>)[] = POST_LIST_CARD_FIELDS,
+): PostCard<T>[] {
+  return localizeItems(
+    localeCode,
+    posts.map((post) => ({ ...post, cardTitle: getBlogCardTitle(post) })),
+    fields,
+  );
+}
+
+// 먹거리 장소 카드. 보이는 칸만 번역을 본다(i18n-items.ts shownFoodPlaceFields). 지도 검색은 한국어 원문 주소로 한다.
+export function localizeFoodPlace(localeCode: string, place: FoodPlace): FoodPlace | null {
+  return localizeFields(localeCode, place, shownFoodPlaceFields(place));
+}
+
+// 번역된 먹거리 장소(원래 id → 번역한 장소). 외국어판은 이 장소들만 같은 기준으로 다시 골라 보여 준다. 한국어는 null이다.
+export function localizeFoodPlaces(localeCode: string, places: readonly FoodPlace[]): Map<string, FoodPlace> | null {
+  if (localeCode === DEFAULT_LOCALE) return null;
+  return new Map(
+    places.flatMap((place) => {
+      const localized = localizeFoodPlace(localeCode, place);
+      return localized ? [[place.id, localized] as const] : [];
+    }),
+  );
+}
+
+// 동선별 식사 검색 카드. 지도 검색어(searchQuery)는 한국어 그대로 둔다.
+export const FOOD_INTENT_FIELDS = ["category", "districtName", "title", "area", "description", "bestFor"] as const satisfies readonly (keyof FoodIntent)[];
+export const FOOD_EDITORIAL_FIELDS = ["districtName", "title", "description", "routeHints"] as const satisfies readonly (keyof FoodDistrictEditorial)[];
 
 // 상시 신청 혜택의 카드는 마감 글 대신 "상시신청" 문구를 보여 주므로 마감 글은 보지 않는다.
 export function benefitDeadlineFields<F extends string>(fields: readonly F[], benefit: { isAlwaysOpen: boolean }): readonly F[] {

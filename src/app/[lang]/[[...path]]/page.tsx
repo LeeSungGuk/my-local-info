@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import AboutView, { buildAboutMetadata } from "@/components/pages/AboutView";
 import BenefitsView, { buildBenefitsMetadata } from "@/components/pages/BenefitsView";
+import BlogListView, { buildBlogListMetadata } from "@/components/pages/BlogListView";
 import ContactView, { buildContactMetadata } from "@/components/pages/ContactView";
 import DisclosureView, { buildDisclosureMetadata } from "@/components/pages/DisclosureView";
+import DistrictFoodView, { buildDistrictFoodMetadata } from "@/components/pages/DistrictFoodView";
 import DistrictsView, { buildDistrictsMetadata } from "@/components/pages/DistrictsView";
 import DistrictView, { buildDistrictMetadata } from "@/components/pages/DistrictView";
 import EventsView, { buildEventsMetadata } from "@/components/pages/EventsView";
 import EventView, { buildEventMetadata } from "@/components/pages/EventView";
+import FoodView, { buildFoodMetadata } from "@/components/pages/FoodView";
 import NoticeView, { buildNoticeMetadata } from "@/components/pages/NoticeView";
+import PostView, { buildPostMetadata } from "@/components/pages/PostView";
 import PrivacyView, { buildPrivacyMetadata } from "@/components/pages/PrivacyView";
 import SeasonHubView, { buildSeasonHubMetadata } from "@/components/pages/SeasonHubView";
 import SituationView, { buildSituationMetadata } from "@/components/pages/SituationView";
@@ -38,6 +42,10 @@ const PAGE_VIEWS: Record<string, PageView> = {
   events: { View: EventsView, metadata: buildEventsMetadata },
   event: { View: EventView, metadata: buildEventMetadata },
   benefits: { View: BenefitsView, metadata: buildBenefitsMetadata },
+  blog: { View: BlogListView, metadata: buildBlogListMetadata },
+  post: { View: PostView, metadata: buildPostMetadata },
+  food: { View: FoodView, metadata: buildFoodMetadata },
+  "district-food": { View: DistrictFoodView, metadata: buildDistrictFoodMetadata },
 };
 
 type PageParams = Promise<{ lang: string; path?: string[] }>;

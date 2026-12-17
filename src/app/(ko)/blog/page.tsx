@@ -1,17 +1,8 @@
-import BlogPostList from "@/components/BlogPostList";
-import { getAllPosts } from "@/lib/posts";
-import { BLOG_LIST_PAGES, buildListPageMetadata, getListPageItems, getPageCount } from "@/lib/list-pagination";
+import BlogListView, { buildBlogListMetadata } from "@/components/pages/BlogListView";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
 
-export const metadata = buildListPageMetadata(BLOG_LIST_PAGES, 1);
+export const metadata = buildBlogListMetadata(DEFAULT_LOCALE, "/blog/");
 
 export default function BlogListPage() {
-  const posts = getAllPosts();
-  return (
-    <BlogPostList
-      posts={getListPageItems(BLOG_LIST_PAGES, posts, 1)}
-      totalCount={posts.length}
-      currentPage={1}
-      pageCount={getPageCount(BLOG_LIST_PAGES, posts.length)}
-    />
-  );
+  return <BlogListView localeCode={DEFAULT_LOCALE} koreanPath="/blog/" />;
 }

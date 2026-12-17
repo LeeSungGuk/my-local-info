@@ -9,9 +9,13 @@ import {
   eventCardSourcesById,
   eventTranslationItems,
   foodPlaceTranslationItems,
+  foodSourceSchedule,
   getItemTranslationGroups,
   postBodyTranslationItems,
+  postCardSources,
   postMetaTranslationItems,
+  postPageSources,
+  shownFoodPlaceFields,
 } from "./i18n-items.ts";
 import type { Post } from "./posts.ts";
 
@@ -143,6 +147,49 @@ test("blog sources split card and header text from the Markdown body", () => {
     { id: post.slug, sources: ["서울 겨울 산책", "겨울 산책 코스", "추운 날 걷기 좋은 길", "코스", "겨울", "산책", "눈 덮인 길"] },
   ]);
   assert.deepEqual(postBodyTranslationItems([post]), [{ id: post.slug, sources: ["## 첫 길\n\n본문입니다."] }]);
+});
+
+test("a blog card needs its card title, summary, category and tags, and a post page needs what it shows and its body", () => {
+  assert.deepEqual(postCardSources(post), ["겨울 산책 코스", "추운 날 걷기 좋은 길", "코스", "겨울", "산책"]);
+  // 표지 그림이 없으면 그림 설명이 보이지 않는다. 원문 링크가 있으면 출처 메모가 보이지 않는다.
+  assert.deepEqual(postPageSources({ ...post, sourceNote: "출처 메모", sourceUrl: "" }), [
+    "서울 겨울 산책",
+    "추운 날 걷기 좋은 길",
+    "코스",
+    "겨울",
+    "산책",
+    "출처 메모",
+    "## 첫 길\n\n본문입니다.",
+  ]);
+  assert.deepEqual(postPageSources({ ...post, coverImage: "/blog-covers/test.svg", sourceNote: "출처 메모", sourceUrl: "https://seoul.go.kr" }), [
+    "서울 겨울 산책",
+    "추운 날 걷기 좋은 길",
+    "코스",
+    "겨울",
+    "산책",
+    "눈 덮인 길",
+    "## 첫 길\n\n본문입니다.",
+  ]);
+});
+
+test("a food place card shows the road address when there is one, otherwise the lot address, and never the main menu", () => {
+  assert.deepEqual(shownFoodPlaceFields({ roadAddress: "서울특별시 종로구 수표로 1" }), [
+    "name",
+    "category",
+    "district",
+    "area",
+    "status",
+    "roadAddress",
+  ]);
+  assert.deepEqual(shownFoodPlaceFields({ roadAddress: "" }), ["name", "category", "district", "area", "status", "address"]);
+});
+
+test("the food collection schedule is translated with the food places", () => {
+  const dir = fixtureDataDir();
+  writeJson(dir, "food/index.json", { source: { syncSchedule: "매일 오전 7시 30분" }, items: [] });
+
+  assert.equal(foodSourceSchedule(dir), "매일 오전 7시 30분");
+  assert.deepEqual(foodPlaceTranslationItems(dir), [{ id: "source", sources: ["매일 오전 7시 30분"] }]);
 });
 
 test("item groups come in translation order and only the blog body is Markdown", () => {

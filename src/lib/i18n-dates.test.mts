@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { formatKstDateTime } from "./detail-facts.ts";
 import {
+  formatLocaleDate,
   formatLocaleDateWithWeekday,
   formatLocaleEventPeriod,
   formatLocaleKstDateTime,
@@ -25,6 +26,13 @@ test("foreign dates use each language's own calendar format with the weekday", (
   assert.match(formatLocaleDateWithWeekday("ja", "2026-12-11"), /^2026年12月11日.*金/);
   assert.match(formatLocaleDateWithWeekday("zh-hans", "2026-12-11"), /^2026年12月11日.*五/);
   assert.match(formatLocaleDateWithWeekday("zh-hant", "2026-12-11"), /^2026年12月11日.*五/);
+});
+
+test("plain dates keep the Korean YYYY-MM-DD and use each language's calendar format elsewhere", () => {
+  assert.equal(formatLocaleDate("ko", "2026-12-11"), "2026-12-11");
+  assert.equal(formatLocaleDate("en", "2026-12-11"), "Dec 11, 2026");
+  assert.equal(formatLocaleDate("ja", "2026-12-11"), "2026年12月11日");
+  assert.equal(formatLocaleDate("en", "2026-12"), "2026-12");
 });
 
 test("foreign event periods are a date range, a single date, or the translated no-schedule text", () => {

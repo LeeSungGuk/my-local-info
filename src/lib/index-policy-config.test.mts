@@ -4,11 +4,13 @@ import { FOREIGN_INDEX_POLICY, isForeignKindIndexed, NOINDEX_ROBOTS, withNoindex
 import { FOREIGN_LOCALES } from "./i18n-locales.ts";
 import { LANGUAGE_VERSIONS_META } from "./i18n-targets.ts";
 
-test("foreign event pages start closed to indexing in every language, and other kinds follow the Korean page", () => {
+test("foreign event and blog post pages start closed to indexing in every language, and other kinds follow the Korean page", () => {
   for (const locale of FOREIGN_LOCALES) {
     assert.equal(isForeignKindIndexed(locale.code, "event"), false);
-    assert.equal(isForeignKindIndexed(locale.code, "events"), true);
-    assert.equal(isForeignKindIndexed(locale.code, "district"), true);
+    assert.equal(isForeignKindIndexed(locale.code, "post"), false);
+    for (const kind of ["events", "district", "blog", "food", "district-food"]) {
+      assert.equal(isForeignKindIndexed(locale.code, kind), true, kind);
+    }
   }
   assert.deepEqual(FOREIGN_INDEX_POLICY.noindexKindsByLocale, {});
 });

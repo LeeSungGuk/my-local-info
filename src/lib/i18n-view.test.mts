@@ -10,11 +10,17 @@ import {
   localizeBenefitList,
   localizeEventListItem,
   localizeFields,
+  localizeFoodPlace,
+  localizeFoodPlaces,
   localizeItems,
+  localizePostCards,
   pickMessages,
   POST_CARD_FIELDS,
   POST_COVER_CARD_FIELDS,
+  RELATED_POST_CARD_FIELDS,
 } from "./i18n-view.ts";
+import type { FoodPlace } from "./food.ts";
+import type { Post } from "./posts.ts";
 
 const EVENT = { id: "e1", title: "서울 빛 축제", category: "축제", district: "종로구", venue: "DDP", tags: ["야간", "무료"] };
 const FIELDS = ["title", "category", "district", "venue", "tags"] as const;
@@ -95,6 +101,44 @@ test("post cards need only the text they show translated", () => {
 
   assert.equal(localizeFields("en", post, POST_CARD_FIELDS)?.tags[0], "산책");
   assert.equal(localizeFields("en", post, POST_COVER_CARD_FIELDS), null);
+});
+
+test("blog cards carry the card title, and a foreign list keeps only posts whose card text is translated", () => {
+  const posts = [
+    { slug: "p1", title: "서울 산책 길 모음", cardTitle: "산책 길", sourceId: "p1", summary: "걷기 좋은 길", category: "여행", tags: ["산책"] },
+    { slug: "p2", title: "서울 시장", cardTitle: "시장 구경", sourceId: "p2", summary: "시장 골목", category: "여행", tags: ["시장"] },
+  ] as Post[];
+  useSources(["산책 길", "걷기 좋은 길", "여행", "산책", "시장 구경", "시장 골목"]);
+
+  assert.deepEqual(localizePostCards("ko", posts).map((post) => post.cardTitle), ["산책 길", "시장 구경"]);
+  // 글 제목은 카드에 보이지 않으므로 번역이 없어도 된다. p2는 태그 "시장"이 번역되지 않았다.
+  assert.deepEqual(
+    localizePostCards("en", posts).map((post) => [post.slug, post.cardTitle, post.tags]),
+    [["p1", "[en] 산책 길", ["[en] 산책"]]],
+  );
+  // 관련 글 카드는 카드 제목과 요약만 보여 준다.
+  assert.deepEqual(localizePostCards("en", posts, RELATED_POST_CARD_FIELDS).map((post) => post.slug), ["p1", "p2"]);
+});
+
+test("a foreign food place needs only its shown fields translated, and the place list keeps the original ids", () => {
+  const place = {
+    id: "f1",
+    name: "할머니국수",
+    category: "한식",
+    district: "종로구",
+    area: "익선동",
+    status: "영업",
+    roadAddress: "서울특별시 종로구 수표로 1",
+    address: "서울특별시 종로구 관수동 1",
+    mainMenu: "분식",
+  } as FoodPlace;
+  useSources(["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1"]);
+
+  assert.equal(localizeFoodPlace("en", place)?.roadAddress, "[en] 서울특별시 종로구 수표로 1");
+  assert.equal(localizeFoodPlace("en", place)?.address, "서울특별시 종로구 관수동 1");
+  assert.equal(localizeFoodPlace("en", { ...place, roadAddress: "" }), null);
+  assert.deepEqual([...(localizeFoodPlaces("en", [place, { ...place, id: "f2", name: "새 식당" }])?.keys() ?? [])], ["f1"]);
+  assert.equal(localizeFoodPlaces("ko", [place]), null);
 });
 
 test("foreign links go to the foreign page when it exists and to the Korean page otherwise", () => {

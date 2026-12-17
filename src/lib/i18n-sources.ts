@@ -1,9 +1,22 @@
 // 번역 도구가 옮길 고정 글 원문 목록. 화면 글자(MESSAGES)와 데이터 파일에 있는 페이지 원문
 // (개인정보 표, 구·시즌 허브·상황 안내, 먹거리 안내)을 모은다. 행사·혜택·블로그 같은 항목 원문은 i18n-items.ts에 있다. 데이터 원문은 한국어 원문을 그대로 번역 키로 쓴다(getSourceTranslator).
 // 데이터로 만드는 문장(구 페이지 제목, 시즌 허브 안내 문장)은 나올 수 있는 문장을 모두 넣는다.
-import { getDistrictBySlug, getDistrictPageCopy, getNeighborDistricts, SEOUL_DISTRICTS, type District } from "./districts.ts";
+import {
+  getDistrictBySlug,
+  getDistrictPageCopy,
+  getGuidedDistricts,
+  getNeighborDistricts,
+  SEOUL_DISTRICTS,
+  type District,
+  type GuidedDistrict,
+} from "./districts.ts";
 import { EVENT_FIELD_OVERRIDES, getEventFieldOverrides } from "./event-overrides.ts";
-import { getAllFoodDistrictEditorials, getAllFoodIntents, getFoodIntentsByDistrict } from "./food.ts";
+import {
+  getAllFoodDistrictEditorials,
+  getAllFoodIntents,
+  getFoodDistrictEditorialBySlug,
+  getFoodIntentsByDistrict,
+} from "./food.ts";
 import { MESSAGES } from "./i18n-messages.ts";
 import {
   GA_CROSS_BORDER_TRANSFER,
@@ -131,6 +144,36 @@ export function foodGuideTranslationSources(): string[] {
     ...collectKoreanText(getAllFoodIntents(), new Set(["searchQuery"])),
     ...collectKoreanText(getAllFoodDistrictEditorials()),
   ]);
+}
+
+// 먹거리 페이지(/food/): 상황별 추천과 구별 먹거리 안내 전부, 25개 구 이름. 음식점 후보는 번역된 곳만 보여 주므로 넣지 않는다.
+export function foodPageSources(): string[] {
+  return unique([...foodGuideTranslationSources(), ...SEOUL_DISTRICTS.map((district) => district.name)]);
+}
+
+// 구별 먹거리 페이지가 아래에 보여 주는 다른 가이드 구 수
+export const OTHER_FOOD_DISTRICT_COUNT = 4;
+
+export function getOtherFoodDistricts(district: Pick<GuidedDistrict, "slug">): GuidedDistrict[] {
+  return getGuidedDistricts()
+    .filter((item) => item.slug !== district.slug)
+    .slice(0, OTHER_FOOD_DISTRICT_COUNT);
+}
+
+// 구별 먹거리 페이지(/districts/{구}/food/): 구 이름·요약, 그 구의 먹거리 해설과 동선별 검색(지도 검색어 제외),
+// 표지 권역(해설이 없으면 구 권역 전부), 다른 가이드 구의 이름과 첫 권역
+export function districtFoodPageSources(district: GuidedDistrict): string[] {
+  const editorial = getFoodDistrictEditorialBySlug(district.slug);
+  return unique(
+    collectKoreanText([
+      district.name,
+      district.guide.summary,
+      editorial ?? [],
+      editorial?.routeHints[0] ? [] : district.guide.nearbyAreas,
+      collectKoreanText(getFoodIntentsByDistrict(district.slug), new Set(["searchQuery"])),
+      getOtherFoodDistricts(district).map((item) => [item.name, item.guide.nearbyAreas[0]]),
+    ]),
+  );
 }
 
 // 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름과 상태

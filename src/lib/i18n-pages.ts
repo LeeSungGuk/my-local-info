@@ -3,23 +3,32 @@
 // 외국어판의 색인 여부와 사이트맵 포함 여부는 한국어판을 따르고, 색인 설정(index-policy-config.ts)에서 끈 언어·종류는 noindex다.
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, FOREIGN_LOCALES, getSiteLocale, localizePath, SITE_LOCALES } from "./i18n-locales.ts";
-import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
-import { benefitCardSourcesById, eventCardSourcesById, eventSourcesById } from "./i18n-items.ts";
+import { getDistrictBySlug, getGuidedDistrictBySlug, getGuidedDistricts, SEOUL_DISTRICTS } from "./districts.ts";
+import {
+  benefitCardSourcesById,
+  eventCardSourcesById,
+  eventSourcesById,
+  postCardSources,
+  postPageSources,
+} from "./i18n-items.ts";
 import { MESSAGES, messageKeysWithPrefixes } from "./i18n-messages.ts";
 import { getI18nDataDir, getTranslator, hasTranslations } from "./i18n-store.ts";
 import { isForeignKindIndexed } from "./index-policy-config.ts";
 import { languageVersionsMeta } from "./i18n-targets.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, type SocialImage } from "./page-metadata.ts";
 import {
+  districtFoodPageSources,
   districtListPageSources,
   districtPageSources,
   eventOverrideTranslationSources,
+  foodPageSources,
   privacyTranslationSources,
   seasonHubLinkSources,
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
-import { BENEFIT_LIST_PAGES, getListPagePath, getPageCount } from "./list-pagination.ts";
+import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getListPagePath, getPageCount, type ListPages } from "./list-pagination.ts";
+import { getAllPosts, type Post } from "./posts.ts";
 import { getSeasonHubBySlug, getSeasonHubPath, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { getAllSituations } from "./situations.ts";
 import { absolutePageUrl } from "./site-config.ts";
@@ -48,10 +57,15 @@ function withSlash(path: string) {
   return path.endsWith("/") ? path : `${path}/`;
 }
 
-// 행사·혜택 원문은 데이터 파일을 읽어 모으므로 빌드에서 한 번만 읽는다.
+// 행사·혜택·블로그 원문은 데이터 파일을 읽어 모으므로 빌드에서 한 번만 읽는다.
 let eventSourcesCache: Map<string, string[]> | null = null;
 let eventCardSourcesCache: Map<string, string[]> | null = null;
 let benefitSourcesCache: Map<string, string[]> | null = null;
+let postsCache: Map<string, Post> | null = null;
+
+function postsBySlug() {
+  return (postsCache ??= new Map(getAllPosts().map((post) => [post.slug, post])));
+}
 
 function eventSources() {
   return (eventSourcesCache ??= eventSourcesById());
@@ -72,16 +86,26 @@ function eventPageSources(eventId: string): readonly string[] {
   return [...sources, ...seasonHubLinkSources(getSeasonHubsForEvent(eventId)), ...eventOverrideTranslationSources(eventId)];
 }
 
-// 혜택 목록 1쪽부터 마지막 쪽까지의 주소("/benefits/", "/benefits/page/2/", ...)
-function benefitListPaths(benefitCount: number): string[] {
-  return Array.from({ length: getPageCount(BENEFIT_LIST_PAGES, benefitCount) }, (_, index) =>
-    withSlash(getListPagePath(BENEFIT_LIST_PAGES, index + 1)),
-  );
+// 목록 1쪽부터 마지막 쪽까지의 주소("/benefits/", "/benefits/page/2/", ...)
+function listPaths(list: ListPages, itemCount: number): string[] {
+  return Array.from({ length: getPageCount(list, itemCount) }, (_, index) => withSlash(getListPagePath(list, index + 1)));
 }
 
-// 외국어판을 만드는 페이지 종류. 블로그·먹거리(5c), 홈·검색(5d)은 다음 PR에서 더한다.
-// 행사·혜택·글 목록은 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
-// 혜택 목록은 번역된 혜택만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다. 행사·혜택 목록은 번역된 항목이 없으면 만들지 않는다.
+// 번역된 항목 수만큼의 목록 쪽. 번역된 항목이 하나도 없으면 빈 목록이 되므로 만들지 않는다.
+function translatedListPaths(list: ListPages, localeCode: string, itemSources: Iterable<readonly string[]>): string[] {
+  let count = 0;
+  for (const sources of itemSources) if (hasTranslations(localeCode, sources)) count += 1;
+  return count > 0 ? listPaths(list, count) : [];
+}
+
+// 구별 먹거리 주소("/districts/jongno/food/")의 구
+function foodDistrictFromPath(koreanPath: string) {
+  return getGuidedDistrictBySlug(koreanPath.split("/").filter(Boolean)[1] ?? "");
+}
+
+// 외국어판을 만드는 페이지 종류. 홈·검색(5d)은 다음 PR에서 더한다.
+// 행사·혜택·글 목록과 음식점 후보는 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
+// 혜택·블로그 목록은 번역된 항목만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다. 행사·혜택·블로그 목록은 번역된 항목이 없으면 만들지 않는다.
 export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   { kind: "about", messagePrefixes: ["about."], koreanPaths: () => ["/about/"] },
   { kind: "contact", messagePrefixes: ["contact."], koreanPaths: () => ["/contact/"] },
@@ -136,12 +160,34 @@ export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   {
     kind: "benefits",
     messagePrefixes: ["benefits.", "list.", "card."],
-    koreanPaths: () => benefitListPaths(benefitSources().size),
-    // 번역된 혜택이 하나도 없으면 빈 목록이 되므로 만들지 않는다.
-    localeKoreanPaths: (localeCode) => {
-      const count = [...benefitSources().values()].filter((sources) => hasTranslations(localeCode, sources)).length;
-      return count > 0 ? benefitListPaths(count) : [];
+    koreanPaths: () => listPaths(BENEFIT_LIST_PAGES, benefitSources().size),
+    localeKoreanPaths: (localeCode) => translatedListPaths(BENEFIT_LIST_PAGES, localeCode, benefitSources().values()),
+  },
+  {
+    kind: "blog",
+    messagePrefixes: ["blog.", "list."],
+    koreanPaths: () => listPaths(BLOG_LIST_PAGES, postsBySlug().size),
+    localeKoreanPaths: (localeCode) =>
+      translatedListPaths(BLOG_LIST_PAGES, localeCode, [...postsBySlug().values()].map(postCardSources)),
+  },
+  {
+    kind: "post",
+    messagePrefixes: ["blog."],
+    pathSources: (koreanPath) => {
+      const post = postsBySlug().get(lastSegment(koreanPath));
+      return post ? postPageSources(post) : [];
     },
+    koreanPaths: () => [...postsBySlug().keys()].map((slug) => `/blog/${slug}/`),
+  },
+  { kind: "food", messagePrefixes: ["food."], sources: foodPageSources, koreanPaths: () => ["/food/"] },
+  {
+    kind: "district-food",
+    messagePrefixes: ["food."],
+    pathSources: (koreanPath) => {
+      const district = foodDistrictFromPath(koreanPath);
+      return district ? districtFoodPageSources(district) : [];
+    },
+    koreanPaths: () => getGuidedDistricts().map((district) => `/districts/${district.slug}/food/`),
   },
 ];
 

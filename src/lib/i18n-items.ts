@@ -164,14 +164,51 @@ export function eventCardSourcesById(dataDir = DATA_DIR, today = getTodayInSeoul
   );
 }
 
+// 먹거리 장소 카드에 실제로 보이는 칸. 주소는 도로명 주소가 있으면 그것만, 없으면 지번 주소를 보인다. 대표 메뉴는 카드에 없다.
+export function shownFoodPlaceFields(record: { roadAddress?: unknown }) {
+  const hiddenAddress = record.roadAddress ? "address" : "roadAddress";
+  return FOOD_PLACE_TEXT_FIELDS.filter((field) => field !== "mainMenu" && field !== hiddenAddress);
+}
+
+// 먹거리 안내의 수집 주기("매일 오전 7시 30분"). 외국어판은 번역이 있을 때만 수집일 뒤에 붙인다.
+export function foodSourceSchedule(dataDir = DATA_DIR): string {
+  const index = readJson<{ source?: { syncSchedule?: unknown } }>(path.join(dataDir, "food", "index.json"));
+  return typeof index?.source?.syncSchedule === "string" ? index.source.syncSchedule : "";
+}
+
 export function foodPlaceTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
-  return toItems(readIndexItems(dataDir, "food"), FOOD_PLACE_TEXT_FIELDS);
+  const schedule = collectKoreanText(foodSourceSchedule(dataDir));
+  return [
+    ...toItems(readIndexItems(dataDir, "food"), FOOD_PLACE_TEXT_FIELDS),
+    ...(schedule.length > 0 ? [{ id: "source", sources: schedule }] : []),
+  ];
 }
 
 // 블로그 카드·글 머리(제목, 카드 제목, 요약, 분류, 태그, 커버 설명, 출처 메모)
 export function postMetaSources(post: Post): string[] {
   return unique(
     collectKoreanText([post.title, getBlogCardTitle(post), post.summary, post.category, post.tags, post.coverAlt, post.sourceNote]),
+  );
+}
+
+// 블로그 목록 카드에 보이는 원문(카드 제목, 요약, 분류, 태그). 외국어 블로그 목록은 이 원문이 모두 번역된 글만 보여 준다.
+export function postCardSources(post: Post): string[] {
+  return unique(collectKoreanText([getBlogCardTitle(post), post.summary, post.category, post.tags]));
+}
+
+// 글 페이지에 보이는 원문: 제목, 요약, 분류, 태그, 표지 그림 설명, 원문 링크가 없을 때의 출처 메모, 본문.
+// 외국어 글 페이지는 이 원문이 모두 번역된 글만 만든다(i18n-pages.ts).
+export function postPageSources(post: Post): string[] {
+  return unique(
+    collectKoreanText([
+      post.title,
+      post.summary,
+      post.category,
+      post.tags,
+      post.coverImage ? post.coverAlt : "",
+      post.sourceUrl ? "" : post.sourceNote,
+      post.content,
+    ]),
   );
 }
 
