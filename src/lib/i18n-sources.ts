@@ -1,7 +1,8 @@
 // 번역 도구가 옮길 고정 글 원문 목록. 화면 글자(MESSAGES)와 데이터 파일에 있는 페이지 원문
-// (개인정보 표, 구·시즌 허브·상황 안내)을 모은다. 데이터 원문은 한국어 원문을 그대로 번역 키로 쓴다(getSourceTranslator).
+// (개인정보 표, 구·시즌 허브·상황 안내, 먹거리 안내)을 모은다. 행사·혜택·블로그 같은 항목 원문은 i18n-items.ts에 있다. 데이터 원문은 한국어 원문을 그대로 번역 키로 쓴다(getSourceTranslator).
 // 데이터로 만드는 문장(구 페이지 제목, 시즌 허브 안내 문장)은 나올 수 있는 문장을 모두 넣는다.
 import { getDistrictPageCopy, SEOUL_DISTRICTS } from "./districts.ts";
+import { getAllFoodDistrictEditorials, getAllFoodIntents } from "./food.ts";
 import { MESSAGES } from "./i18n-messages.ts";
 import {
   GA_CROSS_BORDER_TRANSFER,
@@ -74,12 +75,21 @@ export function situationTranslationSources(): string[] {
   return unique(collectKoreanText(getAllSituations()));
 }
 
+// 먹거리 페이지의 상황별 추천과 구별 먹거리 안내(food.ts). 지도 검색어는 한국어 지도 검색에 쓰므로 뺀다.
+export function foodGuideTranslationSources(): string[] {
+  return unique([
+    ...collectKoreanText(getAllFoodIntents(), new Set(["searchQuery"])),
+    ...collectKoreanText(getAllFoodDistrictEditorials()),
+  ]);
+}
+
 export const TRANSLATION_SOURCE_GROUPS: readonly { group: string; sources: () => readonly string[] }[] = [
   { group: "messages", sources: () => Object.values(MESSAGES) },
   { group: "privacy", sources: privacyTranslationSources },
   { group: "districts", sources: districtTranslationSources },
   { group: "seasons", sources: seasonHubTranslationSources },
   { group: "situations", sources: situationTranslationSources },
+  { group: "food-guide", sources: foodGuideTranslationSources },
 ];
 
 // 번역 도구가 옮길 고정 글 원문 전체(중복 없음)

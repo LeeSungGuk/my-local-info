@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import {
+  benefitCardTranslationItems,
+  eventTranslationItems,
+  foodPlaceTranslationItems,
+  getItemTranslationGroups,
+  postBodyTranslationItems,
+  postMetaTranslationItems,
+} from "./i18n-items.ts";
+import type { Post } from "./posts.ts";
+
+function writeJson(dir: string, file: string, value: unknown) {
+  mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  writeFileSync(path.join(dir, file), JSON.stringify(value));
+}
+
+// 행사 159958은 공식 값 덮어쓰기(event-overrides.ts)가 있는 행사다.
+function fixtureDataDir() {
+  const dir = mkdtempSync(path.join(tmpdir(), "i18n-items-"));
+  writeJson(dir, "events/index.json", {
+    items: [
+      { id: "seoul-event-159958", title: "서울빛초롱축제", venue: "청계천", startDate: "2026-12-11", endDate: "2027-01-31", timeText: "18:00 ~ 23:00", fee: "무료", imageUrl: "https://a.com/x.jpg" },
+      { id: "seoul-event-1", title: "지난 공연", venue: "세종문화회관", startDate: "2026-11-01", endDate: "2026-11-30" },
+      { id: "seoul-event-2", title: "Jazz Night", venue: "", fee: "", startDate: "2026-12-20", endDate: "2026-12-20" },
+    ],
+  });
+  writeJson(dir, "events/items/seoul-event-159958.json", {
+    id: "seoul-event-159958",
+    title: "서울빛초롱축제",
+    timeText: "18:00 ~ 23:00",
+    inquiry: "02-3788-8168",
+    description: "청계천을 따라 등불을 전시합니다.",
+    program: "",
+    latitude: 37.5,
+  });
+  writeJson(dir, "benefits/index.json", {
+    items: [{ id: "b1", title: "청년 월세 지원", field: "주거", district: "서울특별시", provider: "서울특별시", receptionAgency: "주민센터", summary: "카드에 안 나오는 요약" }],
+  });
+  writeJson(dir, "food/index.json", {
+    items: [{ id: "f1", name: "할머니국수", category: "한식", district: "종로구", area: "익선동", status: "영업", roadAddress: "서울특별시 종로구 수표로 1", address: "", phone: "02-000-0000" }],
+  });
+  return dir;
+}
+
+test("event sources cover today's events only, with detail fields and official override values", () => {
+  const items = eventTranslationItems(fixtureDataDir(), "2026-12-18");
+
+  assert.deepEqual(items.map((item) => item.id), ["seoul-event-159958"]);
+  const sources = items[0].sources;
+  assert.ok(sources.includes("청계천을 따라 등불을 전시합니다."));
+  assert.ok(sources.includes("매일 18:00~23:00. 12월 31일은 다음 날 01:00까지"));
+  assert.ok(sources.includes("일반 문의 02-120"));
+  assert.ok(!sources.includes("18:00 ~ 23:00"), "Hangul-free values are not translated");
+  assert.equal(new Set(sources).size, sources.length);
+});
+
+test("benefit sources are the card fields only, and food sources are the place card fields", () => {
+  const dir = fixtureDataDir();
+
+  assert.deepEqual(benefitCardTranslationItems(dir), [{ id: "b1", sources: ["청년 월세 지원", "주거", "서울특별시", "주민센터"] }]);
+  assert.deepEqual(foodPlaceTranslationItems(dir), [
+    { id: "f1", sources: ["할머니국수", "한식", "종로구", "익선동", "영업", "서울특별시 종로구 수표로 1"] },
+  ]);
+});
+
+const post = {
+  slug: "2026-12-01-test",
+  title: "서울 겨울 산책",
+  cardTitle: "겨울 산책 코스",
+  summary: "추운 날 걷기 좋은 길",
+  category: "코스",
+  tags: ["겨울", "산책", "walk"],
+  coverAlt: "눈 덮인 길",
+  sourceNote: "",
+  sourceId: "test",
+  content: "## 첫 길\n\n본문입니다.",
+} as Post;
+
+test("blog sources split card and header text from the Markdown body", () => {
+  assert.deepEqual(postMetaTranslationItems([post]), [
+    { id: post.slug, sources: ["서울 겨울 산책", "겨울 산책 코스", "추운 날 걷기 좋은 길", "코스", "겨울", "산책", "눈 덮인 길"] },
+  ]);
+  assert.deepEqual(postBodyTranslationItems([post]), [{ id: post.slug, sources: ["## 첫 길\n\n본문입니다."] }]);
+});
+
+test("item groups come in translation order and only the blog body is Markdown", () => {
+  const groups = getItemTranslationGroups({ dataDir: fixtureDataDir(), today: "2026-12-18", posts: [post] });
+
+  assert.deepEqual(
+    groups.map((group) => [group.group, group.markdown ?? false, group.items.length]),
+    [
+      ["events", false, 1],
+      ["benefit-cards", false, 1],
+      ["food-places", false, 1],
+      ["blog-meta", false, 1],
+      ["blog-body", true, 1],
+    ],
+  );
+});

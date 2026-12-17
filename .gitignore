@@ -61,3 +61,6 @@ knowledge/
 /artifacts/
 /tmp-*.md
 /home-page-analysis.png
+
+# 번역 파일을 쓰는 중에 생기는 임시 파일(scripts/translate-site.mts)
+data/i18n/*.tmp

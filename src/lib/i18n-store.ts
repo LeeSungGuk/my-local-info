@@ -1,8 +1,9 @@
 // 번역 저장소. 언어마다 data/i18n/{언어}.json 하나에 원문 글자의 해시를 키로 번역을 둔다.
 // 원문이 바뀌면 해시가 바뀌어 그 문장만 다시 번역하면 된다. 번역 파일을 만드는 일은 번역 파이프라인이 맡는다.
 // I18N_DATA_DIR로 다른 폴더를 읽을 수 있다(테스트·검증 빌드용).
+// 번역 파일이 깨져 있어도 한국어 빌드는 멈추지 않는다. 그 언어는 번역이 없는 것으로 본다.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { DEFAULT_LOCALE } from "./i18n-locales.ts";
 import { MESSAGES, type MessageKey } from "./i18n-messages.ts";
@@ -12,8 +13,16 @@ export interface TranslationEntry {
   text: string;
 }
 
+// 검사를 두 번 통과하지 못한 원문. 원문이 그대로면 다음 실행에서도 건너뛴다(--retry-failed로 다시 시도).
+export interface FailedTranslation {
+  source: string;
+  problems: string[];
+  failedOn: string;
+}
+
 export interface TranslationFile {
   entries: Record<string, TranslationEntry>;
+  failed?: Record<string, FailedTranslation>;
 }
 
 export function sourceKey(source: string): string {
@@ -36,17 +45,47 @@ export function readTranslations(localeCode: string, dataDir = getI18nDataDir())
   if (cached) return cached;
 
   const translations = new Map<string, string>();
-  const filePath = path.join(dataDir, `${localeCode}.json`);
-  if (existsSync(filePath)) {
-    const file = JSON.parse(readFileSync(filePath, "utf8")) as TranslationFile;
-    for (const [key, entry] of Object.entries(file.entries ?? {})) {
-      if (entry && typeof entry.text === "string" && entry.text.trim() && sourceKey(entry.source) === key) {
-        translations.set(key, entry.text);
-      }
+  for (const [key, entry] of Object.entries(readTranslationFile(localeCode, dataDir).entries)) {
+    if (entry && typeof entry.text === "string" && entry.text.trim() && sourceKey(entry.source) === key) {
+      translations.set(key, entry.text);
     }
   }
   cache.set(cacheKey, translations);
   return translations;
+}
+
+function translationFilePath(localeCode: string, dataDir: string) {
+  return path.join(dataDir, `${localeCode}.json`);
+}
+
+// 번역 파일 전체(번역과 실패 기록). 파일이 없거나 읽을 수 없으면 빈 파일로 본다.
+export function readTranslationFile(localeCode: string, dataDir = getI18nDataDir()): Required<TranslationFile> {
+  const filePath = translationFilePath(localeCode, dataDir);
+  if (!existsSync(filePath)) return { entries: {}, failed: {} };
+  try {
+    const file = JSON.parse(readFileSync(filePath, "utf8")) as Partial<TranslationFile> | null;
+    const entries = file && typeof file.entries === "object" && file.entries ? file.entries : {};
+    const failed = file && typeof file.failed === "object" && file.failed ? file.failed : {};
+    return { entries, failed };
+  } catch {
+    console.warn(`[i18n] ${localeCode}.json을 읽지 못해 이 언어는 번역이 없는 것으로 봅니다.`);
+    return { entries: {}, failed: {} };
+  }
+}
+
+function sortByKey<T>(record: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+// 키 순서로 정렬해 쓴다(변경 비교가 쉽게). 임시 파일에 쓴 뒤 바꿔 끼워 중간에 멈춰도 파일이 깨지지 않는다.
+export function writeTranslationFile(localeCode: string, file: TranslationFile, dataDir = getI18nDataDir()) {
+  const filePath = translationFilePath(localeCode, dataDir);
+  const body: TranslationFile = { entries: sortByKey(file.entries) };
+  if (file.failed && Object.keys(file.failed).length > 0) body.failed = sortByKey(file.failed);
+  const tempPath = `${filePath}.tmp`;
+  writeFileSync(tempPath, `${JSON.stringify(body, null, 1)}\n`);
+  renameSync(tempPath, filePath);
+  cache.delete(`${dataDir}\0${localeCode}`);
 }
 
 export function translateText(localeCode: string, source: string): string | undefined {
