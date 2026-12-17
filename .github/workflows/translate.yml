@@ -1,0 +1,108 @@
+name: Translate site (bulk)
+
+# 첫 일괄 번역과 밀린 번역을 사람이 돌리는 작업. 비용이 드는 작업이라 예약 실행 없이 수동 실행만 받는다.
+# 한도(429)·상한에 걸려 멈추면 번역한 만큼 커밋한다. 다시 실행하면 남은 원문부터 이어 간다(원문 해시 캐시).
+# 번역 커밋은 다음 매일 배포(한국시간 00:17)에 함께 나간다.
+on:
+  workflow_dispatch:
+    inputs:
+      max_cost_usd:
+        description: 이번 실행의 비용 상한(USD, gemini-4-hydrogen 표준가 기준, 모든 언어 합)
+        required: true
+        default: "20"
+      max_units:
+        description: 이번 실행에서 번역할 원문 수 상한(모든 언어 합)
+        required: true
+        default: "30000"
+      max_minutes:
+        description: 번역 시간 상한(분). 작업 전체 한도 340분 안에서 빌드·커밋할 시간을 남긴다
+        required: true
+        default: "300"
+      locales:
+        description: 언어(쉼표로 구분, 비우면 en·ja·zh-hans·zh-hant 모두)
+        required: false
+        default: ""
+      groups:
+        description: 원문 묶음(쉼표로 구분, 비우면 모두. 이름은 예상 단계 출력에 있다)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    # 매일 배포의 데이터 커밋과 겹치지 않게 차례로 돈다.
+    concurrency:
+      group: site-data-commit
+      cancel-in-progress: false
+    env:
+      I18N_LOCALES: ${{ inputs.locales }}
+      I18N_GROUPS: ${{ inputs.groups }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Estimate
+        run: node scripts/translate-site.mts --estimate
+
+      - name: Translate
+        id: translate
+        continue-on-error: true
+        run: node scripts/translate-site.mts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          I18N_MAX_COST_USD: ${{ inputs.max_cost_usd }}
+          I18N_MAX_UNITS: ${{ inputs.max_units }}
+          I18N_MAX_MINUTES: ${{ inputs.max_minutes }}
+
+      # 새 번역이 들어간 사이트가 빌드되는지(파일 수 18,000개 검사 포함) 확인한 뒤에만 커밋한다.
+      - name: Build
+        run: npm run build
+
+      - name: Commit and push translations
+        run: |
+          unexpected_files="$(
+            git -c core.quotepath=false status --porcelain --untracked-files=all \
+              | sed 's/^...//' \
+              | grep -vE '^data/i18n/(en|ja|zh-hans|zh-hant)\.json$' \
+              || true
+          )"
+          if [ -n "$unexpected_files" ]; then
+            echo "::error::번역 파일 밖의 변경이 있어 커밋하지 않습니다."
+            echo "$unexpected_files"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- data/i18n
+          if git diff --staged --quiet; then
+            echo "새 번역 없음"
+            exit 0
+          fi
+          git commit -m "자동 업데이트: 일괄 번역"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          echo "::error::번역 커밋을 올리지 못했습니다."
+          exit 1
+
+      - name: Fail when translation stopped with an error
+        if: steps.translate.outcome == 'failure'
+        run: |
+          echo "::error::번역이 오류로 멈췄습니다. 위 번역 결과 표의 오류를 확인하세요. 저장된 번역은 커밋했습니다."
+          exit 1
