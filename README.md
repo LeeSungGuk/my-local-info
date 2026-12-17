@@ -106,7 +106,7 @@ npm run dev                 # 개발 서버 실행
 npm run lint                # ESLint 검사
 npm test                    # Node test runner 기반 테스트
 npm run build:search-index  # 통합 검색 인덱스 생성
-npm run build               # 검색 인덱스와 블로그 커버 PNG를 준비한 뒤 Next.js 정적 빌드
+npm run build               # 검색 인덱스와 블로그 커버 PNG를 준비한 뒤 Next.js 정적 빌드, 마지막에 산출물 검사
 ```
 
 ## 데이터 수집 명령
@@ -161,6 +161,8 @@ npx wrangler pages deploy out --project-name=my-local-info
 ```
 
 `npm run build`는 Next.js 빌드 전에 공유·검색용 이미지를 준비합니다. 만든 PNG는 git에 넣지 않습니다(`.gitignore`).
+
+`npm run build`는 마지막에 `npm run check:build-output`(`scripts/check-build-output.js`)으로 `out/`을 검사합니다. 사이트맵 주소에 페이지가 없거나 그 페이지가 noindex면 빌드가 실패합니다. 색인 기준(사이트맵 목록과 noindex 값)은 `src/lib/index-policy.ts` 한 곳에서 정합니다.
 
 - `npm run build:blog-cover-pngs`: `public/blog-covers`의 SVG 커버마다 1200×630 PNG를 만듭니다. 블로그 글의 `og:image`·`twitter:image`·BlogPosting `image`가 이 PNG를 씁니다. 화면의 커버는 SVG 그대로입니다.
 - 행사는 포스터를 이 사이트로 복사해 제공하지 않습니다(주인 결정으로 끔, 2026-12-04). 이용 조건이 분명하지 않아서입니다. 행사 Event JSON-LD에는 `image`를 넣지 않고, 행사 상세 `og:image`는 기본 OG 이미지를 씁니다. 화면의 포스터는 서울문화포털 원본 주소를 그대로 씁니다.
