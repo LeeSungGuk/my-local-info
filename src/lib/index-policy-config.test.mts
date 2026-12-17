@@ -8,7 +8,7 @@ test("foreign event and blog post pages start closed to indexing in every langua
   for (const locale of FOREIGN_LOCALES) {
     assert.equal(isForeignKindIndexed(locale.code, "event"), false);
     assert.equal(isForeignKindIndexed(locale.code, "post"), false);
-    for (const kind of ["events", "district", "blog", "food", "district-food"]) {
+    for (const kind of ["events", "district", "blog", "food", "district-food", "home", "search"]) {
       assert.equal(isForeignKindIndexed(locale.code, kind), true, kind);
     }
   }

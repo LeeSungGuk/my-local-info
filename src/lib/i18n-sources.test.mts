@@ -6,7 +6,11 @@ import {
   collectKoreanText,
   districtTranslationSources,
   getTranslationSources,
+  homeMapTranslationSources,
+  homePageSources,
   privacyTranslationSources,
+  searchPageSources,
+  situationTranslationSources,
   TRANSLATION_SOURCE_GROUPS,
 } from "./i18n-sources.ts";
 import { GA_RETENTION } from "./privacy-policy.ts";
@@ -39,6 +43,22 @@ test("the full source list covers every message and data group once", () => {
   assert.ok(all.includes(GA_RETENTION));
   for (const label of Object.values(SEASON_HUB_STATUS_LABELS)) assert.ok(all.includes(label), label);
   for (const district of SEOUL_DISTRICTS) assert.ok(all.includes(district.name), district.name);
+});
+
+test("home sources hold the situation guides and every district's full and short map names", () => {
+  const short = homeMapTranslationSources();
+  const home = homePageSources();
+  const all = getTranslationSources();
+
+  assert.equal(short.length, SEOUL_DISTRICTS.length);
+  assert.ok(short.includes("강남"));
+  assert.ok(short.includes("중구"));
+  for (const source of [...situationTranslationSources(), ...SEOUL_DISTRICTS.map((district) => district.name), ...short]) {
+    assert.ok(home.includes(source), source);
+    assert.ok(all.includes(source), source);
+  }
+  // 검색 화면은 결과가 없을 때 보여 주는 상황별 가이드 이름만 쓴다.
+  for (const source of searchPageSources()) assert.ok(home.includes(source), source);
 });
 
 test("district sources leave out search keywords that are not shown on the page", () => {

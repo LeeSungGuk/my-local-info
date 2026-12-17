@@ -86,9 +86,12 @@ function getListingGroup(event: EventDateRange, today: string, lastUpcomingDay: 
   return start <= lastUpcomingDay ? "startsWithinWeek" : "startsLater";
 }
 
+// 날짜가 같으면 구·제목 순이다. byName을 끄면 날짜가 같은 행사는 받은 순서를 지킨다(정렬은 안정적이다).
+// 외국어판은 한국어 제목 순으로 정렬해 넘긴 목록을 다시 정렬하므로, 번역된 제목으로 순서가 바뀌지 않도록 끈다.
 export function sortEventsForListing<T extends EventDateRange & { district?: string; title?: string }>(
   events: T[],
   today: string,
+  { byName = true }: { byName?: boolean } = {},
 ) {
   const lastUpcomingDay = addDays(today, UPCOMING_WINDOW_DAYS - 1);
   const ranked = events.map((event) => ({
@@ -105,9 +108,12 @@ export function sortEventsForListing<T extends EventDateRange & { district?: str
       const isOngoing = EVENT_LISTING_GROUPS[a.rank] === "ongoing";
       const byStart = isOngoing ? 0 : firstDay(a.event).localeCompare(firstDay(b.event));
 
+      const byDate = byStart || lastDay(a.event).localeCompare(lastDay(b.event));
+      if (byDate || !byName) {
+        return byDate;
+      }
+
       return (
-        byStart ||
-        lastDay(a.event).localeCompare(lastDay(b.event)) ||
         (a.event.district || "").localeCompare(b.event.district || "", "ko") ||
         (a.event.title || "").localeCompare(b.event.title || "", "ko")
       );

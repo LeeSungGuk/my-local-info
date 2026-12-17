@@ -5,6 +5,7 @@ import {
   filterByDistrict,
   getDistrictLinks,
   getMetricStep,
+  hyphenateRomanizedName,
   isSeoulWideBenefit,
   selectsTileInsteadOfNavigating,
   summarizeEventsByDistrict,
@@ -238,4 +239,19 @@ test("a plain click on a tile selects the district, while new-tab clicks follow 
   assert.equal(selectsTileInsteadOfNavigating({ ...plain, shiftKey: true }), false);
   assert.equal(selectsTileInsteadOfNavigating({ ...plain, altKey: true }), false);
   assert.equal(selectsTileInsteadOfNavigating({ ...plain, button: 1 }), false);
+});
+
+test("romanized district names get soft hyphens at syllable boundaries so narrow map tiles break between syllables", () => {
+  const shown = (name: string) => hyphenateRomanizedName(name).replaceAll("\u00AD", "-");
+  assert.equal(shown("Yeongdeungpo"), "Yeong-deung-po");
+  assert.equal(shown("Dongdaemun"), "Dong-dae-mun");
+  assert.equal(shown("Geumcheon"), "Geum-cheon");
+  assert.equal(shown("Eunpyeong"), "Eun-pyeong");
+  assert.equal(shown("Seocho"), "Seo-cho");
+  assert.equal(shown("Jung"), "Jung");
+  assert.equal(shown("Jung-gu"), "Jung-gu");
+  assert.equal(shown("Jung District"), "Jung District");
+  // 한자·가나는 브라우저가 글자 사이에서 줄을 바꾸므로 건드리지 않는다.
+  assert.equal(hyphenateRomanizedName("永登浦"), "永登浦");
+  assert.equal(hyphenateRomanizedName("ヨンドゥンポ"), "ヨンドゥンポ");
 });

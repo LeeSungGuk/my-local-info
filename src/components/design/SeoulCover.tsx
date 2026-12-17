@@ -1,19 +1,31 @@
+import { HOME_COVER_KEYS, HOME_MESSAGES } from "@/lib/messages/home";
 import type { SituationSlug } from "@/lib/situations";
 
 export type CoverKind = SituationSlug | "events";
 
 const covers = {
-  kids: { number: "01", title: "함께 걷는 서울", note: "아이와 만드는 주말의 기억" },
-  "rainy-day": { number: "02", title: "비 오는 날의 산책", note: "날씨에 구애받지 않는 하루" },
-  free: { number: "03", title: "가벼운 하루, 서울", note: "부담 없이 발견하는 작은 즐거움" },
-  events: { number: "04", title: "오늘, 서울에서", note: "전시와 공연 사이의 새로운 발견" },
+  kids: { number: "01" },
+  "rainy-day": { number: "02" },
+  free: { number: "03" },
+  events: { number: "04" },
 };
 
-export default function SeoulCover({ kind, title }: { kind: CoverKind; title?: string }) {
-  const cover = covers[kind];
+// 표지 글자는 기본값이 한국어다. 외국어판은 그 언어의 사이트 이름·제목·설명을 넘긴다.
+export default function SeoulCover({
+  kind,
+  title,
+  note,
+  brand = "서울시티",
+}: {
+  kind: CoverKind;
+  title?: string;
+  note?: string;
+  brand?: string;
+}) {
+  const cover = { ...covers[kind], title: HOME_MESSAGES[HOME_COVER_KEYS[kind].title], note: HOME_MESSAGES[HOME_COVER_KEYS[kind].note] };
   return (
     <div className={`seoul-cover cover-${kind}`} aria-hidden="true">
-      <div className="seoul-cover-meta"><span>서울시티</span><span>NO. {cover.number}</span></div>
+      <div className="seoul-cover-meta"><span>{brand}</span><span>NO. {cover.number}</span></div>
       <svg className="seoul-cover-art" viewBox="0 0 200 160" fill="none">
         {kind === "kids" ? (
           <>
@@ -48,7 +60,7 @@ export default function SeoulCover({ kind, title }: { kind: CoverKind; title?: s
         )}
       </svg>
       <p className="seoul-cover-title">{title || cover.title}</p>
-      <p className="seoul-cover-note">{cover.note}</p>
+      <p className="seoul-cover-note">{note ?? cover.note}</p>
     </div>
   );
 }

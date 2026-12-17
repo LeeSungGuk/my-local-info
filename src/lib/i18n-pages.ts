@@ -22,9 +22,11 @@ import {
   districtPageSources,
   eventOverrideTranslationSources,
   foodPageSources,
+  homePageSources,
   privacyTranslationSources,
   seasonHubLinkSources,
   seasonHubPageSources,
+  searchPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getListPagePath, getPageCount, type ListPages } from "./list-pagination.ts";
@@ -103,7 +105,7 @@ function foodDistrictFromPath(koreanPath: string) {
   return getGuidedDistrictBySlug(koreanPath.split("/").filter(Boolean)[1] ?? "");
 }
 
-// 외국어판을 만드는 페이지 종류. 홈·검색(5d)은 다음 PR에서 더한다.
+// 외국어판을 만드는 페이지 종류.
 // 행사·혜택·글 목록과 음식점 후보는 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
 // 혜택·블로그 목록은 번역된 항목만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다. 행사·혜택·블로그 목록은 번역된 항목이 없으면 만들지 않는다.
 export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
@@ -189,6 +191,9 @@ export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
     },
     koreanPaths: () => getGuidedDistricts().map((district) => `/districts/${district.slug}/food/`),
   },
+  // 홈 검색창은 그 언어의 통합 검색으로 가므로 검색 화면 글자도 본다. 홈이 있는 언어는 통합 검색도 있다.
+  { kind: "home", messagePrefixes: ["home.", "search.", "card."], sources: homePageSources, koreanPaths: () => ["/"] },
+  { kind: "search", messagePrefixes: ["search.", "card."], sources: searchPageSources, koreanPaths: () => ["/search/"] },
 ];
 
 export interface ForeignPage {

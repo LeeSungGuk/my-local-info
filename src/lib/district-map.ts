@@ -89,6 +89,46 @@ export function buildDistrictMapEntries({
   });
 }
 
+// 구 지도 타일의 짧은 이름("강남구" → "강남"). 중구는 "중"만 남지 않도록 그대로 둔다.
+export function shortDistrictName(name: string) {
+  return name === "중구" ? name : name.replace(/구$/, "");
+}
+
+const SOFT_HYPHEN = "\u00AD";
+const TWO_LETTER_ONSETS = new Set(["ch", "kk", "tt", "pp", "ss", "jj"]);
+const isRomanVowel = (letter: string) => "aeiouwy".includes(letter);
+
+// 로마자 구 이름(Yeongdeungpo)은 390px 지도 칸에 한 줄로 들어가지 않는다.
+// 음절 경계에 보이지 않는 줄바꿈 자리(soft hyphen)를 넣어 Yeong-/deungpo처럼 끊기게 한다.
+// 자음 묶음의 마지막 자음(ch·kk 등은 두 글자)을 다음 음절 첫소리로 본다.
+function hyphenateRomanizedWord(word: string) {
+  const lower = word.toLowerCase();
+  const cuts: number[] = [];
+  let index = 0;
+  while (index < lower.length && !isRomanVowel(lower[index])) index += 1;
+  while (index < lower.length) {
+    while (index < lower.length && isRomanVowel(lower[index])) index += 1;
+    const clusterStart = index;
+    while (index < lower.length && !isRomanVowel(lower[index])) index += 1;
+    if (index >= lower.length) break;
+    const onsetLength = index - clusterStart >= 2 && TWO_LETTER_ONSETS.has(lower.slice(index - 2, index)) ? 2 : 1;
+    const cut = index - onsetLength;
+    if (cut >= 2 && lower.length - cut >= 2) cuts.push(cut);
+  }
+  let result = "";
+  let previous = 0;
+  for (const cut of cuts) {
+    result += word.slice(previous, cut) + SOFT_HYPHEN;
+    previous = cut;
+  }
+  return result + word.slice(previous);
+}
+
+// 띄어 쓴 영어 이름(Jung District)은 단어 사이에서 줄이 바뀌므로 그대로 둔다.
+export function hyphenateRomanizedName(name: string) {
+  return /^[A-Za-z]+(?:-[A-Za-z]+)*$/.test(name) ? name.replace(/[A-Za-z]+/g, hyphenateRomanizedWord) : name;
+}
+
 export type DistrictMapEvent = Pick<
   SeoulEventSummary,
   "id" | "title" | "district" | "venue" | "startDate" | "endDate" | "isFree"
@@ -103,13 +143,15 @@ export interface DistrictEventSummary {
 
 const FEATURED_EVENT_LIMIT = 3;
 
+// byName을 끄면 날짜가 같은 행사는 받은 순서대로 고른다(외국어판, sortEventsForListing).
 export function summarizeEventsByDistrict(
   events: DistrictMapEvent[],
   today: string,
+  { byName = true }: { byName?: boolean } = {},
 ): Map<string, DistrictEventSummary> {
   const summaries = new Map<string, DistrictEventSummary>();
 
-  for (const event of sortEventsForListing(filterVisibleEvents(events, today), today)) {
+  for (const event of sortEventsForListing(filterVisibleEvents(events, today), today, { byName })) {
     const summary = summaries.get(event.district) ?? { visibleCount: 0, ongoingCount: 0, freeCount: 0, featured: [] };
     // 볼 수 있는 행사는 이미 끝나지 않았으므로, 시작일만 확인하면 진행 중 여부가 된다
     const isOngoing = (event.startDate || event.endDate) <= today;

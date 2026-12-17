@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "@/components/SiteLink";
-import type { Post } from "@/lib/posts";
-import { getBlogCardTitle } from "@/lib/blog-card-title";
+import { formatLocaleDate } from "@/lib/i18n-dates";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { getLocaleView, type PostCard } from "@/lib/i18n-view";
 
-export default function HomeRecommendedPostsSection({ posts }: { posts: Post[] }) {
+// 외국어판은 카드에 보이는 칸이 번역된 최근 글이다(HomeView).
+export default function HomeRecommendedPostsSection({ posts, localeCode = DEFAULT_LOCALE }: { posts: PostCard[]; localeCode?: string }) {
   if (posts.length === 0) {
     return null;
   }
+  const L = getLocaleView(localeCode);
+  const { t } = L;
 
   return (
     <section className="border-y border-slate-200/70">
@@ -14,20 +18,20 @@ export default function HomeRecommendedPostsSection({ posts }: { posts: Post[] }
         <div className="home-section-top">
           <div>
             <p className="eyebrow">
-              RECOMMENDED POSTS
+              {t("home.postsEyebrow")}
             </p>
             <h2 className="section-heading">
-              최근 서울 코스 글
+              {t("home.postsHeading")}
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-500">
-              상황별 페이지와 함께 읽기 좋은 최신 추천 글입니다.
+              {t("home.postsIntro")}
             </p>
           </div>
           <Link
-            href="/blog"
+            href={L.href("/blog")}
             className="section-link hidden sm:inline-flex"
           >
-            전체 글 보기
+            {t("home.postsAll")}
           </Link>
         </div>
 
@@ -35,7 +39,7 @@ export default function HomeRecommendedPostsSection({ posts }: { posts: Post[] }
           {posts.map((post) => (
             <Link
               key={post.slug}
-              href={`/blog/${post.slug}`}
+              href={L.href(`/blog/${post.slug}`)}
               className="group min-w-0"
             >
               {post.coverImage ? (
@@ -54,10 +58,15 @@ export default function HomeRecommendedPostsSection({ posts }: { posts: Post[] }
                   <span className="text-xs font-semibold text-sky-700">
                     {post.category}
                   </span>
-                  <time className="text-xs font-medium text-slate-400">{post.date}</time>
+                  <time
+                    className="text-xs font-medium text-slate-400"
+                    {...(L.isKorean ? {} : { dateTime: post.date })}
+                  >
+                    {formatLocaleDate(localeCode, post.date)}
+                  </time>
                 </div>
                 <h3 className="blog-card-title text-slate-950 transition-colors group-hover:text-sky-700">
-                  {getBlogCardTitle(post)}
+                  {post.cardTitle}
                 </h3>
                 <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">
                   {post.summary}
@@ -69,10 +78,10 @@ export default function HomeRecommendedPostsSection({ posts }: { posts: Post[] }
 
         <div className="mt-6 sm:hidden">
           <Link
-            href="/blog"
+            href={L.href("/blog")}
             className="inline-flex min-h-11 items-center rounded-full border border-sky-200 bg-white px-4 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50"
           >
-            전체 글 보기
+            {t("home.postsAll")}
           </Link>
         </div>
       </div>

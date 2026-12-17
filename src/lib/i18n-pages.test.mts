@@ -20,6 +20,7 @@ import {
   eventOverrideTranslationSources,
   foodPageSources,
   getTranslationSources,
+  homePageSources,
   privacyTranslationSources,
   seasonHubLinkSources,
   seasonHubPageSources,
@@ -284,8 +285,21 @@ test("every page's text is in the translation tool's source list, so a full tran
   const posts = getAllPosts().length;
   const blogPages = getPageCount(BLOG_LIST_PAGES, posts);
   const foodPages = 1 + getGuidedDistricts().length;
+  // 홈·통합 검색
+  const homeAndSearch = 2;
   const expected =
-    5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3 + 1 + eventSourcesById().size + benefitPages + blogPages + posts + foodPages;
+    5 +
+    1 +
+    SEOUL_DISTRICTS.length +
+    SEASON_HUBS.length +
+    3 +
+    1 +
+    eventSourcesById().size +
+    benefitPages +
+    blogPages +
+    posts +
+    foodPages +
+    homeAndSearch;
   assert.equal(getForeignPages().length, expected);
   assert.equal(new Set(getForeignPages().map((page) => page.path)).size, expected);
 });
@@ -338,4 +352,34 @@ test("the food page waits for the food guides and district names, and a district
   assert.deepEqual(getForeignPages().map((page) => page.path), ["/en/food/"]);
   assert.equal(localizedHref("en", "/food#district-guides"), "/en/food/#district-guides");
   assert.equal(localizedHref("en", "/districts/jongno/food"), "/districts/jongno/food");
+});
+
+test("the home needs home, search and card text with the situation guides and district names, and brings the search page", () => {
+  const prefixes = [...CHROME, "home.", "search.", "card."];
+  useFixture({ en: prefixes }, { en: homePageSources() });
+  const pages = getForeignPages();
+
+  assert.deepEqual(
+    pages.map((page) => [page.kind, page.path]),
+    [
+      ["home", "/en/"],
+      ["search", "/en/search/"],
+    ],
+  );
+  assert.equal(getLocaleHomes(pages).en, "/en/");
+  assert.equal(localizedHref("en", "/search?q=kids", pages), "/en/search/?q=kids");
+  // 홈은 색인하고 사이트맵에 언어판이 붙는다. 통합 검색은 한국어판처럼 사이트맵에 없다.
+  assert.deepEqual(
+    addLanguageVersions([{ path: "/" }, { path: "/about" }], getIndexedForeignPages(pages)).map((page) => page.path),
+    ["/", "/en/", "/about"],
+  );
+  assert.equal(getLanguageAlternates("/", getIndexedForeignPages(pages))?.en, "https://seoulcities.net/en/");
+
+  // 구 지도의 짧은 구 이름 하나가 번역되지 않으면 홈은 없고 통합 검색만 있다.
+  useFixture({ en: prefixes }, { en: homePageSources().filter((source) => source !== "강남") });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.kind),
+    ["search"],
+  );
+  assert.equal(getLocaleHomes().en, null);
 });

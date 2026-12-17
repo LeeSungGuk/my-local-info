@@ -11,9 +11,11 @@ import DistrictView, { buildDistrictMetadata } from "@/components/pages/District
 import EventsView, { buildEventsMetadata } from "@/components/pages/EventsView";
 import EventView, { buildEventMetadata } from "@/components/pages/EventView";
 import FoodView, { buildFoodMetadata } from "@/components/pages/FoodView";
+import HomeView, { buildHomeMetadata } from "@/components/pages/HomeView";
 import NoticeView, { buildNoticeMetadata } from "@/components/pages/NoticeView";
 import PostView, { buildPostMetadata } from "@/components/pages/PostView";
 import PrivacyView, { buildPrivacyMetadata } from "@/components/pages/PrivacyView";
+import SearchView, { buildSearchMetadata } from "@/components/pages/SearchView";
 import SeasonHubView, { buildSeasonHubMetadata } from "@/components/pages/SeasonHubView";
 import SituationView, { buildSituationMetadata } from "@/components/pages/SituationView";
 import { BUILD_PLACEHOLDER_SEGMENT } from "@/lib/deploy-files";
@@ -46,6 +48,8 @@ const PAGE_VIEWS: Record<string, PageView> = {
   post: { View: PostView, metadata: buildPostMetadata },
   food: { View: FoodView, metadata: buildFoodMetadata },
   "district-food": { View: DistrictFoodView, metadata: buildDistrictFoodMetadata },
+  home: { View: HomeView, metadata: buildHomeMetadata },
+  search: { View: SearchView, metadata: buildSearchMetadata },
 };
 
 type PageParams = Promise<{ lang: string; path?: string[] }>;

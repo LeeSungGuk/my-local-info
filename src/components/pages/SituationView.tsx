@@ -92,7 +92,8 @@ export default function SituationView({ localeCode, koreanPath }: { localeCode: 
       datePublished: post.date,
     })),
   };
-  const searchHref = href(`/search?q=${encodeURIComponent(situation.searchIntent)}`);
+  // 외국어판은 그 언어의 검색어로 그 언어의 통합 검색을 연다(검색 목록은 번역된 글만 담는다).
+  const searchHref = href(`/search?q=${encodeURIComponent(ts(situation.searchIntent))}`);
 
   return (
     <div className="site-page min-h-screen pb-20 pt-12 sm:pt-20">
