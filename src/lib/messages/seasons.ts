@@ -1,0 +1,22 @@
+// 시즌 허브 페이지(/seasons/{허브}/) 글자. 허브 글과 안내 문장은 src/lib/season-hubs.ts에 있다.
+export const SEASON_MESSAGES = {
+  "season.backLink": "행사 목록으로 돌아가기",
+  "season.badge": "서울 시즌 안내",
+  "season.factsHeading": "일정·장소·요금",
+  "season.factsHeadingEnded": "지난 행사 일정·장소·요금",
+  "season.periodLabel": "기간",
+  "season.checkedActive": "공식 누리집을 {date}에 확인한 내용입니다. 운영이 바뀔 수 있으니 방문 전에 공식 누리집을 확인해 주세요.",
+  "season.checkedEnded": "공식 누리집을 {date}에 확인한 내용입니다.",
+  "season.officialLinksHeading": "공식 누리집",
+  "season.newWindow": "(새 창)",
+  "season.continueHeading": "서울시티에서 이어 보기",
+  "season.eventDetailNote": "행사 상세",
+  "season.relatedEventNote": "함께 볼 행사",
+  "season.districtPageNote": "구 페이지",
+  "season.districtLinkLabel": "{district} 행사·혜택",
+  "season.spotDistrictLink": "{district} 행사·혜택 보기",
+  "season.otherHubsHeading": "다른 시즌 안내",
+  "season.sourcesLabel": "출처",
+  "season.viaNotice": "{labels} 주소는 {via}에서 안내한 링크입니다.",
+  "season.breadcrumbEvents": "행사·축제",
+} as const;

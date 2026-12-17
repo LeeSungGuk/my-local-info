@@ -9,13 +9,14 @@ import {
   localizedHref,
   withLanguageAlternates,
 } from "./i18n-pages.ts";
+import { privacyTranslationSources } from "./i18n-sources.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 
 const CHROME = ["site.", "chrome.", "nav.", "footer.", "language."];
 
-function useFixture(locales: Record<string, readonly string[]>) {
-  process.env.I18N_DATA_DIR = writeTranslationFixture(locales);
+function useFixture(locales: Record<string, readonly string[]>, sources: Record<string, readonly string[]> = {}) {
+  process.env.I18N_DATA_DIR = writeTranslationFixture(locales, sources);
 }
 
 test("no translations means no foreign pages, alternates, or sitemap changes", () => {
@@ -33,6 +34,28 @@ test("a page exists in a language only when the shared chrome and the page text 
   useFixture({ en: [...CHROME, "about."], ja: ["about."], "zh-hans": CHROME });
 
   assert.deepEqual(getForeignPages(), [{ localeCode: "en", kind: "about", koreanPath: "/about/", path: "/en/about/" }]);
+});
+
+test("contact, disclosure, and notice pages appear in a language once their page text is translated", () => {
+  useFixture({ en: [...CHROME, "contact.", "disclosure.", "notice."] });
+
+  assert.deepEqual(
+    getForeignPages().map((page) => [page.kind, page.path]),
+    [
+      ["contact", "/en/contact/"],
+      ["disclosure", "/en/disclosure/"],
+      ["notice", "/en/notice/"],
+    ],
+  );
+});
+
+test("the privacy page also waits for its policy table text", () => {
+  useFixture({ en: [...CHROME, "privacy."], ja: [...CHROME, "privacy."] }, { ja: privacyTranslationSources() });
+
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/ja/privacy/"],
+  );
 });
 
 test("alternates list Korean, ready languages in site order, and x-default", () => {

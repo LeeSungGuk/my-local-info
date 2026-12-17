@@ -60,6 +60,11 @@ export function hasTranslations(localeCode: string, sources: readonly string[]):
 
 export type Translate = (key: MessageKey) => string;
 
+// 데이터 파일(개인정보 표, 구 소개 등)의 한국어 원문을 그대로 키로 번역한다. 번역이 없으면 원문을 돌려준다.
+export function getSourceTranslator(localeCode: string): (source: string) => string {
+  return (source) => translateText(localeCode, source) ?? source;
+}
+
 // 번역이 없는 글자는 한국어 원문을 돌려준다. 외국어 페이지는 필요한 글자가 모두 있을 때만 만들므로(i18n-pages.ts) 보통 일어나지 않는다.
 export function getTranslator(localeCode: string): Translate {
   return (key) => translateText(localeCode, MESSAGES[key]) ?? MESSAGES[key];

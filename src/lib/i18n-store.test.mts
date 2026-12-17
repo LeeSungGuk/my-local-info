@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { MESSAGES } from "./i18n-messages.ts";
-import { getTranslator, readTranslations, sourceKey } from "./i18n-store.ts";
+import { getSourceTranslator, getTranslator, readTranslations, sourceKey } from "./i18n-store.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 
 test("sourceKey is a stable 16-character hash of the source text", () => {
@@ -38,4 +38,12 @@ test("getTranslator returns Korean for ko and falls back to Korean for missing t
   assert.equal(getTranslator("ko")("nav.home"), MESSAGES["nav.home"]);
   assert.equal(getTranslator("en")("nav.home"), `[en] ${MESSAGES["nav.home"]}`);
   assert.equal(getTranslator("en")("about.heading"), MESSAGES["about.heading"]);
+});
+
+test("getSourceTranslator translates data text by its Korean source and keeps untranslated text", () => {
+  process.env.I18N_DATA_DIR = writeTranslationFixture({}, { en: ["종로구"] });
+
+  assert.equal(getSourceTranslator("en")("종로구"), "[en] 종로구");
+  assert.equal(getSourceTranslator("en")("마포구"), "마포구");
+  assert.equal(getSourceTranslator("ko")("종로구"), "종로구");
 });
