@@ -34,12 +34,16 @@ export function sortBenefits<T extends BenefitSortShape>(benefits: T[]) {
   });
 }
 
-export function formatBenefitDeadline(benefit: BenefitDeadlineShape) {
+// labels는 외국어판 글자다. 한국어는 기본값을 쓴다(messages/cards.ts와 같은 글자).
+export function formatBenefitDeadline(
+  benefit: BenefitDeadlineShape,
+  labels: { alwaysOpen: string; checkDetail: string } = { alwaysOpen: "상시신청", checkDetail: "상세페이지 확인" },
+) {
   if (benefit.isAlwaysOpen) {
-    return "상시신청";
+    return labels.alwaysOpen;
   }
 
-  return benefit.deadlineText || "상세페이지 확인";
+  return benefit.deadlineText || labels.checkDetail;
 }
 
 export interface BenefitHighlightShape {
@@ -99,12 +103,12 @@ export interface BenefitFieldGroup<T> {
   items: T[];
 }
 
-// 많은 분야부터, 수가 같으면 분야 이름순. 분야 안의 순서는 입력 순서를 지킨다.
-export function groupBenefitsByField<T extends { field: string }>(benefits: T[]): BenefitFieldGroup<T>[] {
+// 많은 분야부터, 수가 같으면 분야 이름순. 분야 안의 순서는 입력 순서를 지킨다. otherLabel은 분야가 빈 혜택의 묶음 이름이다.
+export function groupBenefitsByField<T extends { field: string }>(benefits: T[], otherLabel = "기타"): BenefitFieldGroup<T>[] {
   const groups = new Map<string, T[]>();
 
   for (const benefit of benefits) {
-    const field = benefit.field || "기타";
+    const field = benefit.field || otherLabel;
     groups.set(field, [...(groups.get(field) ?? []), benefit]);
   }
 

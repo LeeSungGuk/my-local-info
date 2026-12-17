@@ -1,6 +1,8 @@
 import Link from "@/components/SiteLink";
+import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
+import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
+import { getLocaleView } from "@/lib/i18n-view";
 import {
-  formatHubDate,
   getSeasonHubPath,
   getSeasonHubStatus,
   SEASON_HUB_STATUS_LABELS,
@@ -8,20 +10,25 @@ import {
 } from "@/lib/season-hubs";
 
 // 행사 목록, 행사 상세, 구 페이지가 시즌 허브로 가는 정적 링크를 같은 모양으로 그린다.
+// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다.
 export default function SeasonHubLinks({
   hubs,
   today,
   heading,
   className = "",
+  localeCode = DEFAULT_LOCALE,
 }: {
   hubs: SeasonHub[];
   today: string;
   heading: string;
   className?: string;
+  localeCode?: string;
 }) {
   if (hubs.length === 0) {
     return null;
   }
+
+  const { ts, href } = getLocaleView(localeCode);
 
   return (
     <section className={`rounded-3xl border border-amber-100 bg-white p-6 shadow-soft ${className}`}>
@@ -32,15 +39,15 @@ export default function SeasonHubLinks({
           return (
             <li key={hub.slug}>
               <Link
-                href={getSeasonHubPath(hub)}
+                href={href(getSeasonHubPath(hub))}
                 className="block h-full rounded-2xl border border-amber-100 bg-amber-50/40 p-4 transition-colors hover:border-amber-200 hover:bg-amber-50"
               >
                 <span className="flex flex-wrap items-center gap-2">
-                  <SeasonHubStatusChip status={status} />
-                  <span className="font-bold text-slate-950">{hub.name}</span>
+                  <SeasonHubStatusChip status={status} localeCode={localeCode} />
+                  <span className="font-bold text-slate-950">{ts(hub.name)}</span>
                 </span>
                 <span className="mt-2 block text-sm leading-6 text-slate-600">
-                  {formatHubDate(hub.period.startDate)} ~ {formatHubDate(hub.period.endDate)}
+                  {formatLocaleDateWithWeekday(localeCode, hub.period.startDate)} ~ {formatLocaleDateWithWeekday(localeCode, hub.period.endDate)}
                 </span>
               </Link>
             </li>
@@ -57,10 +64,18 @@ const STATUS_CHIP_CLASSES = {
   ended: "bg-slate-200 text-slate-600",
 } as const;
 
-export function SeasonHubStatusChip({ status }: { status: keyof typeof STATUS_CHIP_CLASSES }) {
+export function SeasonHubStatusChip({
+  status,
+  localeCode = DEFAULT_LOCALE,
+}: {
+  status: keyof typeof STATUS_CHIP_CLASSES;
+  localeCode?: string;
+}) {
+  const { ts } = getLocaleView(localeCode);
+
   return (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_CHIP_CLASSES[status]}`}>
-      {SEASON_HUB_STATUS_LABELS[status]}
+      {ts(SEASON_HUB_STATUS_LABELS[status])}
     </span>
   );
 }

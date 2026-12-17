@@ -329,3 +329,8 @@ button:not(:disabled), summary { cursor: pointer; }
     opacity: 0;
   }
 }
+
+/* 외국어판. 일본어·중국어는 띄어쓰기 없이 글자 사이에서 줄을 바꾸므로 keep-all을 풀어야 좁은 화면에서 넘치지 않는다.
+   번역한 공식 링크 이름은 한국어보다 길어 버튼 안에서 줄을 바꾼다. 한국어판(lang="ko")은 그대로다. */
+:lang(ja), :lang(zh) { word-break: normal; }
+html:not([lang="ko"]) .button-secondary { white-space: normal; text-align: center; }
