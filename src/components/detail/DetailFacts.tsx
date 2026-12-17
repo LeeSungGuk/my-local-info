@@ -1,4 +1,5 @@
 import { isMeaningfulFactValue } from "@/lib/detail-facts";
+import { fillMessage } from "@/lib/i18n-messages";
 
 export interface DetailFactSource {
   label: string;
@@ -13,14 +14,22 @@ export interface DetailFact {
   source?: DetailFactSource;
 }
 
+// 외국어판 출처 메모 글자. "{source} 기준, {date} 확인"과 새 창 안내
+export interface FactSourceText {
+  sourceNote: string;
+  newWindow: string;
+}
+
 export default function DetailFacts({
   facts,
   variant = "list",
   className = "",
+  sourceText,
 }: {
   facts: DetailFact[];
   variant?: "key" | "list";
   className?: string;
+  sourceText?: FactSourceText;
 }) {
   const visibleFacts = facts.filter((fact): fact is DetailFact & { value: string } =>
     isMeaningfulFactValue(fact.value)
@@ -45,7 +54,13 @@ export default function DetailFacts({
             }`}
           >
             {fact.value}
-            {fact.source ? <FactSourceNote source={fact.source} /> : null}
+            {fact.source ? (
+              sourceText ? (
+                <LocalizedFactSourceNote source={fact.source} text={sourceText} />
+              ) : (
+                <FactSourceNote source={fact.source} />
+              )
+            ) : null}
           </dd>
         </div>
       ))}
@@ -66,6 +81,28 @@ function FactSourceNote({ source }: { source: DetailFactSource }) {
         <span className="sr-only">(새 창)</span>
       </a>{" "}
       기준, {source.checkedAt} 확인
+    </span>
+  );
+}
+
+function LocalizedFactSourceNote({ source, text }: { source: DetailFactSource; text: FactSourceText }) {
+  return (
+    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
+      {fillMessage(text.sourceNote, {
+        source: (
+          <a
+            key="source"
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-sky-700"
+          >
+            {source.label}
+            <span className="sr-only">{text.newWindow}</span>
+          </a>
+        ),
+        date: source.checkedAt,
+      })}
     </span>
   );
 }

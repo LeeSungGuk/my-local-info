@@ -3,10 +3,12 @@
 // 접두사(chrome., nav. 등)로 묶어 페이지 종류마다 필요한 글자를 고른다(i18n-pages.ts).
 // 고정 페이지의 글자는 페이지마다 messages/ 아래 파일에 두고 여기서 합친다.
 // 글 안의 링크·날짜 같은 값은 "{email}"처럼 자리 표시로 쓰고 fillMessage로 채운다. 번역문도 같은 자리 표시를 지켜야 한다.
+import { BENEFITS_MESSAGES } from "./messages/benefits.ts";
 import { CARD_MESSAGES } from "./messages/cards.ts";
 import { CONTACT_MESSAGES } from "./messages/contact.ts";
 import { DISCLOSURE_MESSAGES } from "./messages/disclosure.ts";
 import { DISTRICTS_MESSAGES } from "./messages/districts.ts";
+import { EVENTS_MESSAGES } from "./messages/events.ts";
 import { NOTICE_MESSAGES } from "./messages/notice.ts";
 import { PRIVACY_MESSAGES } from "./messages/privacy.ts";
 import { SEASON_MESSAGES } from "./messages/seasons.ts";
@@ -68,10 +70,12 @@ export const MESSAGES = {
   "about.methodBody":
     "일부 블로그 콘텐츠는 공식 자료, 공개 데이터, 서울 생활형 주제를 바탕으로 AI를 활용해 초안을 구성합니다. AI가 작성한 요약은 실제 운영 시간, 요금, 예약 조건, 신청 기준의 변동을 모두 보장하지 않으므로 방문이나 신청 전에는 반드시 공식 원문을 다시 확인해야 합니다.",
 
+  ...BENEFITS_MESSAGES,
   ...CARD_MESSAGES,
   ...CONTACT_MESSAGES,
   ...DISCLOSURE_MESSAGES,
   ...DISTRICTS_MESSAGES,
+  ...EVENTS_MESSAGES,
   ...NOTICE_MESSAGES,
   ...PRIVACY_MESSAGES,
   ...SEASON_MESSAGES,
@@ -84,29 +88,4 @@ export function messageKeysWithPrefixes(prefixes: readonly string[]): MessageKey
   return (Object.keys(MESSAGES) as MessageKey[]).filter((key) => prefixes.some((prefix) => key.startsWith(prefix)));
 }
 
-const PLACEHOLDER = /\{(\w+)\}/g;
-
-// 글에 든 자리 표시 이름. 번역문 검사에서 원문과 같은지 본다.
-export function messagePlaceholders(text: string): string[] {
-  return [...text.matchAll(PLACEHOLDER)].map((match) => match[1]);
-}
-
-// 자리 표시를 값으로 채운다. 링크 같은 화면 요소도 넣을 수 있도록 글 조각과 값의 배열을 돌려준다.
-// 값이 없는 자리 표시는 잘못 옮긴 글이므로 빌드를 멈춘다.
-export function fillMessage<T>(text: string, values: Readonly<Record<string, T>>): Array<string | T> {
-  const parts: Array<string | T> = [];
-  let last = 0;
-  for (const match of text.matchAll(PLACEHOLDER)) {
-    const name = match[1];
-    if (!Object.hasOwn(values, name)) throw new Error(`자리 표시 {${name}}에 넣을 값이 없습니다: ${text}`);
-    if (match.index > last) parts.push(text.slice(last, match.index));
-    parts.push(values[name]);
-    last = match.index + match[0].length;
-  }
-  if (last < text.length) parts.push(text.slice(last));
-  return parts;
-}
-
-export function formatMessage(text: string, values: Readonly<Record<string, string>>): string {
-  return fillMessage(text, values).join("");
-}
+export { fillMessage, formatMessage, messagePlaceholders } from "./i18n-format.ts";

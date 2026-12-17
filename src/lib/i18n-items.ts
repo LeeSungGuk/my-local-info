@@ -108,13 +108,25 @@ export function benefitCardHighlight(record: DataRecord): string {
   } satisfies HighlightSource);
 }
 
+function benefitCardItems(dataDir: string): TranslationItem[] {
+  return readIndexItems(dataDir, "benefits").map((record) => ({
+    id: String(record.id ?? ""),
+    sources: unique([...fieldSources(record, BENEFIT_CARD_TEXT_FIELDS), ...collectKoreanText(benefitCardHighlight(record))]),
+  }));
+}
+
 export function benefitCardTranslationItems(dataDir = DATA_DIR): TranslationItem[] {
-  return readIndexItems(dataDir, "benefits")
-    .map((record) => ({
-      id: String(record.id ?? ""),
-      sources: unique([...fieldSources(record, BENEFIT_CARD_TEXT_FIELDS), ...collectKoreanText(benefitCardHighlight(record))]),
-    }))
-    .filter((item) => item.id && item.sources.length > 0);
+  return benefitCardItems(dataDir).filter((item) => item.id && item.sources.length > 0);
+}
+
+// 혜택마다 카드 원문. 한글이 없는 혜택도 빈 목록으로 넣는다(외국어 목록에 그대로 보인다).
+export function benefitCardSourcesById(dataDir = DATA_DIR): Map<string, string[]> {
+  return new Map(benefitCardItems(dataDir).map((item) => [item.id, item.sources]));
+}
+
+// 오늘 보이는 행사마다 원문. 외국어판 행사 상세는 이 원문이 모두 번역된 행사만 만든다.
+export function eventSourcesById(dataDir = DATA_DIR, today = getTodayInSeoul()): Map<string, string[]> {
+  return new Map(eventTranslationItems(dataDir, today).map((item) => [item.id, item.sources]));
 }
 
 export function foodPlaceTranslationItems(dataDir = DATA_DIR): TranslationItem[] {

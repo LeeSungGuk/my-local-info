@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import EventsCatalog from "@/components/EventsCatalog";
+import EventsTodayWeekDigest from "@/components/EventsTodayWeekDigest";
+import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
+import {
+  filterVisibleEvents,
+  getTodayInSeoul,
+  selectTodayAndWeekDigest,
+  sortEventsForListing,
+} from "@/lib/event-visibility";
+import { isIndoorEvent } from "@/lib/home-summary";
+import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
+import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
+import { getLocaleView, localizeEventListItem, pickMessages, type LocaleView } from "@/lib/i18n-view";
+import { EVENTS_CATALOG_KEYS } from "@/lib/messages/events";
+import { getUnfinishedSeasonHubs } from "@/lib/season-hubs";
+import { getAllEvents, type SeoulEventSummary } from "@/lib/seoul-events";
+
+export const EVENTS_PATH = "/events/";
+
+export function buildEventsMetadata(localeCode: string): Metadata {
+  const { t } = getLocaleView(localeCode);
+  return buildLocalizedPageMetadata(localeCode, EVENTS_PATH, {
+    title: t("events.metaTitle"),
+    description: t("events.metaDescription"),
+  });
+}
+
+const EVENT_LIST_ANCHOR = "event-list";
+
+// 외국어판 목록 카드에 넘길 행사. 번역된 행사만 남기고, 브라우저 필터가 쓰는 칸만 넘긴다.
+function localizeListEvents(L: LocaleView, events: SeoulEventSummary[]) {
+  const noSchedule = L.t("card.eventNoSchedule");
+  return events.flatMap((event) => {
+    const localized = localizeEventListItem(L.localeCode, event, {
+      href: L.href(`/events/${event.id}`),
+      isIndoor: isIndoorEvent(event),
+      noSchedule,
+    });
+    if (!localized) return [];
+    const { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl } = localized;
+    const { href, districtLabel, isIndoor, periodText } = localized;
+    return [
+      { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl, href, districtLabel, isIndoor, periodText },
+    ];
+  });
+}
+
+// 행사 목록(/events/). 한국어 경로와 외국어 경로가 함께 쓴다.
+// 외국어판은 번역된 행사만 보여 주고, 오늘·이번 주 행사 수는 데이터 전체 수다.
+export default async function EventsView({ localeCode }: { localeCode: string }) {
+  const L = getLocaleView(localeCode);
+  const { t } = L;
+  const today = getTodayInSeoul();
+  const visibleEvents = filterVisibleEvents(await getAllEvents(), today);
+  const events = sortEventsForListing(visibleEvents, today);
+  const koreanDigest = selectTodayAndWeekDigest(visibleEvents, today);
+  const localizedEvents = L.isKorean ? null : localizeListEvents(L, events);
+  const digest = localizedEvents
+    ? {
+        ...selectTodayAndWeekDigest(localizedEvents, today),
+        openTodayCount: koreanDigest.openTodayCount,
+        startsThisWeekCount: koreanDigest.startsThisWeekCount,
+      }
+    : koreanDigest;
+  const listHref = L.href("/events");
+
+  return (
+    <div className="site-page min-h-screen">
+      <section className="page-intro page-intro--compact">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <span className="inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
+            {t("events.eyebrow")}
+          </span>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
+            {t("events.headingLine1")}
+            <br />
+            {t("events.headingLine2")}
+          </h1>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">
+            {t("events.introLine1")}
+            <br />
+            {t("events.introLine2")}
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <QuickLink href={L.href("/events?view=ongoing")} label={t("events.quickOngoing")} />
+            <QuickLink href={L.href("/events?view=free")} label={t("events.quickFree")} />
+            <QuickLink href={L.href("/events?view=indoor")} label={t("events.quickIndoor")} />
+            <QuickLink href={listHref} label={t("events.quickAll")} />
+          </div>
+        </div>
+      </section>
+
+      <EventsTodayWeekDigest digest={digest} listAnchor={EVENT_LIST_ANCHOR} localeCode={localeCode} />
+
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <SeasonHubLinks
+          className="mb-10"
+          hubs={getUnfinishedSeasonHubs(today)}
+          today={today}
+          heading={t("events.seasonHeading")}
+          localeCode={localeCode}
+        />
+        {(localizedEvents ?? events).length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-sky-200 bg-white p-10 text-center">
+            <h2 className="text-xl font-bold text-gray-900">{t("events.emptyTitle")}</h2>
+            <p className="mt-3 text-gray-600">
+              {t("events.emptyBody")}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <QuickLink href={L.href("/benefits")} label={t("events.emptyBenefits")} />
+              <QuickLink href={L.href("/blog")} label={t("events.emptyBlog")} />
+            </div>
+          </div>
+        ) : (
+          <div id={EVENT_LIST_ANCHOR}>
+            {localizedEvents ? (
+              <EventsCatalog
+                events={localizedEvents}
+                today={today}
+                locale={{
+                  text: pickMessages(t, EVENTS_CATALOG_KEYS),
+                  listPath: listHref,
+                  todayLabel: formatLocaleDateWithWeekday(localeCode, today),
+                }}
+              />
+            ) : (
+              <EventsCatalog events={events} today={today} />
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function QuickLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      className="inline-flex items-center rounded-full border border-sky-200 bg-white px-4 py-2.5 text-sm font-semibold text-sky-700 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50"
+    >
+      {label}
+    </a>
+  );
+}

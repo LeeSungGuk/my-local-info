@@ -2,6 +2,7 @@
 // (개인정보 표, 구·시즌 허브·상황 안내, 먹거리 안내)을 모은다. 행사·혜택·블로그 같은 항목 원문은 i18n-items.ts에 있다. 데이터 원문은 한국어 원문을 그대로 번역 키로 쓴다(getSourceTranslator).
 // 데이터로 만드는 문장(구 페이지 제목, 시즌 허브 안내 문장)은 나올 수 있는 문장을 모두 넣는다.
 import { getDistrictBySlug, getDistrictPageCopy, getNeighborDistricts, SEOUL_DISTRICTS, type District } from "./districts.ts";
+import { EVENT_FIELD_OVERRIDES, getEventFieldOverrides } from "./event-overrides.ts";
 import { getAllFoodDistrictEditorials, getAllFoodIntents, getFoodIntentsByDistrict } from "./food.ts";
 import { MESSAGES } from "./i18n-messages.ts";
 import {
@@ -132,6 +133,17 @@ export function foodGuideTranslationSources(): string[] {
   ]);
 }
 
+// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름과 상태
+export function seasonHubLinkSources(hubs: readonly SeasonHub[] = SEASON_HUBS): string[] {
+  return unique([...hubs.map((hub) => hub.name), ...Object.values(SEASON_HUB_STATUS_LABELS)]);
+}
+
+// 행사 상세에 보이는 공식 값 덮어쓰기의 출처 이름(event-overrides.ts)
+export function eventOverrideTranslationSources(eventId?: string): string[] {
+  const overrides = eventId === undefined ? EVENT_FIELD_OVERRIDES : getEventFieldOverrides(eventId);
+  return unique(collectKoreanText(overrides.map((override) => override.source.label)));
+}
+
 export const TRANSLATION_SOURCE_GROUPS: readonly { group: string; sources: () => readonly string[] }[] = [
   { group: "messages", sources: () => Object.values(MESSAGES) },
   { group: "privacy", sources: privacyTranslationSources },
@@ -139,6 +151,7 @@ export const TRANSLATION_SOURCE_GROUPS: readonly { group: string; sources: () =>
   { group: "seasons", sources: seasonHubTranslationSources },
   { group: "situations", sources: situationTranslationSources },
   { group: "food-guide", sources: foodGuideTranslationSources },
+  { group: "event-overrides", sources: () => eventOverrideTranslationSources() },
 ];
 
 // 번역 도구가 옮길 고정 글 원문 전체(중복 없음)

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import AboutView, { buildAboutMetadata } from "@/components/pages/AboutView";
+import BenefitsView, { buildBenefitsMetadata } from "@/components/pages/BenefitsView";
 import ContactView, { buildContactMetadata } from "@/components/pages/ContactView";
 import DisclosureView, { buildDisclosureMetadata } from "@/components/pages/DisclosureView";
 import DistrictsView, { buildDistrictsMetadata } from "@/components/pages/DistrictsView";
 import DistrictView, { buildDistrictMetadata } from "@/components/pages/DistrictView";
+import EventsView, { buildEventsMetadata } from "@/components/pages/EventsView";
+import EventView, { buildEventMetadata } from "@/components/pages/EventView";
 import NoticeView, { buildNoticeMetadata } from "@/components/pages/NoticeView";
 import PrivacyView, { buildPrivacyMetadata } from "@/components/pages/PrivacyView";
 import SeasonHubView, { buildSeasonHubMetadata } from "@/components/pages/SeasonHubView";
@@ -32,6 +35,9 @@ const PAGE_VIEWS: Record<string, PageView> = {
   district: { View: DistrictView, metadata: buildDistrictMetadata },
   season: { View: SeasonHubView, metadata: buildSeasonHubMetadata },
   situation: { View: SituationView, metadata: buildSituationMetadata },
+  events: { View: EventsView, metadata: buildEventsMetadata },
+  event: { View: EventView, metadata: buildEventMetadata },
+  benefits: { View: BenefitsView, metadata: buildBenefitsMetadata },
 };
 
 type PageParams = Promise<{ lang: string; path?: string[] }>;
