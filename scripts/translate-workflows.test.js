@@ -20,7 +20,7 @@ function step(job, name) {
 }
 
 test("the daily translation step is off unless the repository variable turns it on, and it has caps", () => {
-  const job = readWorkflow("deploy.yml").jobs["update-and-deploy"];
+  const job = readWorkflow("deploy.yml").jobs["update-data"];
   const translate = step(job, "Translate new text");
 
   assert.equal(translate.if, "vars.I18N_DAILY_TRANSLATION == 'true'");
@@ -32,7 +32,7 @@ test("the daily translation step is off unless the repository variable turns it 
 });
 
 test("a build broken by new translations falls back to a build without them, and the commit keeps only translation files", () => {
-  const job = readWorkflow("deploy.yml").jobs["update-and-deploy"];
+  const job = readWorkflow("deploy.yml").jobs["update-data"];
   const names = job.steps.map((item) => item.name);
 
   assert.ok(names.indexOf("Test") < names.indexOf("Translate new text"));
@@ -85,7 +85,7 @@ test("the bulk translation runs only by hand, commits only to the review branch,
   assert.match(step(job, "Open or update review pull request").run, /gh pr create --base main --head "\$REVIEW_BRANCH"/);
 
   // 일괄 번역끼리만 차례로 돈다(매일 배포와 묶지 않는다). 기다리는 실행은 취소하지 않는다.
-  assert.notEqual(job.concurrency.group, readWorkflow("deploy.yml").jobs["update-and-deploy"].concurrency.group);
+  assert.notEqual(job.concurrency.group, readWorkflow("deploy.yml").jobs["update-data"].concurrency.group);
   assert.equal(job.concurrency.queue, "max");
   assert.deepEqual(workflow.permissions, { contents: "write", "pull-requests": "write" });
 });
