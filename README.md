@@ -32,7 +32,7 @@ src/app                 사이트맵, robots, RSS, 404(`global-not-found.tsx`), 
 src/components          공통 UI 컴포넌트
 src/lib                 데이터 로더, 검색, 정렬, 요약 로직
 src/content/posts       블로그 Markdown 파일
-data/i18n               고유명사 용어집(`glossary.json`)과 언어별 번역 저장 파일(`<언어>.json`, 원문 해시 → 원문·번역문, 아직 없음)
+data/i18n               고유명사 용어집(`glossary.json`)과 언어별 번역 저장 파일(`<언어>.json`, 원문 해시 → 원문·번역문, 아직 없음). 번역 도구가 씀
 public/data/events      서울 행사 JSON 데이터
 public/data/benefits    공공 혜택 JSON 데이터
 public/data/food        서울 먹거리 JSON 데이터
@@ -74,6 +74,10 @@ docs                    운영·SEO 관련 보조 문서
 - 외국어 페이지는 그 페이지에 필요한 글자(머리글·바닥글과 페이지 글자)가 모두 번역됐을 때만 만듭니다(`src/lib/i18n-pages.ts`). 번역이 없으면 외국어 페이지, 언어 메뉴, hreflang, 사이트맵 언어 항목이 모두 생기지 않습니다.
 - 외국어판이 있는 페이지는 hreflang(ko, 외국어, x-default=한국어)과 언어별 canonical을 갖고, 사이트맵에도 같은 언어 항목이 들어갑니다. 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않습니다(`src/lib/index-policy.ts`).
 - 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.
+- 행사·혜택 카드·먹거리·블로그 글처럼 매일 바뀌는 항목의 원문은 `src/lib/i18n-items.ts`가 모읍니다. 칸 목록(`EVENT_TEXT_FIELDS` 등)이 번역 도구와 외국어판 화면의 기준입니다.
+- 번역 도구 `scripts/translate-site.mts`가 원문을 `gemini-4-hydrogen`으로 옮겨 `data/i18n/<언어>.json`에 쌓습니다(아래 "번역 명령"). 이미 번역한 원문은 건너뛰고, 번역문은 저장 전에 검사합니다(`src/lib/i18n-validate.ts`: 자리 표시, 주소, 숫자, 괄호 밖 한글, 생각 글, 문장 수, Markdown 구조). 검사에 걸리면 문제를 알려 주고 한 번 다시 번역하고, 또 걸리면 그 원문을 `failed`에 적고 외국어판에서 뺍니다.
+- 번체 중국어는 대만 통용 표기를 따릅니다(예: 首爾). 용어집에 번체 이름이 없으면 간체 공식 이름을 대만 표기 번체로 바꾸게 지시합니다(`src/lib/i18n-gemini.ts`).
+- 번역 파일이 깨져 있으면 그 언어는 번역이 없는 것으로 보고 한국어 빌드는 그대로 진행합니다.
 - 검증 빌드용으로 `I18N_DATA_DIR`에 다른 번역 폴더를 줄 수 있습니다. 이 값으로 만든 번역 파일은 커밋하지 않습니다.
 
 ## 데이터 소스
@@ -141,6 +145,20 @@ npm run fetch:seoul-food       # 서울 먹거리 데이터 수집
 npm run build:search-index
 ```
 
+## 번역 명령
+
+번역은 유료 API(`GEMINI_API_KEY`)를 씁니다. 예상만 볼 때는 AI를 부르지 않는 `--estimate`를 쓰세요.
+
+```bash
+node scripts/translate-site.mts --estimate                              # 남은 번역의 예상 토큰·비용·시간
+node scripts/translate-site.mts --max-units 300 --max-cost-usd 1 --max-minutes 10
+node scripts/translate-site.mts --locales ja --groups messages,privacy  # 언어·원문 묶음 고르기
+```
+
+- 상한(`--max-units`, `--max-cost-usd`, `--max-minutes`)은 모든 언어 합입니다. 넘기 전에 멈추고 그때까지의 번역을 저장합니다.
+- 요청 한도(429)에 걸리면 알려 준 시간만큼 기다렸다 이어 가고, 하루 한도이거나 여러 번 연달아 걸리면 저장하고 멈춥니다. 다시 실행하면 남은 원문부터 이어 갑니다.
+- 검사를 두 번 통과하지 못해 건너뛴 원문은 `--retry-failed`로 다시 번역합니다. 지금 원문 목록에 없는 번역은 실행할 때 지웁니다(`--no-prune`으로 끔).
+
 ## 환경변수
 
 민감한 값은 `.env.local` 또는 GitHub Actions secrets에만 둡니다. 코드, 문서, 예시 출력에 실제 키를 남기지 마세요.
@@ -149,7 +167,7 @@ npm run build:search-index
 | --- | --- |
 | `SEOUL_OPEN_DATA_API_KEY` | 서울 열린데이터광장 행사·먹거리 수집 |
 | `PUBLIC_DATA_API_KEY` | 공공데이터포털 혜택 수집 |
-| `GEMINI_API_KEY` | 블로그 글 생성 |
+| `GEMINI_API_KEY` | 블로그 글 생성, 번역 |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics 측정 ID |
 | `NEXT_PUBLIC_ADSENSE_ID` | Google AdSense publisher ID |
 | `NEXT_PUBLIC_ADSENSE_ENABLED` | AdSense 활성화 플래그 |
@@ -160,6 +178,14 @@ npm run build:search-index
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Pages 배포 |
 
 Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용합니다.
+
+매일 번역은 GitHub Actions 저장소 변수(비밀값 아님)로 켜고 상한을 정합니다.
+
+| 저장소 변수 | 기본값 | 용도 |
+| --- | --- | --- |
+| `I18N_DAILY_TRANSLATION` | 없음(꺼짐) | `true`일 때만 매일 번역 단계가 돕니다. 첫 일괄 번역을 끝낸 뒤 켭니다 |
+| `I18N_DAILY_MAX_UNITS` | `600` | 하루에 새로 번역할 원문 수 상한(모든 언어 합) |
+| `I18N_DAILY_MAX_COST_USD` | `0.5` | 하루 번역 비용 상한(USD, 표준가 기준) |
 
 ## 빌드와 배포
 
@@ -199,9 +225,11 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포
 - 매일 UTC 15:17, 한국시간 00:17(정각과 30분은 예약 실행이 늦게 시작하기 쉬워 피함): 행사·혜택 수집, 블로그 글 생성, lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋, Cloudflare Pages 배포. 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
 - 서울 열린데이터광장 호출은 네트워크 오류, 응답 시간 초과, HTTP `429`·`5xx`에서 최대 5회까지 2초부터 두 배씩(최대 60초) 늘려 재시도합니다. 끝내 실패하면 기존 데이터를 유지하고 Actions 경고와 실행 요약(Step Summary)에 원인을 남깁니다.
+- 매일 실행의 번역 단계: 저장소 변수 `I18N_DAILY_TRANSLATION`이 `true`일 때만 test 뒤에 새 원문을 번역합니다(상한은 위 환경변수 표). 번역이 실패해도 배포는 계속하고, 새 번역을 넣은 빌드가 실패하면 새 번역을 버리고 다시 빌드합니다. 번역 파일(`data/i18n/<언어>.json`)도 함께 커밋합니다.
 - 수동 실행: 먹거리를 포함해 같은 수집·생성·배포 흐름 실행
+- 일괄 번역(`.github/workflows/translate.yml`, 수동 실행만): 비용·원문 수·시간 상한을 입력받아 번역하고, 빌드가 통과하면 번역 파일만 커밋합니다. 한도에 걸려 멈추면 다시 실행해 이어 갑니다. 커밋한 번역은 다음 매일 배포에 나갑니다.
 
-워크플로우 파일은 `.github/workflows/deploy.yml`입니다.
+워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`입니다.
 
 ## 문서와 작업 기록
 
