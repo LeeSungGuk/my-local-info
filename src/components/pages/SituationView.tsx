@@ -12,7 +12,7 @@ import {
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absolutePageUrl } from "@/lib/site-config";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
-import { getLocaleView, localizeItems, POST_CARD_FIELDS } from "@/lib/i18n-view";
+import { getLocaleView, localizeItems, POST_COVER_CARD_FIELDS } from "@/lib/i18n-view";
 
 const SITUATION_RELATED_POST_COUNT = 3;
 
@@ -72,7 +72,7 @@ export default function SituationView({ localeCode, koreanPath }: { localeCode: 
   const relatedPosts = localizeItems(
     localeCode,
     getRelatedPostsForSituation(situation, getAllPosts()),
-    POST_CARD_FIELDS,
+    POST_COVER_CARD_FIELDS,
   ).slice(0, SITUATION_RELATED_POST_COUNT);
   const accent = accentClasses[situation.accent];
   const otherSituations = getAllSituations().filter(

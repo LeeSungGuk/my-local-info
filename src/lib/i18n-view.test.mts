@@ -3,7 +3,14 @@ import test from "node:test";
 import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getForeignPages } from "./i18n-pages.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
-import { getLocaleView, localizeBenefitCard, localizeFields, localizeItems } from "./i18n-view.ts";
+import {
+  getLocaleView,
+  localizeBenefitCard,
+  localizeFields,
+  localizeItems,
+  POST_CARD_FIELDS,
+  POST_COVER_CARD_FIELDS,
+} from "./i18n-view.ts";
 
 const EVENT = { id: "e1", title: "서울 빛 축제", category: "축제", district: "종로구", venue: "DDP", tags: ["야간", "무료"] };
 const FIELDS = ["title", "category", "district", "venue", "tags"] as const;
@@ -49,6 +56,7 @@ test("benefit cards also need their one-line highlight translated", () => {
     field: "주거",
     district: "종로구",
     deadlineText: "",
+    isAlwaysOpen: false,
     summary: "종로구에서 제공하는 주거 혜택입니다. ○ 월 20만 원을 지원합니다.",
     supportSummary: "",
   };
@@ -58,6 +66,31 @@ test("benefit cards also need their one-line highlight translated", () => {
   useSources(["청년 월세 지원", "주거", "종로구", getBenefitHighlight(benefit)]);
   assert.equal(localizeBenefitCard("en", benefit)?.highlight, "[en] 월 20만 원을 지원합니다.");
   assert.equal(localizeBenefitCard("ko", benefit)?.highlight, "월 20만 원을 지원합니다.");
+});
+
+test("an always-open benefit card does not need its unshown deadline text translated", () => {
+  const benefit = {
+    id: "b2",
+    title: "청년 월세 지원",
+    field: "주거",
+    district: "종로구",
+    deadlineText: "상시신청(예산 소진 시까지)",
+    isAlwaysOpen: true,
+    summary: "",
+    supportSummary: "월 20만 원을 지원합니다.",
+  };
+  useSources(["청년 월세 지원", "주거", "종로구", getBenefitHighlight(benefit)]);
+
+  assert.equal(localizeBenefitCard("en", benefit)?.title, "[en] 청년 월세 지원");
+  assert.equal(localizeBenefitCard("en", { ...benefit, isAlwaysOpen: false }), null);
+});
+
+test("post cards need only the text they show translated", () => {
+  const post = { slug: "p1", title: "서울 산책", summary: "걷기 좋은 길", category: "여행", coverAlt: "한강 다리", tags: ["산책"] };
+  useSources(["서울 산책", "걷기 좋은 길", "여행"]);
+
+  assert.equal(localizeFields("en", post, POST_CARD_FIELDS)?.tags[0], "산책");
+  assert.equal(localizeFields("en", post, POST_COVER_CARD_FIELDS), null);
 });
 
 test("foreign links go to the foreign page when it exists and to the Korean page otherwise", () => {

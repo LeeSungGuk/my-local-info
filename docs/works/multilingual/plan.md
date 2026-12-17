@@ -249,7 +249,7 @@ PR 4 위에 쌓는다(#56). 5b~5d가 같은 바탕을 쓴다.
 
 - 주소별 외국어판 판정(`src/lib/i18n-pages.ts`): 페이지 종류에 `pathSources`를 더해, 그 페이지가 쓰는 데이터 원문이 모두 번역된 언어에서만 외국어판을 만든다. 구 페이지는 그 구의 글, 이웃 구 이름·소개, 그 구의 시즌 허브 이름, 먹거리 추천을, 시즌 허브는 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 이름을 본다. 한 구의 원문이 빠지면 그 구만 외국어판이 없다. 페이지 목록은 번역 폴더마다 한 번만 찾는다.
 - 외국어판 종류 4개 등록: 구별 가이드 목록(`/districts/`), 구 페이지 25개, 시즌 허브 4개, 상황 3개. 원문은 모두 번역 도구 원문 안에 있다(테스트로 확인).
-- 화면 도구(`src/lib/i18n-view.ts`): 화면 글자(`t`), 데이터 원문(`ts`), 링크(`href`, 외국어판이 없으면 한국어 주소). 행사·혜택·글 목록은 화면 칸이 모두 번역된 항목만 보여 준다(`localizeItems`, `localizeBenefitCard`). 행사·혜택 수 같은 숫자는 데이터 전체 수 그대로다.
+- 화면 도구(`src/lib/i18n-view.ts`): 화면 글자(`t`), 데이터 원문(`ts`), 링크(`href`, 외국어판이 없으면 한국어 주소). 행사·혜택·글 목록은 화면 칸이 모두 번역된 항목만 보여 준다(`localizeItems`, `localizeBenefitCard`). 카드에 보이지 않는 칸은 보지 않는다: 시즌 허브의 행사 링크는 제목만, 글 카드는 제목·요약·분류(상황 페이지는 표지 설명까지)만, 상시 신청 혜택은 마감 글 없이 본다. 행사·혜택 수 같은 숫자는 데이터 전체 수 그대로다.
 - 언어별 날짜(`src/lib/i18n-dates.ts`): 한국어는 지금 표기 그대로, 외국어는 Intl 표기다. 예: "Fri, Dec 11, 2026", "2026年12月11日(金)", 행사 기간은 "Dec 11, 2026 – Jan 31, 2027"처럼 범위로 쓴다.
 - 화면: 구 목록·구·시즌 허브·상황 페이지를 `src/components/pages/`의 View로 옮겨 한국어 경로와 외국어 경로가 같은 화면을 그린다. 카드(`DistrictCard`, `DistrictMiniEventCard`, `DistrictMiniBenefitCard`, `DistrictSourceNotice`, `SeasonHubLinks`)는 언어를 받는다. 외국어판 JSON-LD는 그 언어 주소와 `inLanguage`를 쓴다.
 - 카드 공통 글자 `src/lib/messages/cards.ts` 4개(일정 정보 없음, 상시신청, 상세페이지 확인, 기타). `formatBenefitDeadline`, `groupBenefitsByField`는 외국어 글자를 받고 한국어는 기본값 그대로다.

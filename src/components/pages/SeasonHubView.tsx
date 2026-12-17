@@ -22,7 +22,7 @@ import { absolutePageUrl } from "@/lib/site-config";
 import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
 import { fillMessage, formatMessage } from "@/lib/i18n-messages";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
-import { EVENT_CARD_FIELDS, getLocaleView, localizeItems, type LocaleView } from "@/lib/i18n-view";
+import { getLocaleView, localizeItems, type LocaleView } from "@/lib/i18n-view";
 
 function hubFromPath(koreanPath: string) {
   return getSeasonHubBySlug(koreanPath.split("/").filter(Boolean).at(-1) ?? "");
@@ -57,7 +57,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
   const district = getDistrictBySlug(hub.districtSlug);
   // 끝난 행사 상세는 404가 되므로, 이 빌드에 상세 페이지가 있는 행사만 링크한다. 외국어판은 제목이 번역된 행사만 링크한다.
   const visibleEvents = new Map(
-    localizeItems(localeCode, filterVisibleEvents((await getEventsIndex()).items, today), EVENT_CARD_FIELDS).map((event) => [
+    localizeItems(localeCode, filterVisibleEvents((await getEventsIndex()).items, today), ["title"]).map((event) => [
       event.id,
       event,
     ]),

@@ -60,16 +60,23 @@ export function localizeItems<T extends object>(localeCode: string, items: reado
 }
 
 // 화면 카드가 보여 주는 칸. 번역 원문 목록(i18n-items.ts)이 이 칸을 모두 담는다.
+// 카드에 보이지 않는 칸은 번역이 없어도 항목을 빼지 않도록 여기 넣지 않는다.
 export const EVENT_CARD_FIELDS = ["title", "category", "district", "venue"] as const;
 export const BENEFIT_CARD_FIELDS = ["title", "field", "district", "deadlineText"] as const;
-export const POST_CARD_FIELDS = ["title", "summary", "category", "coverAlt", "tags"] as const;
+export const POST_CARD_FIELDS = ["title", "summary", "category"] as const;
+// 표지 그림이 있는 글 카드는 그림 설명도 보여 준다.
+export const POST_COVER_CARD_FIELDS = [...POST_CARD_FIELDS, "coverAlt"] as const;
+
+// 상시 신청 혜택의 카드는 마감 글 대신 "상시신청" 문구를 보여 주므로 마감 글은 보지 않는다.
+export function benefitDeadlineFields<F extends string>(fields: readonly F[], benefit: { isAlwaysOpen: boolean }): readonly F[] {
+  return benefit.isAlwaysOpen ? fields.filter((field) => field !== "deadlineText") : fields;
+}
 
 // 혜택 카드의 한 줄 소개까지 번역한 카드. 소개가 비면 빈 글이다.
-export function localizeBenefitCard<T extends BenefitHighlightShape & Record<(typeof BENEFIT_CARD_FIELDS)[number], string>>(
-  localeCode: string,
-  benefit: T,
-): (T & { highlight: string }) | null {
-  const localized = localizeFields(localeCode, benefit, BENEFIT_CARD_FIELDS);
+export function localizeBenefitCard<
+  T extends BenefitHighlightShape & Record<(typeof BENEFIT_CARD_FIELDS)[number], string> & { isAlwaysOpen: boolean },
+>(localeCode: string, benefit: T): (T & { highlight: string }) | null {
+  const localized = localizeFields(localeCode, benefit, benefitDeadlineFields(BENEFIT_CARD_FIELDS, benefit));
   if (!localized) return null;
   const highlight = translateValue(localeCode, getBenefitHighlight(benefit));
   return highlight === MISSING ? null : { ...localized, highlight: highlight as string };
