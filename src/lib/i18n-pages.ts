@@ -3,10 +3,19 @@
 // 외국어판의 색인 여부와 사이트맵 포함 여부는 한국어판을 따른다(index-policy.ts).
 import type { Metadata } from "next";
 import { DEFAULT_LOCALE, FOREIGN_LOCALES, getSiteLocale, localizePath, SITE_LOCALES } from "./i18n-locales.ts";
+import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
 import { MESSAGES, messageKeysWithPrefixes } from "./i18n-messages.ts";
-import { getTranslator, hasTranslations } from "./i18n-store.ts";
+import { getI18nDataDir, getTranslator, hasTranslations } from "./i18n-store.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, type SocialImage } from "./page-metadata.ts";
-import { privacyTranslationSources } from "./i18n-sources.ts";
+import {
+  districtListPageSources,
+  districtPageSources,
+  privacyTranslationSources,
+  seasonHubPageSources,
+  situationTranslationSources,
+} from "./i18n-sources.ts";
+import { getSeasonHubBySlug, getSeasonHubPath, SEASON_HUBS } from "./season-hubs.ts";
+import { getAllSituations } from "./situations.ts";
 import { absolutePageUrl } from "./site-config.ts";
 
 // 모든 외국어 페이지가 쓰는 머리말·꼬리말·언어 메뉴 글자
@@ -15,18 +24,60 @@ const CHROME_MESSAGE_PREFIXES = ["site.", "chrome.", "nav.", "footer.", "languag
 export interface ForeignPageKind {
   kind: string;
   messagePrefixes: readonly string[];
-  // 화면 글자 밖에서 그 페이지가 번역해야 하는 데이터 원문(개인정보 표 등). 원문 그대로 번역 키가 된다.
+  // 화면 글자 밖에서 그 종류의 모든 페이지가 번역해야 하는 데이터 원문(개인정보 표 등). 원문 그대로 번역 키가 된다.
   sources?: () => readonly string[];
+  // 페이지마다 다른 데이터 원문(구 페이지의 그 구 글 등). 한 페이지의 원문이 빠지면 그 페이지만 외국어판이 없다.
+  pathSources?: (koreanPath: string) => readonly string[];
   koreanPaths: () => readonly string[];
 }
 
-// 외국어판을 만드는 페이지 종류. 행사·혜택·블로그·먹거리·홈·검색과 구·시즌·상황 페이지는 항목 번역이 생기는 다음 PR에서 더한다.
+// 주소의 마지막 칸("/districts/jongno/" → "jongno")
+function lastSegment(koreanPath: string) {
+  return koreanPath.split("/").filter(Boolean).at(-1) ?? "";
+}
+
+function withSlash(path: string) {
+  return path.endsWith("/") ? path : `${path}/`;
+}
+
+// 외국어판을 만드는 페이지 종류. 행사·혜택 목록(5b), 블로그·먹거리(5c), 홈·검색(5d)은 다음 PR에서 더한다.
+// 행사·혜택·글 목록은 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
 export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   { kind: "about", messagePrefixes: ["about."], koreanPaths: () => ["/about/"] },
   { kind: "contact", messagePrefixes: ["contact."], koreanPaths: () => ["/contact/"] },
   { kind: "disclosure", messagePrefixes: ["disclosure."], koreanPaths: () => ["/disclosure/"] },
   { kind: "notice", messagePrefixes: ["notice."], koreanPaths: () => ["/notice/"] },
   { kind: "privacy", messagePrefixes: ["privacy."], sources: privacyTranslationSources, koreanPaths: () => ["/privacy/"] },
+  {
+    kind: "districts",
+    messagePrefixes: ["districts.", "district."],
+    sources: districtListPageSources,
+    koreanPaths: () => ["/districts/"],
+  },
+  {
+    kind: "district",
+    messagePrefixes: ["district.", "card."],
+    pathSources: (koreanPath) => {
+      const district = getDistrictBySlug(lastSegment(koreanPath));
+      return district ? districtPageSources(district) : [];
+    },
+    koreanPaths: () => SEOUL_DISTRICTS.map((district) => `/districts/${district.slug}/`),
+  },
+  {
+    kind: "season",
+    messagePrefixes: ["season."],
+    pathSources: (koreanPath) => {
+      const hub = getSeasonHubBySlug(lastSegment(koreanPath));
+      return hub ? seasonHubPageSources(hub) : [];
+    },
+    koreanPaths: () => SEASON_HUBS.map((hub) => withSlash(getSeasonHubPath(hub))),
+  },
+  {
+    kind: "situation",
+    messagePrefixes: ["situation."],
+    sources: situationTranslationSources,
+    koreanPaths: () => getAllSituations().map((situation) => withSlash(situation.href)),
+  },
 ];
 
 export interface ForeignPage {
@@ -40,17 +91,31 @@ function isMessagesReady(localeCode: string, prefixes: readonly string[], source
   return hasTranslations(localeCode, [...messageKeysWithPrefixes(prefixes).map((key) => MESSAGES[key]), ...sources]);
 }
 
-export function getForeignPages(kinds: readonly ForeignPageKind[] = FOREIGN_PAGE_KINDS): ForeignPage[] {
+function findForeignPages(kinds: readonly ForeignPageKind[]): ForeignPage[] {
   const pages: ForeignPage[] = [];
   for (const locale of FOREIGN_LOCALES) {
     if (!isMessagesReady(locale.code, CHROME_MESSAGE_PREFIXES)) continue;
     for (const kind of kinds) {
       if (!isMessagesReady(locale.code, kind.messagePrefixes, kind.sources?.() ?? [])) continue;
       for (const koreanPath of kind.koreanPaths()) {
+        if (kind.pathSources && !hasTranslations(locale.code, kind.pathSources(koreanPath))) continue;
         pages.push({ localeCode: locale.code, kind: kind.kind, koreanPath, path: localizePath(locale.code, koreanPath) });
       }
     }
   }
+  return pages;
+}
+
+// 머리말·메타데이터·사이트맵이 페이지마다 여러 번 부르므로 번역 폴더마다 한 번만 찾는다.
+const foreignPagesCache = new Map<string, ForeignPage[]>();
+
+export function getForeignPages(kinds: readonly ForeignPageKind[] = FOREIGN_PAGE_KINDS): ForeignPage[] {
+  if (kinds !== FOREIGN_PAGE_KINDS) return findForeignPages(kinds);
+  const dataDir = getI18nDataDir();
+  const cached = foreignPagesCache.get(dataDir);
+  if (cached) return cached;
+  const pages = findForeignPages(kinds);
+  foreignPagesCache.set(dataDir, pages);
   return pages;
 }
 

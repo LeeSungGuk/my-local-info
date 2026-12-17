@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { sortBenefits } from "@/lib/benefit-utils";
+import { sortBenefits } from "./benefit-utils.ts";
 
 export interface PublicBenefitsSource {
   provider: string;

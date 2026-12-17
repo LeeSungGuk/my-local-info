@@ -3,6 +3,7 @@
 // 접두사(chrome., nav. 등)로 묶어 페이지 종류마다 필요한 글자를 고른다(i18n-pages.ts).
 // 고정 페이지의 글자는 페이지마다 messages/ 아래 파일에 두고 여기서 합친다.
 // 글 안의 링크·날짜 같은 값은 "{email}"처럼 자리 표시로 쓰고 fillMessage로 채운다. 번역문도 같은 자리 표시를 지켜야 한다.
+import { CARD_MESSAGES } from "./messages/cards.ts";
 import { CONTACT_MESSAGES } from "./messages/contact.ts";
 import { DISCLOSURE_MESSAGES } from "./messages/disclosure.ts";
 import { DISTRICTS_MESSAGES } from "./messages/districts.ts";
@@ -67,6 +68,7 @@ export const MESSAGES = {
   "about.methodBody":
     "일부 블로그 콘텐츠는 공식 자료, 공개 데이터, 서울 생활형 주제를 바탕으로 AI를 활용해 초안을 구성합니다. AI가 작성한 요약은 실제 운영 시간, 요금, 예약 조건, 신청 기준의 변동을 모두 보장하지 않으므로 방문이나 신청 전에는 반드시 공식 원문을 다시 확인해야 합니다.",
 
+  ...CARD_MESSAGES,
   ...CONTACT_MESSAGES,
   ...DISCLOSURE_MESSAGES,
   ...DISTRICTS_MESSAGES,

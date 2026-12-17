@@ -1,8 +1,8 @@
 // 번역 도구가 옮길 고정 글 원문 목록. 화면 글자(MESSAGES)와 데이터 파일에 있는 페이지 원문
 // (개인정보 표, 구·시즌 허브·상황 안내, 먹거리 안내)을 모은다. 행사·혜택·블로그 같은 항목 원문은 i18n-items.ts에 있다. 데이터 원문은 한국어 원문을 그대로 번역 키로 쓴다(getSourceTranslator).
 // 데이터로 만드는 문장(구 페이지 제목, 시즌 허브 안내 문장)은 나올 수 있는 문장을 모두 넣는다.
-import { getDistrictPageCopy, SEOUL_DISTRICTS } from "./districts.ts";
-import { getAllFoodDistrictEditorials, getAllFoodIntents } from "./food.ts";
+import { getDistrictBySlug, getDistrictPageCopy, getNeighborDistricts, SEOUL_DISTRICTS, type District } from "./districts.ts";
+import { getAllFoodDistrictEditorials, getAllFoodIntents, getFoodIntentsByDistrict } from "./food.ts";
 import { MESSAGES } from "./i18n-messages.ts";
 import {
   GA_CROSS_BORDER_TRANSFER,
@@ -13,8 +13,10 @@ import {
 import {
   formatHubPeriod,
   getSeasonHubCopy,
+  getSeasonHubsForDistrict,
   SEASON_HUB_STATUS_LABELS,
   SEASON_HUBS,
+  type SeasonHub,
   type SeasonHubStatus,
 } from "./season-hubs.ts";
 import { getAllSituations } from "./situations.ts";
@@ -67,6 +69,53 @@ export function seasonHubTranslationSources(): string[] {
       formatHubPeriod(hub.period),
       ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
     ]),
+  ]);
+}
+
+// 구 페이지가 보여 주는 먹거리 추천 수
+export const DISTRICT_FOOD_INTENT_COUNT = 2;
+
+// 아래 페이지별 원문은 외국어판을 만들지 정할 때 쓴다(i18n-pages.ts). 모두 위 묶음 원문 안에 있다.
+
+// 구별 가이드 목록(/districts/): 가이드 구 카드(이름, 한 줄 소개, 요약, 추천 대상, 권역)와 나머지 구 이름
+export function districtListPageSources(): string[] {
+  return unique(
+    collectKoreanText(
+      SEOUL_DISTRICTS.map((district) =>
+        district.guide
+          ? [district.name, district.guide.headline, district.guide.summary, district.guide.bestFor, district.guide.nearbyAreas]
+          : [district.name],
+      ),
+    ),
+  );
+}
+
+// 구 페이지(/districts/{구}/): 그 구의 글 전부, 이웃 구 이름·소개, 그 구의 시즌 허브 이름·상태, 먹거리 추천
+export function districtPageSources(district: District): string[] {
+  return unique([
+    ...collectKoreanText(district, new Set(["keywords"])),
+    ...Object.values(getDistrictPageCopy(district)),
+    ...collectKoreanText(getNeighborDistricts(district).map((neighbor) => [neighbor.name, neighbor.guide?.summary ?? neighbor.intro])),
+    ...getSeasonHubsForDistrict(district.slug).map((hub) => hub.name),
+    ...Object.values(SEASON_HUB_STATUS_LABELS),
+    ...collectKoreanText(
+      getFoodIntentsByDistrict(district.slug)
+        .slice(0, DISTRICT_FOOD_INTENT_COUNT)
+        .map((intent) => [intent.title, intent.area, intent.description]),
+    ),
+  ]);
+}
+
+// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 이름과 상태
+export function seasonHubPageSources(hub: SeasonHub): string[] {
+  const districtSlugs = [hub.districtSlug, ...(hub.spots?.items.map((spot) => spot.districtSlug) ?? [])];
+  return unique([
+    ...collectKoreanText(hub),
+    formatHubPeriod(hub.period),
+    ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
+    ...Object.values(SEASON_HUB_STATUS_LABELS),
+    ...collectKoreanText(districtSlugs.map((slug) => getDistrictBySlug(slug)?.name)),
+    ...SEASON_HUBS.filter((other) => other.slug !== hub.slug).map((other) => other.name),
   ]);
 }
 

@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { applyEventFieldOverrides } from "@/lib/event-overrides";
-import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "@/lib/event-visibility";
+import { applyEventFieldOverrides } from "./event-overrides.ts";
+import { filterVisibleEvents, getTodayInSeoul, sortEventsForListing } from "./event-visibility.ts";
 
 export interface SeoulEventsSource {
   provider: string;

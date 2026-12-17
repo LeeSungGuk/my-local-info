@@ -3,13 +3,24 @@ import test from "node:test";
 import {
   addLanguageVersions,
   buildLocalizedPageMetadata,
+  FOREIGN_PAGE_KINDS,
   getForeignPages,
   getLanguageAlternates,
   getLocaleHomes,
   localizedHref,
   withLanguageAlternates,
 } from "./i18n-pages.ts";
-import { privacyTranslationSources } from "./i18n-sources.ts";
+import { getDistrictBySlug, SEOUL_DISTRICTS } from "./districts.ts";
+import { MESSAGES } from "./i18n-messages.ts";
+import {
+  districtListPageSources,
+  districtPageSources,
+  getTranslationSources,
+  privacyTranslationSources,
+  seasonHubPageSources,
+  situationTranslationSources,
+} from "./i18n-sources.ts";
+import { getSeasonHubBySlug, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 
@@ -121,4 +132,51 @@ test("localized page metadata keeps Korean as is and localizes the foreign site 
   assert.equal(og.locale, "en_US");
   assert.equal(og.images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
   assert.equal((english.twitter as { images?: Array<{ alt: string }> }).images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
+});
+
+test("each district page appears in a language once its own district text is translated", () => {
+  const jongno = getDistrictBySlug("jongno")!;
+  useFixture({ en: [...CHROME, "district.", "card."] }, { en: districtPageSources(jongno) });
+
+  assert.deepEqual(
+    getForeignPages().map((page) => [page.kind, page.path]),
+    [["district", "/en/districts/jongno/"]],
+  );
+});
+
+test("the district list, season hub, and situation pages wait for their own data text", () => {
+  const hub = getSeasonHubBySlug("seoul-new-year")!;
+  useFixture(
+    { en: [...CHROME, "districts.", "district.", "season.", "situation."] },
+    { en: [...districtListPageSources(), ...seasonHubPageSources(hub)] },
+  );
+
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/en/districts/", "/en/seasons/seoul-new-year/"],
+  );
+
+  useFixture({ ja: [...CHROME, "situation."] }, { ja: situationTranslationSources() });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/ja/situations/kids/", "/ja/situations/rainy-day/", "/ja/situations/free/"],
+  );
+});
+
+test("every page's text is in the translation tool's source list, so a full translation makes every page", () => {
+  const toolSources = new Set([...Object.values(MESSAGES), ...getTranslationSources()]);
+  for (const kind of FOREIGN_PAGE_KINDS) {
+    for (const koreanPath of kind.koreanPaths()) {
+      const missing = [...(kind.sources?.() ?? []), ...(kind.pathSources?.(koreanPath) ?? [])].filter(
+        (source) => !toolSources.has(source),
+      );
+      assert.deepEqual(missing, [], `${kind.kind} ${koreanPath}`);
+      assert.match(koreanPath, /^\/(.+\/)?$/);
+    }
+  }
+
+  useFixture({ en: [""] }, { en: getTranslationSources() });
+  const expected = 5 + 1 + SEOUL_DISTRICTS.length + SEASON_HUBS.length + 3;
+  assert.equal(getForeignPages().length, expected);
+  assert.equal(new Set(getForeignPages().map((page) => page.path)).size, expected);
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  formatBenefitDeadline,
   getBenefitHighlight,
   groupBenefitsByField,
   pickFeaturedBenefits,
@@ -96,5 +97,19 @@ test("groups benefits by field, largest field first, keeping order inside a fiel
       ["문화·환경", ["d"]],
       ["생활안정", ["b"]],
     ],
+  );
+});
+
+test("foreign pages pass their own labels for the deadline and the empty field group; Korean keeps the defaults", () => {
+  const labels = { alwaysOpen: "Always open", checkDetail: "See details" };
+
+  assert.equal(formatBenefitDeadline({ isAlwaysOpen: true, deadlineText: "" }), "상시신청");
+  assert.equal(formatBenefitDeadline({ isAlwaysOpen: false, deadlineText: "" }), "상세페이지 확인");
+  assert.equal(formatBenefitDeadline({ isAlwaysOpen: true, deadlineText: "" }, labels), "Always open");
+  assert.equal(formatBenefitDeadline({ isAlwaysOpen: false, deadlineText: "" }, labels), "See details");
+  assert.equal(formatBenefitDeadline({ isAlwaysOpen: false, deadlineText: "Dec 31" }, labels), "Dec 31");
+  assert.deepEqual(
+    groupBenefitsByField([{ id: "e", field: "" }], "Other").map(({ field }) => field),
+    ["Other"],
   );
 });
