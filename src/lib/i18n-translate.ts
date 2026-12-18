@@ -9,7 +9,7 @@
 //    월 지출 상한(429)은 기다려도 풀리지 않으므로 기다리지 않고 바로 멈춘다.
 //    다음 실행은 저장된 번역을 건너뛰므로 멈춘 곳부터 이어진다.
 // 5. 한 번에 번역할 원문 수, 비용, 시간 상한을 넘기기 전에 멈춘다.
-import { correctionsFor, type TranslationCorrection } from "./i18n-corrections.ts";
+import { correctionFingerprint, correctionsFor, type TranslationCorrection } from "./i18n-corrections.ts";
 import { glossaryName, requiredGlossaryMarks, type Glossary } from "./i18n-glossary.ts";
 import { sourceKey, type TranslationEntry, type TranslationFile } from "./i18n-store.ts";
 import { CHECK_VERSION, isOutdatedFailure, translationProblems } from "./i18n-validate.ts";
@@ -282,16 +282,26 @@ function missingGlossaryMarks(context: PendingContext, source: string, done: rea
   return requiredGlossaryMarks(context.glossary, context.localeCode, source).some((mark) => !have.has(mark));
 }
 
+// 있는 번역에 아직 남은 틀린 번역 표시
+function openCorrections(unit: TranslationUnit, entry: TranslationEntry, context: PendingContext) {
+  return correctionsFor(context.corrections ?? [], context.localeCode, unit.key).filter((item) => entry.text.includes(item.wrong));
+}
+
+function untriedCorrection(unit: TranslationUnit, entry: TranslationEntry, context: PendingContext, tried: readonly string[] = []) {
+  const have = new Set(tried);
+  return openCorrections(unit, entry, context).some((item) => !have.has(correctionFingerprint(item)));
+}
+
 // 있는 번역을 다시 번역해야 하는 까닭
 function staleReason(unit: TranslationUnit, entry: TranslationEntry, context: PendingContext): PendingReason | undefined {
-  const corrections = correctionsFor(context.corrections ?? [], context.localeCode, unit.key);
-  if (corrections.some((item) => entry.text.includes(item.wrong))) return "correction";
+  if (openCorrections(unit, entry, context).length > 0) return "correction";
   if (missingGlossaryMarks(context, unit.source, entry.glossary)) return "glossary";
   return undefined;
 }
 
 // 이 원문을 이번에 번역할 까닭. 번역하지 않으면 undefined다.
-// 검사를 두 번 통과하지 못한 원문은 같은 조건으로 다시 사지 않는다. 그 뒤에 검사를 고쳤거나 맞출 용어집 표기가 바뀌었을 때만 한 번 더 번역한다.
+// 검사를 두 번 통과하지 못한 원문은 같은 조건으로 다시 사지 않는다. 그 뒤에 검사를 고쳤거나, 맞출 용어집 표기가 바뀌었거나,
+// 남은 틀린 번역 표시를 새로 적었을(또는 고쳤을) 때만 한 번 더 번역한다.
 // 다시 번역하다 실패한 원문은 예전 번역을 그대로 보여 준다.
 export function pendingReason(unit: TranslationUnit, file: TranslationFile, context: PendingContext): PendingReason | undefined {
   const entry = file.entries[unit.key];
@@ -303,6 +313,7 @@ export function pendingReason(unit: TranslationUnit, file: TranslationFile, cont
     if (context.retryFailed) return "retry-failed";
     if (isOutdatedFailure(context.localeCode, failed)) return "check";
     if (missingGlossaryMarks(context, unit.source, failed.glossary)) return "glossary";
+    if (hasEntry && untriedCorrection(unit, entry, context, failed.corrections)) return "correction";
     return undefined;
   }
   return stale ?? "new";
@@ -422,6 +433,11 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     return marks.length > 0 ? { glossary: marks } : {};
   }
 
+  function correctionMarks(unit: TranslationUnit) {
+    const marks = correctionsFor(corrections, localeCode, unit.key).map(correctionFingerprint).sort();
+    return marks.length > 0 ? { corrections: marks } : {};
+  }
+
   function accept(unit: TranslationUnit, text: string) {
     file.entries[unit.key] = { source: unit.source, text, ...glossaryMarks(unit) };
     delete file.failed![unit.key];
@@ -470,6 +486,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
           failedOn: today,
           check: CHECK_VERSION,
           ...glossaryMarks(unit),
+          ...correctionMarks(unit),
         };
         result.failed += 1;
         log(`검사를 두 번 통과하지 못해 건너뜁니다(${unit.group}): ${retryProblems.join(" / ")}`);

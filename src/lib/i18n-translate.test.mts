@@ -437,6 +437,34 @@ test("a retranslation that fails twice keeps the old translation and is not boug
   assert.equal(calls.length, 2);
 });
 
+test("a correction added after a failed retranslation is tried once, and a changed correction once more", async () => {
+  const source = "모래상점";
+  const key = sourceKey(source);
+  // 다른 까닭으로 다시 번역하다 실패해, 예전 번역이 남고 지금 검사 판의 실패 기록이 있다.
+  const file: TranslationFile = {
+    entries: { [key]: { source, text: "沙漏商店 (모래상점)" } },
+    failed: { [key]: { source, problems: ["숫자가 빠졌거나 바뀌었습니다: 3"], failedOn: "2026-12-17", check: CHECK_VERSION } },
+  };
+  const [unit] = units(source);
+  const context = { localeCode: "zh-hans", glossary: GLOSSARY };
+  const correction = { locale: "zh-hans", key, wrong: "沙漏商店", reason: "모래시계 가게가 아닙니다.", addedOn: "2026-12-18" };
+  assert.equal(pendingReason(unit, file, context), undefined);
+  assert.equal(pendingReason(unit, file, { ...context, corrections: [correction] }), "correction");
+  // 번역에 없는 조각의 표시는 다시 번역할 까닭이 아니다.
+  assert.equal(pendingReason(unit, file, { ...context, corrections: [{ ...correction, wrong: "沙子" }] }), undefined);
+
+  // 또 실패하면 그 표시를 실패 기록에 남겨 같은 표시로 다시 사지 않는다.
+  const { translator, calls } = fakeTranslator(() => "沙漏商店 (모래상점)");
+  await translateLocale({ ...base, localeCode: "zh-hans", units: [unit], file, translator, corrections: [correction] });
+  assert.equal(calls.length, 2);
+  assert.equal(file.failed?.[key]?.corrections?.length, 1);
+  assert.equal(pendingReason(unit, file, { ...context, corrections: [correction] }), undefined);
+
+  // 이유를 고치면 새 표시로 보고 한 번 더 번역한다.
+  const clearer = { ...correction, reason: "'모래상점'은 모래 가게입니다." };
+  assert.equal(pendingReason(unit, file, { ...context, corrections: [clearer] }), "correction");
+});
+
 test("a failure from a check fixed later is retried once in the languages the fix affects", async () => {
   const source = "첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.";
   const key = sourceKey(source);

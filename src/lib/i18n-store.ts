@@ -16,7 +16,8 @@ export interface TranslationEntry {
 }
 
 // 검사를 두 번 통과하지 못한 원문. 원문이 그대로면 다음 실행에서도 건너뛴다(--retry-failed로 다시 시도).
-// 검사 판(check)이 그 뒤에 고친 검사의 문제거나, 맞춰야 할 용어집 지문이 바뀌면 다음 실행에서 한 번 다시 번역한다(i18n-translate.ts).
+// 검사 판(check)이 그 뒤에 고친 검사의 문제거나, 맞춰야 할 용어집 지문이 바뀌거나, 남은 틀린 번역 표시를 새로 적으면
+// 다음 실행에서 한 번 다시 번역한다(i18n-translate.ts).
 export interface FailedTranslation {
   source: string;
   problems: string[];
@@ -25,6 +26,8 @@ export interface FailedTranslation {
   check?: number;
   // 그때 맞추려던 용어집 지문
   glossary?: string[];
+  // 그때 알려 준 틀린 번역 표시의 지문(i18n-corrections.ts)
+  corrections?: string[];
 }
 
 export interface TranslationFile {

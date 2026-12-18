@@ -11,13 +11,14 @@
 //   --max-minutes M (I18N_MAX_MINUTES)   이 시간이 지나면 새 요청을 보내지 않는다
 //   --concurrency N                      동시에 번역할 언어 수(기본 4)
 //   --retry-failed                       검사를 두 번 통과하지 못해 건너뛴 원문도 다시 번역한다
-//
-// 다시 번역: 아래 번역은 옵션 없이 다음 실행이 다시 번역한다(i18n-translate.ts pendingReason). --estimate가 까닭별 수와 비용을 보여 준다.
-//   용어집에서 retranslate에 그 언어를 적은 용어가 든 번역, data/i18n/corrections.json에 틀렸다고 적은 번역,
-//   그 뒤에 고친 검사의 문제로 실패한 원문(i18n-validate.ts CHECK_CHANGES)
 //   --no-prune                           지금 원문 목록에 없는 번역을 지우지 않는다
 //   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-4-hydrogen
 //   --result-json 파일                    번역 결과(언어별 새 번역·재번역·실패·비용)를 JSON으로 남긴다
+//
+// 다시 번역: 아래 번역은 옵션 없이 다음 실행이 다시 번역한다(i18n-translate.ts pendingReason). --estimate가 까닭별 수와 비용을 보여 준다.
+//   용어집에서 retranslate에 그 언어를 적은 용어가 든 번역, data/i18n/corrections.json에 틀렸다고 적은 번역,
+//   그 뒤에 고친 검사의 문제로 실패한 원문(i18n-validate.ts CHECK_CHANGES).
+//   다시 번역하다 실패하면 실패 기록에 검사 판·용어집 지문·틀린 번역 표시 지문을 남겨 같은 조건으로 다시 사지 않는다.
 //
 //   node scripts/translate-site.mts --review 보고서.md [--result-json 파일] [--review-chars 300] [--review-seed 값]
 //     번역 검토 보고서(상태 표, 이번 실행, 고유명사 확인, 실패 원문, 표본 30개)를 쓴다(AI를 부르지 않는다)
