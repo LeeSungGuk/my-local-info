@@ -36,7 +36,7 @@ export interface HubPeriodDates {
 // 기간은 상태(진행 전·진행 중·종료) 판정과 일정 표가 함께 쓰므로 날짜를 한 번만 적는다.
 // 공식 발표 전이면 주최 측 예정 기간을 confirmed: false로 두고, 기간 바로 옆에 memo를 보인다.
 // 확정 전 기간은 안내 문장이 "예정"으로 말한다(getSeasonHubCopy).
-export type HubPeriod = HubPeriodDates & {
+export type HubDatedPeriod = HubPeriodDates & {
   // 하루짜리 밤 행사처럼 "지금 열리고 있습니다"가 낮에 틀리는 허브의 진행 중 안내
   ongoingNotice?: string;
 } & (
@@ -50,12 +50,33 @@ export type HubPeriod = HubPeriodDates & {
       }
   );
 
+// 일정 발표 전이라 날짜도 예정 기간도 없는 기간. 상태는 늘 진행 전이다.
+// 지난해 날짜를 넣으면 축제를 앞둔 페이지가 "종료"가 되므로 날짜 칸을 비운다.
+export interface HubUnannouncedPeriod {
+  confirmed: false;
+  startDate?: never;
+  endDate?: never;
+  // 기간 자리와 첫 안내에 보이는 말("2027 일정 발표 전"). 연도는 코드가 아니라 허브 데이터에 둔다.
+  text: string;
+  // 다시 볼 날짜(YYYY-MM-DD). 빌드한 날(한국시간)이 이 날이 됐는데 기간이 아직 비어 있으면 빌드 로그에 한 줄을 남긴다.
+  revisitOn: string;
+  // 일정이 없음을 확인한 공식 페이지
+  sources: OfficialSource[];
+}
+
+export type HubPeriod = HubDatedPeriod | HubUnannouncedPeriod;
+
+export function hasHubDates(period: HubPeriod): period is HubDatedPeriod {
+  return period.startDate !== undefined;
+}
+
 // 지난해 기간. 올해 기간과 섞지 않도록 라벨("지난해")을 붙여 따로 보인다. 상태 판정에는 쓰지 않는다.
 export interface HubPastPeriod extends HubPeriodDates {
   label: string;
 }
 
 // "2027"과 "지난해(2026)" 두 칸을 한 줄씩 견주는 표. 두 해의 값을 한 칸에 섞지 않는다.
+// 출처는 행마다 둔다. 두 칸 모두 사실이 없는 행("발표 전", "공식 안내에서 찾지 못함")만 출처 없이 둘 수 있다(테스트).
 export interface HubComparisonRow {
   label: string;
   current: string;
@@ -64,17 +85,32 @@ export interface HubComparisonRow {
 }
 
 export interface HubComparisonTable {
+  kind: "compare";
   heading: string;
   rows: HubComparisonRow[];
   // 표 아래 안내 문장
   footnote?: SourcedText;
 }
 
+// 해마다 견주지 않는 안내(가는 길, 개화 기준)는 값 한 칸으로 보인다.
+// basis는 그 값이 어느 해·어느 자료의 것인지 밝힌다("2024년 서울시 자료"). 열 이름은 표의 basisLabel("연도")이다.
+export interface HubInfoRow extends HubFact {
+  basis?: string;
+}
+
+export interface HubInfoTable {
+  kind: "info";
+  heading: string;
+  basisLabel?: string;
+  rows: HubInfoRow[];
+  footnote?: SourcedText;
+}
+
 export interface HubComparison {
-  // 열 이름("2027", "지난해(2026)")
+  // 두 칸 표의 열 이름("2027", "지난해(2026)")
   currentLabel: string;
   previousLabel: string;
-  tables: HubComparisonTable[];
+  tables: (HubComparisonTable | HubInfoTable)[];
 }
 
 // 해돋이·벚꽃 명소처럼 여러 구에 흩어진 장소. 그해 행사 시각처럼 지나가는 사실은 종료 뒤 endedText로 바꾼다.
@@ -703,6 +739,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       previousLabel: "지난해(2026)",
       tables: [
         {
+          kind: "compare",
           heading: "일정·장소",
           rows: [
             {
@@ -753,6 +790,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
           ],
         },
         {
+          kind: "compare",
           heading: "교통 통제·가는 길·주차",
           rows: [
             {
@@ -819,6 +857,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
           ],
         },
         {
+          kind: "compare",
           heading: "윤중로 벚꽃 개화",
           rows: [
             {
@@ -877,11 +916,18 @@ export function getSeasonHubBySlug(slug: string, hubs: readonly SeasonHub[] = SE
 }
 
 // 정적 export라 상태는 빌드한 날(한국시간)로 정해진다. 운영 빌드는 매일 07:30(한국시간)에 돈다.
+// 일정 발표 전(날짜 없음)이면 늘 진행 전이다. 그대로 두지 않게 다시 볼 날짜에 빌드 로그가 알린다.
 export function getSeasonHubStatus(hub: Pick<SeasonHub, "period">, today: string): SeasonHubStatus {
-  if (today < hub.period.startDate) {
+  const { period } = hub;
+  if (!hasHubDates(period) || today < period.startDate) {
     return "upcoming";
   }
-  return today <= hub.period.endDate ? "ongoing" : "ended";
+  return today <= period.endDate ? "ongoing" : "ended";
+}
+
+// 허브가 가질 수 있는 상태. 일정 발표 전 허브는 진행 전뿐이다(번역 원문 모으기가 쓴다).
+export function getSeasonHubStatuses(hub: Pick<SeasonHub, "period">): readonly SeasonHubStatus[] {
+  return hasHubDates(hub.period) ? ["upcoming", "ongoing", "ended"] : ["upcoming"];
 }
 
 // 종료한 허브도 종료 안내와 함께 색인·사이트맵에 남긴다. 종료 뒤 색인 방식은 주인이 따로 정한다.
@@ -889,8 +935,10 @@ export function getSeasonHubSitemapPaths(hubs: readonly SeasonHub[] = SEASON_HUB
   return hubs.map(getSeasonHubPath);
 }
 
+// 날짜가 없는 허브(일정 발표 전)는 날짜가 있는 허브 뒤에 둔다.
 function byStartDate(a: SeasonHub, b: SeasonHub) {
-  return a.period.startDate.localeCompare(b.period.startDate) || a.slug.localeCompare(b.slug);
+  const start = (hub: SeasonHub) => hub.period.startDate ?? "9999-12-31";
+  return start(a).localeCompare(start(b)) || a.slug.localeCompare(b.slug);
 }
 
 export function getUnfinishedSeasonHubs(today: string, hubs: readonly SeasonHub[] = SEASON_HUBS): SeasonHub[] {
@@ -927,6 +975,11 @@ export function formatHubPeriod({ startDate, endDate, note }: HubPeriodDates) {
   return `${formatHubDate(startDate)} ~ ${formatHubDate(endDate)}${note ? `, ${note}` : ""}`;
 }
 
+// 기간 자리에 보이는 말. 일정 발표 전이면 허브 데이터의 안내 문구("2027 일정 발표 전")다.
+export function getSeasonHubPeriodText(period: HubPeriod) {
+  return hasHubDates(period) ? formatHubPeriod(period) : period.text;
+}
+
 const HANGUL_FIRST = 0xac00;
 const HANGUL_LAST = 0xd7a3;
 
@@ -941,13 +994,13 @@ function withTopicParticle(name: string) {
 
 // 종료 문장은 허브의 이름·기간·장소로 만들어, 새 허브에 종료 문장이 빠질 수 없다.
 // 확정 전 예정 기간이 지나면 실제로 열렸는지 모르므로 "열릴 예정이었습니다"라고 쓴다.
-export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period" | "place">) {
+export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "place"> & { period: HubDatedPeriod }) {
   const { startDate, endDate, confirmed } = hub.period;
   return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 ${confirmed ? "열렸습니다" : "열릴 예정이었습니다"}.`;
 }
 
 // 진행 전·중·후 안내 문장. 확정 전 예정 기간은 날짜를 사실처럼 말하지 않는다.
-function getSeasonHubNotice(hub: Pick<SeasonHub, "name" | "period">, status: SeasonHubStatus) {
+function getSeasonHubNotice(hub: Pick<SeasonHub, "name"> & { period: HubDatedPeriod }, status: SeasonHubStatus) {
   const { period } = hub;
   const start = formatHubDate(period.startDate);
   const end = formatHubDate(period.endDate);
@@ -990,14 +1043,23 @@ export function getSeasonHubCopy(
   status: SeasonHubStatus,
 ): SeasonHubCopy {
   const spots = hub.spots?.items ?? [];
-  const notice = getSeasonHubNotice(hub, status);
   const comparison = hub.comparison ?? null;
+  const { period } = hub;
+  if (!hasHubDates(period)) {
+    // 날짜가 없으면 진행 중·종료가 될 수 없다(getSeasonHubStatuses).
+    if (status !== "upcoming") {
+      throw new Error(`${hub.name}: 일정 발표 전 허브는 진행 전만 있습니다(${status})`);
+    }
+    return { description: hub.description, notice: period.text, intro: hub.intro, spots, comparison, pastEvent: false };
+  }
+  const dated = { ...hub, period };
+  const notice = getSeasonHubNotice(dated, status);
   if (status !== "ended") {
     return { description: hub.description, notice, intro: hub.intro, spots, comparison, pastEvent: false };
   }
-  const { confirmed } = hub.period;
+  const { confirmed } = period;
   return {
-    description: `${getSeasonHubEndedSentence(hub)} ${
+    description: `${getSeasonHubEndedSentence(dated)} ${
       confirmed ? "지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다." : "예정 기간과 공식 누리집 링크를 정리했습니다."
     }`,
     notice,
@@ -1039,4 +1101,21 @@ export function findSeasonHubEventCandidates(
 
 export function formatSeasonHubEventCandidate({ slug, eventId, title }: SeasonHubEventCandidate) {
   return `${getSeasonHubPath({ slug })}/ 허브에 eventId가 없는데 행사 데이터에 "${title}"(${eventId})가 있습니다. 같은 행사면 허브에 eventId "${eventId}"를 넣어 행사 상세와 이어 주세요.`;
+}
+
+export interface SeasonHubRevisit {
+  slug: string;
+  text: string;
+  revisitOn: string;
+}
+
+// 일정 발표 전 허브의 다시 볼 날짜가 됐는지 본다(그날부터). 됐는데 기간이 아직 비어 있으면 빌드 로그가 알린다.
+export function findSeasonHubsToRevisit(today: string, hubs: readonly SeasonHub[] = SEASON_HUBS): SeasonHubRevisit[] {
+  return hubs.flatMap(({ slug, period }) =>
+    !hasHubDates(period) && today >= period.revisitOn ? [{ slug, text: period.text, revisitOn: period.revisitOn }] : [],
+  );
+}
+
+export function formatSeasonHubRevisit({ slug, text, revisitOn }: SeasonHubRevisit) {
+  return `${getSeasonHubPath({ slug })}/ 허브의 다시 볼 날짜(${revisitOn})가 됐는데 기간이 아직 비어 있습니다("${text}"). 공식 일정을 확인해 기간을 넣거나 다시 볼 날짜를 고쳐 주세요.`;
 }

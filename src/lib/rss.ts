@@ -1,6 +1,14 @@
 import { isVisibleEvent } from "./event-visibility.ts";
 import type { Post } from "./posts.ts";
-import { formatHubPeriod, getSeasonHubCopy, getSeasonHubPath, getSeasonHubStatus, type SeasonHub } from "./season-hubs.ts";
+import {
+  formatHubPeriod,
+  getSeasonHubCopy,
+  getSeasonHubPath,
+  getSeasonHubStatus,
+  hasHubDates,
+  type HubComparison,
+  type SeasonHub,
+} from "./season-hubs.ts";
 import type { SeoulEventDetail } from "./seoul-events.ts";
 import { absolutePageUrl, SITE_NAME } from "./site-config.ts";
 
@@ -94,10 +102,24 @@ function eventToItem(event: RssEvent): RssItem {
   };
 }
 
+// 비교 표: 두 칸 표는 "{행}: 2027 {값} / 지난해(2026) {값}", 한 칸 표는 "{행}: {값} ({연도} {자료})"
+function comparisonLines(comparison: HubComparison): Array<string | undefined> {
+  return comparison.tables.flatMap((table) => [
+    ...(table.kind === "compare"
+      ? table.rows.map(
+          ({ label, current, previous }) => `${label}: ${comparison.currentLabel} ${current} / ${comparison.previousLabel} ${previous}`,
+        )
+      : table.rows.map(({ label, text, basis }) => {
+          const basisNote = basis ? ` (${[table.basisLabel, basis].filter(Boolean).join(" ")})` : "";
+          return `${label}: ${text}${basisNote}`;
+        })),
+    table.footnote?.text,
+  ]);
+}
+
 function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
   const copy = getSeasonHubCopy(hub, getSeasonHubStatus(hub, today));
   const { period } = hub;
-  const comparison = copy.comparison;
 
   return {
     kind: "season",
@@ -106,14 +128,11 @@ function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
     description: joinLines([
       copy.description,
       copy.notice,
-      // 확정 전 기간은 화면처럼 날짜 옆에 메모를 붙인다. 확정 기간은 안내 문장이 이미 날짜를 말한다.
-      period.confirmed ? undefined : `일정: ${formatHubPeriod(period)} (${period.memo})`,
+      // 확정 전 기간은 화면처럼 날짜 옆에 메모를 붙인다. 확정 기간과 일정 발표 전은 안내 문장이 이미 기간을 말한다.
+      hasHubDates(period) && !period.confirmed ? `일정: ${formatHubPeriod(period)} (${period.memo})` : undefined,
       ...copy.intro.map(({ text }) => text),
       ...hub.facts.map(({ label, text }) => `${label}: ${text}`),
-      ...(comparison?.tables.flatMap(({ rows, footnote }) => [
-        ...rows.map(({ label, current, previous }) => `${label}: ${comparison.currentLabel} ${current} / ${comparison.previousLabel} ${previous}`),
-        footnote?.text,
-      ]) ?? []),
+      ...(copy.comparison ? comparisonLines(copy.comparison) : []),
       ...copy.spots.map(({ name, text }) => `${name}: ${text}`),
     ]),
     publishedOn: hub.checkedAt,

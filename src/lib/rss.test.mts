@@ -11,7 +11,7 @@ import {
   type RssPost,
   type RssSeasonHub,
 } from "./rss.ts";
-import { getSeasonHubBySlug, SEASON_HUBS } from "./season-hubs.ts";
+import { getSeasonHubBySlug, SEASON_HUBS, type HubDatedPeriod } from "./season-hubs.ts";
 
 const TODAY = "2026-12-14";
 
@@ -36,7 +36,7 @@ function makePost(slug: string, date: string): RssPost {
   return { slug, title: `글 ${slug}`, date, content: "## 소제목\n\n본문 **강조**와 [공식 안내](https://www.seoul.go.kr/)." };
 }
 
-const hub: RssSeasonHub = {
+const hub: RssSeasonHub & { period: HubDatedPeriod } = {
   slug: "test-hub",
   name: "시험 허브",
   title: "시험 허브 일정",
@@ -137,14 +137,50 @@ test("a planned-period hub carries its memo and comparison rows into the feed, a
 
   assert.ok(lines.includes("일정: 2027년 4월 1일(목) ~ 2027년 4월 5일(월) (예정, 개화 시기에 따라 바뀔 수 있음)"));
   assert.ok(lines.includes("일정: 2027 확정 발표 전. 주최 측 예정: 2027-04-01(목) ~ 04-05(월). 벚꽃 개화 시기에 따라 바뀔 수 있음 / 지난해(2026) 2026-04-03(금) ~ 04-07(화), 5일"));
-  const rows = yeouido.comparison!.tables.flatMap((table) => table.rows);
-  for (const row of rows) {
-    assert.ok(lines.some((line) => line.startsWith(`${row.label}: 2027 `)), `${row.label} is in the feed`);
+  const labels = yeouido.comparison!.tables.flatMap((table) => table.rows.map((row) => row.label));
+  for (const label of labels) {
+    assert.ok(lines.some((line) => line.startsWith(`${label}: 2027 `)), `${label} is in the feed`);
   }
   assert.ok(lines.includes(yeouido.comparison!.tables[2].footnote!.text));
 
   const [confirmed] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
   assert.doesNotMatch(confirmed.description, /^일정: /m, "a confirmed hub keeps its old feed text");
+});
+
+test("a hub with no announced schedule carries its notice and one-column table rows into the feed, and no dates", () => {
+  const undated: RssSeasonHub = {
+    ...hub,
+    slug: "undated-hub",
+    period: { confirmed: false, text: "2027 일정 발표 전", revisitOn: "2027-03-20", sources: [] },
+    comparison: {
+      currentLabel: "2027",
+      previousLabel: "지난해(2026)",
+      tables: [
+        { kind: "compare", heading: "일정", rows: [{ label: "기간", current: "발표 전", previous: "2026-04-03 ~ 04-11", sources: [] }] },
+        {
+          kind: "info",
+          heading: "가는 길",
+          basisLabel: "연도",
+          rows: [
+            { label: "가까운 역", text: "잠실역", basis: "2024년 서울시 자료", sources: [] },
+            { label: "위치", text: "잠실동", sources: [] },
+          ],
+          footnote: { text: "표 아래 메모", sources: [] },
+        },
+      ],
+    },
+  };
+  // 날짜가 없으면 끝나지 않으므로 먼 날에도 피드에 있다.
+  for (const today of [TODAY, "2099-01-01"]) {
+    const [item] = collectRssItems({ posts: [], events: [], hubs: [undated], today });
+    const lines = item.description.split("\n");
+    assert.ok(lines.includes("2027 일정 발표 전"), today);
+    assert.ok(lines.includes("기간: 2027 발표 전 / 지난해(2026) 2026-04-03 ~ 04-11"));
+    assert.ok(lines.includes("가까운 역: 잠실역 (연도 2024년 서울시 자료)"));
+    assert.ok(lines.includes("위치: 잠실동"));
+    assert.ok(lines.includes("표 아래 메모"));
+    assert.doesNotMatch(item.description, /^일정: /m);
+  }
 });
 
 test("pubDate uses RFC 822 in Korea time", () => {

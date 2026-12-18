@@ -36,7 +36,14 @@ import {
 } from "./i18n-items.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getAllPosts } from "./posts.ts";
-import { formatHubPeriod, getSeasonHubBySlug, getSeasonHubCopy, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
+import {
+  formatHubPeriod,
+  getSeasonHubBySlug,
+  getSeasonHubCopy,
+  getSeasonHubsForEvent,
+  hasHubDates,
+  SEASON_HUBS,
+} from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 import { isForeignKindIndexed, type ForeignIndexPolicy } from "./index-policy-config.ts";
@@ -216,8 +223,9 @@ test("the district list, season hub, and situation pages wait for their own data
 
 test("the Yeouido hub page waits for every field it shows: period memo, last year, comparison tables, and notices", () => {
   const hub = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
-  assert.ok(!hub.period.confirmed);
-  const { memo, remark } = hub.period;
+  const { period } = hub;
+  assert.ok(hasHubDates(period) && !period.confirmed);
+  const { memo, remark } = period;
   const lastYear = formatHubPeriod(hub.previousPeriod!);
   const sources = seasonHubPageSources(hub);
   const shown = [
@@ -230,7 +238,9 @@ test("the Yeouido hub page waits for every field it shows: period memo, last yea
     ...hub.comparison!.tables.flatMap((table) => [
       table.heading,
       table.footnote?.text ?? "",
-      ...table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)]),
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
     ]),
     ...(["upcoming", "ongoing", "ended"] as const).map((status) => getSeasonHubCopy(hub, status).notice),
   ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
@@ -242,7 +252,9 @@ test("the Yeouido hub page waits for every field it shows: period memo, last yea
     return getForeignPages().some((page) => page.path === "/en/seasons/yeouido-spring-flower-festival/");
   };
   assert.ok(hasEnglishPage(sources));
-  for (const missing of [memo, remark!.text, lastYear, hub.comparison!.tables[1].rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
+  const traffic = hub.comparison!.tables[1];
+  assert.ok(traffic.kind === "compare");
+  for (const missing of [memo, remark!.text, lastYear, traffic.rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
     assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
   }
 });

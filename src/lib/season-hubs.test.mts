@@ -3,29 +3,47 @@ import test from "node:test";
 import { getDistrictBySlug } from "./districts.ts";
 import { getTodayInSeoul } from "./event-visibility.ts";
 import { fitPageTitle } from "./page-metadata.ts";
+import { getSeasonHubStructuredData } from "./season-hub-structured-data.ts";
 import {
   findSeasonHubEventCandidates,
+  findSeasonHubsToRevisit,
   formatHubDate,
   formatHubPeriod,
   formatSeasonHubEventCandidate,
+  formatSeasonHubRevisit,
   getSeasonHubBySlug,
   getSeasonHubCopy,
   getSeasonHubEndedSentence,
   getSeasonHubPath,
+  getSeasonHubPeriodText,
   getSeasonHubsForDistrict,
   getSeasonHubsForEvent,
   getSeasonHubSitemapPaths,
   getSeasonHubStatus,
+  getSeasonHubStatuses,
+  hasHubDates,
   getUnfinishedSeasonHubs,
   SEASON_HUBS,
+  type HubDatedPeriod,
+  type HubUnannouncedPeriod,
   type SeasonHub,
 } from "./season-hubs.ts";
 
-const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
-const market = getSeasonHubBySlug("gwanghwamun-market")!;
-const skating = getSeasonHubBySlug("seoul-plaza-skating-rink")!;
-const newYear = getSeasonHubBySlug("seoul-new-year")!;
-const yeouido = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
+// 날짜가 있는 허브로 좁힌다(같은 객체). 종료 문장은 날짜가 있어야 만든다.
+function isDated<T extends Pick<SeasonHub, "period">>(hub: T): hub is T & { period: HubDatedPeriod } {
+  return hasHubDates(hub.period);
+}
+
+function withDates<T extends Pick<SeasonHub, "slug" | "period">>(hub: T): T & { period: HubDatedPeriod } {
+  assert.ok(isDated(hub), `${hub.slug} has dates`);
+  return hub;
+}
+
+const lantern = withDates(getSeasonHubBySlug("seoul-lantern-festival")!);
+const market = withDates(getSeasonHubBySlug("gwanghwamun-market")!);
+const skating = withDates(getSeasonHubBySlug("seoul-plaza-skating-rink")!);
+const newYear = withDates(getSeasonHubBySlug("seoul-new-year")!);
+const yeouido = withDates(getSeasonHubBySlug("yeouido-spring-flower-festival")!);
 
 function isOfficialHost(url: string) {
   const { protocol, hostname } = new URL(url);
@@ -36,7 +54,7 @@ function isOfficialHost(url: string) {
   );
 }
 
-const newHub: SeasonHub = {
+const newHub: SeasonHub & { period: HubDatedPeriod } = {
   slug: "test-new-hub",
   name: "시험용 새 허브",
   title: "시험용 새 허브 일정",
@@ -58,7 +76,7 @@ const newHub: SeasonHub = {
   officialLinks: [],
 };
 
-const cherryHub: SeasonHub = {
+const cherryHub: SeasonHub & { period: HubDatedPeriod } = {
   ...newHub,
   slug: "seoul-cherry-blossom",
   name: "2027 서울 벚꽃 명소",
@@ -208,7 +226,8 @@ test("ended copy switches description, notice and body to past-tense facts", () 
 });
 
 test("every hub has ended copy in the past tense with no guess about next year", () => {
-  for (const hub of [...SEASON_HUBS, newHub, cherryHub]) {
+  // 일정 발표 전 허브는 끝날 수 없다(늘 진행 전). 날짜가 생기면 이 검사를 받는다.
+  for (const hub of [...SEASON_HUBS.filter(isDated), newHub, cherryHub]) {
     const copy = getSeasonHubCopy(hub, "ended");
     // 해마다 같은 사실이라 끝난 뒤에도 그대로 두는 문단(endedText === text)은 시제를 보지 않는다.
     const kept = new Set(hub.intro.filter((p) => p.endedText === p.text).map((p) => p.text));
@@ -321,21 +340,35 @@ test("links each hub from its main event, related events and district page", () 
   assert.equal(getSeasonHubPath(market), "/seasons/gwanghwamun-market");
 });
 
+// 두 칸 모두 사실이 없는 표의 행만 출처 없이 둘 수 있다(초안의 "점등 시간: 발표 전 / 공식 안내에서 찾지 못함").
+const NO_FACT_VALUES = new Set(["발표 전", "공식 안내에서 찾지 못함", "-"]);
+
+function tableRows(hub: Pick<SeasonHub, "comparison">) {
+  return (hub.comparison?.tables ?? []).flatMap((table) =>
+    table.kind === "compare"
+      ? table.rows.map((row) => ({ label: row.label, values: [row.current, row.previous], sources: row.sources }))
+      : table.rows.map((row) => ({ label: row.label, values: [row.text], sources: row.sources })),
+  );
+}
+
 test("every hub fact and spot carries an official source and every link points to an official site", () => {
   for (const hub of [...SEASON_HUBS, cherryHub]) {
+    const { period } = hub;
+    const rows = tableRows(hub);
     const sourced = [
-      hub.period,
-      ...(hub.period.confirmed || !hub.period.remark ? [] : [hub.period.remark]),
+      period,
+      ...(hasHubDates(period) && !period.confirmed && period.remark ? [period.remark] : []),
       ...(hub.previousPeriod ? [hub.previousPeriod] : []),
       ...hub.facts,
       ...hub.intro,
       ...(hub.spots?.items ?? []),
-      ...(hub.comparison?.tables.flatMap((table) => [...table.rows, ...(table.footnote ? [table.footnote] : [])]) ?? []),
+      ...rows.filter((row) => !row.values.every((value) => NO_FACT_VALUES.has(value))),
+      ...(hub.comparison?.tables.flatMap((table) => (table.footnote ? [table.footnote] : [])) ?? []),
     ];
     for (const item of sourced) {
       assert.ok(item.sources.length > 0, `${hub.slug} item has a source`);
     }
-    for (const { url } of sourced.flatMap((item) => item.sources)) {
+    for (const { url } of [...sourced, ...rows].flatMap((item) => item.sources)) {
       assert.ok(isOfficialHost(url), `${hub.slug} ${url} is an official https site`);
     }
     for (const { url, via } of hub.officialLinks) {
@@ -350,10 +383,10 @@ test("every hub fact and spot carries an official source and every link points t
   }
   // 비교 표가 있는 허브는 시간·장소·요금을 표의 줄("프로그램 운영시간")로 보인다.
   for (const hub of SEASON_HUBS) {
-    const rows = hub.comparison?.tables.flatMap((table) => table.rows) ?? [];
+    const labels = tableRows(hub).map((row) => row.label);
     for (const label of ["시간", "장소", "요금"]) {
       assert.ok(
-        hub.facts.some((fact) => fact.label === label) || rows.some((row) => row.label.includes(label)),
+        hub.facts.some((fact) => fact.label === label) || labels.some((rowLabel) => rowLabel.includes(label)),
         `${hub.slug} has ${label}`,
       );
     }
@@ -365,9 +398,15 @@ test("hub copy fits the site's title rule and stays unique", () => {
     assert.equal(fitPageTitle(hub.title), hub.title, `${hub.slug} title is not cut`);
     assert.doesNotMatch(hub.title, /서울시티/, `${hub.slug} title leaves the brand to the template`);
     assert.ok(getDistrictBySlug(hub.districtSlug), `${hub.slug} district exists`);
-    assert.match(hub.period.startDate, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(hub.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
-    assert.ok(hub.period.startDate <= hub.period.endDate);
+    const { period } = hub;
+    if (hasHubDates(period)) {
+      assert.match(period.startDate, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(period.startDate <= period.endDate);
+    } else {
+      assert.match(period.revisitOn, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(period.text.trim(), `${hub.slug} shows a notice in place of the dates`);
+    }
   }
   for (const field of ["slug", "title", "heading", "description"] as const) {
     assert.equal(new Set(SEASON_HUBS.map((hub) => hub[field])).size, SEASON_HUBS.length, `${field} is unique`);
@@ -443,7 +482,7 @@ test("planned-period copy never states the planned dates as fact", () => {
 });
 
 test("a confirmed period keeps the existing notices", () => {
-  const confirmed: SeasonHub = {
+  const confirmed: SeasonHub & { period: HubDatedPeriod } = {
     ...yeouido,
     period: { confirmed: true, startDate: "2027-04-03", endDate: "2027-04-07", sources: yeouido.period.sources },
   };
@@ -469,7 +508,10 @@ test("the Yeouido comparison tables keep 2027 and last year in their own columns
       ["윤중로 벚꽃 개화", 6],
     ],
   );
-  for (const row of comparison.tables.flatMap((table) => table.rows)) {
+  for (const table of comparison.tables) {
+    assert.equal(table.kind, "compare");
+  }
+  for (const row of comparison.tables.flatMap((table) => (table.kind === "compare" ? table.rows : []))) {
     assert.ok(row.label.trim() && row.current.trim() && row.previous.trim(), row.label);
     assert.ok(row.sources.length > 0, `${row.label} has a source`);
     assert.doesNotMatch(row.current, /^2026-/, `${row.label} keeps 2026 values out of the 2027 column`);
@@ -499,4 +541,105 @@ test("an event-data title with a hub's search words, spaces ignored, is reported
     formatSeasonHubEventCandidate(findSeasonHubEventCandidates(events)[0]),
     '/seasons/yeouido-spring-flower-festival/ 허브에 eventId가 없는데 행사 데이터에 "2027 영등포 여의도봄꽃축제"(seoul-event-900001)가 있습니다. 같은 행사면 허브에 eventId "seoul-event-900001"를 넣어 행사 상세와 이어 주세요.',
   );
+});
+
+// 일정 발표 전 허브: 날짜도 예정 기간도 없다. 기간 자리에 허브 데이터의 안내 문구를 보인다.
+const unannouncedHub: SeasonHub & { period: HubUnannouncedPeriod } = {
+  ...newHub,
+  slug: "test-unannounced-hub",
+  name: "시험용 발표 전 허브",
+  eventId: undefined,
+  eventSearchTerms: ["시험용 발표 전 축제"],
+  period: {
+    confirmed: false,
+    text: "2027 일정 발표 전",
+    revisitOn: "2027-03-20",
+    sources: newHub.period.sources,
+  },
+  previousPeriod: { label: "지난해(2026)", startDate: "2026-04-03", endDate: "2026-04-11", sources: newHub.period.sources },
+  intro: [{ text: "시험용 문단입니다.", endedText: null, sources: newHub.period.sources }],
+  comparison: {
+    currentLabel: "2027",
+    previousLabel: "지난해(2026)",
+    tables: [
+      {
+        kind: "compare",
+        heading: "일정",
+        rows: [{ label: "기간", current: "발표 전", previous: "2026-04-03 ~ 04-11", sources: newHub.period.sources }],
+      },
+      {
+        kind: "info",
+        heading: "가는 길",
+        basisLabel: "연도",
+        rows: [{ label: "가까운 역", text: "시험역", basis: "2024년 서울시 자료", sources: newHub.period.sources }],
+      },
+    ],
+  },
+};
+
+test("a hub with no announced schedule stays upcoming and shows its data notice in place of the dates", () => {
+  // 지난해 기간 안(2026-04-05)이나 올해 벚꽃철(2027-04-05)이어도 날짜가 없으면 진행 전이다. 지난해 날짜를 상태에 쓰지 않는다.
+  for (const today of ["2026-12-18", "2026-04-05", "2027-03-20", "2027-04-05", "2030-01-01"]) {
+    assert.equal(getSeasonHubStatus(unannouncedHub, today), "upcoming", today);
+  }
+  assert.deepEqual(getSeasonHubStatuses(unannouncedHub), ["upcoming"]);
+  assert.deepEqual(getSeasonHubStatuses(yeouido), ["upcoming", "ongoing", "ended"]);
+  assert.equal(hasHubDates(unannouncedHub.period), false);
+  assert.equal(getSeasonHubPeriodText(unannouncedHub.period), "2027 일정 발표 전");
+  assert.equal(getSeasonHubPeriodText(lantern.period), formatHubPeriod(lantern.period));
+
+  const copy = getSeasonHubCopy(unannouncedHub, "upcoming");
+  assert.equal(copy.notice, "2027 일정 발표 전");
+  assert.equal(copy.description, unannouncedHub.description);
+  assert.deepEqual(copy.intro, unannouncedHub.intro);
+  assert.equal(copy.comparison, unannouncedHub.comparison);
+  assert.equal(copy.pastEvent, false);
+  assert.throws(() => getSeasonHubCopy(unannouncedHub, "ended"), /진행 전만/);
+  assert.throws(() => getSeasonHubCopy(unannouncedHub, "ongoing"), /진행 전만/);
+});
+
+test("a hub with no announced schedule lists after dated hubs and still links from its district", () => {
+  const hubs = [unannouncedHub, yeouido, lantern];
+  assert.deepEqual(
+    getUnfinishedSeasonHubs("2026-12-18", hubs).map((hub) => hub.slug),
+    ["seoul-lantern-festival", "yeouido-spring-flower-festival", "test-unannounced-hub"],
+  );
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-04-06", hubs), [unannouncedHub], "still unfinished after other hubs end");
+  assert.deepEqual(getSeasonHubsForDistrict("yongsan", hubs), [unannouncedHub]);
+});
+
+test("the build log names an undated hub from its revisit day (Seoul) until the dates are filled in", () => {
+  const hubs = [unannouncedHub, yeouido, lantern];
+  assert.deepEqual(findSeasonHubsToRevisit("2027-03-19", hubs), []);
+  assert.deepEqual(findSeasonHubsToRevisit(getTodayInSeoul(new Date("2027-03-19T14:59:59Z")), hubs), []);
+  const expected = [{ slug: "test-unannounced-hub", text: "2027 일정 발표 전", revisitOn: "2027-03-20" }];
+  assert.deepEqual(findSeasonHubsToRevisit(getTodayInSeoul(new Date("2027-03-19T15:00:00Z")), hubs), expected);
+  assert.deepEqual(findSeasonHubsToRevisit("2027-04-20", hubs), expected);
+  assert.equal(
+    formatSeasonHubRevisit(expected[0]),
+    '/seasons/test-unannounced-hub/ 허브의 다시 볼 날짜(2027-03-20)가 됐는데 기간이 아직 비어 있습니다("2027 일정 발표 전"). 공식 일정을 확인해 기간을 넣거나 다시 볼 날짜를 고쳐 주세요.',
+  );
+  // 기간을 넣으면 알림이 멎는다.
+  const filled: SeasonHub = { ...unannouncedHub, period: { ...newHub.period, startDate: "2027-04-02", endDate: "2027-04-10" } };
+  assert.deepEqual(findSeasonHubsToRevisit("2027-04-20", [filled]), []);
+});
+
+const KOREAN_VIEW = {
+  href: (path: string) => path,
+  ts: (text: string) => text,
+  t: (key: string) => key,
+  isKorean: true,
+  langTag: "ko",
+};
+
+test("hub JSON-LD is a web page and breadcrumbs only, with no Event, before or after a schedule is announced", () => {
+  for (const hub of [unannouncedHub, yeouido, lantern]) {
+    const data = getSeasonHubStructuredData(KOREAN_VIEW, hub, hub.description);
+    assert.deepEqual(
+      data["@graph"].map((node) => node["@type"]),
+      ["WebPage", "BreadcrumbList"],
+      hub.slug,
+    );
+    assert.doesNotMatch(JSON.stringify(data), /"Event"|startDate|endDate/, `${hub.slug} has no Event`);
+  }
 });
