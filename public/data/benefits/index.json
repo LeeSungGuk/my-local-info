@@ -10,17 +10,588 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-16T22:41:33.311Z",
+    "collectedAt": "2026-12-18T19:50:59.347Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10858,
+    "availableCount": 10861,
     "fetchedCount": 1129,
-    "activeCount": 1098,
-    "expiredCount": 31,
+    "activeCount": 1097,
+    "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-304000000239",
+      "sourceId": "304000000239",
+      "title": "1인가구 자기돌봄 역량강화(상담)지원",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울 생활권 1인가구",
+      "summary": "서울특별시 광진구에서 제공하는 보호·돌봄 혜택입니다. 상담과 심리검사를 통해 자기효능감을 높임",
+      "supportType": "기타(상담)",
+      "supportSummary": "-개인상담: 개인별 전문 맞춤형 심리상담 '마음산책'\n-심리검사: 심리,성격 검사 및 해석 상담 '마음건강검진'\n-집단상담: 대인관계 증진을 위한 집단상담 '나다움 너다움'\n-온라인상담: 사회적 고립감 해소를 위한 '히어포유'",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186918&bnefType=all&svcId=304000000239",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 1인가구지원센터/02-465-0336"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2026-08-06"
+    },
+    {
+      "id": "gov-benefit-304000000122",
+      "sourceId": "304000000122",
+      "title": "광진구 국가보훈대상자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "사망일로부터 1년 이내 신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "사망일 기준 광진구에 주민등록을 두고 거주한 국가보훈대상자",
+      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자를 위해 사망위로금 지원",
+      "supportType": "현금",
+      "supportSummary": "국가보훈대상자 사망 시 선순위 유족 1인에게 1회 20만원 지급 ※ 사망일로부터 1년 이내 신청 필수",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006705&bnefType=all&svcId=304000000122",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 복지돌봄과/02-450-7483"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-310000000377",
+      "sourceId": "310000000377",
+      "title": "노원구민 자전거보험 가입",
+      "field": "문화·환경",
+      "provider": "서울특별시 노원구",
+      "providerType": "자치구",
+      "district": "노원구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "노원구에 주민등록을 두고 거주하는 모든 주민, 노원구 공공자전거(달리미)를 이용하는 모든 주민",
+      "summary": "서울특별시 노원구에서 제공하는 문화·환경 혜택입니다. 노원구에서는 구민들이 안전하고 편안하게 자전거를 이용할 수 있도록 전 구민 대상으로 자전거보험을 가입함.",
+      "supportType": "현금(보험)",
+      "supportSummary": "보장범위 및 내용\n- 자전거를 직접 운전(탑승) 중에 일어난 사고(동승자 포함)\n- 노원구민이 지역에 상관없이 운행 중인 자전거와 충돌하여 피해를 본 경우\n \n        구분                                   보장내용…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2188623&bnefType=all&svcId=310000000377",
+      "onlineUrl": "",
+      "inquiry": [
+        "DB 손해보험/1899-7751"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2026-09-09"
+    },
+    {
+      "id": "gov-benefit-310000000124",
+      "sourceId": "310000000124",
+      "title": "다문화 이해 교육 제공",
+      "field": "보육·교육",
+      "provider": "서울특별시 노원구",
+      "providerType": "자치구",
+      "district": "노원구",
+      "userType": "개인",
+      "deadlineText": "사업추진 기간에 따라 신청시기 상이",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 다문화에 대한 관심을 갖고 있는 노원구 주민",
+      "summary": "서울특별시 노원구에서 제공하는 보육·교육 혜택입니다. 지역사회 내 주민을 대상으로 다문화 인식개선 캠페인 및 교육을 실시하여 다양한 문화의 이해 및 지역주민의 긍정적인 인식확립을 도모",
+      "supportType": "기타(교육)",
+      "supportSummary": "1. 문화 소개지 발간(온라인)\n2. 다문화 인식개선 교육",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006263&bnefType=all&svcId=310000000124",
+      "onlineUrl": "",
+      "inquiry": [
+        "보육가족과/02-2116-3721"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-305000000122",
+      "sourceId": "305000000122",
+      "title": "저소득층 초·중·고 학생 학습나눔사업",
+      "field": "보육·교육",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 아래의 자격 기준을 충족하는 관내 초‧중‧고 학생\n    - 국민기초생활보장법 상의 생계‧의료‧주거‧교육 수급자 \n    - 국민기초생활보장법 상의 법정 차상위계층\n    - 한부모가족지원법 제5조 및 제5조의2에 따른 한부모가정",
+      "summary": "서울특별시 동대문구에서 제공하는 보육·교육 혜택입니다. 관내 저소득층  초‧중‧고 학생을 대상으로 학원 무료 수강 제공",
+      "supportType": "기타(교육)",
+      "supportSummary": "○ 저소득층 초‧중‧고 학생 학원수강 지원\n    - 관내 저소득층  초‧중‧고 학생을 대상으로 학원 무료 수강 제공",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808095&bnefType=all&svcId=305000000122",
+      "onlineUrl": "",
+      "inquiry": [
+        "동대문구청 아동청소년과/02-2127-5638"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-04-29"
+    },
+    {
+      "id": "gov-benefit-305000000110",
+      "sourceId": "305000000110",
+      "title": "국민기초생활보장수급자 케이블 TV 수신료 지원",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 생계, 의료수급자",
+      "summary": "서울특별시 동대문구에서 제공하는 보호·돌봄 혜택입니다. 만 70세 이상 생계, 의료수급자에게 케이블TV 수신료 100% 지원",
+      "supportType": "현금(감면)",
+      "supportSummary": "○ 국민기초 생계,의료급여 수급자 중 만 70세이상 가구원이 포함된 세대에게 케이블TV수신료 100% 지원\n\n ※ 예산소진 시 서비스 종료",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004264&bnefType=all&svcId=305000000110",
+      "onlineUrl": "",
+      "inquiry": [
+        "사회복지과/02-2127-4572"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-305000000113",
+      "sourceId": "305000000113",
+      "title": "첫만남이용권",
+      "field": "임신·출산",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동",
+      "summary": "서울특별시 동대문구에서 제공하는 임신·출산 혜택입니다. 출생아1인당 1회 200만원의 이용권 지원",
+      "supportType": "이용권",
+      "supportSummary": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806336&bnefType=all&svcId=305000000113",
+      "onlineUrl": "http://www.bokjiro.go.kr",
+      "inquiry": [
+        "가족정책과/02-2127-5082"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-02-08"
+    },
+    {
+      "id": "gov-benefit-319000000108",
+      "sourceId": "319000000108",
+      "title": "보훈대상자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 동작구",
+      "providerType": "자치구",
+      "district": "동작구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 동작구에 주민등록을 두고 거주하는 국가보훈대상자(보훈예우수당, 배우자복지수당 지급 대상) 유족\n ※ 보훈처에서 사망 일시금 등 수령시 대상에서 제외",
+      "summary": "서울특별시 동작구에서 제공하는 생활안정 혜택입니다. 보훈대상자가 사망 시 유족 1인에게 사망위로금 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 동작구에 주민등록을 두고 거주하는 국가보훈대상자 사망시 유족 1인에게 위로금(20만원) 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002393&bnefType=all&svcId=319000000108",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-820-9041"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-O00081600001",
+      "sourceId": "O00081600001",
+      "title": "서울시민대학",
+      "field": "보육·교육",
+      "provider": "(재)서울특별시평생교육진흥원",
+      "providerType": "서울시",
+      "district": "서울특별시",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 서울시민 누구나\n - (수강료 면제) 기초생활수급권자, 장애인, 국가유공자, 5.18 민주유공자, 의사자유가족\n - (수강료 감면(50%)) 경로우대자, 청소년, 한부모가족, 북한이탈주민, 다문화가족, 다둥이카드 소지자, 외국인근로자",
+      "summary": "(재)서울특별시평생교육진흥원에서 제공하는 보육·교육 혜택입니다. 서울시민을 대상으로 고품격 인문교양 강좌 제공(일부 유료)",
+      "supportType": "기타(교육)||현금(감면)",
+      "supportSummary": "○ 서울학, 미래탐색, 지식충전 등 인문교양 강좌 제공\n\n○ 수강료 면제/감면\n - (수강료 면제) 기초생활수급권자, 장애인, 국가유공자, 5.18 민주유공자, 의사자유가족\n - (수강료 감면(50%)) 경로우대자, 청소년, 한부모가족, 북한이탈주민, 다문화가족, 다…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000378&bnefType=all&svcId=O00081600001",
+      "onlineUrl": "",
+      "inquiry": [
+        "서울시민대학/02-442-6827"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-O00082800001",
+      "sourceId": "O00082800001",
+      "title": "소상공인 신용보증 지원",
+      "field": "생활안정",
+      "provider": "서울신용보증재단",
+      "providerType": "서울 공공기관",
+      "district": "서울특별시",
+      "userType": "소상공인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울특별시 소재 중소기업 및 소상공인",
+      "summary": "서울신용보증재단에서 제공하는 생활안정 혜택입니다. 담보력이 부족한 서울시 소재 중소기업·소상공인 등의 채무를 보증",
+      "supportType": "현금(융자)",
+      "supportSummary": "○ 담보력이 부족한 중소기업 · 소상공인에게 신용보증서를 발급하여 은행에서 저금리 대출을 받을 수 있도록 지원\n - 보증대상 : 서울시에 소재하는 개인사업자 또는 법인사업자로 신용상태는 양호하지만 담보력이 부족한 중소기업 및 소상공인\n - 보증절차 : 상담 및 보증접…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000325&bnefType=all&svcId=O00082800001",
+      "onlineUrl": "https://www.seoulshinbo.co.kr",
+      "inquiry": [
+        "신용보증부/02-2174-5266"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-303000000333",
+      "sourceId": "303000000333",
+      "title": "성동구 장애인 스마트IoT 배회감지기 보급",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 성동구",
+      "providerType": "자치구",
+      "district": "성동구",
+      "userType": "개인",
+      "deadlineText": "접수기관 별도안내시",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "성동구 거주 발달장애인",
+      "summary": "서울특별시 성동구에서 제공하는 보호·돌봄 혜택입니다. 성동구 관내 장애인의 실종을 예방하고, 장애인이 안전하게 지역사회 활동에 참여할 수 있도록 지원하여 자율성과 사회참여를 증진시킴",
+      "supportType": "기타",
+      "supportSummary": "- GPS가 탑재된 스마트 인솔(Insole) 보급 및 모니터링\n- 보호자가 스마트폰 어플을 통해 대상자 위치 확인\n- 발달장애인의 특성을 반영한 자가외출 및 지역사회 적응 훈련 실시",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165016&bnefType=all&svcId=303000000333",
+      "onlineUrl": "http://www.seongdongdfsc.or.kr/",
+      "inquiry": [
+        "성동장애인가족지원센터/070-5030-0533"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2025-11-07"
+    },
+    {
+      "id": "gov-benefit-307000000134",
+      "sourceId": "307000000134",
+      "title": "사랑의 PC 지원",
+      "field": "문화·환경",
+      "provider": "서울특별시 성북구",
+      "providerType": "자치구",
+      "district": "성북구",
+      "userType": "개인||법인/시설/단체",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 개인 : 국민기초생활수급자, 장애인, 결혼이민자, 보호대상아동, 국가유공자(1~ 7급 상이등급) 등\n○ 단체 : 비영리 사회복지시설ㆍ법인ㆍ단체",
+      "summary": "서울특별시 성북구에서 제공하는 문화·환경 혜택입니다. 사용연한이 경과한 중고PC를 정비하여 기초생활수급자, 장애인, 사회복지단체 등에 무상 제공",
+      "supportType": "현물",
+      "supportSummary": "업무용 PC 중 사용연한(5년)이 경과한 장비(중고PC)를 수집하여 정비한 후 무상 제공\n - 보급품목 : PC본체 및 모니터, 키보드, 마우스 등\n - 보급방법 : 방문설치\n - 사후관리 : 보급 후 2년간",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810324&bnefType=all&svcId=307000000134",
+      "onlineUrl": "",
+      "inquiry": [
+        "성북구 홍보전산과/02-2241-4539"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-07-26"
+    },
+    {
+      "id": "gov-benefit-307000000104",
+      "sourceId": "307000000104",
+      "title": "학생 결핵 이동검진서비스",
+      "field": "보건·의료",
+      "provider": "서울특별시 성북구",
+      "providerType": "자치구",
+      "district": "성북구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 중학교2, 3학년 및 고등학교 2학년 학생",
+      "summary": "서울특별시 성북구에서 제공하는 보건·의료 혜택입니다. 중학교 2, 3학년 및 고등학교 2학년 학생에게 결핵 검진 지원",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 중학교 2, 3학년 및 고등학교 2학년 학생 결핵 이동검진",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001464&bnefType=all&svcId=307000000104",
+      "onlineUrl": "",
+      "inquiry": [
+        "결핵실/02-2241-6077",
+        "결핵실/02-2241-6036"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-307000000108",
+      "sourceId": "307000000108",
+      "title": "저소득 장애인 무료급식 지원",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 성북구",
+      "providerType": "자치구",
+      "district": "성북구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 성북구 거주 저소득 등록장애인",
+      "summary": "서울특별시 성북구에서 제공하는 보호·돌봄 혜택입니다. - 지역사회 저소득 장애인이 빈곤에서 벗어나 당당한 개인의 활동 도모\n- 원활한 사회활동 기회를 확대하여 장애인의 재활자립과 복지증진",
+      "supportType": "현물",
+      "supportSummary": "○ 저소득 또는 결식우려가 있는 장애인에게 중식 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001580&bnefType=all&svcId=307000000108",
+      "onlineUrl": "",
+      "inquiry": [
+        "어르신·장애인복지과/02-2241-2517"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-307000000120",
+      "sourceId": "307000000120",
+      "title": "마을변호사 상담",
+      "field": "생활안정",
+      "provider": "서울특별시 성북구",
+      "providerType": "자치구",
+      "district": "성북구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 성북구 거주자 누구나 신청 가능",
+      "summary": "서울특별시 성북구에서 제공하는 생활안정 혜택입니다. 마을변호사 상담 신청",
+      "supportType": "기타(상담)",
+      "supportSummary": "○ 공익활동에 관심 있는 변호사와 마을(洞)을 1:1로 연결\n - 상담일자에 방문하여 상담실시(긴급을 요하거나 필요한 경우 마을변호사가 주민에게 전화를 합니다.)\n - 상담비용은 무료이며 법률상담 외 단순 진정이나 민원성 상담을 하지 않습니다.",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=807691&bnefType=all&svcId=307000000120",
+      "onlineUrl": "",
+      "inquiry": [
+        "각 동주민센터/0222413852"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-04-12"
+    },
+    {
+      "id": "gov-benefit-323000000107",
+      "sourceId": "323000000107",
+      "title": "(송파구)참전유공자 사망위로금 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 송파구",
+      "providerType": "자치구",
+      "district": "송파구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 보훈처에 등록된 6.25참전 및 월남참전유공자의 유족\n - 송파구에 거주하고 계셨던 6.25 및 월남참전유공자가 사망시, 유족(1명)이 신청가능",
+      "summary": "서울특별시 송파구에서 제공하는 생활안정 혜택입니다. 참전유공자 사망 시 유족에게 사망위로금 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 6.25참전 및 월남 참전유공자의 유족 중 신청자에게 50만원 계좌이체\n - 신청기간 : 참전유공자 사망일로부터 1년이내\n - 지원금액 : 50만원\n - 지원형태 : 신청한 유족 계좌로 계좌이체",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001484&bnefType=all&svcId=323000000107",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2147-2686"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-O00024000019",
+      "sourceId": "O00024000019",
+      "title": "체육시설 이용요금 감면(기초생활수급자)",
+      "field": "문화·환경",
+      "provider": "용산구시설관리공단",
+      "providerType": "자치구",
+      "district": "용산구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울특별시 용산구체육시설 설치 및 운영에 관한 조례",
+      "summary": "용산구시설관리공단에서 제공하는 문화·환경 혜택입니다. 기초생활수급자에게 체육시설 이용요금 50%감면",
+      "supportType": "시설이용",
+      "supportSummary": "체육시설 이용료 감면(50%)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000517&bnefType=all&svcId=O00024000019",
+      "onlineUrl": "",
+      "inquiry": [
+        "문화체육센터/707-2492"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-O00024000001",
+      "sourceId": "O00024000001",
+      "title": "체육시설 이용요금 감면(다둥이)",
+      "field": "문화·환경",
+      "provider": "용산구시설관리공단",
+      "providerType": "자치구",
+      "district": "용산구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "서울특별시 용산구체육시설 설치 및 운영에 관한 조례",
+      "summary": "용산구시설관리공단에서 제공하는 문화·환경 혜택입니다. 다자녀가족에게 체육시설 이용요금 50%감면\n2자녀이상,  막내가 18세 이하, 주민등록상 주소지가 용산구민이어야 가능",
+      "supportType": "시설이용",
+      "supportSummary": "체육시설 이용료 감면(50%)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000514&bnefType=all&svcId=O00024000001",
+      "onlineUrl": "",
+      "inquiry": [
+        "문화체육센터/02-749-5314"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2022-07-15"
+    },
+    {
+      "id": "gov-benefit-306000000224",
+      "sourceId": "306000000224",
+      "title": "중랑 미취업 청년 자격증 응시료 지원",
+      "field": "고용·창업",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "매월 20일까지(예산소진시 조기 마감)",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "중랑구 거주 19~39세 미취업 청년(1988년∼2008년생)",
+      "summary": "서울특별시 중랑구에서 제공하는 고용·창업 혜택입니다. 구직 청년들의 경제적 부담 완화와 구직활동 촉진",
+      "supportType": "현금",
+      "supportSummary": "○ 사업기간: 2025년 2월 ~ 11월 (예산소진시까지) \n○ 신청기간: 매월 20일까지 신청 접수\n○ 지원대상: 중랑구 거주 19~39세(1988년∼2008년생) 미취업 청년 \n       - 신청일 기준 주민등록상 중랑구 거주 청년 \n       - 응시일부터…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152931&bnefType=all&svcId=306000000224",
+      "onlineUrl": "",
+      "inquiry": [
+        "지역경제과/02-2094-2273"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2025-08-27"
+    },
+    {
+      "id": "gov-benefit-306000000228",
+      "sourceId": "306000000228",
+      "title": "자치회관 수강료 및 사용료 감면 지원",
+      "field": "보육·교육",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인||가구",
+      "deadlineText": "접수기관 별 상이",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 자치회관 사용료 및 수강료 면제\n  - 국가 또는 지방자치단체가 공공의 목적으로 사용할 때\n  - 행정기관이 지원 육성하는 유관기관이나 직능단체가 본래의 목적으로 사용하는 경우\n  - 주민의 복리증진과 문화의식 함양을 위한 순수한 공익성 비영리 문화행사\n  - 「…",
+      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 자치회관 프로그램 운영 활성화",
+      "supportType": "현금(감면)",
+      "supportSummary": "○ 자치회관 사용료 및 수강료 면제\n  - 국가 또는 지방자치단체가 공공의 목적으로 사용할 때\n  - 행정기관이 지원 육성하는 유관기관이나 직능단체가 본래의 목적으로 사용하는 경우\n  - 주민의 복리증진과 문화의식 함양을 위한 순수한 공익성 비영리 문화행사\n  - 「…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152568&bnefType=all&svcId=306000000228",
+      "onlineUrl": "https://www.jungnang.go.kr/commnew/main.do",
+      "inquiry": [
+        "마을협치과/02-2094-0445"
+      ],
+      "updatedAt": "2026-12-17",
+      "registeredAt": "2025-08-28"
+    },
     {
       "id": "gov-benefit-303000000320",
       "sourceId": "303000000320",
@@ -2162,34 +2733,6 @@
       "registeredAt": "2022-07-15"
     },
     {
-      "id": "gov-benefit-306000000224",
-      "sourceId": "306000000224",
-      "title": "중랑 미취업 청년 자격증 응시료 지원",
-      "field": "고용·창업",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "매월 20일까지(예산소진시 조기 마감)",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "중랑구 거주 19~39세 미취업 청년(1986년∼2006년생)",
-      "summary": "서울특별시 중랑구에서 제공하는 고용·창업 혜택입니다. 구직 청년들의 경제적 부담 완화와 구직활동 촉진",
-      "supportType": "현금",
-      "supportSummary": "○ 사업기간: 2025년 2월 ~ 11월 (예산소진시까지) \n○ 신청기간: 매월 20일까지 신청 접수\n○ 지원대상: 중랑구 거주 19~39세(1986년∼2006년생) 미취업 청년 \n       - 신청일 기준 중랑구 거주 청년 \n       -  응시일부터 신청일까지…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152931&bnefType=all&svcId=306000000224",
-      "onlineUrl": "",
-      "inquiry": [
-        "지역경제과/02-2094-2273"
-      ],
-      "updatedAt": "2026-11-27",
-      "registeredAt": "2025-08-27"
-    },
-    {
       "id": "gov-benefit-300000000108",
       "sourceId": "300000000108",
       "title": "출산장려 건강보험 가입지원",
@@ -3992,64 +4535,6 @@
       "onlineUrl": "",
       "inquiry": [
         "체육공익사업팀/02-749-5314"
-      ],
-      "updatedAt": "2026-11-13",
-      "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-O00024000019",
-      "sourceId": "O00024000019",
-      "title": "체육시설 이용요금 감면(기초생활수급자)",
-      "field": "문화·환경",
-      "provider": "용산구시설관리공단",
-      "providerType": "자치구",
-      "district": "용산구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울특별시 용산구체육시설 설치 및 운영에 관한 조례",
-      "summary": "용산구시설관리공단에서 제공하는 문화·환경 혜택입니다. 기초생활수급자에게 체육시설 이용요금 50%감면",
-      "supportType": "시설이용",
-      "supportSummary": "체육시설 이용료 감면(50%)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000517&bnefType=all&svcId=O00024000019",
-      "onlineUrl": "",
-      "inquiry": [
-        "문화체육센터/707-2492"
-      ],
-      "updatedAt": "2026-11-13",
-      "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-O00024000001",
-      "sourceId": "O00024000001",
-      "title": "체육시설 이용요금 감면(다둥이)",
-      "field": "문화·환경",
-      "provider": "용산구시설관리공단",
-      "providerType": "자치구",
-      "district": "용산구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울특별시 용산구체육시설 설치 및 운영에 관한 조례",
-      "summary": "용산구시설관리공단에서 제공하는 문화·환경 혜택입니다. 다자녀가족에게 체육시설 이용요금 50%감면\n2자녀이상,  막내가 18세 이하, 주민등록상 주소지가 용산구민이어야 가능",
-      "supportType": "시설이용",
-      "supportSummary": "체육시설 이용료 감면(50%)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000514&bnefType=all&svcId=O00024000001",
-      "onlineUrl": "",
-      "inquiry": [
-        "문화체육센터/02-749-5314"
       ],
       "updatedAt": "2026-11-13",
       "registeredAt": "2022-07-15"
@@ -5966,34 +6451,6 @@
       "registeredAt": "2023-02-13"
     },
     {
-      "id": "gov-benefit-305000000122",
-      "sourceId": "305000000122",
-      "title": "저소득층 초·중·고 학생 학습나눔사업",
-      "field": "보육·교육",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 아래의 자격 기준을 충족하는 관내 초‧중‧고 학생\n    - 국민기초생활보장법 상의 생계‧의료‧주거‧교육 수급자 \n    - 국민기초생활보장법 상의 법정 차상위계층\n    - 한부모가족지원법 제5조 및 제5조의2에 따른 한부모가정",
-      "summary": "서울특별시 동대문구에서 제공하는 보육·교육 혜택입니다. 관내 저소득층  초‧중‧고 학생을 대상으로 학원 무료 수강 제공",
-      "supportType": "기타(교육)",
-      "supportSummary": "○ 저소득층 초‧중‧고 학생 학원수강 지원\n    - 관내 저소득층  초‧중‧고 학생을 대상으로 학원 무료 수강 제공",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=808095&bnefType=all&svcId=305000000122",
-      "onlineUrl": "",
-      "inquiry": [
-        "동대문구청 아동청소년과/02-2127-5638"
-      ],
-      "updatedAt": "2026-11-12",
-      "registeredAt": "2022-04-29"
-    },
-    {
       "id": "gov-benefit-305000000133",
       "sourceId": "305000000133",
       "title": "초중고 입학준비금 지원",
@@ -6104,34 +6561,6 @@
       ],
       "updatedAt": "2026-11-12",
       "registeredAt": "2022-07-18"
-    },
-    {
-      "id": "gov-benefit-305000000110",
-      "sourceId": "305000000110",
-      "title": "국민기초생활보장수급자 케이블 TV 수신료 지원",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 생계, 의료수급자",
-      "summary": "서울특별시 동대문구에서 제공하는 보호·돌봄 혜택입니다. 만 70세 이상 생계, 의료수급자에게 케이블TV 수신료 100% 지원",
-      "supportType": "현금(감면)",
-      "supportSummary": "○ 국민기초 생계,의료급여 수급자 중 만 70세이상 가구원이 포함된 세대에게 케이블TV수신료 100% 지원\n\n ※ 예산소진 시 서비스 종료",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004264&bnefType=all&svcId=305000000110",
-      "onlineUrl": "",
-      "inquiry": [
-        "사회복지과/02-2127-4572"
-      ],
-      "updatedAt": "2026-11-12",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-305000000162",
@@ -6673,36 +7102,6 @@
       ],
       "updatedAt": "2026-11-12",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-305000000113",
-      "sourceId": "305000000113",
-      "title": "첫만남이용권",
-      "field": "임신·출산",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동",
-      "summary": "서울특별시 동대문구에서 제공하는 임신·출산 혜택입니다. 출생아1인당 1회 200만원의 이용권 지원",
-      "supportType": "이용권",
-      "supportSummary": "'22. 1. 1. 이후 출생아로서 출생신고되어 정상적으로 주민등록번호를 부여받은 아동",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=806336&bnefType=all&svcId=305000000113",
-      "onlineUrl": "http://www.bokjiro.go.kr",
-      "inquiry": [
-        "가족정책과/02-2127-5082"
-      ],
-      "updatedAt": "2026-11-12",
-      "registeredAt": "2022-02-08"
     },
     {
       "id": "gov-benefit-305000000102",
@@ -8246,63 +8645,6 @@
       "registeredAt": "2025-12-12"
     },
     {
-      "id": "gov-benefit-304000000239",
-      "sourceId": "304000000239",
-      "title": "1인가구 자기돌봄 역량강화(상담)지원",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울 생활권 1인가구",
-      "summary": "서울특별시 광진구에서 제공하는 보호·돌봄 혜택입니다. 상담과 심리검사를 통해 자기효능감을 높임",
-      "supportType": "기타(상담)",
-      "supportSummary": "-개인상담: 개인별 전문 맞춤형 심리상담 '마음산책'\n-심리검사: 심리,성격 검사 및 해석 상담 '마음건강검진'\n-집단상담: 대인관계 증진을 위한 집단상담 '나다움 너다움'\n-온라인상담: 사회적 고립감 해소를 위한 '히어포유'",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2186918&bnefType=all&svcId=304000000239",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 1인가구지원센터/02-465-0336"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2026-08-06"
-    },
-    {
-      "id": "gov-benefit-304000000122",
-      "sourceId": "304000000122",
-      "title": "광진구 국가보훈대상자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "사망일로부터 1년 이내 신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "사망일 기준 광진구에 주민등록을 두고 거주한 국가보훈대상자",
-      "summary": "서울특별시 광진구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자를 위해 사망위로금 지원",
-      "supportType": "현금",
-      "supportSummary": "국가보훈대상자 사망 시 선순위 유족 1인에게 1회 20만원 지급 ※ 사망일로부터 1년 이내 신청 필수",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006705&bnefType=all&svcId=304000000122",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 복지돌봄과/02-450-7483"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-317000000370",
       "sourceId": "317000000370",
       "title": "아토피피부염 환아 보습제 지원",
@@ -8443,34 +8785,6 @@
       ],
       "updatedAt": "2026-11-11",
       "registeredAt": "2024-12-22"
-    },
-    {
-      "id": "gov-benefit-310000000124",
-      "sourceId": "310000000124",
-      "title": "다문화 이해 교육 제공",
-      "field": "보육·교육",
-      "provider": "서울특별시 노원구",
-      "providerType": "자치구",
-      "district": "노원구",
-      "userType": "개인",
-      "deadlineText": "사업추진 기간에 따라 신청시기 상이",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 다문화에 대한 관심을 갖고 있는 노원구 주민",
-      "summary": "서울특별시 노원구에서 제공하는 보육·교육 혜택입니다. 지역사회 내 주민을 대상으로 다문화 인식개선 캠페인 및 교육을 실시하여 다양한 문화의 이해 및 지역주민의 긍정적인 인식확립을 도모",
-      "supportType": "기타(교육)",
-      "supportSummary": "1. 문화 소개지 발간(온라인)\n2. 다문화 인식개선 교육",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006263&bnefType=all&svcId=310000000124",
-      "onlineUrl": "",
-      "inquiry": [
-        "보육가족과/02-2116-3721"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-309000000137",
@@ -8642,34 +8956,6 @@
       ],
       "updatedAt": "2026-11-11",
       "registeredAt": "2023-11-13"
-    },
-    {
-      "id": "gov-benefit-313000000155",
-      "sourceId": "313000000155",
-      "title": "(마포구)청년 면접정장 대여사업",
-      "field": "생활안정",
-      "provider": "서울특별시 마포구",
-      "providerType": "자치구",
-      "district": "마포구",
-      "userType": "개인",
-      "deadlineText": "2026.01.26~2026.12.18",
-      "deadlineSortKey": "2026-12-18",
-      "isAlwaysOpen": false,
-      "targetSummary": "마포구 구직청년",
-      "summary": "서울특별시 마포구에서 제공하는 생활안정 혜택입니다. 청년들의 구직활동에 따른 경제적 부담 경감",
-      "supportType": "현물",
-      "supportSummary": "면접정장 무상 대여(2박3일)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2149716&bnefType=all&svcId=313000000155",
-      "onlineUrl": "",
-      "inquiry": [
-        "마포구청 문화경제국 청년정책과/02-3153-8643"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2025-07-11"
     },
     {
       "id": "gov-benefit-O00023300003",
@@ -8955,35 +9241,6 @@
       ],
       "updatedAt": "2026-11-11",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-303000000333",
-      "sourceId": "303000000333",
-      "title": "성동구 장애인 스마트IoT 배회감지기 보급",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 성동구",
-      "providerType": "자치구",
-      "district": "성동구",
-      "userType": "개인",
-      "deadlineText": "접수기관 별도안내시",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "성동구 거주 발달장애인",
-      "summary": "서울특별시 성동구에서 제공하는 보호·돌봄 혜택입니다. 성동구 관내 장애인의 실종을 예방하고, 장애인이 안전하게 지역사회 활동에 참여할 수 있도록 지원하여 자율성과 사회참여를 증진시킴",
-      "supportType": "기타",
-      "supportSummary": "- GPS가 탑재된 스마트 인솔(Insole) 보급 및 모니터링\n- 보호자가 스마트폰 어플을 통해 대상자 위치 확인\n- 발달장애인의 특성을 반영한 자가외출 및 지역사회 적응 훈련 실시",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2165016&bnefType=all&svcId=303000000333",
-      "onlineUrl": "http://www.seongdongdfsc.or.kr/",
-      "inquiry": [
-        "성동장애인가족지원센터/070-5030-0533"
-      ],
-      "updatedAt": "2026-11-11",
-      "registeredAt": "2025-11-07"
     },
     {
       "id": "gov-benefit-303000000344",
@@ -12754,34 +13011,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-319000000108",
-      "sourceId": "319000000108",
-      "title": "보훈대상자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 동작구",
-      "providerType": "자치구",
-      "district": "동작구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 동작구에 주민등록을 두고 거주하는 국가보훈대상자(보훈예우수당, 배우자복지수당 지급 대상) 유족\n ※ 보훈처에서 사망 일시금 등 수령시 대상에서 제외",
-      "summary": "서울특별시 동작구에서 제공하는 생활안정 혜택입니다. 보훈대상자가 사망 시 유족 1인에게 사망위로금 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 동작구에 주민등록을 두고 거주하는 국가보훈대상자 사망시 유족 1인에게 위로금(20만원) 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1002393&bnefType=all&svcId=319000000108",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-820-9041"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-321000000109",
       "sourceId": "321000000109",
       "title": "(화훼)농업인 지원",
@@ -13031,120 +13260,6 @@
       "onlineUrl": "",
       "inquiry": [
         "건강관리과/02-2155-8067"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-307000000134",
-      "sourceId": "307000000134",
-      "title": "사랑의 PC 지원",
-      "field": "문화·환경",
-      "provider": "서울특별시 성북구",
-      "providerType": "자치구",
-      "district": "성북구",
-      "userType": "개인||법인/시설/단체",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 개인 : 국민기초생활수급자, 장애인, 결혼이민자, 보호대상아동, 국가유공자(1~ 7급 상이등급) 등\n○ 단체 : 비영리 사회복지시설ㆍ법인ㆍ단체",
-      "summary": "서울특별시 성북구에서 제공하는 문화·환경 혜택입니다. 사용연한이 경과한 중고PC를 정비하여 기초생활수급자, 장애인, 사회복지단체 등에 무상 제공",
-      "supportType": "현물",
-      "supportSummary": "업무용 PC 중 사용연한(5년)이 경과한 장비(중고PC)를 수집하여 정비한 후 무상 제공\n - 보급품목 : PC본체 및 모니터, 키보드, 마우스 등\n - 보급방법 : 방문설치\n - 사후관리 : 보급 후 2년간",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=810324&bnefType=all&svcId=307000000134",
-      "onlineUrl": "",
-      "inquiry": [
-        "성북구 홍보전산과/02-2241-4539"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2022-07-26"
-    },
-    {
-      "id": "gov-benefit-307000000104",
-      "sourceId": "307000000104",
-      "title": "학생 결핵 이동검진서비스",
-      "field": "보건·의료",
-      "provider": "서울특별시 성북구",
-      "providerType": "자치구",
-      "district": "성북구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 중학교2, 3학년 및 고등학교 2학년 학생",
-      "summary": "서울특별시 성북구에서 제공하는 보건·의료 혜택입니다. 중학교 2, 3학년 및 고등학교 2학년 학생에게 결핵 검진 지원",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 중학교 2, 3학년 및 고등학교 2학년 학생 결핵 이동검진",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001464&bnefType=all&svcId=307000000104",
-      "onlineUrl": "",
-      "inquiry": [
-        "결핵실/02-2241-6077",
-        "결핵실/02-2241-6036"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-307000000108",
-      "sourceId": "307000000108",
-      "title": "저소득 장애인 무료급식 지원",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 성북구",
-      "providerType": "자치구",
-      "district": "성북구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 성북구 거주 저소득 등록장애인",
-      "summary": "서울특별시 성북구에서 제공하는 보호·돌봄 혜택입니다. - 지역사회 저소득 장애인이 빈곤에서 벗어나 당당한 개인의 활동 도모\n- 원활한 사회활동 기회를 확대하여 장애인의 재활자립과 복지증진",
-      "supportType": "현물",
-      "supportSummary": "○ 저소득 또는 결식우려가 있는 장애인에게 중식 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001580&bnefType=all&svcId=307000000108",
-      "onlineUrl": "",
-      "inquiry": [
-        "어르신·장애인복지과/02-2241-2517"
-      ],
-      "updatedAt": "2026-11-09",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-323000000107",
-      "sourceId": "323000000107",
-      "title": "(송파구)참전유공자 사망위로금 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 송파구",
-      "providerType": "자치구",
-      "district": "송파구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 보훈처에 등록된 6.25참전 및 월남참전유공자의 유족\n - 송파구에 거주하고 계셨던 6.25 및 월남참전유공자가 사망시, 유족(1명)이 신청가능",
-      "summary": "서울특별시 송파구에서 제공하는 생활안정 혜택입니다. 참전유공자 사망 시 유족에게 사망위로금 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 6.25참전 및 월남 참전유공자의 유족 중 신청자에게 50만원 계좌이체\n - 신청기간 : 참전유공자 사망일로부터 1년이내\n - 지원금액 : 50만원\n - 지원형태 : 신청한 유족 계좌로 계좌이체",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001484&bnefType=all&svcId=323000000107",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2147-2686"
       ],
       "updatedAt": "2026-11-09",
       "registeredAt": "2021-09-23"
@@ -13854,34 +13969,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-O00081600001",
-      "sourceId": "O00081600001",
-      "title": "서울시민대학",
-      "field": "보육·교육",
-      "provider": "(재)서울특별시평생교육진흥원",
-      "providerType": "서울시",
-      "district": "서울특별시",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 서울시민 누구나\n - (수강료 면제) 기초생활수급권자, 장애인, 국가유공자, 5.18 민주유공자, 의사자유가족\n - (수강료 감면(50%)) 경로우대자, 청소년, 한부모가족, 북한이탈주민, 다문화가족, 다둥이카드 소지자, 외국인근로자",
-      "summary": "(재)서울특별시평생교육진흥원에서 제공하는 보육·교육 혜택입니다. 서울시민을 대상으로 고품격 인문교양 강좌 제공(일부 유료)",
-      "supportType": "기타(교육)||현금(감면)",
-      "supportSummary": "○ 서울학, 미래탐색, 지식충전 등 인문교양 강좌 제공\n\n○ 수강료 면제/감면\n - (수강료 면제) 기초생활수급권자, 장애인, 국가유공자, 5.18 민주유공자, 의사자유가족\n - (수강료 감면(50%)) 경로우대자, 청소년, 한부모가족, 북한이탈주민, 다문화가족, 다…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000378&bnefType=all&svcId=O00081600001",
-      "onlineUrl": "",
-      "inquiry": [
-        "서울시민대학/02-442-6827"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-07-15"
-    },
-    {
       "id": "gov-benefit-303000000108",
       "sourceId": "303000000108",
       "title": "저소득 중증 재가장애인 밑반찬 지원",
@@ -13993,35 +14080,6 @@
       ],
       "updatedAt": "2026-11-06",
       "registeredAt": "2025-11-10"
-    },
-    {
-      "id": "gov-benefit-307000000120",
-      "sourceId": "307000000120",
-      "title": "마을변호사 상담",
-      "field": "생활안정",
-      "provider": "서울특별시 성북구",
-      "providerType": "자치구",
-      "district": "성북구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 성북구 거주자 누구나 신청 가능",
-      "summary": "서울특별시 성북구에서 제공하는 생활안정 혜택입니다. 마을변호사 상담 신청",
-      "supportType": "기타(상담)",
-      "supportSummary": "○ 공익활동에 관심 있는 변호사와 마을(洞)을 1:1로 연결\n - 상담일자에 방문하여 상담실시(긴급을 요하거나 필요한 경우 마을변호사가 주민에게 전화를 합니다.)\n - 상담비용은 무료이며 법률상담 외 단순 진정이나 민원성 상담을 하지 않습니다.",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=807691&bnefType=all&svcId=307000000120",
-      "onlineUrl": "",
-      "inquiry": [
-        "각 동주민센터/0222413852"
-      ],
-      "updatedAt": "2026-11-06",
-      "registeredAt": "2022-04-12"
     },
     {
       "id": "gov-benefit-322000000112",
@@ -16387,34 +16445,6 @@
       ],
       "updatedAt": "2026-11-03",
       "registeredAt": "2025-11-14"
-    },
-    {
-      "id": "gov-benefit-310000000377",
-      "sourceId": "310000000377",
-      "title": "노원구민 자전거보험 가입",
-      "field": "문화·환경",
-      "provider": "서울특별시 노원구",
-      "providerType": "자치구",
-      "district": "노원구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "노원구에 주민등록을 두고 거주하는 모든 주민, 노원구 공공자전거(달리미)를 이용하는 모든 주민",
-      "summary": "서울특별시 노원구에서 제공하는 문화·환경 혜택입니다. 노원구에서는 구민들이 안전하고 편안하게 자전거를 이용할 수 있도록 전 구민 대상으로 자전거보험을 가입함.",
-      "supportType": "현금(보험)",
-      "supportSummary": "보장범위 및 내용\n- 자전거를 직접 운전(탑승) 중에 일어난 사고(동승자 포함)\n- 노원구민이 지역에 상관없이 운행 중인 자전거와 충돌하여 피해를 본 경우\n \n        구분                                   보장내용…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2188623&bnefType=all&svcId=310000000377",
-      "onlineUrl": "",
-      "inquiry": [
-        "DB 손해보험/1899-7751"
-      ],
-      "updatedAt": "2026-11-03",
-      "registeredAt": "2026-09-09"
     },
     {
       "id": "gov-benefit-310000000110",
@@ -21738,35 +21768,6 @@
       "onlineUrl": "edu.kspo.or.kr",
       "inquiry": [
         "스포츠인재육성팀/02-410-1510"
-      ],
-      "updatedAt": "2026-10-26",
-      "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-O00082800001",
-      "sourceId": "O00082800001",
-      "title": "소상공인 신용보증 지원",
-      "field": "생활안정",
-      "provider": "서울신용보증재단",
-      "providerType": "서울 공공기관",
-      "district": "서울특별시",
-      "userType": "소상공인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "서울특별시 소재 중소기업 및 소상공인",
-      "summary": "서울신용보증재단에서 제공하는 생활안정 혜택입니다. 담보력이 부족한 서울시 소재 중소기업·소상공인 등의 채무를 보증",
-      "supportType": "현금(융자)",
-      "supportSummary": "○ 담보력이 부족한 중소기업 · 소상공인에게 신용보증서를 발급하여 은행에서 저금리 대출을 받을 수 있도록 지원\n - 보증대상 : 서울시에 소재하는 개인사업자 또는 법인사업자로 신용상태는 양호하지만 담보력이 부족한 중소기업 및 소상공인\n - 보증절차 : 상담 및 보증접…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2000325&bnefType=all&svcId=O00082800001",
-      "onlineUrl": "https://www.seoulshinbo.co.kr",
-      "inquiry": [
-        "신용보증부/02-2174-5266"
       ],
       "updatedAt": "2026-10-26",
       "registeredAt": "2022-07-15"
@@ -27425,34 +27426,6 @@
       ],
       "updatedAt": "2026-08-13",
       "registeredAt": "2025-08-27"
-    },
-    {
-      "id": "gov-benefit-306000000228",
-      "sourceId": "306000000228",
-      "title": "자치회관 수강료 및 사용료 감면 지원",
-      "field": "보육·교육",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인||가구",
-      "deadlineText": "접수기관 별 상이",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 자치회관 사용료 및 수강료 면제\n  - 국가 또는 지방자치단체가 공공의 목적으로 사용할 때\n  - 행정기관이 지원 육성하는 유관기관이나 직능단체가 본래의 목적으로 사용하는 경우\n  - 주민의 복리증진과 문화의식 함양을 위한 순수한 공익성 비영리 문화행사\n  - 「…",
-      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 자치회관 프로그램 운영 활성화",
-      "supportType": "현금(감면)",
-      "supportSummary": "○ 자치회관 사용료 및 수강료 면제\n  - 국가 또는 지방자치단체가 공공의 목적으로 사용할 때\n  - 행정기관이 지원 육성하는 유관기관이나 직능단체가 본래의 목적으로 사용하는 경우\n  - 주민의 복리증진과 문화의식 함양을 위한 순수한 공익성 비영리 문화행사\n  - 「…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152568&bnefType=all&svcId=306000000228",
-      "onlineUrl": "https://www.jungnang.go.kr/commnew/app/commnewApp/list.do?programId=commnewApp&amp;division=commnew&amp;menuNo=1600006",
-      "inquiry": [
-        "마을협치과/02-2094-0445"
-      ],
-      "updatedAt": "2026-08-13",
-      "registeredAt": "2025-08-28"
     },
     {
       "id": "gov-benefit-306000000220",

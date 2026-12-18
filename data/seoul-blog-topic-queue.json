@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastGeneratedAt": "2026-12-18T04:48:25+09:00",
+  "lastGeneratedAt": "2026-12-19T04:51:08+09:00",
   "topics": [
     {
       "id": "seoul-night-walk-route",
@@ -5208,9 +5208,9 @@
         "남대문시장"
       ],
       "origin": "ai",
-      "status": "pending",
+      "status": "used",
       "createdAt": "2026-12-05T12:47:07+09:00",
-      "usedAt": null
+      "usedAt": "2026-12-19T04:51:08+09:00"
     },
     {
       "id": "seoul-public-art-museums",
