@@ -247,7 +247,10 @@ test("the Sunday guide keeps only Sunday events under the same weekend dates", (
   assert.deepEqual(guide.events.map(({ event }) => event.id), ["starts-sun", "ongoing"]);
   assert.equal(getOpenDaysLabel(guide.events[0], guide.target), null);
   assert.equal(getWeekendHeading(guide), "이번 주말 서울 행사·축제 (12월 19~20일)");
-  assert.match(getWeekendIntro(guide), /^오늘 12월 20일\(일\) 서울에서 열리는 행사 2개를 모았습니다\./);
+  assert.equal(
+    getWeekendIntro(guide),
+    "이번 주말 마지막 날인 오늘 12월 20일(일) 서울에서 열리는 행사 2개를 모았습니다. 이번 주 서울 행사와 축제 가운데 오늘 갈 수 있는 것만 남겼습니다. 그중 1개는 무료입니다. 열리는 행사가 적은 주말이라 지금 진행 중인 긴 전시·상설 행사 1개도 함께 실었습니다.",
+  );
   assert.match(getWeekendDescription(guide), /^오늘 12월 20일\(일\) 서울에서 열리는 행사 2개를 구별로 모았습니다\./);
 });
 
@@ -266,7 +269,7 @@ test("the intro and description state only the counts on the page", () => {
   const guide = buildWeekendGuide(fridayEvents, "2026-12-18", [hub("lantern", "2026-12-11", "2027-01-31")]);
   assert.equal(
     getWeekendIntro(guide),
-    "12월 19~20일 서울에서 열리는 행사 3개를 모았습니다. 그중 무료 행사는 2개입니다. 행사가 적은 주라 진행 중인 긴 전시·상설 행사 1개도 함께 보여 드립니다.",
+    "12월 19~20일 서울 주말 행사 3개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다. 그중 2개는 무료입니다. 열리는 행사가 적은 주말이라 지금 진행 중인 긴 전시·상설 행사 1개도 함께 실었습니다.",
   );
   assert.equal(
     getWeekendDescription(guide),
@@ -274,7 +277,10 @@ test("the intro and description state only the counts on the page", () => {
   );
 
   const paidOnly = buildWeekendGuide([event({ id: "paid" })], "2026-12-18", []);
-  assert.equal(getWeekendIntro(paidOnly), "12월 19~20일 서울에서 열리는 행사 1개를 모았습니다.");
+  assert.equal(
+    getWeekendIntro(paidOnly),
+    "12월 19~20일 서울 주말 행사 1개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다.",
+  );
   assert.equal(getWeekendDescription(paidOnly), "12월 19~20일 이번 주말 서울에서 열리는 행사 1개를 구별로 모았습니다.");
 });
 
@@ -284,20 +290,29 @@ test("a weekend with only long-running events does not report zero events", () =
   const guide = buildWeekendGuide([long, closed], "2026-12-18", [hub("lantern", "2026-12-11", "2027-01-31")]);
   assert.equal(guide.events.length, 0);
   assert.equal(guide.longRunning.length, 1);
-  assert.equal(getWeekendIntro(guide), "12월 19~20일 서울에서 열리는 진행 중인 긴 전시·상설 행사 1개를 모았습니다.");
+  assert.equal(
+    getWeekendIntro(guide),
+    "12월 19~20일 서울 주말 행사로는 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 이번 주에는 그 밖의 서울 행사와 축제가 아직 등록되지 않았습니다.",
+  );
   assert.equal(
     getWeekendDescription(guide),
     "12월 19~20일 이번 주말 서울에서 열리는 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 시즌 축제 1곳도 함께 안내합니다.",
   );
 
   const sunday = buildWeekendGuide([long], "2026-12-20", []);
-  assert.equal(getWeekendIntro(sunday), "오늘 12월 20일(일) 서울에서 열리는 진행 중인 긴 전시·상설 행사 1개를 모았습니다.");
+  assert.equal(
+    getWeekendIntro(sunday),
+    "오늘 12월 20일(일) 서울에서 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 오늘 열리는 그 밖의 서울 행사와 축제는 아직 등록되지 않았습니다.",
+  );
   assert.equal(getWeekendDescription(sunday), "오늘 12월 20일(일) 서울에서 열리는 진행 중인 긴 전시·상설 행사 1개를 모았습니다.");
 });
 
+const EMPTY_WEEKEND_INTRO =
+  "12월 19~20일 서울 주말 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.";
+
 test("an empty weekend says so instead of showing zero counts", () => {
   const guide = buildWeekendGuide([], "2026-12-18", []);
-  assert.equal(getWeekendIntro(guide), "12월 19~20일 서울에서 열리는 행사 정보가 아직 없습니다. 행사 목록에서 지금 열리는 행사를 확인해 주세요.");
+  assert.equal(getWeekendIntro(guide), EMPTY_WEEKEND_INTRO);
   assert.doesNotMatch(getWeekendDescription(guide), /0개/);
 
   const hubsOnly = buildWeekendGuide([], "2026-12-18", [hub("lantern", "2026-12-11", "2027-01-31")]);
@@ -305,4 +320,40 @@ test("an empty weekend says so instead of showing zero counts", () => {
     getWeekendDescription(hubsOnly),
     "12월 19~20일 이번 주말 서울에서 열리는 행사를 서울시 문화행사 정보로 매일 모읍니다. 지금은 등록된 행사가 없습니다. 시즌 축제 1곳을 안내합니다.",
   );
+});
+
+test("a usual weekend and a month-change weekend read as in the copy draft", () => {
+  const usual = Array.from({ length: 42 }, (_, index) => event({ id: `e${index}`, isFree: index < 18 }));
+  assert.equal(
+    getWeekendIntro(buildWeekendGuide(usual, "2026-12-18", [])),
+    "12월 19~20일 서울 주말 행사 42개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다. 그중 18개는 무료입니다.",
+  );
+
+  const monthChange = Array.from({ length: 5 }, (_, index) =>
+    event({ id: `m${index}`, startDate: "2026-01-31", endDate: "2026-02-01" }),
+  );
+  assert.match(getWeekendIntro(buildWeekendGuide(monthChange, "2026-01-29", [])), /^1월 31일~2월 1일 서울 주말 행사 5개를 모았습니다\. /);
+});
+
+test("a Sunday with no events today says only today is empty", () => {
+  // 일요일 배포는 토요일에 끝난 행사를 지우므로 일요일 빌드는 토요일 행사를 다 알 수 없다.
+  const emptySunday =
+    "오늘 12월 20일(일) 서울에서 열리는 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.";
+
+  // (a) 일요일 빌드, 일요일 0개, 토요일 행사가 데이터에 남음
+  const saturdayLeft = [event({ id: "sat-hours", startDate: "2026-12-01", endDate: "2026-12-31", timeText: "매주 토요일 10:30 ~ 13:30" })];
+  const sunday = buildWeekendGuide(saturdayLeft, "2026-12-20", []);
+  assert.equal(sunday.events.length, 0);
+  assert.equal(sunday.longRunning.length, 0);
+  assert.equal(getWeekendIntro(sunday), emptySunday);
+  assert.doesNotMatch(getWeekendDescription(sunday), /0개/);
+
+  // (b) 일요일 빌드, 토·일 모두 0개
+  const nextWeekOnly = [event({ id: "next-week", startDate: "2026-12-22", endDate: "2026-12-24" })];
+  for (const events of [[], nextWeekOnly]) {
+    assert.equal(getWeekendIntro(buildWeekendGuide(events, "2026-12-20", [])), emptySunday);
+  }
+
+  // (c) 평일 빌드, 0개는 주말 전체 문장
+  assert.equal(getWeekendIntro(buildWeekendGuide(nextWeekOnly, "2026-12-18", [])), EMPTY_WEEKEND_INTRO);
 });
