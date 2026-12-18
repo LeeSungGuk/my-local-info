@@ -1,5 +1,5 @@
 import Link from "@/components/SiteLink";
-import { DEFAULT_LOCALE, localizePath } from "@/lib/i18n-locales";
+import { DEFAULT_LOCALE, getSiteName, localizePath } from "@/lib/i18n-locales";
 import { getLocaleView, pickMessages, type LocaleView } from "@/lib/i18n-view";
 import { HOME_COVER_KEYS } from "@/lib/messages/home";
 import { SEARCH_BOX_KEYS } from "@/lib/messages/search";
@@ -17,7 +17,7 @@ const flyers = [
 // 외국어판 표지 글자. 한국어판은 표지 기본값(한국어)을 쓴다.
 export function coverText(L: LocaleView, kind: CoverKind) {
   if (L.isKorean) return {};
-  return { title: L.t(HOME_COVER_KEYS[kind].title), note: L.t(HOME_COVER_KEYS[kind].note), brand: L.t("site.name") };
+  return { title: L.t(HOME_COVER_KEYS[kind].title), note: L.t(HOME_COVER_KEYS[kind].note), brand: getSiteName(L.localeCode) };
 }
 
 export default function HomeHero({ situations, localeCode = DEFAULT_LOCALE }: { situations: SituationGuide[]; localeCode?: string }) {

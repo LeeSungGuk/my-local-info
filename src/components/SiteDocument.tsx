@@ -99,7 +99,7 @@ gtag("config", ${JSON.stringify(gaId)});
         <Header
           homeHref={homeHref}
           copy={{
-            siteName: t("site.name"),
+            siteName: locale.siteName,
             homeAria: t("chrome.homeAria"),
             mainMenu: t("chrome.mainMenu"),
             mobileMenu: t("chrome.mobileMenu"),
@@ -118,7 +118,7 @@ gtag("config", ${JSON.stringify(gaId)});
         <Footer
           homeHref={homeHref}
           copy={{
-            siteName: t("site.name"),
+            siteName: locale.siteName,
             taglineLine1: t("footer.taglineLine1"),
             taglineLine2: t("footer.taglineLine2"),
             description: t("footer.description"),

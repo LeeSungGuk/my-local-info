@@ -3,6 +3,7 @@
 // 접두사(chrome., nav. 등)로 묶어 페이지 종류마다 필요한 글자를 고른다(i18n-pages.ts).
 // 고정 페이지의 글자는 페이지마다 messages/ 아래 파일에 두고 여기서 합친다.
 // 글 안의 링크·날짜 같은 값은 "{email}"처럼 자리 표시로 쓰고 fillMessage로 채운다. 번역문도 같은 자리 표시를 지켜야 한다.
+// 사이트 이름은 번역하지 않는다. 언어마다 i18n-locales.ts의 siteName에 고정한다(getSiteName).
 import { BENEFITS_MESSAGES } from "./messages/benefits.ts";
 import { BLOG_MESSAGES } from "./messages/blog.ts";
 import { CARD_MESSAGES } from "./messages/cards.ts";
@@ -19,7 +20,6 @@ import { SEASON_MESSAGES } from "./messages/seasons.ts";
 import { SITUATION_MESSAGES } from "./messages/situations.ts";
 
 export const MESSAGES = {
-  "site.name": "서울시티",
   "site.homeTitle": "서울시티 | 서울 상황별 나들이 가이드",
   "site.homeDescription":
     "아이와 갈 곳, 비 오는 날, 무료·저비용 코스처럼 상황별로 서울 나들이 장소와 공식 정보를 정리합니다.",

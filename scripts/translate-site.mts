@@ -15,6 +15,11 @@
 //   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-4-hydrogen
 //   --result-json 파일                    번역 결과(언어별 새 번역·재번역·실패·비용)를 JSON으로 남긴다
 //
+// 다시 번역: 아래 번역은 옵션 없이 다음 실행이 다시 번역한다(i18n-translate.ts pendingReason). --estimate가 까닭별 수와 비용을 보여 준다.
+//   용어집에서 retranslate에 그 언어를 적은 용어가 든 번역, data/i18n/corrections.json에 틀렸다고 적은 번역,
+//   그 뒤에 고친 검사의 문제로 실패한 원문(i18n-validate.ts CHECK_CHANGES).
+//   다시 번역하다 실패하면 실패 기록에 검사 판·용어집 지문·틀린 번역 표시 지문을 남겨 같은 조건으로 다시 사지 않는다.
+//
 //   node scripts/translate-site.mts --review 보고서.md [--result-json 파일] [--review-chars 300] [--review-seed 값]
 //     번역 검토 보고서(상태 표, 이번 실행, 고유명사 확인, 실패 원문, 표본 30개)를 쓴다(AI를 부르지 않는다)
 //
@@ -24,6 +29,7 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { readCorrections } from "../src/lib/i18n-corrections.ts";
 import { createGeminiTranslator, DEFAULT_TRANSLATION_MODEL } from "../src/lib/i18n-gemini.ts";
 import { readGlossary } from "../src/lib/i18n-glossary.ts";
 import { buildReviewReport } from "../src/lib/i18n-review.ts";
@@ -37,9 +43,10 @@ import {
   estimateRequest,
   glossaryHintsFor,
   makeBatches,
-  pendingUnits,
+  pendingReason,
   pruneTranslationFile,
   translateLocale,
+  type PendingReason,
   type RunBudget,
   type RunResult,
   type SourceGroup,
@@ -105,6 +112,7 @@ for (const name of selectedGroups) if (!groupNames.includes(name)) fail(`알 수
 const allUnits = buildTranslationUnits(sourceGroups);
 const units = allUnits.filter((unit) => selectedGroups.includes(unit.group));
 const glossary = readGlossary();
+const corrections = readCorrections();
 const dataDir = getI18nDataDir();
 const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -116,6 +124,14 @@ function estimateSeconds(outputTokens: number) {
   return 2 + outputTokens / 240;
 }
 
+const REASON_LABELS: Record<PendingReason, string> = {
+  new: "새 원문",
+  glossary: "용어집 표기 맞추기",
+  correction: "틀렸다고 표시한 번역",
+  check: "고친 검사로 다시(실패 기록)",
+  "retry-failed": "--retry-failed",
+};
+
 function estimate() {
   const concurrency = numberOption(args.concurrency, "I18N_CONCURRENCY") ?? 4;
   const rows: string[] = [];
@@ -123,8 +139,17 @@ function estimate() {
   let totalSeconds = 0;
   let totalRequests = 0;
   const byGroup = new Map<string, { units: number; chars: number; costUsd: number; requests: number }>();
+  // 까닭별(언어 × 까닭) 원문 수와 비용. 묶음이 섞인 요청은 글자 수 비율로 나눠 센다.
+  const byReason = new Map<string, { units: number; costUsd: number }>();
   for (const localeCode of locales) {
-    const pending = pendingUnits(units, readTranslationFile(localeCode, dataDir), args["retry-failed"]);
+    const file = readTranslationFile(localeCode, dataDir);
+    const context = { localeCode, glossary, corrections, retryFailed: args["retry-failed"] };
+    const reasons = new Map<string, PendingReason>();
+    for (const unit of units) {
+      const reason = pendingReason(unit, file, context);
+      if (reason) reasons.set(unit.key, reason);
+    }
+    const pending = units.filter((unit) => reasons.has(unit.key));
     let cost = 0;
     let input = 0;
     let output = 0;
@@ -147,6 +172,11 @@ function estimate() {
         group.costUsd += (request.costUsd * chars) / batchChars;
         group.requests += chars / batchChars;
         byGroup.set(unit.group, group);
+        const reasonKey = `${localeCode}\0${reasons.get(unit.key)}`;
+        const reason = byReason.get(reasonKey) ?? { units: 0, costUsd: 0 };
+        reason.units += 1;
+        reason.costUsd += (request.costUsd * chars) / batchChars;
+        byReason.set(reasonKey, reason);
       }
     }
     totalCost += cost;
@@ -169,6 +199,15 @@ function estimate() {
     ...[...byGroup.entries()].map(
       ([group, value]) => `| ${group} | ${count(value.units)} | ${count(value.chars)} | ${count(Math.round(value.requests))} | ${usd(value.costUsd)} |`,
     ),
+    "",
+    "| 언어 | 번역할 까닭 | 원문 | 비용 |",
+    "| --- | --- | --- | --- |",
+    ...[...byReason.entries()]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, value]) => {
+        const [localeCode, reason] = key.split("\0") as [string, PendingReason];
+        return `| ${localeCode} | ${REASON_LABELS[reason]} | ${count(value.units)} | $${value.costUsd.toFixed(4)} |`;
+      }),
   ];
   report(lines);
 }
@@ -222,6 +261,7 @@ async function run() {
         file,
         translator,
         glossary,
+        corrections,
         limits,
         budget,
         retryFailed: args["retry-failed"],
