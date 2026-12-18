@@ -335,35 +335,25 @@ test("a usual weekend and a month-change weekend read as in the copy draft", () 
   assert.match(getWeekendIntro(buildWeekendGuide(monthChange, "2026-01-29", [])), /^1월 31일~2월 1일 서울 주말 행사 5개를 모았습니다\. /);
 });
 
-test("a Sunday with no events says only today is empty when Saturday had events", () => {
-  const saturdayOnly = [
-    event({ id: "sat-date", startDate: "2026-12-19", endDate: "2026-12-19" }),
-    event({ id: "sat-hours", startDate: "2026-12-01", endDate: "2026-12-31", timeText: "매주 토요일 10:30 ~ 13:30" }),
-  ];
+test("a Sunday with no events today says only today is empty", () => {
+  // 일요일 배포는 토요일에 끝난 행사를 지우므로 일요일 빌드는 토요일 행사를 다 알 수 없다.
+  const emptySunday =
+    "오늘 12월 20일(일) 서울에서 열리는 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.";
 
-  // (a) 일요일 빌드, 오늘 0개, 토요일 있음
-  const sunday = buildWeekendGuide(saturdayOnly, "2026-12-20", []);
+  // (a) 일요일 빌드, 일요일 0개, 토요일 행사가 데이터에 남음
+  const saturdayLeft = [event({ id: "sat-hours", startDate: "2026-12-01", endDate: "2026-12-31", timeText: "매주 토요일 10:30 ~ 13:30" })];
+  const sunday = buildWeekendGuide(saturdayLeft, "2026-12-20", []);
   assert.equal(sunday.events.length, 0);
   assert.equal(sunday.longRunning.length, 0);
-  assert.equal(sunday.hasSaturdayEvents, true);
-  assert.equal(
-    getWeekendIntro(sunday),
-    "오늘 12월 20일(일) 서울에서 열리는 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.",
-  );
+  assert.equal(getWeekendIntro(sunday), emptySunday);
   assert.doesNotMatch(getWeekendDescription(sunday), /0개/);
 
   // (b) 일요일 빌드, 토·일 모두 0개
   const nextWeekOnly = [event({ id: "next-week", startDate: "2026-12-22", endDate: "2026-12-24" })];
   for (const events of [[], nextWeekOnly]) {
-    const empty = buildWeekendGuide(events, "2026-12-20", []);
-    assert.equal(empty.hasSaturdayEvents, false);
-    assert.equal(getWeekendIntro(empty), EMPTY_WEEKEND_INTRO);
+    assert.equal(getWeekendIntro(buildWeekendGuide(events, "2026-12-20", [])), emptySunday);
   }
 
-  // (c) 평일 빌드는 같은 행사로 주말 칸을 쓴다.
-  assert.equal(
-    getWeekendIntro(buildWeekendGuide(saturdayOnly, "2026-12-18", [])),
-    "12월 19~20일 서울 주말 행사 2개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다.",
-  );
+  // (c) 평일 빌드, 0개는 주말 전체 문장
   assert.equal(getWeekendIntro(buildWeekendGuide(nextWeekOnly, "2026-12-18", [])), EMPTY_WEEKEND_INTRO);
 });
