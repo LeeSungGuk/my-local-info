@@ -40,6 +40,7 @@ import {
   formatHubPeriod,
   getSeasonHubBySlug,
   getSeasonHubCopy,
+  getSeasonHubPeriodText,
   getSeasonHubsForEvent,
   hasHubDates,
   SEASON_HUBS,
@@ -289,6 +290,33 @@ test("the Seokchon hub page waits for every field it shows: the period notice, l
   };
   assert.ok(hasEnglishPage(sources));
   for (const missing of [period.text, lastYear, traffic.basisLabel!, traffic.rows[1].basis!, bloom.rows[0].text, schedule.rows[0].previous]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the cherry blossom spots hub page waits for its facts heading, its spots, the note under them and the period notice", () => {
+  const hub = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const sources = seasonHubPageSources(hub);
+  const [firstSpot] = hub.spots!.items;
+  const shown = [
+    hub.factsHeading!,
+    getSeasonHubPeriodText(hub.period),
+    hub.spots!.heading,
+    hub.spots!.footnote!.text,
+    ...hub.facts.flatMap((fact) => [fact.label, fact.text]),
+    ...hub.spots!.items.flatMap((spot) => [spot.name, spot.text, ...spot.sources.map((source) => source.label)]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ];
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  // 장소가 있는 20개 구의 이름도 장소마다 구 페이지 링크로 보인다.
+  assert.ok(sources.includes("도봉구") && sources.includes("서초구"));
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seoul-cherry-blossom/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [hub.factsHeading!, hub.spots!.footnote!.text, firstSpot.text, getSeasonHubPeriodText(hub.period)]) {
     assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
   }
 });

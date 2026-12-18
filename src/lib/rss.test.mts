@@ -130,7 +130,7 @@ test("real season hubs that have not ended are in the feed with their page urls"
   // 일정 발표 전 허브만 끝나지 않고 남는다(다시 볼 날짜부터 빌드 로그가 알린다).
   assert.deepEqual(
     collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).map((item) => item.link),
-    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/"],
+    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/", "https://seoulcities.net/seasons/seoul-cherry-blossom/"],
   );
 });
 
@@ -219,6 +219,19 @@ test("the Seokchon hub is in the feed with its notice, its comparison rows and i
     ),
   );
   assert.ok(lines.includes("평년: 개화 4월 8일, 만발 4월 10일"));
+  assert.doesNotMatch(item.description, /^일정: /m);
+});
+
+test("the cherry blossom spots hub is in the feed with its notice, facts, 20 spots and the note under them", () => {
+  const cherry = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [cherry], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("2027 일정 발표 전"));
+  assert.ok(lines.some((line) => line.startsWith("개화 시기: 2027년 서울 벚꽃 개화 예상은 발표 전")));
+  assert.ok(!lines.some((line) => /^(시간|요금): /.test(line)), "no hours or fee line");
+  assert.equal(lines.filter((line) => line.endsWith("2027년 안내는 발표 전입니다.")).length, 20);
+  assert.equal(lines.at(-1), cherry.spots!.footnote!.text);
   assert.doesNotMatch(item.description, /^일정: /m);
 });
 
