@@ -1,6 +1,6 @@
 # 이번 주말 서울(`/weekend/`)
 
-- 상태: 로컬 구현·검증 완료, [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 리뷰 대기(머지는 주인 승인 뒤 키키). 소개 문단 숏티 문구는 #62 브랜치 위 [PR #64](https://github.com/LeeSungGuk/my-local-info/pull/64)(`LeeSungGuk/weekend-intro`) 리뷰 대기, #62 머지 뒤 main으로 rebase
+- 상태: 로컬 구현·검증 완료, [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 리뷰 대기(머지는 키키). 소개 문단 숏티 문구 [PR #64](https://github.com/LeeSungGuk/my-local-info/pull/64)는 #62 브랜치에 병합됨. 2026-12-18 main `7fc8d9a8d`(일괄 번역 #68 등)를 #62 브랜치에 병합하고 다국어와 함께 다시 확인(8-1절)
 - 작성일: 2026-12-18
 - 상위 목록: [works 현황](../README.md)
 - 입력: 키키 요청(2026-12-18, 계획 마감 1/9, 원문은 작업자 spec), 라온 결정(A1~A7)과 변경 알림(다국어 PR #54~#60 병합 뒤 main `c0ab01f6d`에서 시작), 숏티 소개 문단 초안(2026-12-18)과 키키 결정(`emptySunday` 추가, "이번 주" 띄어쓰기 유지)
@@ -25,8 +25,9 @@
 
 남은 작업:
 
-- [ ] PR #62 리뷰(Bugbot 포함) 답변, 머지 준비
-- [ ] PR #64(소개 문단) 리뷰 답변, #62 머지 뒤 base를 main으로 바꾸고 rebase(머지는 주인 승인 뒤 키키)
+- [x] PR #64(소개 문단)를 #62 브랜치에 병합(키키)
+- [x] main `7fc8d9a8d`를 #62 브랜치에 병합, 충돌 1개(works 현황 표) 해결, 다국어와 함께 재확인(8-1절)
+- [ ] PR #62 체크 재확인, 머지(키키)
 - [ ] (운영자) 배포 뒤 쇼츠·카카오톡 도착 주소로 `https://seoulcities.net/weekend/` 사용
 
 ## 1. 주소: `/weekend/` (A1)
@@ -148,6 +149,34 @@
 - `src/lib/home-summary.ts`: `event-visibility` 값 가져오기를 상대 경로로(노드 테스트에서 `weekend.ts`를 불러오려고). 동작 그대로
 
 번역 검토 브랜치(`i18n/bulk-translation`)는 건드리지 않았다. 그 브랜치가 위 파일을 바꾸면 나중에 머지되는 쪽이 rebase하고, 링크가 `L.isKorean` 안에 있는지 다시 본다.
+
+## 8-1. main `7fc8d9a8d`와 다국어 함께 확인 (2026-12-18)
+
+다국어 일괄 번역(#68)이 main에 들어가 외국어판이 생겼다. main을 #62 브랜치에 병합했다(rebase하지 않음, #64 머지 커밋이 있어서).
+
+- 충돌: `docs/works/README.md` 1곳. main의 `multilingual` 줄과 이 브랜치의 `weekend_page` 줄을 모두 살렸다. 코드 충돌은 없다.
+- 테스트 522개·lint·tsc·빌드·`check-build-output.js` 통과.
+
+| 항목 | main `7fc8d9a8d` | 병합 뒤 |
+| --- | --- | --- |
+| 배포 파일(최대 18,000) | 5,610 | 5,612(`weekend/index.html`, `weekend/index.txt`) |
+| 사이트맵 | 862 | 863(`/weekend/`) |
+| noindex 페이지 | 2,209 | 2,209 |
+| 외국어 페이지 | 1,364 | 1,364 |
+| 바뀐 HTML(빌드 ID·스크립트 빼고) | | 6개: 홈, 행사 목록, 시즌 허브 4곳. 외국어 HTML 0개 |
+
+번역 원문 목록:
+
+- 원문 목록 전체(고정 글 묶음과 행사·혜택·블로그 항목)가 main과 같다. 16,170줄, 서로 다른 원문 7,919개.
+- 주말 페이지 원문은 0개 들어간다. 소개 문단 틀 8개(`emptySunday` 포함), 제목, 묶음 이름 "진행 중인 긴 전시·상설 행사", "토요일만"·"일요일만", 화면 문장 모두 없다.
+- `translate-site.mts --estimate`(번역 API를 부르지 않음) 결과가 main과 같다. 그래서 매일 바뀌는 날짜·행사 수 문장으로 번역비가 더 들지 않는다. 처음 결정(한국어판만)과 맞다.
+
+언어 메뉴와 첫 방문 언어 카드(`/weekend/`, 새 임시 프로필 headless Chrome):
+
+- `/weekend/`에는 hreflang과 언어판 meta가 없다. 그래서 언어 메뉴는 English `/en/`, 日本語 `/ja/`, 简体中文 `/zh-hans/`, 繁體中文 `/zh-hant/`(그 언어의 홈)로 간다. 한국어는 지금 언어 표시(`aria-current`)이고 이동하지 않는다. 비교: `/events/`는 `/en/events/` 등 같은 페이지의 언어판으로 간다.
+- 첫 방문 카드는 데스크톱에서 오른쪽 아래 카드(360px), 390px 기기 흉내에서 아래쪽 시트(0~390px, 화면 아래 끝)로 뜬다. 5개 언어를 모두 고를 수 있다. 브라우저 언어가 일본어면 日本語가 먼저 골라져 있다.
+- 日本語를 고르면 `/ja/`로 가고 `ja`를 저장한다. 메뉴에서 English를 고르면 `/en/`로 가고 `en`을 저장한다. 카드를 닫으면 `ko`를 저장하고 `/weekend/`에 머문다. 다시 열면 카드가 뜨지 않는다.
+- 390px에서 가로 넘침은 없다(scrollWidth 390).
 
 ## 9. 남은 판단거리
 
