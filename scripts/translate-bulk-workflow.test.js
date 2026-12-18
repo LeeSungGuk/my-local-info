@@ -84,17 +84,6 @@ test("a failed build is retried once, and a second failure ends the run without 
   assert.ok(names.indexOf("Build again") < names.indexOf("Open or update review pull request"));
 });
 
-test("a run whose build passes reports on the open review PR only when it built the branch head, even with nothing new pushed", () => {
-  const run = step(translateJob(), "Open or update review pull request").run;
-  const guard = run.indexOf('if [ "$(git ls-remote origin "refs/heads/$REVIEW_BRANCH" | cut -f1)" != "$head" ]; then');
-  assert.ok(guard > run.indexOf('head="$(git rev-parse HEAD)"'));
-  assert.ok(guard < run.indexOf("gh pr comment"));
-  assert.ok(guard < run.indexOf("gh pr create"));
-  // 보고서 댓글은 빌드 통과를 밝혀 앞 실행의 병합 보류 댓글을 푼다.
-  assert.match(run, /echo "일괄 번역 실행 \$\{\{ github\.run_number \}\}: 빌드 통과/);
-  assert.match(run, /gh pr comment "\$pr" --body-file "\$RUNNER_TEMP\/i18n-review-comment\.md"/);
-});
-
 test("a failed or cancelled run names the branch and warns an open review PR that holds commits this run pushed", () => {
   const job = translateJob();
   const names = job.steps.map((item) => item.name);
@@ -246,6 +235,93 @@ test("with nothing translated the push script leaves the review branch alone, an
   assert.equal(restarted.status, 0, restarted.stderr);
   assert.equal(git(remote, "rev-parse", "i18n/bulk-translation"), git(work, "rev-parse", "HEAD"));
   assert.equal(git(remote, "rev-parse", "i18n/bulk-translation^"), git(remote, "rev-parse", "main"));
+});
+
+test("the push script skips a round when a staged language file is not valid JSON", () => {
+  const { remote, work, marker } = setup();
+  const mainBefore = git(remote, "rev-parse", "main");
+  write(work, "data/i18n/en.json", '{"entries":{"a":1}}\n');
+  write(work, "data/i18n/ja.json", '{"entries":{"b"');
+
+  const broken = push(work, { PUSH_MARKER: marker });
+  assert.notEqual(broken.status, 0);
+  assert.match(broken.stdout, /::error::data\/i18n\/ja\.json이 JSON으로 읽히지 않아/);
+  assert.ok(!fs.existsSync(marker));
+  assert.equal(git(work, "rev-parse", "HEAD"), mainBefore);
+  assert.equal(spawnSync("git", ["rev-parse", "-q", "--verify", "refs/heads/i18n/bulk-translation"], { cwd: remote, env: GIT_ENV }).status, 1);
+
+  // 다음 회차에 파일이 온전하면 두 언어를 함께 올린다.
+  write(work, "data/i18n/ja.json", '{"entries":{"b":1}}\n');
+  const next = push(work, { PUSH_MARKER: marker });
+  assert.equal(next.status, 0, next.stderr);
+  assert.ok(fs.existsSync(marker));
+  assert.deepEqual(git(remote, "diff", "--name-only", "main", "i18n/bulk-translation").split("\n"), ["data/i18n/en.json", "data/i18n/ja.json"]);
+});
+
+// `Open or update review pull request` 단계의 셸을 GitHub Actions 기본 셸 옵션으로 돌린다. gh는 부른 인자를 적는 가짜다.
+function runReportStep(work, root) {
+  const bin = path.join(root, "bin");
+  const temp = path.join(root, "runner-temp");
+  const ghLog = path.join(root, "gh.log");
+  const summary = path.join(root, "summary.md");
+  fs.mkdirSync(bin, { recursive: true });
+  fs.mkdirSync(temp, { recursive: true });
+  fs.writeFileSync(path.join(bin, "gh"), '#!/bin/sh\necho "$*" >> "$GH_LOG"\nif [ "$1 $2" = "pr list" ]; then echo 12; fi\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(temp, "i18n-review.md"), "검토 보고서\n");
+  fs.writeFileSync(summary, "");
+  const script = step(translateJob(), "Open or update review pull request").run.replaceAll("${{ github.run_number }}", "7");
+  const result = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], {
+    cwd: work,
+    env: {
+      ...GIT_ENV,
+      PATH: `${bin}${path.delimiter}${process.env.PATH}`,
+      GH_LOG: ghLog,
+      REVIEW_BRANCH: "i18n/bulk-translation",
+      RUNNER_TEMP: temp,
+      GITHUB_STEP_SUMMARY: summary,
+      GITHUB_SERVER_URL: "https://github.com",
+      GITHUB_REPOSITORY: "owner/repo",
+    },
+    encoding: "utf8",
+  });
+  const gh = fs.existsSync(ghLog) ? fs.readFileSync(ghLog, "utf8") : "";
+  fs.rmSync(ghLog, { force: true });
+  return { ...result, gh, summary: fs.readFileSync(summary, "utf8"), comment: path.join(temp, "i18n-review-comment.md") };
+}
+
+test("a run whose build passes reports only when it built the branch head, and tells a failed head lookup apart from another head", () => {
+  const { root, work } = setup();
+  write(work, "data/i18n/en.json", '{"entries":{"a":1}}\n');
+  git(work, "commit", "-q", "-am", "일괄 번역: 실행 7");
+  git(work, "push", "-q", "origin", "HEAD:refs/heads/i18n/bulk-translation");
+  const head = git(work, "rev-parse", "HEAD");
+
+  // 빌드한 커밋이 검토 브랜치 머리다: 새로 올린 것이 없어도 열린 검토 PR에 빌드 통과 보고서를 단다(앞 실행의 병합 보류 댓글을 푼다).
+  const atHead = runReportStep(work, root);
+  assert.equal(atHead.status, 0, atHead.stderr);
+  assert.match(atHead.gh, /^pr comment 12 --body-file /m);
+  assert.ok(fs.readFileSync(atHead.comment, "utf8").startsWith(`일괄 번역 실행 7: 빌드 통과(\`${head.slice(0, 9)}\`).`));
+
+  // 검토 브랜치 머리가 다르다(다른 실행이 뒤에 올림): 보고서를 달지 않는다. 경고도 없다.
+  write(work, "data/i18n/en.json", '{"entries":{"a":2}}\n');
+  git(work, "commit", "-q", "-am", "올리지 않은 커밋");
+  const otherHead = runReportStep(work, root);
+  assert.equal(otherHead.status, 0, otherHead.stderr);
+  assert.equal(otherHead.gh, "");
+  assert.match(otherHead.stdout, /검토 브랜치 머리가 이번에 빌드한 커밋이 아니라/);
+  assert.doesNotMatch(otherHead.stdout, /::warning::/);
+  assert.equal(otherHead.summary, "");
+
+  // 머리를 조회하지 못한다(네트워크·원격 오류): 보고서를 달지 않고, 경고와 실행 요약 한 줄을 남긴다. 실행은 실패로 바꾸지 않는다.
+  git(work, "reset", "-q", "--hard", head);
+  git(work, "remote", "set-url", "origin", path.join(root, "missing.git"));
+  const lookupFailed = runReportStep(work, root);
+  assert.equal(lookupFailed.status, 0, lookupFailed.stderr);
+  assert.equal(lookupFailed.gh, "");
+  assert.match(lookupFailed.stdout, /::warning::검토 브랜치 머리를 조회하지 못해/);
+  assert.doesNotMatch(lookupFailed.stdout, /이번에 빌드한 커밋이 아니라/);
+  assert.equal(lookupFailed.summary.trim().split("\n").length, 1);
+  assert.match(lookupFailed.summary, new RegExp(`조회하지 못해.*빌드한 커밋: \`${head.slice(0, 9)}\``));
 });
 
 test("the checkpoint runner saves at each interval while the command runs and ends with the command's exit code", () => {

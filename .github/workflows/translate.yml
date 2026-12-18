@@ -220,6 +220,7 @@ jobs:
           fi
 
       # 빌드가 통과하면, 이번에 빌드한 커밋이 검토 브랜치 머리일 때만 보고서를 단다. 새로 올린 것이 없어도 단다(앞 실행의 병합 보류 댓글을 푼다).
+      # 검토 브랜치 머리를 조회하지 못하면 보고서를 달지 않고, 머리가 다를 때와 달리 경고와 실행 요약 한 줄을 남긴다(병합 보류 댓글이 남을 수 있다).
       # 열린 검토 PR이 있으면 보고서를 댓글로 단다. 없으면 PR을 연다.
       # 저장소 설정이 Actions의 PR 만들기를 막고 있으면 PR을 여는 주소를 실행 요약에 남긴다(설정은 바꾸지 않는다).
       - name: Open or update review pull request
@@ -228,7 +229,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           head="$(git rev-parse HEAD)"
-          if [ "$(git ls-remote origin "refs/heads/$REVIEW_BRANCH" | cut -f1)" != "$head" ]; then
+          if ! remote_ref="$(git ls-remote origin "refs/heads/$REVIEW_BRANCH")"; then
+            echo "::warning::검토 브랜치 머리를 조회하지 못해 검토 PR에 보고서를 달지 않았습니다(빌드는 통과)."
+            echo "빌드는 통과했지만 검토 브랜치 머리를 조회하지 못해(\`git ls-remote\` 실패) 검토 PR에 보고서를 달지 않았습니다. 빌드한 커밋: \`${head:0:9}\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$(printf '%s\n' "$remote_ref" | cut -f1)" != "$head" ]; then
             echo "검토 브랜치 머리가 이번에 빌드한 커밋이 아니라 검토 PR에 보고서를 달지 않습니다."
             exit 0
           fi

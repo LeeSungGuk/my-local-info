@@ -8,7 +8,7 @@
 #   RESTART        true면 검토 브랜치를 덮어쓴다(닫은 검토 PR의 브랜치를 main 기준으로 새로 시작할 때).
 #   PUSH_MARKER    올리면 이 파일을 만든다(이번 실행에서 올린 것이 있는지 다음 단계가 본다).
 #
-# 언어별 번역 파일(data/i18n/{en,ja,zh-hans,zh-hant}.json)만 커밋한다. 다른 파일이 스테이징돼 있으면 커밋하지 않고 멈춘다.
+# 언어별 번역 파일(data/i18n/{en,ja,zh-hans,zh-hant}.json)만 커밋한다. 다른 파일이 스테이징돼 있거나 번역 파일이 JSON으로 읽히지 않으면 커밋하지 않고 멈춘다.
 set -euo pipefail
 
 message="${1:?커밋 메시지가 없습니다.}"
@@ -26,6 +26,14 @@ if [ -n "$unexpected" ]; then
   echo "$unexpected"
   exit 1
 fi
+# 번역 도구는 임시 파일에 쓴 뒤 바꿔 끼우므로(src/lib/i18n-store.ts) 쓰다 만 파일은 생기지 않는다.
+# 그래도 스테이징한 번역 파일이 JSON으로 읽히지 않으면 이번 회차는 커밋하지 않는다(다음 회차나 빌드 전 저장에서 다시 본다).
+while IFS= read -r file; do
+  if ! git show ":$file" | node -e 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))' 2> /dev/null; then
+    echo "::error::${file}이 JSON으로 읽히지 않아 이번에는 커밋하지 않습니다."
+    exit 1
+  fi
+done < <(git diff --cached --name-only --diff-filter=d)
 if ! git diff --cached --quiet; then
   git commit -q -m "$message"
 fi
