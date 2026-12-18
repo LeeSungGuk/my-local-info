@@ -130,7 +130,7 @@ test("real season hubs that have not ended are in the feed with their page urls"
   // 일정 발표 전 허브만 끝나지 않고 남는다(다시 볼 날짜부터 빌드 로그가 알린다).
   assert.deepEqual(
     collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).map((item) => item.link),
-    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/"],
+    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/", "https://seoulcities.net/seasons/seoul-cherry-blossom/"],
   );
 });
 
@@ -187,6 +187,25 @@ test("a hub with no announced schedule carries its notice and one-column table r
   }
 });
 
+test("a spot list carries each spot and the note under the list into the feed", () => {
+  const withSpots: RssSeasonHub = {
+    ...hub,
+    slug: "spot-list-hub",
+    spots: {
+      heading: "시험 명소",
+      items: [{ name: "시험 명소 1", districtSlug: "songpa", text: "진행 중 장소 문장", endedText: "끝난 장소 문장", sources: [] }],
+      footnote: { text: "꽃이 피는 날은 해마다 다릅니다.", sources: [] },
+    },
+  };
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [withSpots], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("시험 명소 1: 진행 중 장소 문장"));
+  assert.equal(lines.at(-1), "꽃이 피는 날은 해마다 다릅니다.");
+  const [plain] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
+  assert.doesNotMatch(plain.description, /해마다 다릅니다/, "a hub without a spot list has no note");
+});
+
 test("the Seokchon hub is in the feed with its notice, its comparison rows and its one-column rows with their year", () => {
   const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
   const [item] = collectRssItems({ posts: [], events: [], hubs: [seokchon], today: TODAY });
@@ -200,6 +219,19 @@ test("the Seokchon hub is in the feed with its notice, its comparison rows and i
     ),
   );
   assert.ok(lines.includes("평년: 개화 4월 8일, 만발 4월 10일"));
+  assert.doesNotMatch(item.description, /^일정: /m);
+});
+
+test("the cherry blossom spots hub is in the feed with its notice, facts, 20 spots and the note under them", () => {
+  const cherry = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [cherry], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("2027 일정 발표 전"));
+  assert.ok(lines.some((line) => line.startsWith("개화 시기: 2027년 서울 벚꽃 개화 예상은 발표 전")));
+  assert.ok(!lines.some((line) => /^(시간|요금): /.test(line)), "no hours or fee line");
+  assert.equal(lines.filter((line) => line.endsWith("2027년 안내는 발표 전입니다.")).length, 20);
+  assert.equal(lines.at(-1), cherry.spots!.footnote!.text);
   assert.doesNotMatch(item.description, /^일정: /m);
 });
 

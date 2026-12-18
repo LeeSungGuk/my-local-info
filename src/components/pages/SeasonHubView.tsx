@@ -118,7 +118,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
 
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-extrabold text-slate-950">
-            {copy.pastEvent ? t("season.factsHeadingEnded") : t("season.factsHeading")}
+            {hub.factsHeading ? ts(hub.factsHeading) : copy.pastEvent ? t("season.factsHeadingEnded") : t("season.factsHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-slate-100">
             <PeriodRow L={L} label={t("season.periodLabel")} period={hub.period} />
@@ -151,6 +151,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
                 <SpotItem key={spot.name} L={L} spot={spot} />
               ))}
             </ul>
+            {hub.spots.footnote ? <TableFootnote L={L} footnote={hub.spots.footnote} /> : null}
           </section>
         ) : null}
 
