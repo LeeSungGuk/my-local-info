@@ -1,6 +1,6 @@
 // 빌드 로그에 시즌 허브 알림을 남긴다(src/lib/season-hubs.ts). 알림이 있거나 읽기에 실패해도 빌드는 계속한다.
 // 1. 일정 발표 전 허브의 다시 볼 날짜가 됐는데 기간이 아직 비어 있으면 알린다. 날짜는 빌드한 날(한국시간)이다.
-// 2. eventId가 없는 단독 행사 허브의 행사가 행사 데이터에 들어오면, 허브에 eventId를 넣을 때라고 알린다.
+// 2. eventId가 없는 단독 행사 허브의 행사가 행사 데이터에 들어오면, 허브에 eventId를 넣을 때라고 알린다(장소 목록 허브는 보지 않는다).
 // --today=YYYY-MM-DD는 시험용으로 빌드한 날을 바꾼다.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -56,7 +56,8 @@ try {
     warn(formatSeasonHubEventCandidate(candidate));
   }
   if (candidates.length === 0) {
-    const unlinked = SEASON_HUBS.filter((hub) => hub.eventId === undefined).length;
+    // 장소 목록 허브는 대표 행사가 없어 세지 않는다.
+    const unlinked = SEASON_HUBS.filter((hub) => hub.eventSearchTerms !== undefined).length;
     console.log(`${PREFIX} eventId가 없는 허브 ${unlinked}개의 행사가 행사 데이터에 없습니다. 알림 없음.`);
   }
 } catch (error) {

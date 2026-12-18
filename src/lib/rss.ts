@@ -134,6 +134,7 @@ function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
       ...hub.facts.map(({ label, text }) => `${label}: ${text}`),
       ...(copy.comparison ? comparisonLines(copy.comparison) : []),
       ...copy.spots.map(({ name, text }) => `${name}: ${text}`),
+      hub.spots?.footnote?.text,
     ]),
     publishedOn: hub.checkedAt,
   };

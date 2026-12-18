@@ -122,6 +122,8 @@ export interface HubSpot extends HubParagraph {
 export interface HubSpotList {
   heading: string;
   items: HubSpot[];
+  // 목록 아래 안내 문장("꽃이 피는 날은 해마다 다릅니다…")
+  footnote?: SourcedText;
 }
 
 interface SeasonHubContent {
@@ -139,6 +141,9 @@ interface SeasonHubContent {
   districtSlug: District["slug"];
   relatedEventIds: string[];
   intro: HubParagraph[];
+  // 사실 표 제목. 없으면 "일정·장소·요금"(확정 기간이 끝나면 "지난 행사 일정·장소·요금")이다.
+  // 요금 행이 없는 장소 목록 허브는 요금을 말하지 않는 제목을 둔다(테스트).
+  factsHeading?: string;
   facts: HubFact[];
   comparison?: HubComparison;
   spots?: HubSpotList;
@@ -148,9 +153,11 @@ interface SeasonHubContent {
 // 행사 연결 허브는 행사 데이터의 대표 행사(eventId) 상세로 링크한다.
 // 행사 데이터에 없는 단독 행사 허브는 eventId 대신 행사 제목에서 찾을 말을 둔다. 그 말이 든 행사가
 // 행사 데이터에 들어오면 빌드 로그가 알리고(scripts/report-season-hubs.mjs), eventId를 넣으면 행사 연결 허브가 된다.
+// 장소 목록 허브(벚꽃 명소처럼 여러 구의 장소를 모은 허브)는 대표 행사가 없어 둘 다 두지 않고, 장소 목록을 꼭 둔다.
 export type SeasonHubEventLink =
   | { eventId: string; eventSearchTerms?: never }
-  | { eventId?: never; eventSearchTerms: readonly string[] };
+  | { eventId?: never; eventSearchTerms: readonly string[] }
+  | { eventId?: never; eventSearchTerms?: never; spots: HubSpotList };
 
 export type SeasonHub = SeasonHubContent & SeasonHubEventLink;
 
@@ -1383,13 +1390,14 @@ export interface SeasonHubEventCandidate {
   title: string;
 }
 
-// eventId가 없는 허브의 행사가 행사 데이터에 들어왔는지 본다. 찾으면 허브에 eventId를 넣을 때다.
+// eventId가 없는 단독 행사 허브의 행사가 행사 데이터에 들어왔는지 본다. 찾으면 허브에 eventId를 넣을 때다.
+// 행사 연결 허브와 장소 목록 허브는 찾을 말이 없어 보지 않는다.
 export function findSeasonHubEventCandidates(
   events: readonly { id: string; title: string }[],
   hubs: readonly SeasonHub[] = SEASON_HUBS,
 ): SeasonHubEventCandidate[] {
   return hubs.flatMap((hub) => {
-    if (hub.eventId !== undefined) {
+    if (hub.eventSearchTerms === undefined) {
       return [];
     }
     const terms = hub.eventSearchTerms.map(withoutSpaces);

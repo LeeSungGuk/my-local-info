@@ -77,18 +77,19 @@ const newHub: SeasonHub & { period: HubDatedPeriod } = {
   officialLinks: [],
 };
 
+// 시험용 벚꽃 허브. 운영 허브(/seasons/seoul-cherry-blossom/)와 주소·이름이 겹치지 않게 시험용 이름을 쓴다.
 const cherryHub: SeasonHub & { period: HubDatedPeriod } = {
   ...newHub,
-  slug: "seoul-cherry-blossom",
-  name: "2027 서울 벚꽃 명소",
-  title: "서울 벚꽃 명소",
-  heading: "서울 벚꽃 명소",
-  description: "서울 벚꽃 명소를 정리했습니다.",
+  slug: "test-cherry-blossom",
+  name: "시험용 벚꽃 명소",
+  title: "시험용 벚꽃 명소",
+  heading: "시험용 벚꽃 명소",
+  description: "시험용 벚꽃 명소를 정리했습니다.",
   period: { confirmed: true, startDate: "2027-03-28", endDate: "2027-04-12", sources: newHub.period.sources },
   place: "서울 곳곳",
   districtSlug: "yeongdeungpo",
   spots: {
-    heading: "서울 벚꽃 명소",
+    heading: "시험용 벚꽃 명소",
     items: [
       {
         name: "석촌호수",
@@ -98,6 +99,19 @@ const cherryHub: SeasonHub & { period: HubDatedPeriod } = {
         sources: [{ label: "송파구", url: "https://www.songpa.go.kr" }],
       },
     ],
+  },
+};
+
+// 장소 목록 허브: 대표 행사가 없어 eventId도 찾을 말도 두지 않는다. 요금 행이 없어 사실 표 제목을 따로 둔다.
+const spotListHub: SeasonHub = {
+  ...cherryHub,
+  slug: "test-spot-list-hub",
+  eventId: undefined,
+  factsHeading: "개화 시기·장소",
+  facts: [{ label: "장소", text: "서울 곳곳의 시험용 벚꽃길", sources: newHub.period.sources }],
+  spots: {
+    ...cherryHub.spots!,
+    footnote: { text: "꽃이 피는 날은 해마다 다릅니다.", sources: newHub.period.sources },
   },
 };
 
@@ -136,7 +150,7 @@ test("a new hub opens from one data entry: route, sitemap, event and district li
 test("a hub with a spot list opens it from data: heading, spot district links and ended text", () => {
   const hubs = [...SEASON_HUBS, cherryHub];
 
-  assert.equal(cherryHub.spots?.heading, "서울 벚꽃 명소");
+  assert.equal(cherryHub.spots?.heading, "시험용 벚꽃 명소");
   assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [newYear, cherryHub, seokchon]);
   assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub, yeouido]);
   assert.deepEqual(getSeasonHubsForDistrict("seocho", hubs), []);
@@ -153,6 +167,19 @@ test("a hub with a spot list opens it from data: heading, spot district links an
     },
   ]);
   assert.deepEqual(getSeasonHubCopy(newHub, "ended").spots, []);
+});
+
+test("a spot list hub has no main event: no event link, no search words, never reported against event data", () => {
+  const hubs = [...SEASON_HUBS, spotListHub];
+
+  assert.equal(spotListHub.eventId, undefined);
+  assert.equal(spotListHub.eventSearchTerms, undefined);
+  assert.ok(getSeasonHubsForDistrict("songpa", hubs).includes(spotListHub), "a spot's district links the hub");
+  assert.deepEqual(
+    findSeasonHubEventCandidates([{ id: "seoul-event-900004", title: "시험용 벚꽃 명소 축제" }], [spotListHub]),
+    [],
+  );
+  assert.equal(spotListHub.spots?.footnote?.text, "꽃이 피는 날은 해마다 다릅니다.");
 });
 
 test("a hub can replace the ongoing notice, and only the ongoing one", () => {
@@ -355,7 +382,7 @@ function tableRows(hub: Pick<SeasonHub, "comparison">) {
 }
 
 test("every hub fact and spot carries an official source and every link points to an official site", () => {
-  for (const hub of [...SEASON_HUBS, cherryHub]) {
+  for (const hub of [...SEASON_HUBS, cherryHub, spotListHub]) {
     const { period } = hub;
     const rows = tableRows(hub);
     const sourced = [
@@ -367,6 +394,7 @@ test("every hub fact and spot carries an official source and every link points t
       ...(hub.spots?.items ?? []),
       ...rows.filter((row) => !row.values.every((value) => NO_FACT_VALUES.has(value))),
       ...(hub.comparison?.tables.flatMap((table) => (table.footnote ? [table.footnote] : [])) ?? []),
+      ...(hub.spots?.footnote ? [hub.spots.footnote] : []),
     ];
     for (const item of sourced) {
       assert.ok(item.sources.length > 0, `${hub.slug} item has a source`);
@@ -385,13 +413,20 @@ test("every hub fact and spot carries an official source and every link points t
     assert.ok(!hub.spots || (hub.spots.heading.trim() && hub.spots.items.length > 0), `${hub.slug} spot list has a heading and spots`);
   }
   // 비교 표가 있는 허브는 시간·장소·요금을 표의 줄("프로그램 운영시간")로 보인다.
-  for (const hub of SEASON_HUBS) {
+  // 장소 목록 허브(spots가 있고 eventId가 없는 허브)는 행사 하나의 시간·요금이 없어 장소만 본다.
+  // 요금 행이 없으므로 사실 표 제목도 요금을 말하지 않는다(기본 제목은 "일정·장소·요금").
+  for (const hub of [...SEASON_HUBS, spotListHub]) {
     const labels = tableRows(hub).map((row) => row.label);
-    for (const label of ["시간", "장소", "요금"]) {
+    const spotList = hub.spots !== undefined && hub.eventId === undefined;
+    for (const label of spotList ? ["장소"] : ["시간", "장소", "요금"]) {
       assert.ok(
         hub.facts.some((fact) => fact.label === label) || labels.some((rowLabel) => rowLabel.includes(label)),
         `${hub.slug} has ${label}`,
       );
+    }
+    if (spotList) {
+      assert.ok(hub.factsHeading?.trim(), `${hub.slug} names its facts table`);
+      assert.doesNotMatch(hub.factsHeading ?? "", /요금/, `${hub.slug} facts heading does not promise a fee`);
     }
   }
 });

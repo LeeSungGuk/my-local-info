@@ -187,6 +187,25 @@ test("a hub with no announced schedule carries its notice and one-column table r
   }
 });
 
+test("a spot list carries each spot and the note under the list into the feed", () => {
+  const withSpots: RssSeasonHub = {
+    ...hub,
+    slug: "spot-list-hub",
+    spots: {
+      heading: "시험 명소",
+      items: [{ name: "시험 명소 1", districtSlug: "songpa", text: "진행 중 장소 문장", endedText: "끝난 장소 문장", sources: [] }],
+      footnote: { text: "꽃이 피는 날은 해마다 다릅니다.", sources: [] },
+    },
+  };
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [withSpots], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("시험 명소 1: 진행 중 장소 문장"));
+  assert.equal(lines.at(-1), "꽃이 피는 날은 해마다 다릅니다.");
+  const [plain] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
+  assert.doesNotMatch(plain.description, /해마다 다릅니다/, "a hub without a spot list has no note");
+});
+
 test("the Seokchon hub is in the feed with its notice, its comparison rows and its one-column rows with their year", () => {
   const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
   const [item] = collectRssItems({ posts: [], events: [], hubs: [seokchon], today: TODAY });
