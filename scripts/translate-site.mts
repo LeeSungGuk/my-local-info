@@ -20,6 +20,7 @@
 //
 // 키는 GEMINI_API_KEY 환경 변수로만 받는다. 키 값은 어디에도 출력하지 않는다.
 // 한도·상한에 걸려 멈추면 그때까지의 번역을 저장하고 0으로 끝난다. 다시 실행하면 남은 원문부터 이어서 한다.
+// Gemini 월 지출 상한(429)은 기다리지 않고 바로 멈춘다. 상한을 올린 뒤 다시 실행해야 이어진다.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -183,6 +184,7 @@ const STOP_LABELS: Record<RunResult["stopReason"], string> = {
   "max-cost": "비용 상한",
   deadline: "시간 상한",
   "rate-limit": "요청 한도(다음 실행에서 이어서)",
+  "spending-cap": "월 지출 상한(상한을 올린 뒤 다시 실행)",
   error: "오류",
 };
 
@@ -248,6 +250,9 @@ async function run() {
     `합계 비용 ${usd(results.reduce((sum, result) => sum + result.costUsd, 0))}. 번역 파일 ${changed ? "바뀜" : "그대로"}.`,
     ...results.flatMap((result) => result.errors.map((error) => `- ${result.localeCode} 오류: ${error}`)),
   ]);
+  if (process.env.GITHUB_ACTIONS && results.some((result) => result.stopReason === "spending-cap")) {
+    console.log("::warning::Gemini 월 지출 상한에 걸려 바로 멈췄습니다. 기다려도 풀리지 않습니다. 상한을 올린 뒤 다시 실행하세요.");
+  }
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
   if (args["result-json"]) writeFileSync(args["result-json"], `${JSON.stringify(results, null, 2)}\n`);
   // 키·모델 설정 오류처럼 다시 해도 소용없는 오류만 실패로 끝낸다. 한도·상한은 정상 멈춤이다.

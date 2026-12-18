@@ -3,6 +3,7 @@
 // 2. 원문을 묶어 보내고, 돌아온 번역문을 검사한다(i18n-validate.ts). 통과하면 저장한다.
 // 3. 검사에 걸린 원문은 문제를 알려 주며 하나씩 한 번 더 번역한다. 또 걸리면 실패로 적고 그 원문의 외국어판은 만들지 않는다.
 // 4. 요청 한도(429)에 걸리면 기다렸다 다시 보내고, 하루 한도이거나 너무 오래 걸리면 그때까지의 결과를 저장하고 멈춘다.
+//    월 지출 상한(429)은 기다려도 풀리지 않으므로 기다리지 않고 바로 멈춘다.
 //    다음 실행은 저장된 번역을 건너뛰므로 멈춘 곳부터 이어진다.
 // 5. 한 번에 번역할 원문 수, 비용, 시간 상한을 넘기기 전에 멈춘다.
 import type { Glossary } from "./i18n-glossary.ts";
@@ -74,6 +75,14 @@ export class RateLimitError extends Error {
     this.name = "RateLimitError";
     this.retryAfterMs = retryAfterMs;
     this.daily = daily;
+  }
+}
+
+// 월 지출 상한. 상한을 올리기 전에는 기다려도 풀리지 않는다. 바로 멈추고 그때까지의 번역을 저장한다.
+export class SpendingCapError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SpendingCapError";
   }
 }
 
@@ -189,7 +198,7 @@ export interface RunLimits {
   maxTransientRetries?: number;
 }
 
-export type StopReason = "done" | "max-units" | "max-cost" | "deadline" | "rate-limit" | "error";
+export type StopReason = "done" | "max-units" | "max-cost" | "deadline" | "rate-limit" | "spending-cap" | "error";
 
 export interface RunResult {
   localeCode: string;
@@ -333,6 +342,10 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
       } catch (error) {
         // 한도·오류 응답은 요금이 붙지 않으므로 잡아 둔 비용을 돌려놓는다.
         budget.costUsd -= estimateUsd;
+        if (error instanceof SpendingCapError) {
+          result.errors.push(error.message);
+          throw new StopRun("spending-cap");
+        }
         if (error instanceof RateLimitError) {
           rateLimitWaits += 1;
           if (error.daily || rateLimitWaits > maxRateLimitWaits) {

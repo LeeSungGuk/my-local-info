@@ -3,7 +3,9 @@ name: Translate site (bulk)
 # 첫 일괄 번역과 밀린 번역을 사람이 돌리는 작업. 비용이 드는 작업이라 예약 실행 없이 수동 실행만 받는다.
 # 번역은 main이 아니라 검토 브랜치(i18n/bulk-translation)에 커밋한다. 사람이 검토 PR에서 표본을 보고 병합해야 사이트에 나간다.
 # 품질이 나쁘면 PR을 닫으면 된다. 그 뒤 다시 시작할 때는 restart를 켠다.
-# 한도(429)·상한에 걸려 멈추면 번역한 만큼 검토 브랜치에 커밋한다. 다시 실행하면 그 브랜치에서 남은 원문부터 이어 간다.
+# 산 번역을 잃지 않게: 번역하는 동안 10분마다, 그리고 번역이 끝나면(성공·실패·한도·취소 모두) 빌드 전에 번역 파일만 검토 브랜치에 올리고 아티팩트에도 남긴다.
+# 한도(429)·상한에 걸려 멈추면 번역한 만큼 남는다. 다시 실행하면 그 브랜치에서 남은 원문부터 이어 간다. 월 지출 상한 429는 기다리지 않고 바로 멈춘다.
+# 빌드가 실패하면 한 번 더 빌드하고, 또 실패하면 검토 PR을 열지 않고 실행을 실패로 끝낸다(번역은 브랜치와 아티팩트에 남는다).
 on:
   workflow_dispatch:
     inputs:
@@ -86,15 +88,59 @@ jobs:
       - name: Estimate
         run: node scripts/translate-site.mts --estimate
 
+      # 번역 도구는 묶음마다 번역 파일을 저장한다. 번역하는 동안 CHECKPOINT_SECONDS마다 저장된 번역 파일을 검토 브랜치에 올린다(중간 저장).
+      # 중간 저장에는 키를 넘기지 않는다. 시간 상한을 넘겨도 이 단계만 끝나고 아래 저장 단계는 돈다.
       - name: Translate
         id: translate
         continue-on-error: true
-        run: node scripts/translate-site.mts --result-json "$RUNNER_TEMP/i18n-result.json"
+        timeout-minutes: 315
+        run: |
+          bash scripts/run-with-checkpoints.sh "$CHECKPOINT_SECONDS" \
+            env -u GEMINI_API_KEY bash scripts/i18n-review-push.sh "일괄 번역: 실행 ${{ github.run_number }} 중간 저장" \
+            -- node scripts/translate-site.mts --result-json "$RUNNER_TEMP/i18n-result.json"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           I18N_MAX_COST_USD: ${{ inputs.max_cost_usd }}
           I18N_MAX_UNITS: ${{ inputs.max_units }}
           I18N_MAX_MINUTES: ${{ inputs.max_minutes }}
+          CHECKPOINT_SECONDS: "600"
+          RESTART: ${{ inputs.restart }}
+          PUSH_MARKER: ${{ runner.temp }}/i18n-pushed
+
+      # 빌드 전에 번역 파일만 검토 브랜치에 올린다. 번역이 실패하거나 취소돼도 돈다(검토 브랜치를 준비하지 못했으면 돌지 않는다).
+      # main에는 올리지 않는다. restart면 닫은 PR의 브랜치를 main 기준으로 덮어쓴다(scripts/i18n-review-push.sh).
+      - name: Commit and push to review branch
+        id: push
+        if: always() && steps.branch.outcome == 'success' && steps.translate.outcome != 'skipped'
+        env:
+          RESTART: ${{ inputs.restart }}
+          PUSH_MARKER: ${{ runner.temp }}/i18n-pushed
+        run: |
+          bash scripts/i18n-review-push.sh "일괄 번역: 실행 ${{ github.run_number }}"
+          if [ -e "$PUSH_MARKER" ]; then
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            echo "번역 파일을 검토 브랜치 \`$REVIEW_BRANCH\`에 올렸습니다($(git rev-parse --short HEAD))." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 브랜치에 올리지 못해도 번역 파일과 번역 결과(언어별 새 번역·실패·비용·멈춘 까닭)를 아티팩트로 남긴다.
+      - name: Collect translation files
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/i18n-artifact"
+          for file in data/i18n/en.json data/i18n/ja.json data/i18n/zh-hans.json data/i18n/zh-hant.json "$RUNNER_TEMP/i18n-result.json"; do
+            if [ -e "$file" ]; then cp -- "$file" "$RUNNER_TEMP/i18n-artifact/"; fi
+          done
+
+      - name: Upload translation files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: i18n-bulk-translation
+          path: ${{ runner.temp }}/i18n-artifact
+          if-no-files-found: warn
+          retention-days: 14
 
       # 번역 도구는 번역 파일만 고친다. 빌드 전에 확인한다(빌드는 검색 색인 같은 생성 파일을 다시 쓰므로 그 뒤에는 볼 수 없다).
       - name: Check translation output
@@ -111,55 +157,96 @@ jobs:
             exit 1
           fi
 
-      # 새 번역이 들어간 사이트가 빌드되는지(파일 수 18,000개 검사 포함) 확인한 뒤에만 커밋한다.
-      - name: Build
-        run: npm run build
-
       # 검토 보고서: 언어별 번역·실패 수, 이번 실행의 새 번역·재번역·비용, 고유명사 확인, 실패 원문, 표본 30개(원문과 모든 언어).
-      # PR 본문용은 글마다 250자, 실행 요약용은 1,500자까지 보여 준다.
+      # PR 본문용은 글마다 250자, 실행 요약용은 1,500자까지 보여 준다. 빌드가 실패해도 실행 요약에서 볼 수 있게 빌드 전에 만든다.
       - name: Review report
         run: |
           node scripts/translate-site.mts --review "$RUNNER_TEMP/i18n-review.md" --review-chars 250 --review-seed "run-${{ github.run_id }}" --result-json "$RUNNER_TEMP/i18n-result.json"
           node scripts/translate-site.mts --review "$RUNNER_TEMP/i18n-review-long.md" --review-chars 1500 --review-seed "run-${{ github.run_id }}" --result-json "$RUNNER_TEMP/i18n-result.json"
           cat "$RUNNER_TEMP/i18n-review-long.md" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit and push to review branch
-        id: push
-        env:
-          RESTART: ${{ inputs.restart }}
-        run: |
-          # 번역 파일만 올린다. 빌드가 다시 쓴 검색 색인·커버 이미지 같은 생성 파일은 커밋하지 않는다(매일 배포가 맡는다).
-          for file in data/i18n/en.json data/i18n/ja.json data/i18n/zh-hans.json data/i18n/zh-hant.json; do
-            if [ -e "$file" ]; then git add -- "$file"; fi
-          done
-          if ! git diff --staged --quiet; then
-            git commit -m "일괄 번역: 실행 ${{ github.run_number }}"
-          fi
-          remote_head="$(git rev-parse -q --verify "origin/$REVIEW_BRANCH" || true)"
-          if [ -z "$(git log --oneline origin/main..HEAD)" ] || { [ "$RESTART" != "true" ] && [ "$(git rev-parse HEAD)" = "$remote_head" ]; }; then
-            echo "검토할 새 번역이 없습니다."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # main에는 올리지 않는다. 검토 브랜치만 바꾼다. restart면 닫은 PR의 브랜치를 main 기준으로 덮어쓴다.
-          if [ "$RESTART" = "true" ]; then
-            git push --force origin "HEAD:refs/heads/$REVIEW_BRANCH"
-          else
-            git push origin "HEAD:refs/heads/$REVIEW_BRANCH"
-          fi
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      # 새 번역이 들어간 사이트가 빌드되는지(파일 수 18,000개 검사 포함) 확인한다.
+      - name: Build
+        id: build
+        continue-on-error: true
+        run: npm run build
 
+      # 빌드는 Google Fonts에서 글꼴 주소를 받아 온다. Google이 가끔 주는 동적 글꼴 주소(/l/font?kit=…&skey=…)를
+      # Next.js 16.1의 Turbopack이 읽지 못해 빌드가 깨진다(2026-12-18 실행, 외국어 페이지 수와 상관없음). 잠시 기다렸다 한 번 더 빌드한다.
+      - name: Build again
+        id: build_retry
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::warning::첫 빌드가 실패해 60초 뒤 한 번 더 빌드합니다."
+          sleep 60
+          npm run build
+
+      # 빌드 확인 전에 실패·취소되거나 빌드가 두 번 실패하면 검토 PR을 열지 않는다. 번역은 검토 브랜치와 아티팩트에 남는다.
+      # 이번 실행이 검토 브랜치에 올렸는데 검토 PR이 이미 열려 있으면, 그 PR에 빌드로 확인하지 않은 커밋이 있으니 병합하지 말라고 댓글을 단다.
+      - name: Report failure
+        if: (failure() || cancelled()) && steps.branch.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_FAILED: ${{ steps.build_retry.outcome == 'failure' }}
+          JOB_STATUS: ${{ job.status }}
+          PUSH_MARKER: ${{ runner.temp }}/i18n-pushed
+        run: |
+          if [ "$BUILD_FAILED" = "true" ]; then
+            reason="빌드가 두 번 실패했습니다"
+          elif [ "$JOB_STATUS" = "cancelled" ]; then
+            reason="빌드 확인 전에 실행이 취소됐습니다(시간 초과 포함)"
+          else
+            reason="빌드 확인 전에 실패했습니다"
+          fi
+          if [ -e "$PUSH_MARKER" ]; then
+            where="검토 브랜치(\`$REVIEW_BRANCH\`)와 아티팩트(\`i18n-bulk-translation\`)"
+          else
+            where="아티팩트(\`i18n-bulk-translation\`, 이번 실행에서 검토 브랜치에 새로 올린 것은 없음)"
+          fi
+          echo "::error::${reason}. 검토 PR은 열지 않았습니다."
+          {
+            echo ""
+            echo "## 실행 실패"
+            echo ""
+            echo "${reason}. 검토 PR은 열지 않았습니다. 번역은 ${where}에 있습니다. 오류를 고친 뒤 다시 실행하면 이 번역에서 이어 갑니다."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -e "$PUSH_MARKER" ]; then
+            pr="$(gh pr list --head "$REVIEW_BRANCH" --base main --state open --json number --jq '.[0].number // empty' || true)"
+            if [ -n "$pr" ]; then
+              run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              gh pr comment "$pr" --body "일괄 번역 실행 ${{ github.run_number }}: ${reason}. 이 브랜치에 빌드로 확인하지 않은 번역 커밋이 올라갔습니다. 빌드가 통과한 실행이 새 보고서를 달기 전에는 병합하지 마세요. 실행: ${run_url}" \
+                || echo "::warning::검토 PR #${pr}에 경고 댓글을 달지 못했습니다."
+            fi
+          fi
+
+      # 빌드가 통과하면, 이번에 빌드한 커밋이 검토 브랜치 머리일 때만 보고서를 단다. 새로 올린 것이 없어도 단다(앞 실행의 병합 보류 댓글을 푼다).
+      # 검토 브랜치 머리를 조회하지 못하면 보고서를 달지 않고, 머리가 다를 때와 달리 경고와 실행 요약 한 줄을 남긴다(병합 보류 댓글이 남을 수 있다).
       # 열린 검토 PR이 있으면 보고서를 댓글로 단다. 없으면 PR을 연다.
       # 저장소 설정이 Actions의 PR 만들기를 막고 있으면 PR을 여는 주소를 실행 요약에 남긴다(설정은 바꾸지 않는다).
       - name: Open or update review pull request
-        if: steps.push.outputs.pushed == 'true'
+        if: steps.push.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          head="$(git rev-parse HEAD)"
+          if ! remote_ref="$(git ls-remote origin "refs/heads/$REVIEW_BRANCH")"; then
+            echo "::warning::검토 브랜치 머리를 조회하지 못해 검토 PR에 보고서를 달지 않았습니다(빌드는 통과)."
+            echo "빌드는 통과했지만 검토 브랜치 머리를 조회하지 못해(\`git ls-remote\` 실패) 검토 PR에 보고서를 달지 않았습니다. 빌드한 커밋: \`${head:0:9}\`." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$(printf '%s\n' "$remote_ref" | cut -f1)" != "$head" ]; then
+            echo "검토 브랜치 머리가 이번에 빌드한 커밋이 아니라 검토 PR에 보고서를 달지 않습니다."
+            exit 0
+          fi
           pr="$(gh pr list --head "$REVIEW_BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
           if [ -n "$pr" ]; then
-            gh pr comment "$pr" --body-file "$RUNNER_TEMP/i18n-review.md"
-            echo "검토 PR #$pr에 이번 보고서를 달았습니다." >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo "일괄 번역 실행 ${{ github.run_number }}: 빌드 통과(\`${head:0:9}\`)."
+              echo ""
+              cat "$RUNNER_TEMP/i18n-review.md"
+            } > "$RUNNER_TEMP/i18n-review-comment.md"
+            gh pr comment "$pr" --body-file "$RUNNER_TEMP/i18n-review-comment.md"
+            echo "검토 PR #${pr}에 이번 보고서를 달았습니다." >> "$GITHUB_STEP_SUMMARY"
           elif gh pr create --base main --head "$REVIEW_BRANCH" --title "일괄 번역 검토" --body-file "$RUNNER_TEMP/i18n-review.md"; then
             echo "검토 PR을 열었습니다." >> "$GITHUB_STEP_SUMMARY"
           else
