@@ -232,10 +232,11 @@ npx wrangler pages deploy out --project-name=my-local-info
 GitHub Actions는 다음 흐름으로 동작합니다.
 
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포
-- 매일 UTC 15:17, 한국시간 00:17(정각과 30분은 예약 실행이 늦게 시작하기 쉬워 피함): 행사·혜택 수집, 블로그 글 생성, lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋, Cloudflare Pages 배포. 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
+- 매일 UTC 15:17, 한국시간 00:17(정각과 30분은 예약 실행이 늦게 시작하기 쉬워 피함): 행사·혜택 수집, 블로그 글 생성, lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋(`update-data` 작업), 그 뒤 Cloudflare Pages 배포(`deploy` 작업). 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
 - 서울 열린데이터광장 호출은 네트워크 오류, 응답 시간 초과, HTTP `429`·`5xx`에서 최대 5회까지 2초부터 두 배씩(최대 60초) 늘려 재시도합니다. 끝내 실패하면 기존 데이터를 유지하고 Actions 경고와 실행 요약(Step Summary)에 원인을 남깁니다.
 - 매일 실행의 번역 단계: 저장소 변수 `I18N_DAILY_TRANSLATION`이 `true`일 때만 test 뒤에 새 원문을 번역합니다(상한은 위 환경변수 표). 번역이 실패해도 배포는 계속하고, 새 번역을 넣은 빌드가 실패하면 새 번역을 버리고 다시 빌드합니다. 번역 파일(`data/i18n/<언어>.json`)은 데이터 커밋과 따로 `자동 번역: 새 원문 번역` 커밋으로 남깁니다(되돌리기는 "번역 명령" 참고).
-- 수동 실행: 먹거리를 포함해 같은 수집·생성·배포 흐름 실행
+- 수동 실행: 먹거리를 포함해 같은 수집·생성·배포 흐름 실행. main이 아닌 브랜치에서 실행하면 배포하지 않습니다.
+- 배포 순서: Cloudflare Pages 배포는 push 실행과 매일·수동 실행 모두 `deploy` 작업 하나가 맡고, `pages-deploy` 묶음에서 한 번에 하나만 돕니다. 올리는 중인 배포는 끊지 않고, 기다리는 배포는 하나만 남깁니다(더 새 배포가 오면 기다리던 배포는 `cancelled`로 끝납니다). 배포 작업은 트리거 커밋이 아니라 시작한 순간의 main 최신을 받아 빌드하고, 빌드한 커밋을 실행 요약에 남깁니다. 그래서 마지막으로 끝나는 배포가 언제나 main 최신입니다. 데이터 커밋은 따로 `site-data-commit` 묶음에서 취소 없이 차례로 돕니다.
 - 일괄 번역(`.github/workflows/translate.yml`, 수동 실행만): 비용·원문 수·시간 상한을 입력받아 번역하고, 빌드가 통과하면 번역 파일만 main이 아닌 검토 브랜치 `i18n/bulk-translation`에 커밋합니다. 검토 보고서(표본 30개 포함)를 실행 요약과 검토 PR(`일괄 번역 검토`)에 남기고, 사람이 표본을 보고 병합해야 사이트에 나갑니다. 품질이 나쁘면 PR을 닫고, 다시 시작할 때는 `restart`를 켭니다. 한도에 걸려 멈추면 다시 실행해 같은 브랜치에서 이어 갑니다. 지금 저장소 설정은 Actions의 PR 만들기를 막고 있어, 실행 요약에 남긴 주소에서 PR을 손으로 엽니다.
 
 워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`입니다.
