@@ -11,7 +11,9 @@ import {
   getPreviousDay,
   PREVIOUS_PRIVACY_POLICY,
   PRIVACY_POLICY_EFFECTIVE_DATE,
+  PRIVACY_TRANSLATION_NOTICES,
 } from "./privacy-policy.ts";
+import { FOREIGN_LOCALES } from "./i18n-locales.ts";
 
 const PLACEHOLDER = /확인 후 기재|TODO|미정|확인 필요/;
 
@@ -109,4 +111,13 @@ test("current policy takes effect on 2026-12-05 and the previous one ends on 202
 test("privacy officer name is filled in", () => {
   assert.equal(PRIVACY_OFFICER_NAME, "이성국");
   assert.doesNotMatch(PRIVACY_OFFICER_NAME, PLACEHOLDER);
+});
+
+test("every foreign privacy page has a fixed notice that the Korean version prevails, with no Korean text", () => {
+  assert.deepEqual(Object.keys(PRIVACY_TRANSLATION_NOTICES).sort(), FOREIGN_LOCALES.map((locale) => locale.code).sort());
+  for (const [code, notice] of Object.entries(PRIVACY_TRANSLATION_NOTICES)) {
+    assert.ok(notice.text.trim() && notice.link.trim(), code);
+    assert.doesNotMatch(`${notice.text}${notice.link}`, /[\uAC00-\uD7A3]/, code);
+  }
+  assert.match(PRIVACY_TRANSLATION_NOTICES.en.text, /Korean version prevails/);
 });
