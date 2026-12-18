@@ -43,6 +43,9 @@ export const WEEKEND_INTRO_TEMPLATES = {
   sunday: "오늘 {date} 서울에서 열리는 행사 {count}개를 모았습니다.",
   free: "그중 무료 행사는 {free}개입니다.",
   longRunning: "행사가 적은 주라 진행 중인 긴 전시·상설 행사 {long}개도 함께 보여 드립니다.",
+  // 이번 주말 행사가 하나도 없고 긴 전시·상설 행사만 있을 때
+  longRunningOnly: "{range} 서울에서 열리는 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다.",
+  longRunningOnlySunday: "오늘 {date} 서울에서 열리는 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다.",
   empty: "{range} 서울에서 열리는 행사 정보가 아직 없습니다. 행사 목록에서 지금 열리는 행사를 확인해 주세요.",
 } as const;
 
@@ -127,6 +130,7 @@ const DIGIT = /\d/;
 // 요일 뒤에 숫자(시각) 없이 바로 휴관·휴무가 오면 닫는 날이다. "매주 월 정기휴무", "(※매주 일요일 휴관)", "일·월요일, 공휴일 휴무"
 const CLOSED_AFTER = /^[^\d]{0,12}?(?:휴관|휴무|휴장|공연\s*없음)/;
 const RANGE_BETWEEN = /^\s*[-~–]\s*$/;
+const LIST_BETWEEN = /^[\s,·・、/&및와과]*$/;
 const EVERY_DAY = /매일|상시|연중|24시간/;
 const UNCERTAIN = /홈페이지|참고|참조|상이|별도|변동|협의|문의/;
 
@@ -160,20 +164,37 @@ function expandDayRange(from: number, to: number) {
   return days;
 }
 
-// 요일 묶음과 그 뒤 위치. "화-일"은 한 묶음이다.
+interface DaySpan {
+  days: number[];
+  start: number;
+  end: number;
+}
+
+// 요일 묶음과 그 위치. "화-일"은 한 묶음이다.
 function groupDayTokens(text: string, tokens: DayToken[]) {
-  const groups: { days: number[]; end: number }[] = [];
+  const groups: DaySpan[] = [];
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
     const next = tokens[index + 1];
     if (next && RANGE_BETWEEN.test(text.slice(token.end, next.start))) {
-      groups.push({ days: expandDayRange(token.day, next.day), end: next.end });
+      groups.push({ days: expandDayRange(token.day, next.day), start: token.start, end: next.end });
       index += 1;
     } else {
-      groups.push({ days: [token.day], end: token.end });
+      groups.push({ days: [token.day], start: token.start, end: token.end });
     }
   }
   return groups;
+}
+
+// 요일 묶음과 "주말", "평일·주중"을 글 순서대로
+function findDaySpans(text: string) {
+  const spans = groupDayTokens(text, findDayTokens(text));
+  const addWord = (pattern: RegExp, days: number[]) => {
+    for (const match of text.matchAll(pattern)) spans.push({ days, start: match.index, end: match.index + match[0].length });
+  };
+  addWord(/주말/g, [SATURDAY, SUNDAY]);
+  addWord(/평일|주중/g, [0, 1, 2, 3, 4]);
+  return spans.sort((a, b) => a.start - b.start);
 }
 
 // day: 0=일 … 6=토 (Date.getUTCDay)
@@ -182,14 +203,19 @@ export function isClosedOnWeekday(timeText: string, weekday: number): boolean {
   const target = (weekday + 6) % 7;
   const open = new Set<number>();
   const closed = new Set<number>();
-  const mark = (days: number[], end: number) => {
-    const bucket = CLOSED_AFTER.test(text.slice(end)) ? closed : open;
-    for (const day of days) bucket.add(day);
-  };
+  const spans = findDaySpans(text);
 
-  for (const group of groupDayTokens(text, findDayTokens(text))) mark(group.days, group.end);
-  for (const match of text.matchAll(/주말/g)) mark([SATURDAY, SUNDAY], match.index + match[0].length);
-  for (const match of text.matchAll(/평일|주중/g)) mark([0, 1, 2, 3, 4], match.index + match[0].length);
+  // 구분 기호로만 이어진 요일("토·일", "일·월요일", "토요일과 일요일")은 한 목록이다.
+  // 휴관·휴무는 바로 앞 목록에만 붙는다. 다음 요일이 나오면 거기서 끊어 "화~토 운영 / 일·월 휴관"의 토요일을 닫지 않는다.
+  let listStart = 0;
+  for (let index = 0; index < spans.length; index += 1) {
+    const next = spans[index + 1];
+    if (next && LIST_BETWEEN.test(text.slice(spans[index].end, next.start))) continue;
+    const tail = text.slice(spans[index].end, next ? next.start : text.length);
+    const bucket = CLOSED_AFTER.test(tail) ? closed : open;
+    for (const span of spans.slice(listStart, index + 1)) for (const day of span.days) bucket.add(day);
+    listStart = index + 1;
+  }
 
   if (open.has(target)) return false;
   if (closed.has(target)) return true;
@@ -321,6 +347,13 @@ export function getWeekendIntro(guide: WeekendGuide<unknown>) {
     return formatMessage(WEEKEND_INTRO_TEMPLATES.empty, values);
   }
 
+  if (guide.events.length === 0) {
+    return formatMessage(
+      isSundayView(guide) ? WEEKEND_INTRO_TEMPLATES.longRunningOnlySunday : WEEKEND_INTRO_TEMPLATES.longRunningOnly,
+      values,
+    );
+  }
+
   return [
     isSundayView(guide) ? WEEKEND_INTRO_TEMPLATES.sunday : WEEKEND_INTRO_TEMPLATES.weekend,
     guide.free.length > 0 ? WEEKEND_INTRO_TEMPLATES.free : "",
@@ -337,8 +370,21 @@ export function getWeekendDescription(guide: WeekendGuide<unknown>) {
     ? `오늘 ${formatWeekendDate(guide.target.sunday)}`
     : `${guide.range} 이번 주말`;
 
+  const hubs = guide.hubs.length > 0 ? `시즌 축제 ${guide.hubs.length}곳도 함께 안내합니다.` : "";
+
   if (guide.events.length === 0 && guide.longRunning.length === 0) {
-    return `${when} 서울에서 열리는 행사를 서울시 문화행사 정보로 매일 모읍니다. 지금은 등록된 행사가 없습니다.`;
+    return [
+      `${when} 서울에서 열리는 행사를 서울시 문화행사 정보로 매일 모읍니다. 지금은 등록된 행사가 없습니다.`,
+      guide.hubs.length > 0 ? `시즌 축제 ${guide.hubs.length}곳을 안내합니다.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  if (guide.events.length === 0) {
+    return [`${when} 서울에서 열리는 진행 중인 긴 전시·상설 행사 ${guide.longRunning.length}개를 모았습니다.`, hubs]
+      .filter(Boolean)
+      .join(" ");
   }
 
   const groups = [
@@ -350,7 +396,7 @@ export function getWeekendDescription(guide: WeekendGuide<unknown>) {
   return [
     `${when} 서울에서 열리는 행사 ${guide.events.length}개를 구별로 모았습니다.`,
     listed.length > 0 ? `${listed.join(", ")}가 있습니다.` : "",
-    guide.hubs.length > 0 ? `시즌 축제 ${guide.hubs.length}곳도 함께 안내합니다.` : "",
+    hubs,
     guide.longRunning.length > 0 ? `진행 중인 긴 전시·상설 행사 ${guide.longRunning.length}개도 함께 소개합니다.` : "",
   ]
     .filter(Boolean)
