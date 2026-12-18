@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FOREIGN_LOCALES, localizePath, matchBrowserLocale, SITE_LOCALES, splitLocalePath } from "./i18n-locales.ts";
+import { FOREIGN_LOCALES, getSiteName, localizePath, matchBrowserLocale, SITE_LOCALES, splitLocalePath } from "./i18n-locales.ts";
+import { SITE_NAME } from "./site-config.ts";
 
 test("site locales keep Korean at the root and foreign languages under their own prefix", () => {
   assert.deepEqual(
@@ -42,4 +43,19 @@ test("matchBrowserLocale picks the first available site language", () => {
   assert.equal(matchBrowserLocale(["zh-Hant-HK"], all), "zh-hant");
   assert.equal(matchBrowserLocale(["fr-FR", "de"], all), "ko");
   assert.equal(matchBrowserLocale(["en-US", "ja"], ["ko", "ja"]), "ja");
+});
+
+test("every language has a fixed site name, and foreign names have no Hangul", () => {
+  assert.equal(getSiteName("ko"), SITE_NAME);
+  assert.deepEqual(
+    FOREIGN_LOCALES.map((locale) => [locale.code, getSiteName(locale.code)]),
+    [
+      ["en", "Seoulcity"],
+      ["ja", "ソウルシティ"],
+      ["zh-hans", "Seoulcity"],
+      ["zh-hant", "Seoulcity"],
+    ],
+  );
+  for (const locale of FOREIGN_LOCALES) assert.doesNotMatch(locale.siteName, /[\uAC00-\uD7A3]/);
+  assert.equal(getSiteName("xx"), SITE_NAME);
 });

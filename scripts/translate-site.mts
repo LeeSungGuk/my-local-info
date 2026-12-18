@@ -15,14 +15,21 @@
 //   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-4-hydrogen
 //   --result-json 파일                    번역 결과(언어별 새 번역·재번역·실패·비용)를 JSON으로 남긴다
 //
+// 다시 번역: 아래 번역은 옵션 없이 다음 실행이 다시 번역한다(i18n-translate.ts pendingReason). --estimate가 까닭별 수와 비용을 보여 준다.
+//   용어집에서 retranslate에 그 언어를 적은 용어가 든 번역, data/i18n/corrections.json에 틀렸다고 적은 번역,
+//   그 뒤에 고친 검사의 문제로 실패한 원문(i18n-validate.ts CHECK_CHANGES).
+//   다시 번역하다 실패하면 실패 기록에 검사 판·용어집 지문·틀린 번역 표시 지문을 남겨 같은 조건으로 다시 사지 않는다.
+//
 //   node scripts/translate-site.mts --review 보고서.md [--result-json 파일] [--review-chars 300] [--review-seed 값]
 //     번역 검토 보고서(상태 표, 이번 실행, 고유명사 확인, 실패 원문, 표본 30개)를 쓴다(AI를 부르지 않는다)
 //
 // 키는 GEMINI_API_KEY 환경 변수로만 받는다. 키 값은 어디에도 출력하지 않는다.
 // 한도·상한에 걸려 멈추면 그때까지의 번역을 저장하고 0으로 끝난다. 다시 실행하면 남은 원문부터 이어서 한다.
+// Gemini 월 지출 상한(429)은 기다리지 않고 바로 멈춘다. 상한을 올린 뒤 다시 실행해야 이어진다.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { readCorrections } from "../src/lib/i18n-corrections.ts";
 import { createGeminiTranslator, DEFAULT_TRANSLATION_MODEL } from "../src/lib/i18n-gemini.ts";
 import { readGlossary } from "../src/lib/i18n-glossary.ts";
 import { buildReviewReport } from "../src/lib/i18n-review.ts";
@@ -36,9 +43,10 @@ import {
   estimateRequest,
   glossaryHintsFor,
   makeBatches,
-  pendingUnits,
+  pendingReason,
   pruneTranslationFile,
   translateLocale,
+  type PendingReason,
   type RunBudget,
   type RunResult,
   type SourceGroup,
@@ -104,6 +112,7 @@ for (const name of selectedGroups) if (!groupNames.includes(name)) fail(`알 수
 const allUnits = buildTranslationUnits(sourceGroups);
 const units = allUnits.filter((unit) => selectedGroups.includes(unit.group));
 const glossary = readGlossary();
+const corrections = readCorrections();
 const dataDir = getI18nDataDir();
 const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -115,6 +124,14 @@ function estimateSeconds(outputTokens: number) {
   return 2 + outputTokens / 240;
 }
 
+const REASON_LABELS: Record<PendingReason, string> = {
+  new: "새 원문",
+  glossary: "용어집 표기 맞추기",
+  correction: "틀렸다고 표시한 번역",
+  check: "고친 검사로 다시(실패 기록)",
+  "retry-failed": "--retry-failed",
+};
+
 function estimate() {
   const concurrency = numberOption(args.concurrency, "I18N_CONCURRENCY") ?? 4;
   const rows: string[] = [];
@@ -122,8 +139,17 @@ function estimate() {
   let totalSeconds = 0;
   let totalRequests = 0;
   const byGroup = new Map<string, { units: number; chars: number; costUsd: number; requests: number }>();
+  // 까닭별(언어 × 까닭) 원문 수와 비용. 묶음이 섞인 요청은 글자 수 비율로 나눠 센다.
+  const byReason = new Map<string, { units: number; costUsd: number }>();
   for (const localeCode of locales) {
-    const pending = pendingUnits(units, readTranslationFile(localeCode, dataDir), args["retry-failed"]);
+    const file = readTranslationFile(localeCode, dataDir);
+    const context = { localeCode, glossary, corrections, retryFailed: args["retry-failed"] };
+    const reasons = new Map<string, PendingReason>();
+    for (const unit of units) {
+      const reason = pendingReason(unit, file, context);
+      if (reason) reasons.set(unit.key, reason);
+    }
+    const pending = units.filter((unit) => reasons.has(unit.key));
     let cost = 0;
     let input = 0;
     let output = 0;
@@ -146,6 +172,11 @@ function estimate() {
         group.costUsd += (request.costUsd * chars) / batchChars;
         group.requests += chars / batchChars;
         byGroup.set(unit.group, group);
+        const reasonKey = `${localeCode}\0${reasons.get(unit.key)}`;
+        const reason = byReason.get(reasonKey) ?? { units: 0, costUsd: 0 };
+        reason.units += 1;
+        reason.costUsd += (request.costUsd * chars) / batchChars;
+        byReason.set(reasonKey, reason);
       }
     }
     totalCost += cost;
@@ -168,6 +199,15 @@ function estimate() {
     ...[...byGroup.entries()].map(
       ([group, value]) => `| ${group} | ${count(value.units)} | ${count(value.chars)} | ${count(Math.round(value.requests))} | ${usd(value.costUsd)} |`,
     ),
+    "",
+    "| 언어 | 번역할 까닭 | 원문 | 비용 |",
+    "| --- | --- | --- | --- |",
+    ...[...byReason.entries()]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, value]) => {
+        const [localeCode, reason] = key.split("\0") as [string, PendingReason];
+        return `| ${localeCode} | ${REASON_LABELS[reason]} | ${count(value.units)} | $${value.costUsd.toFixed(4)} |`;
+      }),
   ];
   report(lines);
 }
@@ -183,6 +223,7 @@ const STOP_LABELS: Record<RunResult["stopReason"], string> = {
   "max-cost": "비용 상한",
   deadline: "시간 상한",
   "rate-limit": "요청 한도(다음 실행에서 이어서)",
+  "spending-cap": "월 지출 상한(상한을 올린 뒤 다시 실행)",
   error: "오류",
 };
 
@@ -220,6 +261,7 @@ async function run() {
         file,
         translator,
         glossary,
+        corrections,
         limits,
         budget,
         retryFailed: args["retry-failed"],
@@ -248,6 +290,9 @@ async function run() {
     `합계 비용 ${usd(results.reduce((sum, result) => sum + result.costUsd, 0))}. 번역 파일 ${changed ? "바뀜" : "그대로"}.`,
     ...results.flatMap((result) => result.errors.map((error) => `- ${result.localeCode} 오류: ${error}`)),
   ]);
+  if (process.env.GITHUB_ACTIONS && results.some((result) => result.stopReason === "spending-cap")) {
+    console.log("::warning::Gemini 월 지출 상한에 걸려 바로 멈췄습니다. 기다려도 풀리지 않습니다. 상한을 올린 뒤 다시 실행하세요.");
+  }
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
   if (args["result-json"]) writeFileSync(args["result-json"], `${JSON.stringify(results, null, 2)}\n`);
   // 키·모델 설정 오류처럼 다시 해도 소용없는 오류만 실패로 끝낸다. 한도·상한은 정상 멈춤이다.

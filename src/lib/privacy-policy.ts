@@ -2,6 +2,27 @@ export const PRIVACY_POLICY_EFFECTIVE_DATE = "2026-12-05";
 
 export const PRIVACY_OFFICER_NAME = "이성국";
 
+// 외국어판 개인정보처리방침 맨 위 안내. 번역하지 않고 언어마다 고정한다(번역문이 이 안내를 바꾸면 안 되므로).
+// 뜻: "이 페이지는 참고용 번역입니다. 번역과 한국어판이 다르면 한국어판이 우선합니다." 링크는 한국어판으로 간다.
+export const PRIVACY_TRANSLATION_NOTICES: Record<string, { text: string; link: string }> = {
+  en: {
+    text: "This page is a translation for reference only. If the translation differs from the Korean version, the Korean version prevails.",
+    link: "Read the Korean version",
+  },
+  ja: {
+    text: "このページは参考用の翻訳です。翻訳と韓国語版の内容が異なる場合は、韓国語版が優先されます。",
+    link: "韓国語版を見る",
+  },
+  "zh-hans": {
+    text: "本页面为参考译文。译文与韩文版内容不一致时，以韩文版为准。",
+    link: "查看韩文版",
+  },
+  "zh-hant": {
+    text: "本頁面為參考譯文。譯文與韓文版內容不一致時，以韓文版為準。",
+    link: "查看韓文版",
+  },
+};
+
 type PolicyLink = { label: string; href: string };
 
 type GaTransferItem = {

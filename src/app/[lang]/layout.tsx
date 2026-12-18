@@ -24,13 +24,13 @@ export async function generateMetadata({ params }: { params: LayoutParams }): Pr
   const description = t("site.homeDescription");
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: title, template: buildTitleTemplate(t("site.name")) },
+    title: { default: title, template: buildTitleTemplate(locale.siteName) },
     description,
     alternates: { canonical: "./" },
     ...buildSocialMetadata({
       title,
       description,
-      siteName: t("site.name"),
+      siteName: locale.siteName,
       ogLocale: locale.ogLocale,
       image: { ...DEFAULT_OG_IMAGE, alt: title },
     }),
@@ -61,7 +61,7 @@ export default async function ForeignRootLayout({
   const structuredData = homePath
     ? buildSiteStructuredData(t("site.homeDescription"), {
         homePath,
-        name: t("site.name"),
+        name: locale.siteName,
         inLanguage: locale.langTag,
         includeSearchAction: false,
       })

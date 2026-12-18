@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -93,4 +93,17 @@ test("writeTranslationFile sorts keys, keeps failures only when there are some, 
   );
   assert.equal(readTranslations("ja", dir).size, 0);
   assert.deepEqual(Object.keys(readTranslationFile("ja", dir).failed), [sourceKey("옛 글")]);
+});
+
+// 일괄 번역의 중간 저장은 번역하는 동안 이 파일을 git add한다. 임시 파일에 쓴 뒤 바꿔 끼우므로 쓰다 만 JSON을 볼 일이 없다.
+test("writeTranslationFile writes a temporary file and swaps it in, so a failed write leaves the old file whole", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "i18n-store-"));
+  writeTranslationFile("en", { entries: { [sourceKey("홈")]: { source: "홈", text: "Home" } } }, dir);
+  const before = readFileSync(path.join(dir, "en.json"), "utf8");
+  assert.equal(existsSync(path.join(dir, "en.json.tmp")), false);
+
+  // 임시 파일 자리를 막아 쓰기를 실패시킨다. 번역 파일은 그대로다.
+  mkdirSync(path.join(dir, "en.json.tmp"));
+  assert.throws(() => writeTranslationFile("en", { entries: {} }, dir));
+  assert.equal(readFileSync(path.join(dir, "en.json"), "utf8"), before);
 });

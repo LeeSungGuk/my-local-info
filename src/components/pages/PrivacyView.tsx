@@ -12,6 +12,7 @@ import {
   PREVIOUS_PRIVACY_POLICY,
   PRIVACY_OFFICER_NAME,
   PRIVACY_POLICY_EFFECTIVE_DATE,
+  PRIVACY_TRANSLATION_NOTICES,
 } from "@/lib/privacy-policy";
 
 export const PRIVACY_PATH = "/privacy/";
@@ -35,6 +36,8 @@ export function buildPrivacyMetadata(localeCode: string): Metadata {
 export default function PrivacyView({ localeCode }: { localeCode: string }) {
   const t = getTranslator(localeCode);
   const tr = getSourceTranslator(localeCode);
+  // 외국어판은 참고용 번역이며 한국어판이 우선한다는 안내(고정 문장, 번역하지 않음)
+  const translationNotice = PRIVACY_TRANSLATION_NOTICES[localeCode];
   const emailLink = (
     <a key="email" href={contactEmailHref} className={linkClassName}>
       {contactEmail}
@@ -51,6 +54,14 @@ export default function PrivacyView({ localeCode }: { localeCode: string }) {
         headingLines={[t("privacy.headingLine1"), t("privacy.headingLine2")]}
         lead={t("privacy.lead")}
       >
+        {translationNotice ? (
+          <p role="note" className="mt-6 max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+            {translationNotice.text}{" "}
+            <Link href={PRIVACY_PATH} hrefLang="ko" className={linkClassName}>
+              {translationNotice.link}
+            </Link>
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-2 text-sm text-slate-500">
           <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5">
             {fillMessage(t("privacy.effectiveDate"), { date: PRIVACY_POLICY_EFFECTIVE_DATE })}
