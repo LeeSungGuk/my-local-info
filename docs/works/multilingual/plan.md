@@ -301,6 +301,7 @@ PR 4 위에 쌓는다(#56). 5b~5d가 같은 바탕을 쓴다.
 - 외국어판 종류 3개 등록(`src/lib/i18n-pages.ts`):
   - 행사 목록(`/events/`): 화면 글자와 시즌 허브 이름·상태.
   - 행사 상세(`/events/{id}/`): 오늘 보이는 행사마다 그 행사의 원문, 그 행사의 시즌 허브 이름·상태, 공식 값 출처 이름이 모두 번역됐을 때만 만든다.
+  - 2026-12-18 바뀜(PR #63, 키키 결정 A): 시즌 허브 카드(행사 목록, 행사 상세, 구 페이지, 허브 아래 다른 허브)는 카드 글(이름, 상태, 기간 메모나 안내 문구)이 번역된 허브만 보이고(`localizeSeasonHubCards`), 페이지를 만들지 정할 때 보지 않는다. 새 허브를 열어도 이 페이지들의 외국어판은 빠지지 않는다. 시즌 허브 페이지는 자기 글이 모두 번역돼야 만든다([season_hubs spec 22절](../season_hubs/spec.md)).
   - 혜택 목록(`/benefits/`, `/benefits/page/{n}/`): 번역된 혜택만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다(`localeKoreanPaths`). 혜택 상세는 외국어판이 없다(2절 결정).
 - 번역 원문에 공식 값 출처 이름 4개(`event-overrides.ts`, 번역 도구의 `event-overrides` 묶음)를 더했다. 새 화면 글자는 147개(서로 다른 원문 130개, 2,267자)다.
 - 화면: 행사 목록·행사 상세·혜택 목록을 `src/components/pages/`의 View(`EventsView`, `EventView`, `BenefitsView`)로 옮겼다. 한국어 경로는 View를 부르는 얇은 파일이고 `BenefitsListPage`는 `BenefitsView`가 대신한다.
