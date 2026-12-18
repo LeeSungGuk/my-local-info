@@ -36,17 +36,19 @@ export const LONG_RUNNING_MIN_DAYS = 93;
 export const WEEKEND_MIN_EVENTS = 8;
 export const LONG_RUNNING_SHOW_LIMIT = 12;
 
-// 소개 문단 틀. 숏티의 문구 틀이 오면 이 문자열만 바꾼다.
+// 소개 문단 틀(숏티 문구, 2026-12-18). "이번 주"는 표준 맞춤법대로 띄어 쓴다.
 // 자리 표시: {range} "12월 19~20일", {date} "12월 20일(일)", {count} 행사 수, {free} 무료 행사 수, {long} 긴 전시 수
 export const WEEKEND_INTRO_TEMPLATES = {
-  weekend: "{range} 서울에서 열리는 행사 {count}개를 모았습니다.",
-  sunday: "오늘 {date} 서울에서 열리는 행사 {count}개를 모았습니다.",
-  free: "그중 무료 행사는 {free}개입니다.",
-  longRunning: "행사가 적은 주라 진행 중인 긴 전시·상설 행사 {long}개도 함께 보여 드립니다.",
+  weekend: "{range} 서울 주말 행사 {count}개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다.",
+  sunday: "이번 주말 마지막 날인 오늘 {date} 서울에서 열리는 행사 {count}개를 모았습니다. 이번 주 서울 행사와 축제 가운데 오늘 갈 수 있는 것만 남겼습니다.",
+  free: "그중 {free}개는 무료입니다.",
+  longRunning: "열리는 행사가 적은 주말이라 지금 진행 중인 긴 전시·상설 행사 {long}개도 함께 실었습니다.",
   // 이번 주말 행사가 하나도 없고 긴 전시·상설 행사만 있을 때
-  longRunningOnly: "{range} 서울에서 열리는 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다.",
-  longRunningOnlySunday: "오늘 {date} 서울에서 열리는 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다.",
-  empty: "{range} 서울에서 열리는 행사 정보가 아직 없습니다. 행사 목록에서 지금 열리는 행사를 확인해 주세요.",
+  longRunningOnly: "{range} 서울 주말 행사로는 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다. 이번 주에는 그 밖의 서울 행사와 축제가 아직 등록되지 않았습니다.",
+  longRunningOnlySunday: "오늘 {date} 서울에서 진행 중인 긴 전시·상설 행사 {long}개를 모았습니다. 오늘 열리는 그 밖의 서울 행사와 축제는 아직 등록되지 않았습니다.",
+  empty: "{range} 서울 주말 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.",
+  // 일요일 빌드에서 오늘 행사는 없지만 토요일에는 있었을 때. empty는 주말 전체가 비었다고 읽힌다.
+  emptySunday: "오늘 {date} 서울에서 열리는 행사와 축제는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.",
 } as const;
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -278,6 +280,8 @@ export interface WeekendGuide<T> {
   districts: { district: string; items: WeekendItem<T>[] }[];
   // 이번 주말 행사가 적을 때만 채운다.
   longRunning: WeekendItem<T>[];
+  // 토요일에 여는 행사가 있는지. 일요일 빌드는 토요일 행사를 빼므로 소개 문단이 따로 본다.
+  hasSaturdayEvents: boolean;
 }
 
 function toItems<T extends WeekendEvent>(events: T[], target: WeekendTarget): WeekendItem<T>[] {
@@ -323,6 +327,7 @@ export function buildWeekendGuide<T extends WeekendEvent>(
       .sort(([a], [b]) => a.localeCompare(b, "ko"))
       .map(([district, items]) => ({ district, items })),
     longRunning: weekendEvents.length < WEEKEND_MIN_EVENTS ? longRunning.slice(0, LONG_RUNNING_SHOW_LIMIT) : [],
+    hasSaturdayEvents: events.some((event) => isOpenOnDate(event, target.saturday)),
   };
 }
 
@@ -344,7 +349,10 @@ export function getWeekendIntro(guide: WeekendGuide<unknown>) {
   };
 
   if (guide.events.length === 0 && guide.longRunning.length === 0) {
-    return formatMessage(WEEKEND_INTRO_TEMPLATES.empty, values);
+    return formatMessage(
+      isSundayView(guide) && guide.hasSaturdayEvents ? WEEKEND_INTRO_TEMPLATES.emptySunday : WEEKEND_INTRO_TEMPLATES.empty,
+      values,
+    );
   }
 
   if (guide.events.length === 0) {
