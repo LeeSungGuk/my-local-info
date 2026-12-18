@@ -214,6 +214,13 @@ const REASONING_PATTERNS: RegExp[] = [
 const ABBREVIATIONS =
   /\b(?:a\.m|p\.m|e\.g|i\.e|etc|vs|approx|mr|ms|mrs|dr|st|no|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|u\.s)\./gi;
 
+// 문장 끝. NFKC가 전각 ！？를 반각으로 바꾸므로 반각만 보면 된다.
+// - 마침표·!?: 뒤에 닫는 따옴표·괄호가 있어도 되고, 그다음 빈칸이나 줄 끝이 와야 한다(한국어·영어).
+// - 일본어·중국어 。: 빈칸 없이 다음 문장이 이어지므로 늘 문장 끝이다.
+// - !?: 바로 뒤에 한자·가나나 여는 괄호가 오면 문장 끝이다("すごい!次は"). 닫는 괄호 뒤에 오는 말은 조사일 수 있어 세지 않는다(「すごい！」と言った).
+const SENTENCE_END =
+  /[.!?。](?=[\s"'”’」』)\]*_]*(?:\s|$))|。|[!?](?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}「『【《〈〔])/gu;
+
 export function countSentences(text: string): number {
   const cleaned = withoutUrls(text.normalize("NFKC"))
     .replace(ABBREVIATIONS, (match) => match.replace(/\./g, ""))
@@ -223,7 +230,7 @@ export function countSentences(text: string): number {
   for (const line of cleaned.split("\n")) {
     const body = line.replace(/^\s*(?:#{1,6}|[-*+]|\d+[.)]|>|\|)\s*/, "").trim();
     if (!body) continue;
-    const ends = body.match(/[.!?。！？](?=[\s"'”’」』)\]*_]*(?:\s|$))/g)?.length ?? 0;
+    const ends = body.match(SENTENCE_END)?.length ?? 0;
     const tail = body.replace(/^.*[.!?。！？][\s"'”’」』)\]*_]*/, "").trim();
     count += ends + (tail && /[\p{L}\p{N}]/u.test(tail) ? 1 : 0);
   }
