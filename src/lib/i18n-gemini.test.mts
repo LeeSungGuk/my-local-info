@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildTranslationInstruction, createGeminiTranslator } from "./i18n-gemini.ts";
-import { FatalTranslatorError, RateLimitError, type TranslatorRequest } from "./i18n-translate.ts";
+import { FatalTranslatorError, RateLimitError, SpendingCapError, type TranslatorRequest } from "./i18n-translate.ts";
 
 const TEST_KEY = "test-key-not-real";
 
@@ -102,6 +102,32 @@ test("429 becomes a rate limit with the server's delay, and a per-day quota is m
   await assert.rejects(createGeminiTranslator({ apiKey: TEST_KEY, fetchImpl: header.fetchImpl })(request), (error) => {
     assert.ok(error instanceof RateLimitError);
     assert.equal(error.retryAfterMs, 5_000);
+    return true;
+  });
+});
+
+test("a 429 for the monthly spending cap is not a rate limit to wait out", async () => {
+  // 2026-12-18 일괄 번역에서 받은 응답 모양(본문 문구 그대로).
+  const capped = fakeFetch(429, {
+    error: {
+      code: 429,
+      status: "RESOURCE_EXHAUSTED",
+      message:
+        "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait before retrying.",
+    },
+  });
+  await assert.rejects(createGeminiTranslator({ apiKey: TEST_KEY, fetchImpl: capped.fetchImpl })(request), (error) => {
+    assert.ok(error instanceof SpendingCapError);
+    assert.ok(!(error instanceof RateLimitError));
+    assert.match(error.message, /^Gemini 429 RESOURCE_EXHAUSTED: .*monthly spending cap/);
+    assert.ok(!error.message.includes(TEST_KEY));
+    return true;
+  });
+
+  // 보통 요청 한도 429는 그대로 기다리는 한도로 본다.
+  const perMinute = fakeFetch(429, { error: { status: "RESOURCE_EXHAUSTED", message: "Resource has been exhausted (e.g. check quota)." } });
+  await assert.rejects(createGeminiTranslator({ apiKey: TEST_KEY, fetchImpl: perMinute.fetchImpl })(request), (error) => {
+    assert.ok(error instanceof RateLimitError);
     return true;
   });
 });

@@ -10,6 +10,7 @@ import {
   pendingUnits,
   pruneTranslationFile,
   RateLimitError,
+  SpendingCapError,
   translateLocale,
   type RunBudget,
   type Translator,
@@ -252,6 +253,42 @@ test("a daily quota stops the run with progress saved, and the next run picks up
   const second = await translateLocale({ ...base, localeCode: "en", units: list, file, translator });
   assert.deepEqual(resumed[0].items.map((item) => item.source), ["둘", "셋"]);
   assert.deepEqual([second.translated, second.pending, second.stopReason], [2, 0, "done"]);
+});
+
+test("the monthly spending cap stops the run at once without waiting, with progress saved", async () => {
+  const waits: number[] = [];
+  let calls = 0;
+  const capped: Translator = async (request) => {
+    calls += 1;
+    if (calls === 2) {
+      throw new SpendingCapError("Gemini 429 RESOURCE_EXHAUSTED: Your project is temporarily rate-limited to prevent exceeding its monthly spending cap.");
+    }
+    return { items: request.items.map((item) => ({ id: item.id, text: wrapKorean(item.source) })) };
+  };
+  const saved: string[][] = [];
+  const budget: RunBudget = { costUsd: 0, units: 0 };
+
+  const result = await translateLocale({
+    ...base,
+    localeCode: "en",
+    units: units("하나", "둘", "셋"),
+    file: emptyFile(),
+    translator: capped,
+    budget,
+    batchLimits: { maxItems: 1, maxChars: 100 },
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
+    save: (next) => saved.push(Object.values(next.entries).map((entry) => entry.source)),
+  });
+
+  assert.deepEqual(waits, []);
+  assert.equal(calls, 2);
+  assert.deepEqual([result.translated, result.pending, result.requests, result.stopReason], [1, 2, 2, "spending-cap"]);
+  assert.match(result.errors.join(), /monthly spending cap/);
+  assert.deepEqual(saved.at(-1), ["하나"]);
+  // 막힌 요청은 요금이 붙지 않으므로 잡아 둔 비용을 돌려놓는다.
+  assert.ok(Math.abs(budget.costUsd - result.costUsd) < 1e-12);
 });
 
 test("too many rate limits in a row stop the run instead of waiting forever", async () => {

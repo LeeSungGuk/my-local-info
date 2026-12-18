@@ -65,13 +65,15 @@ test("the bulk translation runs only by hand, commits only to the review branch,
   assert.equal(job.env.REVIEW_BRANCH, "i18n/bulk-translation");
   // 번역 도구가 번역 파일 밖을 고쳤는지는 빌드 전에 본다. 빌드는 검색 색인 같은 생성 파일을 다시 쓴다.
   assert.match(step(job, "Check translation output").run, /data\/i18n\/\(en\|ja\|zh-hans\|zh-hant\)/);
-  const push = step(job, "Commit and push to review branch").run;
+  // 커밋과 push는 scripts/i18n-review-push.sh가 한다(중간 저장과 빌드 전 저장이 함께 쓴다).
+  assert.match(step(job, "Commit and push to review branch").run, /bash scripts\/i18n-review-push\.sh /);
+  const push = fs.readFileSync(path.join(__dirname, "i18n-review-push.sh"), "utf8");
   // 커밋에는 언어별 번역 파일만 올린다(빌드가 바꾼 파일은 올리지 않는다).
   const added = push.split("\n").filter((line) => /git add/.test(line));
   assert.deepEqual(added.map((line) => line.trim()), ['if [ -e "$file" ]; then git add -- "$file"; fi']);
   assert.match(push, /for file in data\/i18n\/en\.json data\/i18n\/ja\.json data\/i18n\/zh-hans\.json data\/i18n\/zh-hant\.json; do/);
   // main으로는 밀지 않는다. 모든 push는 검토 브랜치로만 간다.
-  const pushes = workflow.jobs.translate.steps.flatMap((item) => (item.run ?? "").split("\n").filter((line) => /git push/.test(line)));
+  const pushes = [push, ...workflow.jobs.translate.steps.map((item) => item.run ?? "")].flatMap((run) => run.split("\n").filter((line) => /git push/.test(line)));
   assert.ok(pushes.length > 0);
   for (const line of pushes) assert.match(line, /HEAD:refs\/heads\/\$REVIEW_BRANCH/, line);
   assert.match(step(job, "Prepare review branch").run, /git merge --no-edit origin\/main/);
@@ -79,7 +81,7 @@ test("the bulk translation runs only by hand, commits only to the review branch,
   const names = job.steps.map((item) => item.name);
   assert.ok(names.indexOf("Translate") < names.indexOf("Check translation output"));
   assert.ok(names.indexOf("Check translation output") < names.indexOf("Build"));
-  assert.ok(names.indexOf("Build") < names.indexOf("Commit and push to review branch"));
+  assert.ok(names.indexOf("Commit and push to review branch") < names.indexOf("Build"));
   assert.ok(names.indexOf("Review report") < names.indexOf("Open or update review pull request"));
   assert.match(step(job, "Review report").run, /--review /);
   assert.match(step(job, "Open or update review pull request").run, /gh pr create --base main --head "\$REVIEW_BRANCH"/);
