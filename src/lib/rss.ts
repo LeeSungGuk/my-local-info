@@ -1,6 +1,6 @@
 import { isVisibleEvent } from "./event-visibility.ts";
 import type { Post } from "./posts.ts";
-import { getSeasonHubCopy, getSeasonHubPath, getSeasonHubStatus, type SeasonHub } from "./season-hubs.ts";
+import { formatHubPeriod, getSeasonHubCopy, getSeasonHubPath, getSeasonHubStatus, type SeasonHub } from "./season-hubs.ts";
 import type { SeoulEventDetail } from "./seoul-events.ts";
 import { absolutePageUrl, SITE_NAME } from "./site-config.ts";
 
@@ -32,7 +32,7 @@ export type RssEvent = Pick<
 >;
 export type RssSeasonHub = Pick<
   SeasonHub,
-  "slug" | "name" | "title" | "period" | "place" | "description" | "intro" | "facts" | "spots" | "checkedAt"
+  "slug" | "name" | "title" | "period" | "place" | "description" | "intro" | "facts" | "spots" | "comparison" | "checkedAt"
 >;
 
 interface RssSources {
@@ -96,6 +96,8 @@ function eventToItem(event: RssEvent): RssItem {
 
 function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
   const copy = getSeasonHubCopy(hub, getSeasonHubStatus(hub, today));
+  const { period } = hub;
+  const comparison = copy.comparison;
 
   return {
     kind: "season",
@@ -104,8 +106,14 @@ function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
     description: joinLines([
       copy.description,
       copy.notice,
+      // 확정 전 기간은 화면처럼 날짜 옆에 메모를 붙인다. 확정 기간은 안내 문장이 이미 날짜를 말한다.
+      period.confirmed ? undefined : `일정: ${formatHubPeriod(period)} (${period.memo})`,
       ...copy.intro.map(({ text }) => text),
       ...hub.facts.map(({ label, text }) => `${label}: ${text}`),
+      ...(comparison?.tables.flatMap(({ rows, footnote }) => [
+        ...rows.map(({ label, current, previous }) => `${label}: ${comparison.currentLabel} ${current} / ${comparison.previousLabel} ${previous}`),
+        footnote?.text,
+      ]) ?? []),
       ...copy.spots.map(({ name, text }) => `${name}: ${text}`),
     ]),
     publishedOn: hub.checkedAt,

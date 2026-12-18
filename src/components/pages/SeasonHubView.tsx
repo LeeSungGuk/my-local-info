@@ -115,7 +115,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
 
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-extrabold text-slate-950">
-            {status === "ended" ? t("season.factsHeadingEnded") : t("season.factsHeading")}
+            {copy.pastEvent ? t("season.factsHeadingEnded") : t("season.factsHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-slate-100">
             {hub.period.confirmed ? (
@@ -142,7 +142,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
           </p>
         </section>
 
-        {hub.comparison ? <ComparisonSections L={L} comparison={hub.comparison} /> : null}
+        {copy.comparison ? <ComparisonSections L={L} comparison={copy.comparison} /> : null}
 
         {hub.spots ? (
           <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">

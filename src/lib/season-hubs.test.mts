@@ -430,7 +430,14 @@ test("planned-period copy never states the planned dates as fact", () => {
     ended.notice,
     "2027 영등포 여의도 봄꽃축제는 2027년 4월 5일(월)까지 열릴 예정이었습니다. 아래는 지난 정보입니다. 실제 일정과 다음 일정은 공식 누리집에서 확인해 주세요.",
   );
-  assert.doesNotMatch([ended.description, ended.notice].join(" "), /열렸습니다|끝났습니다/);
+  assert.doesNotMatch([ended.description, ended.notice].join(" "), /열렸습니다|끝났습니다|지난 행사/);
+  assert.equal(ended.description, `${getSeasonHubEndedSentence(yeouido)} 예정 기간과 공식 누리집 링크를 정리했습니다.`);
+  assert.equal(ended.pastEvent, false, "the facts heading does not call a planned festival a past event");
+  // "발표 전" 칸이 낡으므로 끝난 뒤에는 비교 표를 보이지 않는다.
+  assert.equal(ended.comparison, null);
+  assert.equal(upcoming.comparison, yeouido.comparison);
+  assert.equal(ongoing.comparison, yeouido.comparison);
+  assert.equal(upcoming.pastEvent, false);
   // 발표 전 사실을 담은 2~4문단은 끝난 뒤에 숨기고, 해마다 같은 1문단만 남긴다.
   assert.deepEqual(ended.intro, [{ text: yeouido.intro[0].text, sources: yeouido.intro[0].sources }]);
 });
@@ -443,6 +450,11 @@ test("a confirmed period keeps the existing notices", () => {
   assert.equal(getSeasonHubCopy(confirmed, "upcoming").notice, "2027년 4월 3일(토)에 시작합니다.");
   assert.equal(getSeasonHubCopy(confirmed, "ongoing").notice, "지금 열리고 있습니다. 2027년 4월 7일(수)까지입니다.");
   assert.match(getSeasonHubEndedSentence(confirmed), /열렸습니다\.$/);
+  const ended = getSeasonHubCopy(confirmed, "ended");
+  assert.match(ended.description, /지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다\.$/);
+  assert.equal(ended.pastEvent, true);
+  assert.equal(ended.comparison, confirmed.comparison, "confirmed values stay in the tables after the end");
+  assert.equal(getSeasonHubCopy(lantern, "ended").pastEvent, true);
 });
 
 test("the Yeouido comparison tables keep 2027 and last year in their own columns with a source per row", () => {

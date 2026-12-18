@@ -978,25 +978,35 @@ export interface SeasonHubCopy {
   notice: string;
   intro: SourcedText[];
   spots: SpotCopy[];
+  // 비교 표. 확정 전 기간이 끝나면 "발표 전" 칸이 낡으므로 보이지 않는다(null).
+  comparison: HubComparison | null;
+  // 확정 기간이 끝나 이미 열린 행사를 말하는 페이지인지. 확정 전 기간은 끝나도 열렸다고 말하지 않는다.
+  pastEvent: boolean;
 }
 
-// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단, 장소 목록을 같은 상태로 고른다.
+// description(메타·og·JSON-LD), 첫 안내 문장, 본문 문단, 장소 목록, 비교 표를 같은 상태로 고른다.
 export function getSeasonHubCopy(
-  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro" | "spots">,
+  hub: Pick<SeasonHub, "name" | "period" | "place" | "description" | "intro" | "spots" | "comparison">,
   status: SeasonHubStatus,
 ): SeasonHubCopy {
   const spots = hub.spots?.items ?? [];
   const notice = getSeasonHubNotice(hub, status);
+  const comparison = hub.comparison ?? null;
   if (status !== "ended") {
-    return { description: hub.description, notice, intro: hub.intro, spots };
+    return { description: hub.description, notice, intro: hub.intro, spots, comparison, pastEvent: false };
   }
+  const { confirmed } = hub.period;
   return {
-    description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
+    description: `${getSeasonHubEndedSentence(hub)} ${
+      confirmed ? "지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다." : "예정 기간과 공식 누리집 링크를 정리했습니다."
+    }`,
     notice,
     intro: hub.intro.flatMap(({ endedText, sources }) => (endedText === null ? [] : [{ text: endedText, sources }])),
     spots: spots.flatMap(({ name, districtSlug, endedText, sources }) =>
       endedText === null ? [] : [{ name, districtSlug, text: endedText, sources }],
     ),
+    comparison: confirmed ? comparison : null,
+    pastEvent: confirmed,
   };
 }
 

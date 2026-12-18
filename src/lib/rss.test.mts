@@ -11,7 +11,7 @@ import {
   type RssPost,
   type RssSeasonHub,
 } from "./rss.ts";
-import { SEASON_HUBS } from "./season-hubs.ts";
+import { getSeasonHubBySlug, SEASON_HUBS } from "./season-hubs.ts";
 
 const TODAY = "2026-12-14";
 
@@ -128,6 +128,23 @@ test("real season hubs that have not ended are in the feed with their page urls"
     assert.ok(item.description.length > 100);
   }
   assert.equal(collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).length, 0);
+});
+
+test("a planned-period hub carries its memo and comparison rows into the feed, as on the page", () => {
+  const yeouido = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [yeouido], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("일정: 2027년 4월 1일(목) ~ 2027년 4월 5일(월) (예정, 개화 시기에 따라 바뀔 수 있음)"));
+  assert.ok(lines.includes("일정: 2027 확정 발표 전. 주최 측 예정: 2027-04-01(목) ~ 04-05(월). 벚꽃 개화 시기에 따라 바뀔 수 있음 / 지난해(2026) 2026-04-03(금) ~ 04-07(화), 5일"));
+  const rows = yeouido.comparison!.tables.flatMap((table) => table.rows);
+  for (const row of rows) {
+    assert.ok(lines.some((line) => line.startsWith(`${row.label}: 2027 `)), `${row.label} is in the feed`);
+  }
+  assert.ok(lines.includes(yeouido.comparison!.tables[2].footnote!.text));
+
+  const [confirmed] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
+  assert.doesNotMatch(confirmed.description, /^일정: /m, "a confirmed hub keeps its old feed text");
 });
 
 test("pubDate uses RFC 822 in Korea time", () => {
