@@ -2,8 +2,11 @@
 // 배포 순서 규칙(라온 결정, 키키 승인): 운영에 마지막으로 올라가는 것은 언제나 main 최신이다.
 // Cloudflare에 올리는 작업은 모두 한 묶음에서 하나씩 돌고, 시작할 때 main 최신을 받아 빌드한다.
 // 데이터 커밋은 다른 묶음에서 취소 없이 차례로 돌고, 배포는 그 뒤에 돈다.
+// 빌드는 실패하면 60초 뒤 한 번 더 한다(scripts/build-again.sh). 또 실패하면 커밋·배포하지 않는다.
 const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 // YAML은 직접 의존성인 gray-matter의 해석기로 읽는다.
@@ -21,6 +24,59 @@ function step(job, name) {
 
 function uploads(job) {
   return job.steps.some((item) => /wrangler pages deploy/.test(item.run ?? ""));
+}
+
+// GitHub Actions가 단계를 고르는 규칙 가운데 빌드 뒤 단계에 쓰인 것만 흉내 낸다.
+// if에 상태 함수가 없으면 앞 단계가 모두 성공했을 때만 돈다(success()). continue-on-error면 실패해도 작업은 이어 간다.
+// 식은 `steps.<id>.outcome == '…'`, `steps.<id>.outputs.<이름> == '…'`만 읽고, 다른 식이 나오면 테스트가 멈춘다.
+function evaluate(expression, state) {
+  if (typeof expression === "boolean") return expression;
+  const text = expression.replace(/^\$\{\{\s*/, "").replace(/\s*\}\}$/, "");
+  const match = text.match(/^steps\.([\w-]+)\.(?:outcome|outputs\.([\w-]+)) == '([^']*)'$/);
+  assert.ok(match, `흉내 내지 못하는 식입니다: ${expression}`);
+  const [, id, output, expected] = match;
+  const value = output ? state.outputs[id]?.[output] : state.outcomes[id];
+  return (value ?? "") === expected;
+}
+
+function run(job, { failing = [], outputs = {} } = {}) {
+  const state = { outcomes: {}, outputs, failed: false };
+  const ran = [];
+  for (const item of job.steps.slice(job.steps.findIndex((found) => found.name === "Build"))) {
+    if (state.failed || (item.if !== undefined && !evaluate(item.if, state))) {
+      if (item.id) state.outcomes[item.id] = "skipped";
+      continue;
+    }
+    ran.push(item.name);
+    const outcome = failing.includes(item.name) ? "failure" : "success";
+    if (item.id) state.outcomes[item.id] = outcome;
+    if (outcome === "failure" && !evaluate(item["continue-on-error"] ?? false, state)) state.failed = true;
+  }
+  return { ran, failed: state.failed };
+}
+
+// 가짜 sleep·npm으로 스크립트를 돌린다. 실제로 기다리거나 빌드하지 않는다.
+function buildAgain(npmExit) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "build-again-"));
+  const bin = path.join(dir, "bin");
+  const log = path.join(dir, "calls.log");
+  fs.mkdirSync(bin);
+  fs.mkdirSync(path.join(dir, "out", "ko"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "out", "ko", "index.html"), "첫 빌드가 남긴 반쯤 된 결과");
+  fs.mkdirSync(path.join(dir, ".next", "cache"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "package.json"), "{}\n");
+  fs.writeFileSync(path.join(bin, "sleep"), `#!/bin/sh\necho "sleep $*" >> "${log}"\n`, { mode: 0o755 });
+  fs.writeFileSync(
+    path.join(bin, "npm"),
+    `#!/bin/sh\necho "npm $* out=$([ -e out ] && echo yes || echo no) .next=$([ -e .next ] && echo yes || echo no)" >> "${log}"\nexit ${npmExit}\n`,
+    { mode: 0o755 },
+  );
+  const result = spawnSync("bash", [path.join(__dirname, "build-again.sh")], {
+    cwd: dir,
+    env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` },
+    encoding: "utf8",
+  });
+  return { dir, result, calls: fs.readFileSync(log, "utf8").trim().split("\n") };
 }
 
 test("every Cloudflare upload runs in one group, one at a time, without cutting an upload in progress", () => {
@@ -43,7 +99,7 @@ test("the deploy job builds the latest main, records the commit, and checks it b
   assert.match(show, /GITHUB_STEP_SUMMARY/);
 
   const names = job.steps.map((item) => item.name);
-  const order = ["Checkout latest main", "Show commit to deploy", "Lint", "Test", "Build", "Deploy to Cloudflare Pages"];
+  const order = ["Checkout latest main", "Show commit to deploy", "Lint", "Test", "Build", "Build again", "Deploy to Cloudflare Pages"];
   for (let index = 1; index < order.length; index += 1) {
     assert.ok(names.indexOf(order[index - 1]) < names.indexOf(order[index]), `${order[index - 1]} → ${order[index]}`);
   }
@@ -67,4 +123,70 @@ test("the data commit is never cancelled, does not upload, and the deploy runs a
   assert.match(deploy.if, /^!cancelled\(\)/);
   assert.match(deploy.if, /github\.ref == 'refs\/heads\/main'/);
   assert.match(deploy.if, /github\.event_name == 'push' \|\| needs\.update-data\.result == 'success'/);
+});
+
+test("both jobs build again once, only after a failed first build, with the same public build values", () => {
+  for (const name of ["update-data", "deploy"]) {
+    const job = workflow.jobs[name];
+    const names = job.steps.map((item) => item.name);
+    const build = step(job, "Build");
+    const retry = step(job, "Build again");
+
+    assert.equal(build.id, "build", name);
+    assert.equal(build.run, "npm run build", name);
+    assert.equal(build["continue-on-error"], true, name);
+    assert.equal(retry.id, "build_retry", name);
+    assert.equal(retry.if, "steps.build.outcome == 'failure'", name);
+    // 기다림·산출물 지우기·다시 빌드는 translate.yml과 같은 스크립트가 한다(동작은 아래 스크립트 테스트).
+    assert.equal(retry.run, "bash scripts/build-again.sh", name);
+    assert.deepEqual(retry.env, build.env, name);
+    assert.equal(names.indexOf("Build again"), names.indexOf("Build") + 1, name);
+  }
+});
+
+test("the deploy job uploads after a first or second build that passes, and never after two failed builds", () => {
+  const job = workflow.jobs.deploy;
+
+  assert.equal(step(job, "Build again")["continue-on-error"], undefined);
+  assert.equal(step(job, "Deploy to Cloudflare Pages").if, undefined);
+  assert.deepEqual(run(job), { ran: ["Build", "Deploy to Cloudflare Pages"], failed: false });
+  assert.deepEqual(run(job, { failing: ["Build"] }), { ran: ["Build", "Build again", "Deploy to Cloudflare Pages"], failed: false });
+  assert.deepEqual(run(job, { failing: ["Build", "Build again"] }), { ran: ["Build", "Build again"], failed: true });
+});
+
+test("the data commit goes on after a second build that passes, and stops after two failed builds without new translations", () => {
+  const job = workflow.jobs["update-data"];
+  const commit = "Commit and push changes";
+
+  assert.equal(step(job, commit).if, undefined);
+  for (const outputs of [{}, { i18n: { changed: "false" } }]) {
+    assert.deepEqual(run(job, { outputs }), { ran: ["Build", commit], failed: false });
+    assert.deepEqual(run(job, { outputs, failing: ["Build"] }), { ran: ["Build", "Build again", commit], failed: false });
+    // 실행이 실패로 끝나면 deploy 작업의 needs.update-data.result가 success가 아니라 배포하지 않는다.
+    assert.deepEqual(run(job, { outputs, failing: ["Build", "Build again"] }), { ran: ["Build", "Build again"], failed: true });
+  }
+
+  // 새 번역이 있으면: 두 번째 빌드가 통과하면 번역과 함께 커밋한다. 두 번 실패하면 새 번역을 버리고 한 번 더 빌드한다.
+  const outputs = { i18n: { changed: "true" } };
+  assert.deepEqual(run(job, { outputs, failing: ["Build"] }), { ran: ["Build", "Build again", commit], failed: false });
+  assert.deepEqual(run(job, { outputs, failing: ["Build", "Build again"] }), {
+    ran: ["Build", "Build again", "Build without new translations", commit],
+    failed: false,
+  });
+  assert.deepEqual(run(job, { outputs, failing: ["Build", "Build again", "Build without new translations"] }), {
+    ran: ["Build", "Build again", "Build without new translations"],
+    failed: true,
+  });
+});
+
+test("the build-again script waits 60 seconds, removes out/ and .next/, builds once, and ends with that build's exit code", () => {
+  const passed = buildAgain(0);
+  assert.equal(passed.result.status, 0, passed.result.stderr);
+  assert.deepEqual(passed.calls, ["sleep 60", "npm run build out=no .next=no"]);
+  assert.match(passed.result.stdout, /^::warning::첫 빌드가 실패해 60초 뒤 한 번 더 빌드합니다\.$/m);
+  assert.ok(fs.existsSync(path.join(passed.dir, "package.json")));
+
+  const failed = buildAgain(3);
+  assert.equal(failed.result.status, 3);
+  assert.deepEqual(failed.calls, ["sleep 60", "npm run build out=no .next=no"]);
 });

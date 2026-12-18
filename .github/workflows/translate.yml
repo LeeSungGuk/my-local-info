@@ -172,14 +172,12 @@ jobs:
         run: npm run build
 
       # 빌드는 Google Fonts에서 글꼴 주소를 받아 온다. Google이 가끔 주는 동적 글꼴 주소(/l/font?kit=…&skey=…)를
-      # Next.js 16.1의 Turbopack이 읽지 못해 빌드가 깨진다(2026-12-18 실행, 외국어 페이지 수와 상관없음). 잠시 기다렸다 한 번 더 빌드한다.
+      # Next.js 16.1의 Turbopack이 읽지 못해 빌드가 깨진다(2026-12-18 실행, 외국어 페이지 수와 상관없음).
+      # 60초 뒤 산출물을 지우고 한 번 더 빌드한다(scripts/build-again.sh, deploy.yml과 같은 스크립트).
       - name: Build again
         id: build_retry
         if: steps.build.outcome == 'failure'
-        run: |
-          echo "::warning::첫 빌드가 실패해 60초 뒤 한 번 더 빌드합니다."
-          sleep 60
-          npm run build
+        run: bash scripts/build-again.sh
 
       # 빌드 확인 전에 실패·취소되거나 빌드가 두 번 실패하면 검토 PR을 열지 않는다. 번역은 검토 브랜치와 아티팩트에 남는다.
       # 이번 실행이 검토 브랜치에 올렸는데 검토 PR이 이미 열려 있으면, 그 PR에 빌드로 확인하지 않은 커밋이 있으니 병합하지 말라고 댓글을 단다.
