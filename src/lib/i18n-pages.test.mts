@@ -36,7 +36,7 @@ import {
 } from "./i18n-items.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getAllPosts } from "./posts.ts";
-import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
+import { formatHubPeriod, getSeasonHubBySlug, getSeasonHubCopy, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 import { isForeignKindIndexed, type ForeignIndexPolicy } from "./index-policy-config.ts";
@@ -212,6 +212,39 @@ test("the district list, season hub, and situation pages wait for their own data
     getForeignPages().map((page) => page.path),
     ["/ja/situations/kids/", "/ja/situations/rainy-day/", "/ja/situations/free/"],
   );
+});
+
+test("the Yeouido hub page waits for every field it shows: period memo, last year, comparison tables, and notices", () => {
+  const hub = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
+  assert.ok(!hub.period.confirmed);
+  const { memo, remark } = hub.period;
+  const lastYear = formatHubPeriod(hub.previousPeriod!);
+  const sources = seasonHubPageSources(hub);
+  const shown = [
+    memo,
+    remark!.text,
+    hub.previousPeriod!.label,
+    lastYear,
+    hub.comparison!.currentLabel,
+    hub.comparison!.previousLabel,
+    ...hub.comparison!.tables.flatMap((table) => [
+      table.heading,
+      table.footnote?.text ?? "",
+      ...table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)]),
+    ]),
+    ...(["upcoming", "ongoing", "ended"] as const).map((status) => getSeasonHubCopy(hub, status).notice),
+  ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  assert.ok(!sources.some((text) => hub.eventSearchTerms!.includes(text)), "search words are not shown, so not translated");
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/yeouido-spring-flower-festival/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [memo, remark!.text, lastYear, hub.comparison!.tables[1].rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
 });
 
 test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {

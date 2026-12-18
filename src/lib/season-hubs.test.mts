@@ -4,8 +4,10 @@ import { getDistrictBySlug } from "./districts.ts";
 import { getTodayInSeoul } from "./event-visibility.ts";
 import { fitPageTitle } from "./page-metadata.ts";
 import {
+  findSeasonHubEventCandidates,
   formatHubDate,
   formatHubPeriod,
+  formatSeasonHubEventCandidate,
   getSeasonHubBySlug,
   getSeasonHubCopy,
   getSeasonHubEndedSentence,
@@ -23,12 +25,13 @@ const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
 const market = getSeasonHubBySlug("gwanghwamun-market")!;
 const skating = getSeasonHubBySlug("seoul-plaza-skating-rink")!;
 const newYear = getSeasonHubBySlug("seoul-new-year")!;
+const yeouido = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
 
 function isOfficialHost(url: string) {
   const { protocol, hostname } = new URL(url);
   return (
     protocol === "https:" &&
-    (["www.stolantern.com", "winterfestival.co.kr", "www.winterfestival.co.kr", "astro.kasi.re.kr"].includes(hostname) ||
+    (["www.stolantern.com", "winterfestival.co.kr", "www.winterfestival.co.kr", "astro.kasi.re.kr", "www.ydpcf.or.kr"].includes(hostname) ||
       hostname.endsWith(".go.kr"))
   );
 }
@@ -79,12 +82,13 @@ const cherryHub: SeasonHub = {
   },
 };
 
-test("opens the lantern festival, Gwanghwamun market, Seoul Plaza skating rink and New Year hubs under /seasons/", () => {
+test("opens the lantern festival, Gwanghwamun market, Seoul Plaza skating rink, New Year and Yeouido hubs under /seasons/", () => {
   assert.deepEqual(getSeasonHubSitemapPaths(), [
     "/seasons/seoul-lantern-festival",
     "/seasons/gwanghwamun-market",
     "/seasons/seoul-plaza-skating-rink",
     "/seasons/seoul-new-year",
+    "/seasons/yeouido-spring-flower-festival",
   ]);
   assert.equal(newYear.eventId, "seoul-event-160382");
   assert.equal(lantern.eventId, "seoul-event-159958");
@@ -105,7 +109,7 @@ test("a new hub opens from one data entry: route, sitemap, event and district li
   assert.deepEqual(getSeasonHubsForDistrict("yongsan", hubs), [newHub]);
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-20", hubs).map((hub) => hub.slug),
-    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub"],
+    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub", "yeouido-spring-flower-festival"],
   );
 });
 
@@ -114,7 +118,7 @@ test("a hub with a spot list opens it from data: heading, spot district links an
 
   assert.equal(cherryHub.spots?.heading, "서울 벚꽃 명소");
   assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [newYear, cherryHub]);
-  assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub, yeouido]);
   assert.deepEqual(getSeasonHubsForDistrict("seocho", hubs), []);
   assert.deepEqual(
     getSeasonHubCopy(cherryHub, "ongoing").spots.map(({ name, districtSlug, text }) => ({ name, districtSlug, text })),
@@ -293,10 +297,11 @@ test("facts not yet announced stay on the New Year hub as 발표 전", () => {
 test("ended hubs leave the list of current hubs", () => {
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-11").map((hub) => hub.slug),
-    ["seoul-lantern-festival", "seoul-plaza-skating-rink"],
+    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "yeouido-spring-flower-festival"],
   );
-  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-01"), [skating]);
-  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-10"), []);
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-01"), [skating, yeouido]);
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-10"), [yeouido]);
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-04-06"), []);
 });
 
 test("formats official periods with Korean weekdays", () => {
@@ -310,6 +315,7 @@ test("links each hub from its main event, related events and district page", () 
   assert.deepEqual(getSeasonHubsForEvent("seoul-event-159961"), [market, lantern, skating, newYear]);
   assert.deepEqual(getSeasonHubsForEvent("seoul-event-160382"), [market, newYear]);
   assert.deepEqual(getSeasonHubsForEvent("seoul-event-000000"), []);
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-149167"), [yeouido]);
   assert.deepEqual(getSeasonHubsForDistrict("jongno"), [market, lantern, newYear]);
   assert.deepEqual(getSeasonHubsForDistrict("jung"), [skating]);
   assert.equal(getSeasonHubPath(market), "/seasons/gwanghwamun-market");
@@ -366,4 +372,119 @@ test("hub copy fits the site's title rule and stays unique", () => {
   for (const field of ["slug", "title", "heading", "description"] as const) {
     assert.equal(new Set(SEASON_HUBS.map((hub) => hub[field])).size, SEASON_HUBS.length, `${field} is unique`);
   }
+});
+
+test("the Yeouido hub opens without event data and leads with the searched name", () => {
+  assert.equal(getSeasonHubPath(yeouido), "/seasons/yeouido-spring-flower-festival");
+  assert.equal(yeouido.eventId, undefined);
+  assert.deepEqual(yeouido.eventSearchTerms, ["여의도 봄꽃축제", "여의도 벚꽃축제"]);
+  assert.ok(yeouido.title.startsWith("여의도 벚꽃축제"));
+  assert.ok(yeouido.heading.startsWith("여의도 벚꽃축제"));
+  assert.match(yeouido.description, /여의도 봄꽃축제/);
+  assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo"), [yeouido]);
+});
+
+test("a planned period is upcoming before, ongoing during, and ended after its dates in Seoul", () => {
+  assert.equal(getSeasonHubStatus(yeouido, "2026-12-18"), "upcoming");
+  assert.equal(getSeasonHubStatus(yeouido, "2027-01-30"), "upcoming");
+  assert.equal(getSeasonHubStatus(yeouido, "2027-03-31"), "upcoming");
+  assert.equal(getSeasonHubStatus(yeouido, "2027-04-01"), "ongoing");
+  assert.equal(getSeasonHubStatus(yeouido, "2027-04-05"), "ongoing");
+  assert.equal(getSeasonHubStatus(yeouido, "2027-04-06"), "ended");
+  assert.equal(getSeasonHubStatus(yeouido, getTodayInSeoul(new Date("2027-03-31T14:59:59Z"))), "upcoming");
+  assert.equal(getSeasonHubStatus(yeouido, getTodayInSeoul(new Date("2027-03-31T15:00:00Z"))), "ongoing");
+  // 지난해 기간(2026-04-03~04-07)은 상태에 쓰지 않는다.
+  assert.equal(getSeasonHubStatus(yeouido, "2026-04-05"), "upcoming");
+});
+
+test("the Yeouido period is the organizer's plan, marked beside the dates, with last year shown apart", () => {
+  const { period, previousPeriod } = yeouido;
+  assert.equal(period.confirmed, false);
+  assert.equal(formatHubPeriod(period), "2027년 4월 1일(목) ~ 2027년 4월 5일(월)");
+  assert.ok(!period.confirmed && period.memo === "예정, 개화 시기에 따라 바뀔 수 있음");
+  assert.ok(
+    !period.confirmed &&
+      period.remark?.text === "2025년에는 주최 측 예정 기간(4월 2일~6일)과 실제 축제 기간(4월 8일~12일)이 달랐습니다.",
+  );
+  assert.equal(previousPeriod?.label, "지난해");
+  assert.equal(formatHubPeriod(previousPeriod!), "2026년 4월 3일(금) ~ 2026년 4월 7일(화), 5일");
+});
+
+test("planned-period copy never states the planned dates as fact", () => {
+  const upcoming = getSeasonHubCopy(yeouido, "upcoming");
+  assert.equal(upcoming.description, yeouido.description);
+  assert.equal(upcoming.notice, "2027년 4월 1일(목)에 시작할 예정입니다. 확정 일정은 발표 전입니다.");
+  assert.equal(upcoming.intro.length, 4);
+
+  const ongoing = getSeasonHubCopy(yeouido, "ongoing");
+  assert.equal(ongoing.notice, "예정 기간입니다. 방문 전에 공식 누리집에서 실제 일정을 확인해 주세요.");
+  assert.doesNotMatch(ongoing.notice, /지금 열리고/);
+
+  const ended = getSeasonHubCopy(yeouido, "ended");
+  assert.equal(
+    getSeasonHubEndedSentence(yeouido),
+    "2027 영등포 여의도 봄꽃축제는 2027년 4월 1일부터 2027년 4월 5일까지 여의서로 벚꽃길과 한강공원 일대에서 열릴 예정이었습니다.",
+  );
+  assert.ok(ended.description.startsWith(getSeasonHubEndedSentence(yeouido)));
+  assert.equal(
+    ended.notice,
+    "2027 영등포 여의도 봄꽃축제는 2027년 4월 5일(월)까지 열릴 예정이었습니다. 아래는 지난 정보입니다. 실제 일정과 다음 일정은 공식 누리집에서 확인해 주세요.",
+  );
+  assert.doesNotMatch([ended.description, ended.notice].join(" "), /열렸습니다|끝났습니다/);
+  // 발표 전 사실을 담은 2~4문단은 끝난 뒤에 숨기고, 해마다 같은 1문단만 남긴다.
+  assert.deepEqual(ended.intro, [{ text: yeouido.intro[0].text, sources: yeouido.intro[0].sources }]);
+});
+
+test("a confirmed period keeps the existing notices", () => {
+  const confirmed: SeasonHub = {
+    ...yeouido,
+    period: { confirmed: true, startDate: "2027-04-03", endDate: "2027-04-07", sources: yeouido.period.sources },
+  };
+  assert.equal(getSeasonHubCopy(confirmed, "upcoming").notice, "2027년 4월 3일(토)에 시작합니다.");
+  assert.equal(getSeasonHubCopy(confirmed, "ongoing").notice, "지금 열리고 있습니다. 2027년 4월 7일(수)까지입니다.");
+  assert.match(getSeasonHubEndedSentence(confirmed), /열렸습니다\.$/);
+});
+
+test("the Yeouido comparison tables keep 2027 and last year in their own columns with a source per row", () => {
+  const comparison = yeouido.comparison!;
+  assert.equal(comparison.currentLabel, "2027");
+  assert.equal(comparison.previousLabel, "지난해(2026)");
+  assert.deepEqual(
+    comparison.tables.map((table) => [table.heading, table.rows.length]),
+    [
+      ["일정·장소", 10],
+      ["교통 통제·가는 길·주차", 10],
+      ["윤중로 벚꽃 개화", 6],
+    ],
+  );
+  for (const row of comparison.tables.flatMap((table) => table.rows)) {
+    assert.ok(row.label.trim() && row.current.trim() && row.previous.trim(), row.label);
+    assert.ok(row.sources.length > 0, `${row.label} has a source`);
+    assert.doesNotMatch(row.current, /^2026-/, `${row.label} keeps 2026 values out of the 2027 column`);
+  }
+  assert.equal(
+    comparison.tables.at(-1)!.footnote?.text,
+    "축제는 벚꽃이 필 것으로 보이는 때에 맞춰 열립니다. 하지만 개화일과 축제 일정이 맞지 않을 수 있습니다. 벚꽃이 피지 않아도 축제는 예정대로 열립니다.",
+  );
+});
+
+test("an event-data title with a hub's search words, spaces ignored, is reported until the hub gets an eventId", () => {
+  const events = [
+    { id: "seoul-event-900001", title: "2027 영등포 여의도봄꽃축제" },
+    { id: "seoul-event-900002", title: "여의도 벚꽃 축제 사진전" },
+    { id: "seoul-event-159958", title: "2026 서울빛초롱축제" },
+  ];
+  assert.deepEqual(findSeasonHubEventCandidates(events), [
+    { slug: "yeouido-spring-flower-festival", eventId: "seoul-event-900001", title: "2027 영등포 여의도봄꽃축제" },
+    { slug: "yeouido-spring-flower-festival", eventId: "seoul-event-900002", title: "여의도 벚꽃 축제 사진전" },
+  ]);
+  assert.deepEqual(findSeasonHubEventCandidates([]), []);
+
+  const linked: SeasonHub = { ...yeouido, eventSearchTerms: undefined, eventId: "seoul-event-900001" };
+  assert.deepEqual(findSeasonHubEventCandidates(events, [linked]), [], "a linked hub is not reported");
+  assert.deepEqual(getSeasonHubsForEvent("seoul-event-900001", [linked]), [linked]);
+  assert.equal(
+    formatSeasonHubEventCandidate(findSeasonHubEventCandidates(events)[0]),
+    '/seasons/yeouido-spring-flower-festival/ 허브에 eventId가 없는데 행사 데이터에 "2027 영등포 여의도봄꽃축제"(seoul-event-900001)가 있습니다. 같은 행사면 허브에 eventId "seoul-event-900001"를 넣어 행사 상세와 이어 주세요.',
+  );
 });

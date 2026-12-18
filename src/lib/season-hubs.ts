@@ -155,6 +155,38 @@ const SOURCES = {
     label: "광진구 아차산 해맞이 축제",
     url: "https://www.gwangjin.go.kr/portal/bbs/B0000211/view.do?nttId=139522&menuNo=201077&pageIndex=1",
   },
+  // 여의도 봄꽃축제: 숏티가 2026-12-18에 직접 열어 읽은 공식 페이지(docs/works/season_hubs/spec.md 15절)
+  ydpFestival: { label: "영등포구 축제소개", url: "https://www.ydp.go.kr/tour/contents.do?key=6107" },
+  ydpFaq: { label: "영등포구 자주하는 질문", url: "https://www.ydp.go.kr/tour/selectBbsNttList.do?bbsNo=598&key=6116" },
+  ydpFaq2: {
+    label: "영등포구 자주하는 질문 2쪽",
+    url: "https://www.ydp.go.kr/tour/selectBbsNttList.do?bbsNo=598&key=6116&pageIndex=2",
+  },
+  ydpBloom: { label: "영등포구 역대 벚꽃개화", url: "https://www.ydp.go.kr/tour/contents.do?key=6112" },
+  ydpcfSponsor2027: {
+    label: "영등포문화재단 2027 협찬사 모집 공고(2026-11-06)",
+    url: "https://www.ydpcf.or.kr/postview.do?bid=1&pid=2872",
+  },
+  ydpcfSponsor2025: {
+    label: "영등포문화재단 협찬 공고(2024-11-22)",
+    url: "https://www.ydpcf.or.kr/postview.do?bid=1&pid=1927",
+  },
+  ydpcf2026: { label: "영등포문화재단 2026 봄꽃축제", url: "https://www.ydpcf.or.kr/festival/?ty=2026" },
+  ydpcf2025: { label: "영등포문화재단 2025 봄꽃축제", url: "https://www.ydpcf.or.kr/festival/?ty=2025" },
+  ydpcfFestival: { label: "영등포문화재단 봄꽃축제", url: "https://www.ydpcf.or.kr/festival/" },
+  hangangYeouidoFestival: {
+    label: "미래한강본부 행사 정보",
+    url: "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=383&mid=538",
+  },
+  hangangYeouidoParking: { label: "미래한강본부 여의도한강공원 주차장", url: "https://hangang.seoul.go.kr/www/contents/752.do?mid=475" },
+  kmaBloom2026: {
+    label: "수도권기상청 보도자료 2026-03-29",
+    url: "https://www.kma.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html",
+  },
+  kmaSpringFlower: {
+    label: "기상청 봄꽃 개화 현황",
+    url: "https://www.weather.go.kr/w/theme/seasonal-observation/spring-flower.do",
+  },
 } satisfies Record<string, OfficialSource>;
 
 // 해맞이 명소는 서울시가 2026년 1월 1일 구청 해맞이 행사를 모아 소개한 16곳이다. 2027년 행사는 발표되면 고친다.
@@ -605,6 +637,233 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       { label: "서울시 2026 서울윈터페스티벌 안내", url: SOURCES.winter2026Culture.url },
       { label: "서울 해맞이 명소 16선", url: SOURCES.sunriseSpots.url },
       { label: "한국천문연구원 해/달 출몰시각", url: SOURCES.kasiSunrise.url },
+    ],
+  },
+  {
+    slug: "yeouido-spring-flower-festival",
+    name: "2027 영등포 여의도 봄꽃축제",
+    title: "여의도 벚꽃축제 2027 일정·교통 통제·가는 길 | 윤중로 봄꽃축제",
+    heading: "여의도 벚꽃축제(영등포 여의도 봄꽃축제): 2027 일정, 교통 통제, 가는 길",
+    description:
+      "영등포 여의도 봄꽃축제는 해마다 4월 초 여의서로 벚꽃길(윤중로)에서 열립니다. 2027년 확정 일정은 발표 전이고 주최 측은 4월 1일~5일을 예정하고 있습니다. 지난해 교통 통제와 가는 길, 윤중로 벚꽃 개화일을 정리했습니다.",
+    // 1/30 공개 때 2027 확정 일정이 없다(2월 공개 예정). 주최 측 예정 기간을 넣고 "예정"이라고 밝힌다(키키 결정 2026-12-18).
+    period: {
+      confirmed: false,
+      startDate: "2027-04-01",
+      endDate: "2027-04-05",
+      memo: "예정, 개화 시기에 따라 바뀔 수 있음",
+      remark: {
+        text: "2025년에는 주최 측 예정 기간(4월 2일~6일)과 실제 축제 기간(4월 8일~12일)이 달랐습니다.",
+        sources: [SOURCES.ydpcfSponsor2025, SOURCES.ydpcf2025],
+      },
+      sources: [SOURCES.ydpcfSponsor2027],
+    },
+    previousPeriod: {
+      label: "지난해",
+      startDate: "2026-04-03",
+      endDate: "2026-04-07",
+      note: "5일",
+      sources: [SOURCES.ydpFestival, SOURCES.hangangYeouidoFestival],
+    },
+    place: "여의서로 벚꽃길과 한강공원 일대",
+    checkedAt: "2026-12-18",
+    districtSlug: "yeongdeungpo",
+    eventSearchTerms: ["여의도 봄꽃축제", "여의도 벚꽃축제"],
+    relatedEventIds: ["seoul-event-149167"],
+    intro: [
+      {
+        text: "영등포 여의도 봄꽃축제는 영등포구와 영등포문화재단이 해마다 4월 초에 여는 봄 축제입니다. 2005년에 처음 열렸고 2026년이 20회째였습니다. 축제는 국회 뒤편 여의서로 벚꽃길과 한강공원 일대에서 열립니다. 기상청은 이 벚꽃길을 '여의도 윤중로'라고 부르고 서울의 대표 벚꽃 군락지로 정해 개화를 관측합니다. 영등포구에 따르면 여의도에는 벚나무 1,886주와 진달래, 개나리, 철쭉 등 13종 87,859주의 봄꽃이 있습니다.",
+        // 해마다 같은 사실이라 축제가 끝나도 그대로 둔다(숏티 초안). 2027년 회차가 발표되면 "2026년이 20회째였습니다"를 고친다.
+        endedText:
+          "영등포 여의도 봄꽃축제는 영등포구와 영등포문화재단이 해마다 4월 초에 여는 봄 축제입니다. 2005년에 처음 열렸고 2026년이 20회째였습니다. 축제는 국회 뒤편 여의서로 벚꽃길과 한강공원 일대에서 열립니다. 기상청은 이 벚꽃길을 '여의도 윤중로'라고 부르고 서울의 대표 벚꽃 군락지로 정해 개화를 관측합니다. 영등포구에 따르면 여의도에는 벚나무 1,886주와 진달래, 개나리, 철쭉 등 13종 87,859주의 봄꽃이 있습니다.",
+        sources: [SOURCES.ydpFestival, SOURCES.ydpcf2026, SOURCES.kmaBloom2026],
+      },
+      {
+        text: "2027년 축제의 확정 일정은 아직 발표 전입니다. 영등포구는 축제 일정을 2월 중에 공개한다고 안내합니다. 영등포문화재단은 2026년 11월 6일 협찬사 모집 공고에 2027년 4월 1일(목)부터 5일(월)까지를 예정 기간으로 적었습니다. 이 기간은 벚꽃이 피는 때에 따라 바뀔 수 있습니다. 2025년에도 주최 측 예정 기간(4월 2일~6일)과 실제 축제 기간(4월 8일~12일)이 달랐습니다. 확정 일정과 교통 통제가 발표되면 이 페이지를 고칩니다.",
+        // 2027년 확정 일정이 나온 뒤에 쓴다. 지금 쓰면 추측이다(숏티 초안).
+        endedText: null,
+        sources: [SOURCES.ydpFaq, SOURCES.ydpcfSponsor2027, SOURCES.ydpcfSponsor2025, SOURCES.ydpcf2025],
+      },
+      {
+        text: "지난해(2026년) 축제는 4월 3일(금)부터 7일(화)까지 5일 동안 열렸습니다. 차량 통제는 축제보다 길어서 4월 1일(수) 낮 12시부터 8일(수) 오후 2시까지 이어졌습니다. 프로그램은 오전 11시 30분부터 밤 9시 30분까지 운영했습니다. 벚꽃길은 프로그램 운영시간과 상관없이 언제든 걸을 수 있습니다. 지난해 영등포구는 축제 기간에 대중교통을 이용해 달라고 안내했습니다. 가장 가까운 역은 9호선 국회의사당역(1·6번 출구, 걸어서 400m)입니다.",
+        // 2027년 값이 나오면 "지난해" 값을 고쳐 쓴다(숏티 초안).
+        endedText: null,
+        sources: [SOURCES.ydpFestival, SOURCES.ydpcf2026, SOURCES.ydpFaq],
+      },
+      {
+        text: "2026년 여의도 윤중로 벚꽃은 3월 29일에 피었습니다. 평년(4월 6일)보다 8일 빨랐습니다. 꽃이 가장 많이 핀 만발일은 4월 3일이었습니다. 개화일은 관측 나무의 한 가지에 꽃이 세 송이 이상 활짝 핀 날입니다. 영등포구는 벚꽃 예보는 민간 기상업체가 내고 기상청은 3월부터 5월까지 개화 현황을 알린다고 안내합니다. 2027년 개화 예상은 12월 18일 현재 공식 발표가 없습니다.",
+        // 2027년 개화일이 나오면 고쳐 쓴다(숏티 초안).
+        endedText: null,
+        sources: [SOURCES.kmaBloom2026, SOURCES.ydpBloom, SOURCES.ydpFaq2, SOURCES.kmaSpringFlower],
+      },
+    ],
+    facts: [],
+    comparison: {
+      currentLabel: "2027",
+      previousLabel: "지난해(2026)",
+      tables: [
+        {
+          heading: "일정·장소",
+          rows: [
+            {
+              label: "축제 이름",
+              current: "2027 영등포 여의도 봄꽃축제",
+              previous: "2026 제20회 영등포 여의도 봄꽃축제",
+              sources: [SOURCES.ydpcfSponsor2027, SOURCES.ydpcf2026],
+            },
+            {
+              label: "일정",
+              current: "확정 발표 전. 주최 측 예정: 2027-04-01(목) ~ 04-05(월). 벚꽃 개화 시기에 따라 바뀔 수 있음",
+              previous: "2026-04-03(금) ~ 04-07(화), 5일",
+              sources: [SOURCES.ydpcfSponsor2027, SOURCES.ydpFestival, SOURCES.hangangYeouidoFestival],
+            },
+            {
+              label: "일정 공개 시기",
+              current: "2월 중 공개(영등포구 안내)",
+              previous: "-",
+              sources: [SOURCES.ydpFaq],
+            },
+            {
+              label: "장소",
+              current: "주최 측 예정: 여의서로 벚꽃길, 한강공원 국회 주차장",
+              previous: "여의서로 벚꽃길, 한강둔치 국회관리용 축구장, 주차장",
+              sources: [SOURCES.ydpcfSponsor2027, SOURCES.ydpFestival],
+            },
+            { label: "프로그램 운영시간", current: "발표 전", previous: "11:30 ~ 21:30", sources: [SOURCES.ydpcf2026] },
+            {
+              label: "벚꽃길",
+              current: "프로그램 운영시간과 상관없이 언제든 갈 수 있음(영등포구 상시 안내)",
+              previous: "같음",
+              sources: [SOURCES.ydpFaq],
+            },
+            { label: "요금", current: "발표 전", previous: "무료", sources: [SOURCES.hangangYeouidoFestival] },
+            {
+              label: "주최",
+              current: "발표 전",
+              previous: "영등포구, 영등포문화재단",
+              sources: [SOURCES.ydpFestival, SOURCES.ydpcf2026],
+            },
+            {
+              label: "주요 내용",
+              current: "발표 전",
+              previous: "개막 퍼레이드, 무대·거리 공연, 아트큐브 전시·체험, 푸드존, 블랙이글스 축하비행",
+              sources: [SOURCES.ydpFestival, SOURCES.hangangYeouidoFestival],
+            },
+            { label: "문의", current: "영등포구 문화예술과 02-2670-3128", previous: "같음", sources: [SOURCES.ydpFestival] },
+          ],
+        },
+        {
+          heading: "교통 통제·가는 길·주차",
+          rows: [
+            {
+              label: "교통 통제 기간",
+              current: "발표 전",
+              previous: "2026-04-01(수) 12:00 ~ 04-08(수) 14:00, 8일",
+              sources: [SOURCES.ydpFestival, SOURCES.hangangYeouidoFestival],
+            },
+            {
+              label: "전면 통제 구간",
+              current: "발표 전",
+              previous: "서강대교 남단 공영주차장 입구 → 여의하류IC. 여의서로 벚꽃길(서강대교 남단 ↔ 국회5문 ↔ 국회3문)",
+              sources: [SOURCES.ydpFestival, SOURCES.hangangYeouidoFestival],
+            },
+            {
+              label: "부분 통제 구간",
+              current: "발표 전",
+              previous: "여의하류IC → 국회3문 ↔ 의원회관 사거리",
+              sources: [SOURCES.ydpFestival],
+            },
+            {
+              label: "가까운 역",
+              current: "발표 전",
+              previous: "9호선 국회의사당역 1·6번 출구, 걸어서 400m",
+              sources: [SOURCES.ydpFestival],
+            },
+            {
+              label: "버스",
+              current: "발표 전",
+              previous: "1002 / 간선 163, 461, 463, 753 / 지선 5615, 5618, 5713, 6623, 6713, 7613",
+              sources: [SOURCES.ydpFestival],
+            },
+            {
+              label: "대중교통 안내",
+              current: "발표 전",
+              previous: "\"축제기간에는 가급적 대중교통을 이용하여 주세요\"",
+              sources: [SOURCES.ydpFestival],
+            },
+            {
+              label: "축제 주차",
+              current: "발표 전",
+              previous: "축제용 주차 안내 없음. 축제 장소에 국회 주차장이 들어감",
+              sources: [SOURCES.ydpFestival, SOURCES.ydpcf2026],
+            },
+            {
+              label: "여의도한강공원 주차장(평소)",
+              current: "축제 기간 운영은 발표 전",
+              previous: "5곳, 1,782면, 06:00~24:00. 최초 30분 2,000원, 10분마다 300원, 하루 최고 15,000원(2026-12-18 확인 값)",
+              sources: [SOURCES.hangangYeouidoParking],
+            },
+            {
+              label: "자전거·킥보드",
+              current:
+                "행사장 모든 구역에서 자전거와 킥보드(유아용 포함) 금지. 축제 기간 벚꽃길 구간 따릉이 대여소는 모두 닫음(영등포구 상시 안내)",
+              previous: "같음",
+              sources: [SOURCES.ydpFaq],
+            },
+            {
+              label: "야간 조명",
+              current: "발표 전",
+              previous: "공식 안내에 없음",
+              sources: [SOURCES.ydpFestival, SOURCES.ydpcf2026],
+            },
+          ],
+        },
+        {
+          heading: "윤중로 벚꽃 개화",
+          rows: [
+            {
+              label: "개화 예상",
+              current: "발표 전(기상청·공식 기관 예보 없음, 12/18 현재)",
+              previous: "-",
+              sources: [SOURCES.ydpFaq2, SOURCES.kmaSpringFlower],
+            },
+            {
+              label: "여의도 윤중로 개화일",
+              current: "발표 전",
+              previous: "2026-03-29(일). 평년(4월 6일)보다 8일 빠름",
+              sources: [SOURCES.kmaBloom2026],
+            },
+            { label: "여의도 윤중로 만발일", current: "발표 전", previous: "2026-04-03", sources: [SOURCES.ydpBloom] },
+            {
+              label: "서울 개화일(서울기상관측소)",
+              current: "발표 전",
+              previous: "2026-03-29(일). 평년(4월 8일)보다 10일 빠름",
+              sources: [SOURCES.kmaBloom2026],
+            },
+            {
+              label: "관측 나무",
+              current: "국회6문과 7문 사이 벚꽃길의 관측표준목(영등포구 수목 관리번호 118~120번)",
+              previous: "같음",
+              sources: [SOURCES.ydpBloom, SOURCES.kmaBloom2026],
+            },
+            {
+              label: "개화 기준",
+              current: "관측 나무의 한 가지에 꽃이 세 송이 이상 활짝 핀 날",
+              previous: "같음",
+              sources: [SOURCES.kmaBloom2026, SOURCES.ydpBloom],
+            },
+          ],
+          footnote: {
+            text: "축제는 벚꽃이 필 것으로 보이는 때에 맞춰 열립니다. 하지만 개화일과 축제 일정이 맞지 않을 수 있습니다. 벚꽃이 피지 않아도 축제는 예정대로 열립니다.",
+            sources: [SOURCES.ydpFaq2],
+          },
+        },
+      ],
+    },
+    officialLinks: [
+      { label: "영등포구 여의도 봄꽃축제", url: SOURCES.ydpFestival.url },
+      { label: "영등포문화재단 봄꽃축제", url: SOURCES.ydpcfFestival.url },
+      { label: "기상청 봄꽃 개화 현황", url: SOURCES.kmaSpringFlower.url },
     ],
   },
 ];
