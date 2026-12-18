@@ -42,6 +42,7 @@ import {
 import { serializeJsonLd } from "@/lib/json-ld";
 import { HOME_EVENTS_KEYS, HOME_MAP_KEYS } from "@/lib/messages/home";
 import { absolutePageUrl } from "@/lib/site-config";
+import { WEEKEND_PATH, WEEKEND_TITLE } from "@/lib/weekend";
 
 const homeAdSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() ?? "";
 
@@ -258,6 +259,15 @@ export default async function HomeView({ localeCode }: { localeCode: string }) {
             <p className="mt-3 max-w-xl text-sm leading-6 text-gray-500">
               {t("home.eventsIntro")}
             </p>
+            {/* 이번 주말 서울은 한국어판만 있다. */}
+            {L.isKorean ? (
+              <Link
+                href={WEEKEND_PATH}
+                className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sky-200 bg-white px-4 text-sm font-semibold text-sky-700 transition-colors hover:bg-sky-50"
+              >
+                {WEEKEND_TITLE}<span aria-hidden="true">→</span>
+              </Link>
+            ) : null}
           </div>
           <Link
             href={eventsLink}

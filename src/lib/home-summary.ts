@@ -1,6 +1,6 @@
 import type { PublicBenefitSummary } from "@/lib/public-benefits";
 import type { SeoulEventSummary } from "@/lib/seoul-events";
-import { filterVisibleEvents, getEndOfWeekInSeoul, getTodayInSeoul, isOngoingEvent } from "@/lib/event-visibility";
+import { filterVisibleEvents, getEndOfWeekInSeoul, getTodayInSeoul, isOngoingEvent } from "./event-visibility.ts";
 
 const INDOOR_KEYWORDS = [
   "미술관",
