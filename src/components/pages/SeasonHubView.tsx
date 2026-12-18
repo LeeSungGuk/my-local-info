@@ -4,21 +4,26 @@ import { notFound } from "next/navigation";
 import SeasonHubLinks, { SeasonHubStatusChip } from "@/components/seasons/SeasonHubLinks";
 import { getDistrictBySlug } from "@/lib/districts";
 import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
-import { buildBreadcrumbList, serializeJsonLd } from "@/lib/json-ld";
+import { serializeJsonLd } from "@/lib/json-ld";
 import {
   formatHubPeriod,
   getSeasonHubBySlug,
   getSeasonHubCopy,
-  getSeasonHubPath,
   getSeasonHubStatus,
   SEASON_HUBS,
+  hasHubDates,
+  type HubComparison,
+  type HubComparisonTable,
+  type HubDatedPeriod,
+  type HubInfoTable,
   type HubLink,
+  type HubPeriod,
   type OfficialSource,
-  type SeasonHub,
+  type SourcedText,
   type SpotCopy,
 } from "@/lib/season-hubs";
+import { getSeasonHubStructuredData } from "@/lib/season-hub-structured-data";
 import { getEventsIndex } from "@/lib/seoul-events";
-import { absolutePageUrl } from "@/lib/site-config";
 import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
 import { fillMessage, formatMessage } from "@/lib/i18n-messages";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
@@ -63,7 +68,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
       event,
     ]),
   );
-  const mainEvent = visibleEvents.get(hub.eventId);
+  const mainEvent = hub.eventId === undefined ? undefined : visibleEvents.get(hub.eventId);
   const relatedEvents = hub.relatedEventIds.flatMap((id) => visibleEvents.get(id) ?? []);
   const otherHubs = SEASON_HUBS.filter((other) => other.slug !== hub.slug);
 
@@ -71,7 +76,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
     <div className="site-page min-h-screen">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(getStructuredData(L, hub, ts(copy.description))) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(getSeasonHubStructuredData(L, hub, ts(copy.description))) }}
       />
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
@@ -114,10 +119,18 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
 
         <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
           <h2 className="text-2xl font-extrabold text-slate-950">
-            {status === "ended" ? t("season.factsHeadingEnded") : t("season.factsHeading")}
+            {hub.factsHeading ? ts(hub.factsHeading) : copy.pastEvent ? t("season.factsHeadingEnded") : t("season.factsHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-slate-100">
-            <FactRow L={L} label={t("season.periodLabel")} text={ts(formatHubPeriod(hub.period))} sources={hub.period.sources} />
+            <PeriodRow L={L} label={t("season.periodLabel")} period={hub.period} />
+            {hub.previousPeriod ? (
+              <FactRow
+                L={L}
+                label={ts(hub.previousPeriod.label)}
+                text={ts(formatHubPeriod(hub.previousPeriod))}
+                sources={hub.previousPeriod.sources}
+              />
+            ) : null}
             {hub.facts.map((fact) => (
               <FactRow key={fact.label} L={L} label={ts(fact.label)} text={ts(fact.text)} sources={fact.sources} />
             ))}
@@ -129,6 +142,8 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
           </p>
         </section>
 
+        {copy.comparison ? <ComparisonSections L={L} comparison={copy.comparison} /> : null}
+
         {hub.spots ? (
           <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
             <h2 className="text-2xl font-extrabold text-slate-950">{ts(hub.spots.heading)}</h2>
@@ -137,6 +152,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
                 <SpotItem key={spot.name} L={L} spot={spot} />
               ))}
             </ul>
+            {hub.spots.footnote ? <TableFootnote L={L} footnote={hub.spots.footnote} /> : null}
           </section>
         ) : null}
 
@@ -198,7 +214,11 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
   );
 }
 
+// 출처가 없는 칸("발표 전", "공식 안내에서 찾지 못함")은 출처 줄을 그리지 않는다.
 function SourceLinks({ L, sources }: { L: LocaleView; sources: OfficialSource[] }) {
+  if (sources.length === 0) {
+    return null;
+  }
   return (
     <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-5 text-slate-500">
       <span>{L.t("season.sourcesLabel")}</span>
@@ -261,6 +281,147 @@ function FactRow({ L, label, text, sources }: { L: LocaleView; label: string; te
   );
 }
 
+// 기간 칸. 확정 기간은 날짜, 확정 전 예정 기간은 날짜와 메모, 일정 발표 전은 허브 데이터의 안내 문구("2027 일정 발표 전")다.
+function PeriodRow({ L, label, period }: { L: LocaleView; label: string; period: HubPeriod }) {
+  if (!hasHubDates(period)) {
+    return <FactRow L={L} label={label} text={L.ts(period.text)} sources={period.sources} />;
+  }
+  if (period.confirmed) {
+    return <FactRow L={L} label={label} text={L.ts(formatHubPeriod(period))} sources={period.sources} />;
+  }
+  return <PlannedPeriodRow L={L} label={label} period={period} />;
+}
+
+// 확정 전 예정 기간: 기간 바로 옆에 메모("예정, …"), 출처 아래에 예정 기간이 바뀔 수 있는 까닭 한 문장
+function PlannedPeriodRow({
+  L,
+  label,
+  period,
+}: {
+  L: LocaleView;
+  label: string;
+  period: Extract<HubDatedPeriod, { confirmed: false }>;
+}) {
+  return (
+    <div className="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+      <dt className="text-sm font-bold text-slate-500">{label}</dt>
+      <dd className="min-w-0">
+        <p className="text-base font-semibold leading-7 text-slate-900">
+          {L.ts(formatHubPeriod(period))}{" "}
+          <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 align-middle text-xs font-bold leading-5 text-amber-800">
+            {L.ts(period.memo)}
+          </span>
+        </p>
+        <SourceLinks L={L} sources={period.sources} />
+        {period.remark ? (
+          <>
+            <p className="mt-3 text-sm leading-6 text-slate-700">{L.ts(period.remark.text)}</p>
+            <SourceLinks L={L} sources={period.remark.sources} />
+          </>
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
+// 올해와 지난해 값을 한 줄에 두 칸으로 견준다. 좁은 화면에서는 두 칸이 위아래로 쌓이고 칸마다 열 이름을 보인다.
+// 해마다 견주지 않는 안내 표(가는 길, 개화 기준)는 값 한 칸과 그 값의 연도를 보인다.
+function ComparisonSections({ L, comparison }: { L: LocaleView; comparison: HubComparison }) {
+  const current = L.ts(comparison.currentLabel);
+  const previous = L.ts(comparison.previousLabel);
+
+  return comparison.tables.map((table) =>
+    table.kind === "compare" ? (
+      <ComparisonSection key={table.heading} L={L} current={current} previous={previous} table={table} />
+    ) : (
+      <InfoSection key={table.heading} L={L} table={table} />
+    ),
+  );
+}
+
+function ComparisonSection({
+  L,
+  current,
+  previous,
+  table,
+}: {
+  L: LocaleView;
+  current: string;
+  previous: string;
+  table: HubComparisonTable;
+}) {
+  return (
+    <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+      <h2 className="text-2xl font-extrabold text-slate-950">{L.ts(table.heading)}</h2>
+      <div aria-hidden="true" className="mt-5 hidden gap-4 border-b border-slate-100 pb-2 sm:grid sm:grid-cols-[7rem_1fr]">
+        <span />
+        <span className="grid grid-cols-2 gap-4 text-xs font-bold">
+          <span className="text-sky-700">{current}</span>
+          <span className="text-slate-500">{previous}</span>
+        </span>
+      </div>
+      <dl className="mt-5 divide-y divide-slate-100 sm:mt-0">
+        {table.rows.map((row) => (
+          <div key={row.label} className="grid gap-2 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+            <dt className="text-sm font-bold text-slate-500">{L.ts(row.label)}</dt>
+            <dd className="min-w-0">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                <p className="min-w-0">
+                  <span className="block text-xs font-bold text-sky-700 sm:sr-only">{current}</span>
+                  <span className="block text-base font-semibold leading-7 text-slate-900">{L.ts(row.current)}</span>
+                </p>
+                <p className="min-w-0">
+                  <span className="block text-xs font-bold text-slate-500 sm:sr-only">{previous}</span>
+                  <span className="block text-base leading-7 text-slate-700">{L.ts(row.previous)}</span>
+                </p>
+              </div>
+              <SourceLinks L={L} sources={row.sources} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {table.footnote ? <TableFootnote L={L} footnote={table.footnote} /> : null}
+    </section>
+  );
+}
+
+function InfoSection({ L, table }: { L: LocaleView; table: HubInfoTable }) {
+  const basisLabel = table.basisLabel ? L.ts(table.basisLabel) : null;
+
+  return (
+    <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+      <h2 className="text-2xl font-extrabold text-slate-950">{L.ts(table.heading)}</h2>
+      <dl className="mt-5 divide-y divide-slate-100">
+        {table.rows.map((row) => (
+          <div key={row.label} className="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+            <dt className="text-sm font-bold text-slate-500">{L.ts(row.label)}</dt>
+            <dd className="min-w-0">
+              <p className="text-base font-semibold leading-7 text-slate-900">{L.ts(row.text)}</p>
+              {row.basis ? (
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  {basisLabel ? <span className="mr-1.5 font-bold">{basisLabel}</span> : null}
+                  {L.ts(row.basis)}
+                </p>
+              ) : null}
+              <SourceLinks L={L} sources={row.sources} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {table.footnote ? <TableFootnote L={L} footnote={table.footnote} /> : null}
+    </section>
+  );
+}
+
+function TableFootnote({ L, footnote }: { L: LocaleView; footnote: SourcedText }) {
+  return (
+    <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
+      <p className="text-sm leading-6 text-slate-700">{L.ts(footnote.text)}</p>
+      <SourceLinks L={L} sources={footnote.sources} />
+    </div>
+  );
+}
+
 function SpotItem({ L, spot }: { L: LocaleView; spot: SpotCopy }) {
   const district = getDistrictBySlug(spot.districtSlug);
 
@@ -293,27 +454,4 @@ function HubLinkItem({ href, label, note }: { href: string; label: string; note:
       </Link>
     </li>
   );
-}
-
-// 외국어판은 그 언어의 주소와 inLanguage를 쓴다. 이동 경로의 홈·행사처럼 아직 외국어판이 없는 페이지는 한국어 주소다.
-function getStructuredData(L: LocaleView, hub: SeasonHub, description: string) {
-  const path = L.href(getSeasonHubPath(hub));
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        name: L.ts(hub.title),
-        url: absolutePageUrl(path),
-        description,
-        ...(L.isKorean ? {} : { inLanguage: L.langTag }),
-      },
-      buildBreadcrumbList([
-        { name: L.t("nav.home"), path: L.href("/") },
-        { name: L.t("season.breadcrumbEvents"), path: L.href("/events") },
-        { name: L.ts(hub.name), path },
-      ]),
-    ],
-  };
 }

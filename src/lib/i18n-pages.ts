@@ -24,14 +24,13 @@ import {
   foodPageSources,
   homePageSources,
   privacyTranslationSources,
-  seasonHubLinkSources,
   seasonHubPageSources,
   searchPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getListPagePath, getPageCount, type ListPages } from "./list-pagination.ts";
 import { getAllPosts, type Post } from "./posts.ts";
-import { getSeasonHubBySlug, getSeasonHubPath, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
+import { getSeasonHubBySlug, getSeasonHubPath, SEASON_HUBS } from "./season-hubs.ts";
 import { getAllSituations } from "./situations.ts";
 import { absolutePageUrl } from "./site-config.ts";
 
@@ -81,11 +80,11 @@ function benefitSources() {
   return (benefitSourcesCache ??= benefitCardSourcesById());
 }
 
-// 행사 상세: 그 행사의 원문, 그 행사의 시즌 허브 이름·상태, 공식 값 출처 이름
+// 행사 상세: 그 행사의 원문, 공식 값 출처 이름. 시즌 허브 카드는 번역된 카드만 보이므로 넣지 않는다.
 function eventPageSources(eventId: string): readonly string[] {
   const sources = eventSources().get(eventId);
   if (!sources) return [];
-  return [...sources, ...seasonHubLinkSources(getSeasonHubsForEvent(eventId)), ...eventOverrideTranslationSources(eventId)];
+  return [...sources, ...eventOverrideTranslationSources(eventId)];
 }
 
 // 목록 1쪽부터 마지막 쪽까지의 주소("/benefits/", "/benefits/page/2/", ...)
@@ -106,7 +105,7 @@ function foodDistrictFromPath(koreanPath: string) {
 }
 
 // 외국어판을 만드는 페이지 종류.
-// 행사·혜택·글 목록과 음식점 후보는 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
+// 행사·혜택·글 목록, 음식점 후보, 시즌 허브 카드는 번역된 항목만 보여 주므로 페이지를 만들지 정할 때 보지 않는다.
 // 혜택·블로그 목록은 번역된 항목만 24개씩 나누므로 언어마다 쪽 수가 다를 수 있다. 행사·혜택·블로그 목록은 번역된 항목이 없으면 만들지 않는다.
 export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   { kind: "about", messagePrefixes: ["about."], koreanPaths: () => ["/about/"] },
@@ -147,7 +146,6 @@ export const FOREIGN_PAGE_KINDS: readonly ForeignPageKind[] = [
   {
     kind: "events",
     messagePrefixes: ["events.", "card."],
-    sources: () => seasonHubLinkSources(),
     koreanPaths: () => ["/events/"],
     // 카드가 번역된 행사가 하나도 없으면 빈 목록이 되므로 만들지 않는다.
     localeKoreanPaths: (localeCode) =>

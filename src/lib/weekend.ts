@@ -5,7 +5,7 @@ import { sortEventsForListing } from "./event-visibility.ts";
 import { isIndoorEvent } from "./home-summary.ts";
 import { formatMessage } from "./i18n-format.ts";
 import { EVENTS_MESSAGES } from "./messages/events.ts";
-import { SEASON_HUBS, type SeasonHub } from "./season-hubs.ts";
+import { hasHubDates, SEASON_HUBS, type HubDatedPeriod, type SeasonHub } from "./season-hubs.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
 import { getSituationBySlug } from "./situations.ts";
 
@@ -317,7 +317,9 @@ export function buildWeekendGuide<T extends WeekendEvent>(
     target,
     range: formatWeekendRange(target),
     events: weekendEvents,
+    // 일정 발표 전(날짜 없음) 허브는 이번 주말에 열리는지 몰라 넣지 않는다.
     hubs: hubs
+      .filter((hub): hub is SeasonHub & { period: HubDatedPeriod } => hasHubDates(hub.period))
       .filter((hub) => hub.period.startDate <= lastTarget && hub.period.endDate >= firstTarget)
       .sort((a, b) => a.period.startDate.localeCompare(b.period.startDate) || a.slug.localeCompare(b.slug)),
     free: weekendEvents.filter(({ event }) => event.isFree),

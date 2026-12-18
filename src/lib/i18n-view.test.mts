@@ -16,12 +16,14 @@ import {
   localizeFoodPlaces,
   localizeItems,
   localizePostCards,
+  localizeSeasonHubCards,
   pickMessages,
   POST_CARD_FIELDS,
   POST_COVER_CARD_FIELDS,
   RELATED_POST_CARD_FIELDS,
 } from "./i18n-view.ts";
 import type { FoodPlace } from "./food.ts";
+import { getSeasonHubBySlug, SEASON_HUB_STATUS_LABELS } from "./season-hubs.ts";
 import type { Post } from "./posts.ts";
 
 const EVENT = { id: "e1", title: "서울 빛 축제", category: "축제", district: "종로구", venue: "DDP", tags: ["야간", "무료"] };
@@ -246,4 +248,25 @@ test("pickMessages hands a browser component only the keys it uses, in the page 
     "events.close": "[ja] 닫기",
   });
   assert.deepEqual(pickMessages(getLocaleView("ko").t, ["events.count"]), { "events.count": "{count}건" });
+});
+
+test("a foreign page shows only the season hub cards whose name, period notice, and status are translated", () => {
+  const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
+  const yeouido = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
+  const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const hubs = [lantern, yeouido, seokchon];
+  const statuses = Object.values(SEASON_HUB_STATUS_LABELS);
+  assert.ok(yeouido.period.confirmed === false && "memo" in yeouido.period);
+  assert.ok(seokchon.period.startDate === undefined && "text" in seokchon.period);
+
+  useSources([...statuses, lantern.name, yeouido.name, seokchon.name]);
+  assert.deepEqual(localizeSeasonHubCards("ko", hubs), hubs, "Korean shows every card");
+  // 여의도는 기간 메모, 석촌호수는 기간 대신 보이는 안내 문구가 없어 숨는다.
+  assert.deepEqual(localizeSeasonHubCards("en", hubs), [lantern]);
+
+  useSources([...statuses, lantern.name, yeouido.name, seokchon.name, yeouido.period.memo, seokchon.period.text]);
+  assert.deepEqual(localizeSeasonHubCards("en", hubs), hubs);
+
+  useSources([lantern.name, yeouido.name, seokchon.name, yeouido.period.memo, seokchon.period.text]);
+  assert.deepEqual(localizeSeasonHubCards("en", hubs), [], "the status chip is on every card");
 });

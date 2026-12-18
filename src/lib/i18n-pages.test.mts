@@ -22,7 +22,6 @@ import {
   getTranslationSources,
   homePageSources,
   privacyTranslationSources,
-  seasonHubLinkSources,
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
@@ -36,7 +35,17 @@ import {
 } from "./i18n-items.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getAllPosts } from "./posts.ts";
-import { getSeasonHubBySlug, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
+import {
+  formatHubPeriod,
+  getSeasonHubBySlug,
+  getSeasonHubCopy,
+  getSeasonHubPeriodText,
+  getSeasonHubsForEvent,
+  getSeasonHubStatuses,
+  hasHubDates,
+  SEASON_HUB_STATUS_LABELS,
+  SEASON_HUBS,
+} from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 import { isForeignKindIndexed, type ForeignIndexPolicy } from "./index-policy-config.ts";
@@ -215,38 +224,187 @@ test("the district list, season hub, and situation pages wait for their own data
   );
 });
 
-test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {
+// 허브 페이지 위쪽 상태 칩(진행 전·진행 중·종료)은 다른 허브 카드와 따로 그 허브의 상태 이름을 보인다.
+test("a season hub page waits for the status names its own status chip can show", () => {
+  const hasEnglishPage = (slug: string, translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === `/en/seasons/${slug}/`);
+  };
+  for (const slug of ["seoul-lantern-festival", "seokchon-cherry-blossom-festival"]) {
+    const hub = getSeasonHubBySlug(slug)!;
+    const sources = seasonHubPageSources(hub);
+    assert.ok(hasEnglishPage(slug, sources));
+    for (const status of getSeasonHubStatuses(hub)) {
+      const label = SEASON_HUB_STATUS_LABELS[status];
+      assert.ok(sources.includes(label), `${slug} page sources include ${label}`);
+      assert.ok(!hasEnglishPage(slug, sources.filter((text) => text !== label)), `no ${slug} English page while "${label}" is untranslated`);
+    }
+  }
+});
+
+test("the Yeouido hub page waits for every field it shows: period memo, last year, comparison tables, and notices", () => {
+  const hub = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
+  const { period } = hub;
+  assert.ok(hasHubDates(period) && !period.confirmed);
+  const { memo, remark } = period;
+  const lastYear = formatHubPeriod(hub.previousPeriod!);
+  const sources = seasonHubPageSources(hub);
+  const shown = [
+    memo,
+    remark!.text,
+    hub.previousPeriod!.label,
+    lastYear,
+    hub.comparison!.currentLabel,
+    hub.comparison!.previousLabel,
+    ...hub.comparison!.tables.flatMap((table) => [
+      table.heading,
+      table.footnote?.text ?? "",
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
+    ]),
+    ...(["upcoming", "ongoing", "ended"] as const).map((status) => getSeasonHubCopy(hub, status).notice),
+  ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  assert.ok(!sources.some((text) => hub.eventSearchTerms!.includes(text)), "search words are not shown, so not translated");
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/yeouido-spring-flower-festival/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  const traffic = hub.comparison!.tables[1];
+  assert.ok(traffic.kind === "compare");
+  for (const missing of [memo, remark!.text, lastYear, traffic.rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the Seokchon hub page waits for every field it shows: the period notice, last year, both kinds of tables and their years", () => {
+  const hub = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const { period } = hub;
+  assert.ok(!hasHubDates(period));
+  const lastYear = formatHubPeriod(hub.previousPeriod!);
+  const sources = seasonHubPageSources(hub);
+  const [schedule, traffic, , bloom] = hub.comparison!.tables;
+  assert.ok(schedule.kind === "compare" && traffic.kind === "info" && bloom.kind === "info");
+  const shown = [
+    period.text,
+    hub.previousPeriod!.label,
+    lastYear,
+    traffic.basisLabel!,
+    ...hub.comparison!.tables.flatMap((table) => [
+      table.heading,
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
+    ]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  assert.ok(!sources.some((text) => hub.eventSearchTerms!.includes(text)), "search words are not shown, so not translated");
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seokchon-cherry-blossom-festival/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [period.text, lastYear, traffic.basisLabel!, traffic.rows[1].basis!, bloom.rows[0].text, schedule.rows[0].previous]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the cherry blossom spots hub page waits for its facts heading, its spots, the note under them and the period notice", () => {
+  const hub = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const sources = seasonHubPageSources(hub);
+  const [firstSpot] = hub.spots!.items;
+  const shown = [
+    hub.factsHeading!,
+    getSeasonHubPeriodText(hub.period),
+    hub.spots!.heading,
+    hub.spots!.footnote!.text,
+    ...hub.facts.flatMap((fact) => [fact.label, fact.text]),
+    ...hub.spots!.items.flatMap((spot) => [spot.name, spot.text, ...spot.sources.map((source) => source.label)]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ];
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  // 장소가 있는 20개 구의 이름도 장소마다 구 페이지 링크로 보인다.
+  assert.ok(sources.includes("도봉구") && sources.includes("서초구"));
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seoul-cherry-blossom/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [hub.factsHeading!, hub.spots!.footnote!.text, firstSpot.text, getSeasonHubPeriodText(hub.period)]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the event list waits for its page text and at least one translated event card", () => {
   const firstCard = [...eventCardSourcesById().values()][0];
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
-  assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
-
   // 카드가 번역된 행사가 없으면 빈 목록이 되므로 만들지 않는다.
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: seasonHubLinkSources() });
+  useFixture({ ja: [...CHROME, "events.", "card."] });
   assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
 
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: [...seasonHubLinkSources(), ...firstCard] });
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
   assert.deepEqual(
     getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
     ["/ja/events/"],
   );
 });
 
-test("an event page appears in a language once that event's own text, hubs, and source names are translated", () => {
-  const [eventId, sources] = [...eventSourcesById()].find(([id]) => getSeasonHubsForEvent(id).length > 0) ?? [];
-  assert.ok(eventId && sources, "a visible event linked to a season hub");
+test("an event page appears in a language once that event's own text and source names are translated", () => {
+  const [eventId, sources] =
+    [...eventSourcesById()].find(([id]) => getSeasonHubsForEvent(id).length > 0 && eventOverrideTranslationSources(id).length > 0) ?? [];
+  assert.ok(eventId && sources, "a visible event linked to a season hub, with an official value override");
   useFixture({ en: [...CHROME, "event.", "card."] }, { en: sources });
   assert.deepEqual(getForeignPages().filter((page) => page.kind === "event"), []);
 
-  useFixture(
-    { en: [...CHROME, "event.", "card."] },
-    {
-      en: [
-        ...sources,
-        ...seasonHubLinkSources(getSeasonHubsForEvent(eventId)),
-        ...eventOverrideTranslationSources(eventId),
-      ],
-    },
+  // 시즌 허브 카드는 번역된 카드만 보이므로 허브 이름이 없어도 페이지는 생긴다.
+  useFixture({ en: [...CHROME, "event.", "card."] }, { en: [...sources, ...eventOverrideTranslationSources(eventId)] });
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "event").map((page) => page.path),
+    [`/en/events/${eventId}/`],
   );
+});
+
+// 새 허브를 열면 그 허브 카드를 보이는 페이지(행사 목록, 행사 상세, 구, 다른 허브)가 많다.
+// 카드 글의 번역이 아직 없어도 그 페이지의 외국어판은 그대로 만들고, 카드만 숨긴다(SeasonHubLinks, i18n-view.ts).
+test("an untranslated season hub card does not keep a page from appearing in a language", () => {
+  const newHubs = ["yeouido-spring-flower-festival", "seokchon-cherry-blossom-festival", "seoul-cherry-blossom"].map(
+    (slug) => getSeasonHubBySlug(slug)!,
+  );
+  const cardTexts = new Set(
+    newHubs.flatMap((hub) => [hub.name, ...(hasHubDates(hub.period) ? (hub.period.confirmed ? [] : [hub.period.memo]) : [hub.period.text])]),
+  );
+  const withoutNewCards = (sources: readonly string[]) => sources.filter((text) => !cardTexts.has(text));
+
+  const yeongdeungpo = getDistrictBySlug("yeongdeungpo")!;
+  useFixture({ en: [...CHROME, "district.", "card."] }, { en: withoutNewCards(districtPageSources(yeongdeungpo)) });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/en/districts/yeongdeungpo/"],
+  );
+
+  const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
+  useFixture({ en: [...CHROME, "season."] }, { en: withoutNewCards(seasonHubPageSources(lantern)) });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/en/seasons/seoul-lantern-festival/"],
+  );
+
+  const firstCard = [...eventCardSourcesById().values()][0];
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
+    ["/ja/events/"],
+  );
+
+  const eventId = "seoul-event-149167";
+  const eventSources = eventSourcesById().get(eventId);
+  assert.ok(eventSources && getSeasonHubsForEvent(eventId).some((hub) => newHubs.includes(hub)), "서울달 links the Yeouido hub");
+  useFixture({ en: [...CHROME, "event.", "card."] }, { en: [...eventSources, ...eventOverrideTranslationSources(eventId)] });
   assert.deepEqual(
     getForeignPages().filter((page) => page.kind === "event").map((page) => page.path),
     [`/en/events/${eventId}/`],

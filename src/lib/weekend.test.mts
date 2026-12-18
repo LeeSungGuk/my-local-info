@@ -220,6 +220,16 @@ const fridayEvents = [
   event({ id: "long", startDate: "2026-06-01", endDate: "2027-06-01", venue: "미술관" }),
 ];
 
+test("the guide leaves out a hub whose schedule is not announced yet", () => {
+  const unannounced = {
+    slug: "cherry",
+    name: "cherry",
+    period: { confirmed: false, text: "2027 일정 발표 전", revisitOn: "2027-03-01", sources: [] },
+  } as unknown as SeasonHub;
+  const guide = buildWeekendGuide([], "2026-12-18", [unannounced, hub("lantern", "2026-12-11", "2027-01-31")]);
+  assert.deepEqual(guide.hubs.map((item) => item.slug), ["lantern"]);
+});
+
 test("the guide keeps events open on the weekend in listing order and groups them", () => {
   const guide = buildWeekendGuide(fridayEvents, "2026-12-18", [
     hub("lantern", "2026-12-11", "2027-01-31"),

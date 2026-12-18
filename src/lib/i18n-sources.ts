@@ -28,11 +28,12 @@ import {
 import {
   formatHubPeriod,
   getSeasonHubCopy,
-  getSeasonHubsForDistrict,
+  getSeasonHubPeriodText,
+  getSeasonHubStatuses,
+  hasHubDates,
   SEASON_HUB_STATUS_LABELS,
   SEASON_HUBS,
   type SeasonHub,
-  type SeasonHubStatus,
 } from "./season-hubs.ts";
 import { getAllSituations } from "./situations.ts";
 
@@ -73,18 +74,22 @@ export function districtTranslationSources(): string[] {
   ]);
 }
 
-const SEASON_HUB_STATUSES = Object.keys(SEASON_HUB_STATUS_LABELS) as SeasonHubStatus[];
+// 행사 데이터 제목에서 찾을 말(eventSearchTerms)은 화면에 나오지 않아 뺀다.
+const SEASON_HUB_HIDDEN_KEYS = new Set(["eventSearchTerms"]);
+
+// 허브 한 개의 글 전부: 데이터 글, 기간·지난해 기간, 허브가 가질 수 있는 상태(일정 발표 전이면 진행 전뿐)의 안내 문장
+function seasonHubOwnSources(hub: SeasonHub): string[] {
+  return [
+    ...collectKoreanText(hub, SEASON_HUB_HIDDEN_KEYS),
+    getSeasonHubPeriodText(hub.period),
+    ...(hub.previousPeriod ? [formatHubPeriod(hub.previousPeriod)] : []),
+    ...getSeasonHubStatuses(hub).flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
+  ];
+}
 
 // 시즌 허브 글, 상태 이름, 기간, 진행 전·중·후의 안내 문장
 export function seasonHubTranslationSources(): string[] {
-  return unique([
-    ...collectKoreanText(SEASON_HUBS),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
-    ...SEASON_HUBS.flatMap((hub) => [
-      formatHubPeriod(hub.period),
-      ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
-    ]),
-  ]);
+  return unique([...SEASON_HUBS.flatMap(seasonHubOwnSources), ...Object.values(SEASON_HUB_STATUS_LABELS)]);
 }
 
 // 구 페이지가 보여 주는 먹거리 추천 수
@@ -105,14 +110,13 @@ export function districtListPageSources(): string[] {
   );
 }
 
-// 구 페이지(/districts/{구}/): 그 구의 글 전부, 이웃 구 이름·소개, 그 구의 시즌 허브 이름·상태, 먹거리 추천
+// 구 페이지(/districts/{구}/): 그 구의 글 전부, 이웃 구 이름·소개, 먹거리 추천.
+// 시즌 허브 카드는 번역된 카드만 보이므로(SeasonHubLinks) 넣지 않는다.
 export function districtPageSources(district: District): string[] {
   return unique([
     ...collectKoreanText(district, new Set(["keywords"])),
     ...Object.values(getDistrictPageCopy(district)),
     ...collectKoreanText(getNeighborDistricts(district).map((neighbor) => [neighbor.name, neighbor.guide?.summary ?? neighbor.intro])),
-    ...getSeasonHubsForDistrict(district.slug).map((hub) => hub.name),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
     ...collectKoreanText(
       getFoodIntentsByDistrict(district.slug)
         .slice(0, DISTRICT_FOOD_INTENT_COUNT)
@@ -121,16 +125,14 @@ export function districtPageSources(district: District): string[] {
   ]);
 }
 
-// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 이름과 상태
+// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 위쪽 상태 칩이 보일 수 있는 상태 이름, 구 이름.
+// 아래 다른 허브 카드는 번역된 카드만 보이므로(SeasonHubLinks) 넣지 않는다.
 export function seasonHubPageSources(hub: SeasonHub): string[] {
   const districtSlugs = [hub.districtSlug, ...(hub.spots?.items.map((spot) => spot.districtSlug) ?? [])];
   return unique([
-    ...collectKoreanText(hub),
-    formatHubPeriod(hub.period),
-    ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
+    ...seasonHubOwnSources(hub),
+    ...getSeasonHubStatuses(hub).map((status) => SEASON_HUB_STATUS_LABELS[status]),
     ...collectKoreanText(districtSlugs.map((slug) => getDistrictBySlug(slug)?.name)),
-    ...SEASON_HUBS.filter((other) => other.slug !== hub.slug).map((other) => other.name),
   ]);
 }
 
@@ -196,9 +198,20 @@ export function districtFoodPageSources(district: GuidedDistrict): string[] {
   );
 }
 
-// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름과 상태
+// 시즌 허브 카드(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모, 일정 발표 전 허브의 안내 문구.
+// 외국어판은 이 글이 모두 번역된 카드만 보인다(i18n-view.ts localizeSeasonHubCards). 페이지를 만들지 정할 때는 보지 않는다.
+function seasonHubCardPeriodText(period: SeasonHub["period"]): string[] {
+  if (!hasHubDates(period)) {
+    return [period.text];
+  }
+  return period.confirmed ? [] : [period.memo];
+}
+
 export function seasonHubLinkSources(hubs: readonly SeasonHub[] = SEASON_HUBS): string[] {
-  return unique([...hubs.map((hub) => hub.name), ...Object.values(SEASON_HUB_STATUS_LABELS)]);
+  return unique([
+    ...hubs.flatMap((hub) => [hub.name, ...seasonHubCardPeriodText(hub.period)]),
+    ...Object.values(SEASON_HUB_STATUS_LABELS),
+  ]);
 }
 
 // 행사 상세에 보이는 공식 값 덮어쓰기의 출처 이름(event-overrides.ts)
