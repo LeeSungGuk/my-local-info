@@ -30,7 +30,6 @@ import {
   getSeasonHubCopy,
   getSeasonHubPeriodText,
   getSeasonHubStatuses,
-  getSeasonHubsForDistrict,
   hasHubDates,
   SEASON_HUB_STATUS_LABELS,
   SEASON_HUBS,
@@ -111,13 +110,13 @@ export function districtListPageSources(): string[] {
   );
 }
 
-// 구 페이지(/districts/{구}/): 그 구의 글 전부, 이웃 구 이름·소개, 그 구의 시즌 허브 이름·상태, 먹거리 추천
+// 구 페이지(/districts/{구}/): 그 구의 글 전부, 이웃 구 이름·소개, 먹거리 추천.
+// 시즌 허브 카드는 번역된 카드만 보이므로(SeasonHubLinks) 넣지 않는다.
 export function districtPageSources(district: District): string[] {
   return unique([
     ...collectKoreanText(district, new Set(["keywords"])),
     ...Object.values(getDistrictPageCopy(district)),
     ...collectKoreanText(getNeighborDistricts(district).map((neighbor) => [neighbor.name, neighbor.guide?.summary ?? neighbor.intro])),
-    ...seasonHubLinkSources(getSeasonHubsForDistrict(district.slug)),
     ...collectKoreanText(
       getFoodIntentsByDistrict(district.slug)
         .slice(0, DISTRICT_FOOD_INTENT_COUNT)
@@ -126,13 +125,13 @@ export function districtPageSources(district: District): string[] {
   ]);
 }
 
-// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 카드(이름·상태·기간 메모)
+// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름.
+// 아래 다른 허브 카드는 번역된 카드만 보이므로(SeasonHubLinks) 넣지 않는다.
 export function seasonHubPageSources(hub: SeasonHub): string[] {
   const districtSlugs = [hub.districtSlug, ...(hub.spots?.items.map((spot) => spot.districtSlug) ?? [])];
   return unique([
     ...seasonHubOwnSources(hub),
     ...collectKoreanText(districtSlugs.map((slug) => getDistrictBySlug(slug)?.name)),
-    ...seasonHubLinkSources(SEASON_HUBS.filter((other) => other.slug !== hub.slug)),
   ]);
 }
 
@@ -198,7 +197,8 @@ export function districtFoodPageSources(district: GuidedDistrict): string[] {
   );
 }
 
-// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모, 일정 발표 전 허브의 안내 문구
+// 시즌 허브 카드(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모, 일정 발표 전 허브의 안내 문구.
+// 외국어판은 이 글이 모두 번역된 카드만 보인다(i18n-view.ts localizeSeasonHubCards). 페이지를 만들지 정할 때는 보지 않는다.
 function seasonHubCardPeriodText(period: SeasonHub["period"]): string[] {
   if (!hasHubDates(period)) {
     return [period.text];

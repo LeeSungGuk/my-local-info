@@ -15,7 +15,9 @@ import {
 import { DEFAULT_LOCALE, getSiteLocale } from "./i18n-locales.ts";
 import { getForeignPages, localizedHref, type ForeignPage } from "./i18n-pages.ts";
 import type { MessageKey } from "./i18n-messages.ts";
-import { getSourceTranslator, getTranslator, translateText, type Translate } from "./i18n-store.ts";
+import { getSourceTranslator, getTranslator, hasTranslations, translateText, type Translate } from "./i18n-store.ts";
+import { seasonHubLinkSources } from "./i18n-sources.ts";
+import type { SeasonHub } from "./season-hubs.ts";
 import type { Post } from "./posts.ts";
 
 export interface LocaleView {
@@ -106,6 +108,13 @@ export function localizePostCards<T extends Post>(
     posts.map((post) => ({ ...post, cardTitle: getBlogCardTitle(post) })),
     fields,
   );
+}
+
+// 시즌 허브 카드. 한국어는 그대로이고, 외국어는 카드 글(이름, 상태, 기간 메모나 안내 문구)이 모두 번역된 허브만 남긴다.
+// 새 허브의 번역이 아직 없어도 카드를 보이는 페이지(행사 목록, 구, 다른 허브)의 외국어판은 그대로 만든다(i18n-pages.ts).
+export function localizeSeasonHubCards<T extends SeasonHub>(localeCode: string, hubs: readonly T[]): T[] {
+  if (localeCode === DEFAULT_LOCALE) return [...hubs];
+  return hubs.filter((hub) => hasTranslations(localeCode, seasonHubLinkSources([hub])));
 }
 
 // 먹거리 장소 카드. 보이는 칸만 번역을 본다(i18n-items.ts shownFoodPlaceFields). 지도 검색은 한국어 원문 주소로 한다.

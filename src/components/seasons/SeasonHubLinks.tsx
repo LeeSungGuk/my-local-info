@@ -1,7 +1,7 @@
 import Link from "@/components/SiteLink";
 import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
 import { DEFAULT_LOCALE } from "@/lib/i18n-locales";
-import { getLocaleView } from "@/lib/i18n-view";
+import { getLocaleView, localizeSeasonHubCards } from "@/lib/i18n-view";
 import {
   getSeasonHubPath,
   getSeasonHubStatus,
@@ -11,7 +11,7 @@ import {
 } from "@/lib/season-hubs";
 
 // 행사 목록, 행사 상세, 구 페이지가 시즌 허브로 가는 정적 링크를 같은 모양으로 그린다.
-// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다. 확정 전 기간은 날짜 아래에 메모("예정, …")를 붙이고,
+// 외국어판은 카드 글이 모두 번역된 허브만 보이고(번역 전인 새 허브 카드는 숨긴다), 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다. 확정 전 기간은 날짜 아래에 메모("예정, …")를 붙이고,
 // 일정 발표 전 허브는 날짜 대신 허브 데이터의 안내 문구("2027 일정 발표 전")를 보인다.
 export default function SeasonHubLinks({
   hubs,
@@ -26,7 +26,8 @@ export default function SeasonHubLinks({
   className?: string;
   localeCode?: string;
 }) {
-  if (hubs.length === 0) {
+  const shown = localizeSeasonHubCards(localeCode, hubs);
+  if (shown.length === 0) {
     return null;
   }
 
@@ -36,7 +37,7 @@ export default function SeasonHubLinks({
     <section className={`rounded-3xl border border-amber-100 bg-white p-6 shadow-soft ${className}`}>
       <h2 className="text-xl font-extrabold text-slate-950">{heading}</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {hubs.map((hub) => {
+        {shown.map((hub) => {
           const status = getSeasonHubStatus(hub, today);
           const { period } = hub;
           return (

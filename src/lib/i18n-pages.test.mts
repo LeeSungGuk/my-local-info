@@ -22,7 +22,6 @@ import {
   getTranslationSources,
   homePageSources,
   privacyTranslationSources,
-  seasonHubLinkSources,
   seasonHubPageSources,
   situationTranslationSources,
 } from "./i18n-sources.ts";
@@ -322,38 +321,70 @@ test("the cherry blossom spots hub page waits for its facts heading, its spots, 
   }
 });
 
-test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {
+test("the event list waits for its page text and at least one translated event card", () => {
   const firstCard = [...eventCardSourcesById().values()][0];
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
-  assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
-
   // 카드가 번역된 행사가 없으면 빈 목록이 되므로 만들지 않는다.
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: seasonHubLinkSources() });
+  useFixture({ ja: [...CHROME, "events.", "card."] });
   assert.equal(getForeignPages().some((page) => page.kind === "events"), false);
 
-  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: [...seasonHubLinkSources(), ...firstCard] });
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
   assert.deepEqual(
     getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
     ["/ja/events/"],
   );
 });
 
-test("an event page appears in a language once that event's own text, hubs, and source names are translated", () => {
-  const [eventId, sources] = [...eventSourcesById()].find(([id]) => getSeasonHubsForEvent(id).length > 0) ?? [];
-  assert.ok(eventId && sources, "a visible event linked to a season hub");
+test("an event page appears in a language once that event's own text and source names are translated", () => {
+  const [eventId, sources] =
+    [...eventSourcesById()].find(([id]) => getSeasonHubsForEvent(id).length > 0 && eventOverrideTranslationSources(id).length > 0) ?? [];
+  assert.ok(eventId && sources, "a visible event linked to a season hub, with an official value override");
   useFixture({ en: [...CHROME, "event.", "card."] }, { en: sources });
   assert.deepEqual(getForeignPages().filter((page) => page.kind === "event"), []);
 
-  useFixture(
-    { en: [...CHROME, "event.", "card."] },
-    {
-      en: [
-        ...sources,
-        ...seasonHubLinkSources(getSeasonHubsForEvent(eventId)),
-        ...eventOverrideTranslationSources(eventId),
-      ],
-    },
+  // 시즌 허브 카드는 번역된 카드만 보이므로 허브 이름이 없어도 페이지는 생긴다.
+  useFixture({ en: [...CHROME, "event.", "card."] }, { en: [...sources, ...eventOverrideTranslationSources(eventId)] });
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "event").map((page) => page.path),
+    [`/en/events/${eventId}/`],
   );
+});
+
+// 새 허브를 열면 그 허브 카드를 보이는 페이지(행사 목록, 행사 상세, 구, 다른 허브)가 많다.
+// 카드 글의 번역이 아직 없어도 그 페이지의 외국어판은 그대로 만들고, 카드만 숨긴다(SeasonHubLinks, i18n-view.ts).
+test("an untranslated season hub card does not keep a page from appearing in a language", () => {
+  const newHubs = ["yeouido-spring-flower-festival", "seokchon-cherry-blossom-festival", "seoul-cherry-blossom"].map(
+    (slug) => getSeasonHubBySlug(slug)!,
+  );
+  const cardTexts = new Set(
+    newHubs.flatMap((hub) => [hub.name, ...(hasHubDates(hub.period) ? (hub.period.confirmed ? [] : [hub.period.memo]) : [hub.period.text])]),
+  );
+  const withoutNewCards = (sources: readonly string[]) => sources.filter((text) => !cardTexts.has(text));
+
+  const yeongdeungpo = getDistrictBySlug("yeongdeungpo")!;
+  useFixture({ en: [...CHROME, "district.", "card."] }, { en: withoutNewCards(districtPageSources(yeongdeungpo)) });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/en/districts/yeongdeungpo/"],
+  );
+
+  const lantern = getSeasonHubBySlug("seoul-lantern-festival")!;
+  useFixture({ en: [...CHROME, "season."] }, { en: withoutNewCards(seasonHubPageSources(lantern)) });
+  assert.deepEqual(
+    getForeignPages().map((page) => page.path),
+    ["/en/seasons/seoul-lantern-festival/"],
+  );
+
+  const firstCard = [...eventCardSourcesById().values()][0];
+  useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
+  assert.deepEqual(
+    getForeignPages().filter((page) => page.kind === "events").map((page) => page.path),
+    ["/ja/events/"],
+  );
+
+  const eventId = "seoul-event-149167";
+  const eventSources = eventSourcesById().get(eventId);
+  assert.ok(eventSources && getSeasonHubsForEvent(eventId).some((hub) => newHubs.includes(hub)), "서울달 links the Yeouido hub");
+  useFixture({ en: [...CHROME, "event.", "card."] }, { en: [...eventSources, ...eventOverrideTranslationSources(eventId)] });
   assert.deepEqual(
     getForeignPages().filter((page) => page.kind === "event").map((page) => page.path),
     [`/en/events/${eventId}/`],
