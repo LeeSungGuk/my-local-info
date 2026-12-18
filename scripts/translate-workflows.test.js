@@ -37,9 +37,11 @@ test("a build broken by new translations falls back to a build without them, and
 
   assert.ok(names.indexOf("Test") < names.indexOf("Translate new text"));
   assert.ok(names.indexOf("Translate new text") < names.indexOf("Build"));
-  assert.equal(step(job, "Build")["continue-on-error"], "${{ steps.i18n.outputs.changed == 'true' }}");
+  // 첫 빌드가 실패하면 같은 내용으로 한 번 더 빌드한다(deploy-workflow.test.js). 새 번역이 있을 때만 그 실패도 넘기고 새 번역 없이 빌드한다.
+  assert.equal(step(job, "Build again")["continue-on-error"], "${{ steps.i18n.outputs.changed == 'true' }}");
   const fallback = step(job, "Build without new translations");
-  assert.equal(fallback.if, "steps.build.outcome == 'failure'");
+  assert.equal(fallback.if, "steps.build_retry.outcome == 'failure'");
+  assert.ok(names.indexOf("Build again") < names.indexOf("Build without new translations"));
   assert.match(fallback.run, /git checkout -- data\/i18n/);
   assert.match(fallback.run, /npm run build/);
   const commit = step(job, "Commit and push changes").run;

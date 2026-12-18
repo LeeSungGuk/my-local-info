@@ -75,7 +75,8 @@ test("a failed build is retried once, and a second failure ends the run without 
 
   assert.equal(build["continue-on-error"], true);
   assert.equal(retry.if, "steps.build.outcome == 'failure'");
-  assert.match(retry.run, /npm run build/);
+  // 60초 기다리고 산출물(out/, .next/)을 지운 뒤 한 번 빌드하고, 그 빌드의 종료 코드로 끝난다(deploy.yml과 같은 스크립트, 동작은 deploy-workflow.test.js).
+  assert.equal(retry.run, "bash scripts/build-again.sh");
   // 두 번째 빌드는 실패를 삼키지 않는다. 실행이 실패로 끝난다.
   assert.equal(retry["continue-on-error"], undefined);
   // 검토 PR은 빌드가 통과한 실행에서만 연다(always·failure 조건이 없다).
