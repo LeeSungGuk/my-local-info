@@ -125,12 +125,13 @@ export function districtPageSources(district: District): string[] {
   ]);
 }
 
-// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름.
+// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 위쪽 상태 칩이 보일 수 있는 상태 이름, 구 이름.
 // 아래 다른 허브 카드는 번역된 카드만 보이므로(SeasonHubLinks) 넣지 않는다.
 export function seasonHubPageSources(hub: SeasonHub): string[] {
   const districtSlugs = [hub.districtSlug, ...(hub.spots?.items.map((spot) => spot.districtSlug) ?? [])];
   return unique([
     ...seasonHubOwnSources(hub),
+    ...getSeasonHubStatuses(hub).map((status) => SEASON_HUB_STATUS_LABELS[status]),
     ...collectKoreanText(districtSlugs.map((slug) => getDistrictBySlug(slug)?.name)),
   ]);
 }

@@ -41,7 +41,9 @@ import {
   getSeasonHubCopy,
   getSeasonHubPeriodText,
   getSeasonHubsForEvent,
+  getSeasonHubStatuses,
   hasHubDates,
+  SEASON_HUB_STATUS_LABELS,
   SEASON_HUBS,
 } from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
@@ -220,6 +222,24 @@ test("the district list, season hub, and situation pages wait for their own data
     getForeignPages().map((page) => page.path),
     ["/ja/situations/kids/", "/ja/situations/rainy-day/", "/ja/situations/free/"],
   );
+});
+
+// 허브 페이지 위쪽 상태 칩(진행 전·진행 중·종료)은 다른 허브 카드와 따로 그 허브의 상태 이름을 보인다.
+test("a season hub page waits for the status names its own status chip can show", () => {
+  const hasEnglishPage = (slug: string, translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === `/en/seasons/${slug}/`);
+  };
+  for (const slug of ["seoul-lantern-festival", "seokchon-cherry-blossom-festival"]) {
+    const hub = getSeasonHubBySlug(slug)!;
+    const sources = seasonHubPageSources(hub);
+    assert.ok(hasEnglishPage(slug, sources));
+    for (const status of getSeasonHubStatuses(hub)) {
+      const label = SEASON_HUB_STATUS_LABELS[status];
+      assert.ok(sources.includes(label), `${slug} page sources include ${label}`);
+      assert.ok(!hasEnglishPage(slug, sources.filter((text) => text !== label)), `no ${slug} English page while "${label}" is untranslated`);
+    }
+  }
 });
 
 test("the Yeouido hub page waits for every field it shows: period memo, last year, comparison tables, and notices", () => {
