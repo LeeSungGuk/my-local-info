@@ -295,7 +295,7 @@ test("a weekend with only long-running events does not report zero events", () =
   assert.doesNotMatch(getWeekendIntro(guide), /축제/);
   assert.equal(
     getWeekendIntro(guide),
-    "12월 19~20일 서울 주말 행사로는 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 그 밖에 토요일이나 일요일에 열리는 서울 행사는 아직 없습니다.",
+    "12월 19~20일 서울 주말 행사로는 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 긴 전시·상설 행사 말고 토요일이나 일요일에 열리는 서울 행사는 아직 없습니다.",
   );
   assert.equal(
     getWeekendDescription(guide),
@@ -305,9 +305,22 @@ test("a weekend with only long-running events does not report zero events", () =
   const sunday = buildWeekendGuide([long], "2026-12-20", []);
   assert.equal(
     getWeekendIntro(sunday),
-    "오늘 12월 20일(일) 서울에서 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 그 밖에 오늘 열리는 서울 행사는 아직 없습니다.",
+    "오늘 12월 20일(일) 서울에서 진행 중인 긴 전시·상설 행사 1개를 모았습니다. 긴 전시·상설 행사 말고 오늘 열리는 서울 행사는 아직 없습니다.",
   );
   assert.equal(getWeekendDescription(sunday), "오늘 12월 20일(일) 서울에서 열리는 진행 중인 긴 전시·상설 행사 1개를 모았습니다.");
+
+  // 긴 전시가 보이는 수보다 많아도 소개 문단은 다른 긴 전시가 없다고 말하지 않는다.
+  const longs = Array.from({ length: LONG_RUNNING_SHOW_LIMIT + 3 }, (_, index) =>
+    event({ id: `long${index}`, startDate: "2026-01-01", endDate: "2027-12-31" }),
+  );
+  const capped = buildWeekendGuide(longs, "2026-12-18", []);
+  assert.equal(capped.events.length, 0);
+  assert.equal(capped.longRunning.length, LONG_RUNNING_SHOW_LIMIT);
+  assert.equal(
+    getWeekendIntro(capped),
+    `12월 19~20일 서울 주말 행사로는 진행 중인 긴 전시·상설 행사 ${LONG_RUNNING_SHOW_LIMIT}개를 모았습니다. 긴 전시·상설 행사 말고 토요일이나 일요일에 열리는 서울 행사는 아직 없습니다.`,
+  );
+  assert.doesNotMatch(getWeekendIntro(capped), /그 밖에/);
 });
 
 const EMPTY_WEEKEND_INTRO =
