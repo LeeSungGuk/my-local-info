@@ -11,7 +11,7 @@ import {
   type RssPost,
   type RssSeasonHub,
 } from "./rss.ts";
-import { getSeasonHubBySlug, SEASON_HUBS } from "./season-hubs.ts";
+import { getSeasonHubBySlug, SEASON_HUBS, type HubDatedPeriod } from "./season-hubs.ts";
 
 const TODAY = "2026-12-14";
 
@@ -36,7 +36,7 @@ function makePost(slug: string, date: string): RssPost {
   return { slug, title: `글 ${slug}`, date, content: "## 소제목\n\n본문 **강조**와 [공식 안내](https://www.seoul.go.kr/)." };
 }
 
-const hub: RssSeasonHub = {
+const hub: RssSeasonHub & { period: HubDatedPeriod } = {
   slug: "test-hub",
   name: "시험 허브",
   title: "시험 허브 일정",
@@ -127,7 +127,11 @@ test("real season hubs that have not ended are in the feed with their page urls"
     assert.match(item.link, /^https:\/\/seoulcities\.net\/seasons\/[a-z0-9-]+\/$/);
     assert.ok(item.description.length > 100);
   }
-  assert.equal(collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).length, 0);
+  // 일정 발표 전 허브만 끝나지 않고 남는다(다시 볼 날짜부터 빌드 로그가 알린다).
+  assert.deepEqual(
+    collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).map((item) => item.link),
+    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/", "https://seoulcities.net/seasons/seoul-cherry-blossom/"],
+  );
 });
 
 test("a planned-period hub carries its memo and comparison rows into the feed, as on the page", () => {
@@ -137,14 +141,98 @@ test("a planned-period hub carries its memo and comparison rows into the feed, a
 
   assert.ok(lines.includes("일정: 2027년 4월 1일(목) ~ 2027년 4월 5일(월) (예정, 개화 시기에 따라 바뀔 수 있음)"));
   assert.ok(lines.includes("일정: 2027 확정 발표 전. 주최 측 예정: 2027-04-01(목) ~ 04-05(월). 벚꽃 개화 시기에 따라 바뀔 수 있음 / 지난해(2026) 2026-04-03(금) ~ 04-07(화), 5일"));
-  const rows = yeouido.comparison!.tables.flatMap((table) => table.rows);
-  for (const row of rows) {
-    assert.ok(lines.some((line) => line.startsWith(`${row.label}: 2027 `)), `${row.label} is in the feed`);
+  const labels = yeouido.comparison!.tables.flatMap((table) => table.rows.map((row) => row.label));
+  for (const label of labels) {
+    assert.ok(lines.some((line) => line.startsWith(`${label}: 2027 `)), `${label} is in the feed`);
   }
   assert.ok(lines.includes(yeouido.comparison!.tables[2].footnote!.text));
 
   const [confirmed] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
   assert.doesNotMatch(confirmed.description, /^일정: /m, "a confirmed hub keeps its old feed text");
+});
+
+test("a hub with no announced schedule carries its notice and one-column table rows into the feed, and no dates", () => {
+  const undated: RssSeasonHub = {
+    ...hub,
+    slug: "undated-hub",
+    period: { confirmed: false, text: "2027 일정 발표 전", revisitOn: "2027-03-20", sources: [] },
+    comparison: {
+      currentLabel: "2027",
+      previousLabel: "지난해(2026)",
+      tables: [
+        { kind: "compare", heading: "일정", rows: [{ label: "기간", current: "발표 전", previous: "2026-04-03 ~ 04-11", sources: [] }] },
+        {
+          kind: "info",
+          heading: "가는 길",
+          basisLabel: "연도",
+          rows: [
+            { label: "가까운 역", text: "잠실역", basis: "2024년 서울시 자료", sources: [] },
+            { label: "위치", text: "잠실동", sources: [] },
+          ],
+          footnote: { text: "표 아래 메모", sources: [] },
+        },
+      ],
+    },
+  };
+  // 날짜가 없으면 끝나지 않으므로 먼 날에도 피드에 있다.
+  for (const today of [TODAY, "2099-01-01"]) {
+    const [item] = collectRssItems({ posts: [], events: [], hubs: [undated], today });
+    const lines = item.description.split("\n");
+    assert.ok(lines.includes("2027 일정 발표 전"), today);
+    assert.ok(lines.includes("기간: 2027 발표 전 / 지난해(2026) 2026-04-03 ~ 04-11"));
+    assert.ok(lines.includes("가까운 역: 잠실역 (연도 2024년 서울시 자료)"));
+    assert.ok(lines.includes("위치: 잠실동"));
+    assert.ok(lines.includes("표 아래 메모"));
+    assert.doesNotMatch(item.description, /^일정: /m);
+  }
+});
+
+test("a spot list carries each spot and the note under the list into the feed", () => {
+  const withSpots: RssSeasonHub = {
+    ...hub,
+    slug: "spot-list-hub",
+    spots: {
+      heading: "시험 명소",
+      items: [{ name: "시험 명소 1", districtSlug: "songpa", text: "진행 중 장소 문장", endedText: "끝난 장소 문장", sources: [] }],
+      footnote: { text: "꽃이 피는 날은 해마다 다릅니다.", sources: [] },
+    },
+  };
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [withSpots], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("시험 명소 1: 진행 중 장소 문장"));
+  assert.equal(lines.at(-1), "꽃이 피는 날은 해마다 다릅니다.");
+  const [plain] = collectRssItems({ posts: [], events: [], hubs: [hub], today: TODAY });
+  assert.doesNotMatch(plain.description, /해마다 다릅니다/, "a hub without a spot list has no note");
+});
+
+test("the Seokchon hub is in the feed with its notice, its comparison rows and its one-column rows with their year", () => {
+  const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [seokchon], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("2027 일정 발표 전"));
+  assert.ok(lines.includes("행사명: 2027 발표 전 / 지난해(2026) 아름다운 봄, 벚꽃이야기 호수벚꽃축제(2026 호수벚꽃축제)"));
+  assert.ok(
+    lines.includes(
+      "가까운 역: 잠실역(2·8호선), 석촌역(8·9호선). 서울시가 석촌호수 벚꽃축제 때 혼잡·안전 관리 대상으로 정한 역 (연도 2024년 서울시 자료)",
+    ),
+  );
+  assert.ok(lines.includes("평년: 개화 4월 8일, 만발 4월 10일"));
+  assert.doesNotMatch(item.description, /^일정: /m);
+});
+
+test("the cherry blossom spots hub is in the feed with its notice, facts, 20 spots and the note under them", () => {
+  const cherry = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [cherry], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("2027 일정 발표 전"));
+  assert.ok(lines.some((line) => line.startsWith("개화 시기: 2027년 서울 벚꽃 개화 예상은 발표 전")));
+  assert.ok(!lines.some((line) => /^(시간|요금): /.test(line)), "no hours or fee line");
+  assert.equal(lines.filter((line) => line.endsWith("2027년 안내는 발표 전입니다.")).length, 20);
+  assert.equal(lines.at(-1), cherry.spots!.footnote!.text);
+  assert.doesNotMatch(item.description, /^일정: /m);
 });
 
 test("pubDate uses RFC 822 in Korea time", () => {

@@ -36,7 +36,7 @@ export interface HubPeriodDates {
 // 기간은 상태(진행 전·진행 중·종료) 판정과 일정 표가 함께 쓰므로 날짜를 한 번만 적는다.
 // 공식 발표 전이면 주최 측 예정 기간을 confirmed: false로 두고, 기간 바로 옆에 memo를 보인다.
 // 확정 전 기간은 안내 문장이 "예정"으로 말한다(getSeasonHubCopy).
-export type HubPeriod = HubPeriodDates & {
+export type HubDatedPeriod = HubPeriodDates & {
   // 하루짜리 밤 행사처럼 "지금 열리고 있습니다"가 낮에 틀리는 허브의 진행 중 안내
   ongoingNotice?: string;
 } & (
@@ -50,12 +50,33 @@ export type HubPeriod = HubPeriodDates & {
       }
   );
 
+// 일정 발표 전이라 날짜도 예정 기간도 없는 기간. 상태는 늘 진행 전이다.
+// 지난해 날짜를 넣으면 축제를 앞둔 페이지가 "종료"가 되므로 날짜 칸을 비운다.
+export interface HubUnannouncedPeriod {
+  confirmed: false;
+  startDate?: never;
+  endDate?: never;
+  // 기간 자리와 첫 안내에 보이는 말("2027 일정 발표 전"). 연도는 코드가 아니라 허브 데이터에 둔다.
+  text: string;
+  // 다시 볼 날짜(YYYY-MM-DD). 빌드한 날(한국시간)이 이 날이 됐는데 기간이 아직 비어 있으면 빌드 로그에 한 줄을 남긴다.
+  revisitOn: string;
+  // 일정이 없음을 확인한 공식 페이지
+  sources: OfficialSource[];
+}
+
+export type HubPeriod = HubDatedPeriod | HubUnannouncedPeriod;
+
+export function hasHubDates(period: HubPeriod): period is HubDatedPeriod {
+  return period.startDate !== undefined;
+}
+
 // 지난해 기간. 올해 기간과 섞지 않도록 라벨("지난해")을 붙여 따로 보인다. 상태 판정에는 쓰지 않는다.
 export interface HubPastPeriod extends HubPeriodDates {
   label: string;
 }
 
 // "2027"과 "지난해(2026)" 두 칸을 한 줄씩 견주는 표. 두 해의 값을 한 칸에 섞지 않는다.
+// 출처는 행마다 둔다. 두 칸 모두 사실이 없는 행("발표 전", "공식 안내에서 찾지 못함")만 출처 없이 둘 수 있다(테스트).
 export interface HubComparisonRow {
   label: string;
   current: string;
@@ -64,17 +85,32 @@ export interface HubComparisonRow {
 }
 
 export interface HubComparisonTable {
+  kind: "compare";
   heading: string;
   rows: HubComparisonRow[];
   // 표 아래 안내 문장
   footnote?: SourcedText;
 }
 
+// 해마다 견주지 않는 안내(가는 길, 개화 기준)는 값 한 칸으로 보인다.
+// basis는 그 값이 어느 해·어느 자료의 것인지 밝힌다("2024년 서울시 자료"). 열 이름은 표의 basisLabel("연도")이다.
+export interface HubInfoRow extends HubFact {
+  basis?: string;
+}
+
+export interface HubInfoTable {
+  kind: "info";
+  heading: string;
+  basisLabel?: string;
+  rows: HubInfoRow[];
+  footnote?: SourcedText;
+}
+
 export interface HubComparison {
-  // 열 이름("2027", "지난해(2026)")
+  // 두 칸 표의 열 이름("2027", "지난해(2026)")
   currentLabel: string;
   previousLabel: string;
-  tables: HubComparisonTable[];
+  tables: (HubComparisonTable | HubInfoTable)[];
 }
 
 // 해돋이·벚꽃 명소처럼 여러 구에 흩어진 장소. 그해 행사 시각처럼 지나가는 사실은 종료 뒤 endedText로 바꾼다.
@@ -86,6 +122,8 @@ export interface HubSpot extends HubParagraph {
 export interface HubSpotList {
   heading: string;
   items: HubSpot[];
+  // 목록 아래 안내 문장("꽃이 피는 날은 해마다 다릅니다…")
+  footnote?: SourcedText;
 }
 
 interface SeasonHubContent {
@@ -103,6 +141,9 @@ interface SeasonHubContent {
   districtSlug: District["slug"];
   relatedEventIds: string[];
   intro: HubParagraph[];
+  // 사실 표 제목. 없으면 "일정·장소·요금"(확정 기간이 끝나면 "지난 행사 일정·장소·요금")이다.
+  // 요금 행이 없는 장소 목록 허브는 요금을 말하지 않는 제목을 둔다(테스트).
+  factsHeading?: string;
   facts: HubFact[];
   comparison?: HubComparison;
   spots?: HubSpotList;
@@ -112,9 +153,11 @@ interface SeasonHubContent {
 // 행사 연결 허브는 행사 데이터의 대표 행사(eventId) 상세로 링크한다.
 // 행사 데이터에 없는 단독 행사 허브는 eventId 대신 행사 제목에서 찾을 말을 둔다. 그 말이 든 행사가
 // 행사 데이터에 들어오면 빌드 로그가 알리고(scripts/report-season-hubs.mjs), eventId를 넣으면 행사 연결 허브가 된다.
+// 장소 목록 허브(벚꽃 명소처럼 여러 구의 장소를 모은 허브)는 대표 행사가 없어 둘 다 두지 않고, 장소 목록을 꼭 둔다.
 export type SeasonHubEventLink =
   | { eventId: string; eventSearchTerms?: never }
-  | { eventId?: never; eventSearchTerms: readonly string[] };
+  | { eventId?: never; eventSearchTerms: readonly string[] }
+  | { eventId?: never; eventSearchTerms?: never; spots: HubSpotList };
 
 export type SeasonHub = SeasonHubContent & SeasonHubEventLink;
 
@@ -187,6 +230,82 @@ const SOURCES = {
     label: "기상청 봄꽃 개화 현황",
     url: "https://www.weather.go.kr/w/theme/seasonal-observation/spring-flower.do",
   },
+  // 석촌호수 벚꽃축제: 숏티가 2026-12-18에 직접 열어 읽은 공식 페이지(docs/works/season_hubs/spec.md 17절)
+  songpaFestival: {
+    label: "송파구 호수벚꽃축제",
+    url: "https://www.songpa.go.kr/culture/detailInfo.do?key=3794&resrceCd=CT0155-1000031",
+  },
+  songpaPressList: { label: "송파구 보도자료", url: "https://www.songpa.go.kr/www/selectBbsNttList.do?bbsNo=96&key=2781" },
+  songpaPress20260326: {
+    label: "송파구 보도자료 2026-03-26",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19275406&key=2781",
+  },
+  songpaPress20260327: {
+    label: "송파구 보도자료 2026-03-27",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19275453&key=2781",
+  },
+  songpaPress20260504: {
+    label: "송파구 보도자료 2026-05-04",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19276265&key=2781",
+  },
+  songpaLake: {
+    label: "송파구 석촌호수 소개",
+    url: "https://www.songpa.go.kr/culture/detailInfo.do?resrceCd=TR0147-1000053&sc1=TR0147&rcpp=6&key=3822",
+  },
+  songpaParking: { label: "송파구 공영주차장 현황", url: "https://www.songpa.go.kr/culture/contents.do?key=5273" },
+  lakeFestivalCulture: {
+    label: "서울문화포털 호수벚꽃축제",
+    url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157113&menuNo=200010",
+  },
+  seoulTraffic2024: { label: "서울시 교통 소식(2024)", url: "https://news.seoul.go.kr/traffic/archives/512200" },
+  seokchonPark: {
+    label: "서울의 공원 송파나루근린공원",
+    url: "https://parks.seoul.go.kr/park/detailView.do?pIdx=118&tabTarget=1&key=2604070019",
+  },
+  kmaPress2016: {
+    label: "기상청 보도자료 2016-02-11",
+    url: "https://www.kma.go.kr/kma/flexer/html/press/2016/02/11/ATC201602111019131_eab6c714-482c-4e54-810c-1727b7b8b5cb.hwp.files/Sections1.html",
+  },
+  // kmaBloom2026과 같은 보도자료를 날씨누리 주소로 연다(숏티 초안의 주소).
+  weatherBloom2026: {
+    label: "기상청 보도자료 2026-03-29",
+    url: "https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html",
+  },
+  weatherSpringFlower: {
+    label: "기상청 날씨누리 봄꽃개화현황",
+    url: "https://www.weather.go.kr/w/forecast/life/seasonal-observation/spring-flower.do",
+  },
+  // 서울 벚꽃 명소: 숏티가 2026-12-18에 직접 열어 읽은 공식 페이지(docs/works/season_hubs/spec.md 19절)
+  springFlowerList: { label: "서울 봄꽃길 175선 목록", url: "https://www.seoul.go.kr/storyw/springflowerway/list.do" },
+  springFlowerPress: { label: "서울시 보도자료 2026-03-27", url: "https://www.seoul.go.kr/news/news_report.do?nttNo=455070" },
+  springFlowerNews: { label: "내 손안에 서울 2026-03-27", url: "https://mediahub.seoul.go.kr/archives/2017589" },
+  springFlowerMap: { label: "스마트서울맵 봄꽃길 지도(2026)", url: "https://map.seoul.go.kr/smgis2/short/6PGtZ" },
+  funSeoul: { label: "펀서울(서울 축제 포털)", url: "https://festival.seoul.go.kr/festival/main/festivalMain.do" },
+  funSeoulYeouido: {
+    label: "펀서울 영등포구 여의도 봄꽃축제",
+    url: "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=587",
+  },
+  funSeoulLake: { label: "펀서울 호수벚꽃축제", url: "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=580" },
+  funSeoulSeodaemun: {
+    label: "펀서울 서대문 봄빛축제",
+    url: "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=566",
+  },
+  funSeoulDongdaemun: {
+    label: "펀서울 동대문구 봄꽃축제",
+    url: "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=510",
+  },
+  yangjaeFestivalCulture: {
+    label: "서울문화포털 양재천 벚꽃 등(燈) 축제",
+    url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157095&menuNo=200010",
+  },
+  seodaemunFestivalCulture: {
+    label: "서울문화포털 서대문 봄빛축제",
+    url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157195&menuNo=200010",
+  },
+  seochoYangjaeNotice: {
+    label: "서초구 행사안내 2026-03-15",
+    url: "https://www.seocho.go.kr/site/seocho/ex/bbs/View.do?cbIdx=59&bcIdx=408004",
+  },
 } satisfies Record<string, OfficialSource>;
 
 // 해맞이 명소는 서울시가 2026년 1월 1일 구청 해맞이 행사를 모아 소개한 16곳이다. 2027년 행사는 발표되면 고친다.
@@ -209,6 +328,28 @@ function sunriseSpot({
     text: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다. 2027년 1월 1일 구청 행사는 발표 전입니다.`,
     endedText: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다.`,
     sources: [SOURCES.sunriseSpotsNews, SOURCES.sunriseSpots, ...extra],
+  };
+}
+
+// 벚꽃 명소는 서울시 '서울 봄꽃길 175선'(2026)에서 구마다 한 곳씩 고른 20곳이다(숏티 초안 2026-12-18).
+// about은 지난 사실과 해마다 같은 사실만 쓴 문장이고, 그대로 종료 뒤 문장이 된다. 2027년 안내가 나오면 고친다.
+function cherrySpot({
+  name,
+  districtSlug,
+  about,
+  extra = [],
+}: {
+  name: string;
+  districtSlug: District["slug"];
+  about: string;
+  extra?: OfficialSource[];
+}): HubSpot {
+  return {
+    name,
+    districtSlug,
+    text: `${about} 2027년 안내는 발표 전입니다.`,
+    endedText: about,
+    sources: [SOURCES.springFlowerList, ...extra],
   };
 }
 
@@ -703,6 +844,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       previousLabel: "지난해(2026)",
       tables: [
         {
+          kind: "compare",
           heading: "일정·장소",
           rows: [
             {
@@ -753,6 +895,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
           ],
         },
         {
+          kind: "compare",
           heading: "교통 통제·가는 길·주차",
           rows: [
             {
@@ -819,6 +962,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
           ],
         },
         {
+          kind: "compare",
           heading: "윤중로 벚꽃 개화",
           rows: [
             {
@@ -866,6 +1010,480 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       { label: "기상청 봄꽃 개화 현황", url: SOURCES.kmaSpringFlower.url },
     ],
   },
+  {
+    slug: "seokchon-cherry-blossom-festival",
+    name: "2027 석촌호수 벚꽃축제",
+    // "석촌호수 벚꽃"은 축제 이름보다 검색이 많다(숏티 초안, 네이버 2026-12-18). title에서 빼지 않는다(테스트).
+    title: "2027 석촌호수 벚꽃축제 일정·개화 시기·가는 법",
+    heading: "2027 석촌호수 벚꽃축제: 일정은 발표 전, 지난해 일정과 가는 길",
+    description:
+      "2027 석촌호수 벚꽃축제 일정은 아직 발표 전입니다. 지난해(2026년) 호수벚꽃축제는 4월 3일부터 11일까지 석촌호수 동호·서호 일대에서 무료로 열렸습니다. 가까운 역, 주차, 야간 경관조명, 서울 벚꽃 개화 시기를 정리했습니다.",
+    // 2027 일정도 주최 측 예정 기간도 없다. 1/30에 열고 기간 칸을 비운다. 지난해 날짜를 넣으면 축제를 앞둔 페이지가
+    // "종료"가 된다(키키 결정 2026-12-18). 송파구는 2026년 축제를 3월 26일, 2025년 축제를 3월 27일에 알렸다.
+    // 3월 20일부터 기간이 비어 있으면 빌드 로그가 알린다(라온 결정). 발표되면 날짜를 넣는다(spec 17절).
+    period: {
+      confirmed: false,
+      text: "2027 일정 발표 전",
+      revisitOn: "2027-03-20",
+      sources: [SOURCES.songpaFestival, SOURCES.songpaPressList],
+    },
+    previousPeriod: {
+      label: "지난해(2026)",
+      startDate: "2026-04-03",
+      endDate: "2026-04-11",
+      note: "9일",
+      sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326],
+    },
+    place: "석촌호수 동호·서호 일대",
+    checkedAt: "2026-12-18",
+    districtSlug: "songpa",
+    // 2026년 행사는 행사 데이터에 "[송파구청] 아름다운 봄, 벚꽃이야기 호수벚꽃축제"(seoul-event-157113)로 있었다.
+    eventSearchTerms: ["호수벚꽃축제", "석촌호수 벚꽃"],
+    relatedEventIds: [],
+    intro: [
+      {
+        text: "석촌호수 벚꽃축제는 송파구가 해마다 봄에 석촌호수에서 여는 벚꽃 축제입니다. 공식 이름은 '아름다운 봄, 벚꽃이야기 호수벚꽃축제'입니다. 석촌호수는 둘레 2.5km의 호수공원이고 송파대로를 사이에 두고 동호와 서호로 나뉩니다. 봄이면 호숫가 산책로를 따라 벚꽃이 핍니다. 송파구는 석촌호수를 서울에서 호수를 배경으로 벚꽃을 볼 수 있는 유일한 곳으로 소개합니다.",
+        // 해마다 같은 사실이라 축제가 끝나도 그대로 둔다.
+        endedText:
+          "석촌호수 벚꽃축제는 송파구가 해마다 봄에 석촌호수에서 여는 벚꽃 축제입니다. 공식 이름은 '아름다운 봄, 벚꽃이야기 호수벚꽃축제'입니다. 석촌호수는 둘레 2.5km의 호수공원이고 송파대로를 사이에 두고 동호와 서호로 나뉩니다. 봄이면 호숫가 산책로를 따라 벚꽃이 핍니다. 송파구는 석촌호수를 서울에서 호수를 배경으로 벚꽃을 볼 수 있는 유일한 곳으로 소개합니다.",
+        sources: [SOURCES.songpaLake, SOURCES.songpaPress20260326],
+      },
+      {
+        text: "2027년 축제 일정은 12월 18일 현재 발표 전입니다. 지난해(2026년) 축제는 4월 3일(금)부터 11일(토)까지 9일 동안 동호와 서호 일대에서 무료로 열렸습니다. 첫날 저녁 6시에는 동호 수변무대에서 개막 점등식이 열렸고 마지막 날 저녁 6시에는 벚꽃만개 콘서트가 열렸습니다. 축제 기간에는 프리마켓, 푸드트럭, 체험 부스가 11시부터 20시까지 문을 열었습니다. 송파구는 지난해 벚꽃 시즌 17일 동안 석촌호수와 주변 상권에 901만 명이 다녀갔다고 밝혔습니다. 2027년 일정이 발표되면 이 페이지를 고칩니다.",
+        // 종료 뒤 문장은 2027년 일정이 나온 뒤 숏티가 다시 쓴다. 지금 쓰면 추측이다(숏티 초안).
+        endedText: null,
+        sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326, SOURCES.songpaPress20260504],
+      },
+      {
+        text: "지난해 송파구는 밤에도 벚꽃을 볼 수 있게 산책로 전 구간(2.5km)에 경관조명을 달았습니다. 축제 시작 일주일 전인 3월 27일부터 4월 2일까지는 롯데와 함께 핑크 경관조명도 켰습니다. 2027년 조명 계획과 점등 시간은 발표 전입니다.",
+        endedText: null,
+        sources: [SOURCES.songpaPress20260326, SOURCES.songpaPress20260504],
+      },
+      {
+        text: "석촌호수는 잠실역(2·8호선)과 석촌역(8·9호선) 가까이에 있습니다. 서울시는 2024년 축제 때 두 역을 혼잡·안전 관리 대상 역으로 정했습니다. 호수 둘레의 송파구 공영주차장은 서호1, 서호2, 서울놀이마당 3곳이고 모두 합쳐 50면입니다. 서울시 공원 안내는 대중교통 이용을 권합니다. 2027년 교통 통제는 발표 전입니다.",
+        endedText: null,
+        sources: [SOURCES.seoulTraffic2024, SOURCES.songpaParking, SOURCES.seokchonPark],
+      },
+      {
+        text: "서울의 벚꽃 개화일은 기상청이 종로구 서울기상관측소의 관측표준목(왕벚나무)을 보고 정합니다. 2026년 서울 벚꽃은 3월 29일에 피어 평년(4월 8일)보다 10일 빨랐습니다. 기상청은 2016년부터 개화 예상 시기를 내지 않고 꽃이 핀 날을 관측해 발표합니다. 그래서 2027년 개화 예상은 아직 공식 값이 없습니다. 지난해 송파구는 3월 27일부터 4월 10일까지 매일 오후 2시에 인스타그램과 유튜브로 석촌호수 개화 상황을 알렸습니다.",
+        endedText: null,
+        sources: [SOURCES.weatherBloom2026, SOURCES.kmaPress2016, SOURCES.songpaPress20260327],
+      },
+    ],
+    facts: [],
+    comparison: {
+      currentLabel: "2027",
+      previousLabel: "지난해(2026)",
+      tables: [
+        {
+          kind: "compare",
+          heading: "석촌호수 벚꽃축제: 일정·장소·요금",
+          rows: [
+            {
+              label: "행사명",
+              current: "발표 전",
+              previous: "아름다운 봄, 벚꽃이야기 호수벚꽃축제(2026 호수벚꽃축제)",
+              sources: [SOURCES.songpaFestival, SOURCES.songpaPress20260326],
+            },
+            {
+              label: "기간",
+              current: "발표 전",
+              previous: "2026-04-03(금) ~ 2026-04-11(토), 9일. 2025년 5일에서 늘림",
+              sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326],
+            },
+            {
+              label: "장소",
+              current: "발표 전",
+              previous: "석촌호수 동호 및 서호 일대(서울 송파구). 축제 안내 주소 송파나루길 206",
+              sources: [SOURCES.lakeFestivalCulture, SOURCES.songpaFestival],
+            },
+            { label: "요금", current: "발표 전", previous: "무료", sources: [SOURCES.lakeFestivalCulture] },
+            { label: "주최·주관", current: "발표 전", previous: "송파구청(후원 우리은행)", sources: [SOURCES.songpaFestival] },
+            {
+              label: "개막",
+              current: "발표 전",
+              previous: "4/3(금) 18:00 동호 수변무대, 벚꽃맞이 개막 점등식과 축하공연",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "낮 공연",
+              current: "발표 전",
+              previous: "4/4(토) ~ 4/10(금) 14:00 ~ 19:00(날마다 다름) 동호 수변무대, 벚꽃라이브공연·벚꽃극장",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "폐막",
+              current: "발표 전",
+              previous: "4/11(토) 18:00 동호 수변무대, 벚꽃만개 콘서트",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "프리마켓·푸드트럭·체험부스",
+              current: "발표 전",
+              previous: "11:00 ~ 20:00, 동호 행사장",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "안전 인력",
+              current: "발표 전",
+              previous: "공식 행사 다음 날인 4/12(일)까지 배치",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "방문객",
+              current: "-",
+              previous:
+                "벚꽃 시즌 17일(3/27~4/12) 901만 명(내국인 875만, 외국인 26만). 석촌호수와 주변 상권, 롯데월드몰 일원 포함. 송파구 빅데이터 분석",
+              sources: [SOURCES.songpaPress20260504],
+            },
+            {
+              label: "문의",
+              current: "발표 전",
+              previous: "송파구청 문화예술과 문화진흥팀 02-2147-2800",
+              sources: [SOURCES.songpaFestival],
+            },
+          ],
+        },
+        {
+          kind: "info",
+          heading: "가는 길·가까운 역·주차·교통 통제",
+          basisLabel: "연도",
+          rows: [
+            {
+              label: "위치",
+              text: "석촌호수, 서울 송파구 잠실동 47. 둘레 2.5km. 송파대로를 사이에 두고 동호와 서호로 나뉨",
+              basis: "현재 안내",
+              sources: [SOURCES.songpaLake],
+            },
+            {
+              label: "가까운 역",
+              text: "잠실역(2·8호선), 석촌역(8·9호선). 서울시가 석촌호수 벚꽃축제 때 혼잡·안전 관리 대상으로 정한 역",
+              basis: "2024년 서울시 자료",
+              sources: [SOURCES.seoulTraffic2024],
+            },
+            {
+              label: "지하철 혼잡 관리",
+              text: "2027: 발표 전. 2024년에는 잠실역·석촌역에서 상황실 운영과 안전요원 추가 배치",
+              basis: "2024년 서울시 자료",
+              sources: [SOURCES.seoulTraffic2024],
+            },
+            {
+              label: "교통 통제",
+              text: "2027: 발표 전. 지난해(2026) 송파구 안내에는 차량 통제 안내가 없었음",
+              basis: "2026",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "주차(호수 둘레 공영)",
+              text: "서호1(석촌호수로 197) 15면, 서호2(잠실로 148) 18면, 서울놀이마당(삼학사로 136) 17면. 모두 5분 500원",
+              basis: "송파구 공영주차장 현황(최종 수정 2025-12-30)",
+              sources: [SOURCES.songpaParking],
+            },
+            {
+              label: "주차(잠실역 환승)",
+              text: "잠실역환승(신천동 29) 357면, 5분 440원",
+              basis: "송파구 공영주차장 현황(최종 수정 2025-12-30)",
+              sources: [SOURCES.songpaParking],
+            },
+            {
+              label: "축제 기간 주차",
+              text: "2027: 발표 전. 지난해(2026) 축제 안내에는 주차 안내가 없었음",
+              basis: "2026",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "이용 안내",
+              text: "\"대중교통을 이용해 주세요\"(송파나루근린공원(석촌호수) 이용 시 참고사항)",
+              basis: "현재 안내",
+              sources: [SOURCES.seokchonPark],
+            },
+          ],
+        },
+        {
+          kind: "compare",
+          heading: "야간 조명",
+          rows: [
+            {
+              label: "경관조명",
+              current: "발표 전",
+              previous: "산책로 전 구간(2.5km) 경관조명 \"꽃 빛 터널\", 벚꽃 게이트, 투광등 수백 개",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "핑크 경관조명",
+              current: "발표 전",
+              previous: "3/27 ~ 4/2, 롯데와 협업, 축제 시작 일주일 전부터",
+              sources: [SOURCES.songpaPress20260504],
+            },
+            // 두 칸 모두 사실이 없어 출처가 없다(숏티 초안 "-"). 펀서울의 18:00~22:00은 2025년 표 값이라 쓰지 않는다.
+            { label: "점등 시간", current: "발표 전", previous: "공식 안내에서 찾지 못함", sources: [] },
+          ],
+        },
+        {
+          kind: "info",
+          heading: "벚꽃 개화 시기",
+          rows: [
+            {
+              label: "2027 개화 예상",
+              text: "발표 전. 기상청은 2016년부터 개화 예상 시기를 내지 않음(관측만 발표)",
+              sources: [SOURCES.kmaPress2016],
+            },
+            {
+              label: "지난해(2026) 서울 개화",
+              text: "3월 29일(일). 2025년보다 6일, 평년보다 10일 빠름",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            { label: "평년", text: "개화 4월 8일, 만발 4월 10일", sources: [SOURCES.weatherBloom2026] },
+            {
+              label: "최근 서울 개화일",
+              text: "2022년 4월 4일, 2023년 3월 25일, 2024년 4월 1일, 2025년 4월 4일, 2026년 3월 29일",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            {
+              label: "관측 기준",
+              text: "서울기상관측소(종로구 송월길 52)의 관측표준목(왕벚나무). 한 가지에 세 송이 이상 활짝 피면 개화. 석촌호수 나무가 기준은 아님",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            {
+              label: "실시간 현황",
+              text: "기상청 날씨누리 봄꽃개화현황. 3월 초순 ~ 5월 하순에만 제공",
+              sources: [SOURCES.weatherSpringFlower],
+            },
+            {
+              label: "석촌호수 개화 중계",
+              text: "2027: 발표 전. 지난해(2026)에는 송파구가 3/27 ~ 4/10 매일 14:00 인스타그램·유튜브로 \"벚꽃 개화 카운트다운\"(5단계 지수) 중계",
+              sources: [SOURCES.songpaPress20260327],
+            },
+          ],
+        },
+      ],
+    },
+    // 초안에 공식 링크 목록이 따로 없어, 초안이 "확인할 곳"으로 든 공식 페이지에서 골랐다.
+    officialLinks: [
+      { label: "송파구 호수벚꽃축제", url: SOURCES.songpaFestival.url },
+      { label: "송파구 보도자료", url: SOURCES.songpaPressList.url },
+      { label: "기상청 날씨누리 봄꽃개화현황", url: SOURCES.weatherSpringFlower.url },
+    ],
+  },
+  {
+    slug: "seoul-cherry-blossom",
+    name: "서울 벚꽃 명소",
+    // "벚꽃 개화시기"는 이 허브 키워드 가운데 검색이 가장 많다(숏티 초안, 네이버 2026-12-18). title에서 빼지 않는다(테스트).
+    title: "서울 벚꽃 명소 20곳 | 벚꽃 개화시기·서울 벚꽃축제",
+    heading: "서울 벚꽃 명소 20곳: 서울시 봄 꽃길 175선의 벚꽃길과 개화시기",
+    description:
+      "이 페이지는 서울시가 2026년 '봄 꽃길 175선'에 실은 벚꽃길 20곳을 구마다 한 곳씩 모았습니다. 여의도 윤중로, 석촌호수, 양재천, 안산 등입니다. 2027년 개화 예상은 발표 전입니다. 지난해 서울 벚꽃은 3월 29일에 피었습니다(기상청).",
+    // 2027 봄 꽃길 안내, 개화 예상, 벚꽃축제 일정이 모두 발표 전이다. 석촌호수 허브처럼 기간을 비우고 1/30에 연다(키키 결정 2026-12-18).
+    // "공식 개화 예상"은 기상청 예보가 아니다. 기상청은 2016년부터 개화 예상을 내지 않는다(석촌호수 허브). 초안은 산림청
+    // '봄꽃 개화 예측지도'(2026년은 2월 24일 보도, 추정)를 기다린다. 여의도·석촌호수 허브도 12/18 현재 공식 값이 없다고 적는다.
+    // 그 예상이 나올 때에 맞춰 3월 1일부터 기간이 비어 있으면 빌드 로그가 알린다(키키 결정).
+    period: {
+      confirmed: false,
+      text: "2027 일정 발표 전",
+      revisitOn: "2027-03-01",
+      sources: [SOURCES.springFlowerList, SOURCES.weatherSpringFlower, SOURCES.funSeoul],
+    },
+    place: "서울 20개 구의 벚꽃길",
+    checkedAt: "2026-12-18",
+    // 장소가 20개 구에 있어 구 페이지 20곳이 이 허브를 보인다. 대표 구는 목록 첫 장소(여의도 윤중로)의 구다.
+    districtSlug: "yeongdeungpo",
+    relatedEventIds: [],
+    intro: [
+      {
+        text: "서울시는 2026년 3월 27일에 '서울 봄 꽃길 175선'을 발표했습니다. 서울 곳곳의 꽃길 251km를 도심 속 꽃길, 공원 꽃길, 물길 꽃길, 산책로 꽃길로 나눴습니다. 이 가운데 100곳은 주요 봄꽃에 벚꽃이 들어갑니다. 이 페이지는 그중 20곳을 20개 구에서 한 곳씩 골라 모았습니다. 서울시가 보도자료에서 이름을 든 여의도 윤중로, 석촌호수(송파나루공원), 안양천, 구로구 거리공원, 워커힐길, 금천구 벚꽃로를 먼저 넣었습니다. 2027년 봄 꽃길 안내는 12월 18일 현재 발표 전입니다.",
+        endedText:
+          "서울시는 2026년 3월 27일에 '서울 봄 꽃길 175선'을 발표했습니다. 서울 곳곳의 꽃길 251km를 도심 속 꽃길, 공원 꽃길, 물길 꽃길, 산책로 꽃길로 나눴습니다. 이 가운데 100곳은 주요 봄꽃에 벚꽃이 들어갑니다. 이 페이지는 그중 20곳을 20개 구에서 한 곳씩 골라 모았습니다. 서울시가 보도자료에서 이름을 든 여의도 윤중로, 석촌호수(송파나루공원), 안양천, 구로구 거리공원, 워커힐길, 금천구 벚꽃로를 먼저 넣었습니다.",
+        sources: [SOURCES.springFlowerPress, SOURCES.springFlowerList, SOURCES.springFlowerNews],
+      },
+      {
+        text: "서울 벚꽃이 피는 날은 기상청이 관측해 발표합니다. 기준은 종로구 송월길 서울기상관측소 안의 왕벚나무 표준목입니다. 한 가지에 꽃이 세 송이 이상 활짝 피면 '개화'로 봅니다. 2026년 서울 벚꽃은 3월 29일에 피었습니다. 평년(4월 8일)보다 10일, 2025년(4월 4일)보다 6일 일렀습니다. 기상청이 벚꽃 군락지로 관측하는 여의도 윤중로도 같은 날 피었습니다. 2027년 공식 개화 예상은 12월 18일 현재 발표 전입니다.",
+        endedText:
+          "서울 벚꽃이 피는 날은 기상청이 관측해 발표합니다. 기준은 종로구 송월길 서울기상관측소 안의 왕벚나무 표준목입니다. 한 가지에 꽃이 세 송이 이상 활짝 피면 '개화'로 봅니다. 2026년 서울 벚꽃은 3월 29일에 피었습니다. 평년(4월 8일)보다 10일, 2025년(4월 4일)보다 6일 일렀습니다. 기상청이 벚꽃 군락지로 관측하는 여의도 윤중로도 같은 날 피었습니다.",
+        sources: [SOURCES.weatherBloom2026],
+      },
+      {
+        // 여의도 축제 이름은 여의도 허브·펀서울의 이름(영등포 여의도 봄꽃축제)과 맞췄다(라온 결정).
+        text: "2026년 봄에는 서울 곳곳에서 벚꽃축제가 열렸습니다. 양재천 벚꽃 등(燈) 축제는 3월 30일부터 4월 19일까지, 영등포 여의도 봄꽃축제는 4월 3일부터 7일까지, 석촌호수 호수벚꽃축제는 4월 3일부터 11일까지 열렸습니다. 서대문 봄빛축제는 4월 3일부터 5일까지, 동대문구 봄꽃축제는 4월 4일부터 5일까지 열렸습니다. 2027년 축제 일정은 12월 18일 현재 모두 발표 전입니다. 발표되면 아래 목록도 고칩니다.",
+        endedText:
+          "2026년 봄에는 서울 곳곳에서 벚꽃축제가 열렸습니다. 양재천 벚꽃 등(燈) 축제는 3월 30일부터 4월 19일까지, 영등포 여의도 봄꽃축제는 4월 3일부터 7일까지, 석촌호수 호수벚꽃축제는 4월 3일부터 11일까지 열렸습니다. 서대문 봄빛축제는 4월 3일부터 5일까지, 동대문구 봄꽃축제는 4월 4일부터 5일까지 열렸습니다.",
+        sources: [
+          SOURCES.yangjaeFestivalCulture,
+          SOURCES.funSeoulYeouido,
+          SOURCES.funSeoulLake,
+          SOURCES.funSeoulSeodaemun,
+          SOURCES.funSeoulDongdaemun,
+        ],
+      },
+    ],
+    // 장소 목록 허브라 행사 하나의 시간·요금이 없다. "시간"은 운영 시간으로 읽혀 "개화 시기"로 쓰고, 요금 행은 두지 않는다.
+    // 꽃길 자체의 요금 안내가 서울시 자료에 없다. 지난해 축제 두 곳이 무료였다는 사실은 그 장소 문장에만 쓴다(라온 결정).
+    factsHeading: "일정·개화 시기·장소",
+    facts: [
+      {
+        label: "개화 시기",
+        text: "2027년 서울 벚꽃 개화 예상은 발표 전 (2026년 12월 18일 확인). 지난해(2026) 서울 벚꽃은 3월 29일에 피었습니다",
+        sources: [SOURCES.weatherBloom2026, SOURCES.weatherSpringFlower],
+      },
+      {
+        label: "장소",
+        text: "서울 20개 구의 벚꽃길 20곳(아래 목록). 서울시 '서울 봄꽃길 175선'(2026)에 실린 곳입니다",
+        sources: [SOURCES.springFlowerList, SOURCES.springFlowerPress],
+      },
+      {
+        label: "개화 기준",
+        text: "서울기상관측소(종로구 송월길 52) 안의 왕벚나무 표준목. 한 가지에 세 송이 이상 활짝 피면 개화",
+        sources: [SOURCES.weatherBloom2026],
+      },
+      { label: "평년 개화일", text: "서울 4월 8일, 여의도 윤중로 4월 6일", sources: [SOURCES.weatherBloom2026] },
+      {
+        label: "개화 현황",
+        text: "기상청 날씨누리 '봄꽃개화현황'. 3월 초순부터 5월 하순까지만 제공",
+        sources: [SOURCES.weatherSpringFlower],
+      },
+      { label: "벚꽃축제", text: "2027년 일정은 발표 전 (2026년 12월 18일 확인)", sources: [SOURCES.funSeoul] },
+      { label: "교통 통제", text: "2027년 발표 전 (2026년 12월 18일 확인)", sources: [SOURCES.pressReleases] },
+      {
+        label: "꽃길 지도",
+        text: "스마트서울맵 '봄꽃길' 테마지도에서 노선을 볼 수 있습니다(2026년 안내)",
+        sources: [SOURCES.springFlowerPress, SOURCES.springFlowerMap],
+      },
+    ],
+    spots: {
+      heading: "서울 벚꽃 명소 20곳",
+      items: [
+        cherrySpot({
+          name: "여의도 윤중로(여의 동·서로)",
+          districtSlug: "yeongdeungpo",
+          about:
+            "영등포구 여의도 국회 둘레의 여의 동·서로(윤중로) 6.9km 벚꽃길입니다. 서울시는 해마다 '한강 여의도 봄꽃축제'가 열리는 곳으로 소개했습니다. 기상청은 2000년부터 이곳을 벚꽃 군락지로 정해 관측하며, 2026년에는 3월 29일에 꽃이 피었습니다. 2026년 영등포 여의도 봄꽃축제는 4월 3일부터 7일까지 열렸습니다.",
+          extra: [SOURCES.springFlowerPress, SOURCES.weatherBloom2026, SOURCES.funSeoulYeouido],
+        }),
+        cherrySpot({
+          name: "석촌호수(송파나루공원)",
+          districtSlug: "songpa",
+          about:
+            "송파구 석촌호수를 두른 송파나루공원 2.5km 꽃길입니다. 서울시는 호숫가를 따라 벚꽃 터널이 물에 비치는 곳으로 소개했습니다. 벚꽃과 철쭉, 야생화가 핍니다. 2026년 호수벚꽃축제는 4월 3일부터 11일까지 열렸습니다.",
+          extra: [SOURCES.springFlowerPress, SOURCES.funSeoulLake],
+        }),
+        cherrySpot({
+          name: "양재천",
+          districtSlug: "seocho",
+          about:
+            "서초구 양재천변 2.5km 산책로입니다. 개나리와 벚꽃을 함께 봅니다. 2026년 양재천 벚꽃 등(燈) 축제는 3월 30일부터 4월 19일까지 영동1교~영동2교 구간에서 무료로 열렸습니다. 서초구청은 개막식과 벚꽃 점등식을 안내했습니다. 강남구 쪽 양재천 제방 2.5km도 175선에 실렸습니다.",
+          extra: [SOURCES.yangjaeFestivalCulture, SOURCES.seochoYangjaeNotice],
+        }),
+        cherrySpot({
+          name: "안산(안산문화쉼터 벚꽃길)",
+          districtSlug: "seodaemun",
+          about:
+            "서대문구 안산도시자연공원 입구의 안산문화쉼터 벚꽃길 2.0km입니다. 서울시는 왕벚나무가 만개할 때 드라마 촬영지로 알려진 곳으로 소개했습니다. 2026년 서대문 봄빛축제는 4월 3일부터 5일까지 안산~홍제천 일대에서 무료로 열렸습니다. 경관조명과 포토존은 4월 1일부터 30일까지 두었습니다.",
+          extra: [SOURCES.seodaemunFestivalCulture, SOURCES.funSeoulSeodaemun],
+        }),
+        cherrySpot({
+          name: "안양천 제방(양화교~오금교)",
+          districtSlug: "yangcheon",
+          about:
+            "양천구 안양천 제방 양화교~오금교 2km입니다. 제방 위 산책로에 벚꽃과 살구꽃이 핍니다. 서울시는 안양천 벚꽃길을 머리 위를 덮는 하얀 벚꽃 지붕으로 소개했습니다. 구로구(신정교~고척교)와 영등포구(신정교~양평교)의 안양천 제방도 175선에 실렸습니다.",
+          extra: [SOURCES.springFlowerPress, SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "서울숲(생태숲·군마상)",
+          districtSlug: "seongdong",
+          about: "성동구 서울숲의 생태숲과 군마상 둘레 0.7km입니다. 서울시는 연분홍 벚꽃과 화사한 튤립이 돋보이는 곳으로 소개했습니다.",
+          extra: [SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "남산공원 순환로",
+          districtSlug: "jung",
+          about: "중구 남산공원 순환로 5km입니다. 서울시는 연분홍 벚꽃길로 소개했습니다.",
+        }),
+        cherrySpot({
+          name: "경의선숲길(공덕역~대흥역)",
+          districtSlug: "mapo",
+          about: "마포구 경의선숲길 공덕역~대흥역 0.8km입니다. 산책로를 따라 핀 벚꽃이 여러 나무와 어우러집니다.",
+        }),
+        cherrySpot({
+          name: "불광천(응암역~DMC역)",
+          districtSlug: "eunpyeong",
+          about:
+            "불광천변 응암역~DMC역 2.9km입니다. 은평구청이 안내하는 구간입니다. 벚꽃과 튤립, 야생화가 함께 핍니다. 서대문구 쪽 불광천변(증산교~응암로5길) 1.5km도 175선에 실렸습니다.",
+        }),
+        cherrySpot({
+          name: "워커힐길",
+          districtSlug: "gwangjin",
+          about: "광진구 워커힐길 1.5km입니다. 서울시는 연분홍 벚꽃과 아차산 경관이 어우러져 드라이브하기 좋은 길로 소개했습니다.",
+          extra: [SOURCES.springFlowerPress, SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "거리공원",
+          districtSlug: "guro",
+          about: "구로구 거리공원 바깥 산책로 1.0km입니다. 서울시는 고층 빌딩과 대비되는 벚꽃 물결로 소개했습니다.",
+          extra: [SOURCES.springFlowerPress, SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "벚꽃로(독산역~가산디지털단지역)",
+          districtSlug: "geumcheon",
+          about: "금천구 벚꽃로 독산역~가산디지털단지역 3.4km입니다. 철길 옆 길을 따라 십 리에 이르는 벚꽃길입니다.",
+          extra: [SOURCES.springFlowerPress],
+        }),
+        cherrySpot({
+          name: "망우리공원",
+          districtSlug: "jungnang",
+          about:
+            "중랑구 망우리공원(망우로91길 2)의 순환산책로 2.4km입니다. 서울시는 산책로를 따라 핀 벚꽃이 여러 나무와 어우러지는 곳으로 소개했습니다.",
+          extra: [SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "성북천",
+          districtSlug: "seongbuk",
+          about: "성북구 성북천변 2.5km입니다. 조팝나무 꽃과 왕벚나무 꽃을 함께 봅니다.",
+          extra: [SOURCES.springFlowerNews],
+        }),
+        cherrySpot({
+          name: "북서울꿈의숲(월영지)",
+          districtSlug: "gangbuk",
+          about: "강북구 북서울꿈의숲 월영지 둘레 4.0km입니다. 연분홍 벚꽃이 월영지, 월광폭포와 어우러집니다.",
+        }),
+        cherrySpot({
+          name: "경춘선숲길(화랑대역~화랑대사거리)",
+          districtSlug: "nowon",
+          about: "노원구 경춘선숲길 2구간, 화랑대역 2번 출구~화랑대사거리 0.4km입니다. 철길을 따라 난 벚꽃길입니다.",
+        }),
+        cherrySpot({
+          name: "중랑천 제방(장안동)",
+          districtSlug: "dongdaemun",
+          about:
+            "동대문구 장안동 중랑천 제방의 공원녹지순환길 3km입니다. 벚꽃과 개나리가 핍니다. 2026년 동대문구 봄꽃축제는 4월 4일부터 5일까지 장안1 수변공원에서 열렸습니다.",
+          extra: [SOURCES.funSeoulDongdaemun],
+        }),
+        cherrySpot({
+          name: "국립서울현충원(현충로)",
+          districtSlug: "dongjak",
+          about: "동작구 국립서울현충원 안 현충로 2.5km입니다. 국가유공자의 충의를 상징하는 수양벚꽃과 개나리, 영산홍이 핍니다.",
+        }),
+        cherrySpot({
+          name: "통인시장~필운대로",
+          districtSlug: "jongno",
+          about: "종로구 통인시장에서 필운대로까지 1km 벚꽃길입니다. 서울시는 주민과 함께하는 청운효자동 봄맞이 축제가 열리는 길로 소개했습니다.",
+        }),
+        cherrySpot({
+          name: "우이천(한전병원~신화초)",
+          districtSlug: "dobong",
+          about: "도봉구 우이천변 한전병원~신화초 1.2km입니다. 우이천을 따라 벚꽃과 개나리가 어우러집니다.",
+        }),
+      ],
+      footnote: {
+        text: "꽃이 피는 날은 해마다 다릅니다. 가기 전에 기상청 날씨누리 봄꽃개화현황과 해당 구청 누리집을 확인하세요.",
+        sources: [SOURCES.weatherSpringFlower],
+      },
+    },
+    officialLinks: [
+      { label: "서울 봄꽃길 175선(2026)", url: SOURCES.springFlowerList.url },
+      { label: "스마트서울맵 봄꽃길 지도(2026)", url: SOURCES.springFlowerMap.url },
+      { label: "기상청 날씨누리 봄꽃개화현황", url: SOURCES.weatherSpringFlower.url },
+      { label: "펀서울(서울 축제 포털)", url: SOURCES.funSeoul.url },
+    ],
+  },
 ];
 
 export function getSeasonHubPath(hub: Pick<SeasonHub, "slug">) {
@@ -877,11 +1495,18 @@ export function getSeasonHubBySlug(slug: string, hubs: readonly SeasonHub[] = SE
 }
 
 // 정적 export라 상태는 빌드한 날(한국시간)로 정해진다. 운영 빌드는 매일 07:30(한국시간)에 돈다.
+// 일정 발표 전(날짜 없음)이면 늘 진행 전이다. 그대로 두지 않게 다시 볼 날짜에 빌드 로그가 알린다.
 export function getSeasonHubStatus(hub: Pick<SeasonHub, "period">, today: string): SeasonHubStatus {
-  if (today < hub.period.startDate) {
+  const { period } = hub;
+  if (!hasHubDates(period) || today < period.startDate) {
     return "upcoming";
   }
-  return today <= hub.period.endDate ? "ongoing" : "ended";
+  return today <= period.endDate ? "ongoing" : "ended";
+}
+
+// 허브가 가질 수 있는 상태. 일정 발표 전 허브는 진행 전뿐이다(번역 원문 모으기가 쓴다).
+export function getSeasonHubStatuses(hub: Pick<SeasonHub, "period">): readonly SeasonHubStatus[] {
+  return hasHubDates(hub.period) ? ["upcoming", "ongoing", "ended"] : ["upcoming"];
 }
 
 // 종료한 허브도 종료 안내와 함께 색인·사이트맵에 남긴다. 종료 뒤 색인 방식은 주인이 따로 정한다.
@@ -889,8 +1514,10 @@ export function getSeasonHubSitemapPaths(hubs: readonly SeasonHub[] = SEASON_HUB
   return hubs.map(getSeasonHubPath);
 }
 
+// 날짜가 없는 허브(일정 발표 전)는 날짜가 있는 허브 뒤에 둔다.
 function byStartDate(a: SeasonHub, b: SeasonHub) {
-  return a.period.startDate.localeCompare(b.period.startDate) || a.slug.localeCompare(b.slug);
+  const start = (hub: SeasonHub) => hub.period.startDate ?? "9999-12-31";
+  return start(a).localeCompare(start(b)) || a.slug.localeCompare(b.slug);
 }
 
 export function getUnfinishedSeasonHubs(today: string, hubs: readonly SeasonHub[] = SEASON_HUBS): SeasonHub[] {
@@ -927,6 +1554,11 @@ export function formatHubPeriod({ startDate, endDate, note }: HubPeriodDates) {
   return `${formatHubDate(startDate)} ~ ${formatHubDate(endDate)}${note ? `, ${note}` : ""}`;
 }
 
+// 기간 자리에 보이는 말. 일정 발표 전이면 허브 데이터의 안내 문구("2027 일정 발표 전")다.
+export function getSeasonHubPeriodText(period: HubPeriod) {
+  return hasHubDates(period) ? formatHubPeriod(period) : period.text;
+}
+
 const HANGUL_FIRST = 0xac00;
 const HANGUL_LAST = 0xd7a3;
 
@@ -941,13 +1573,13 @@ function withTopicParticle(name: string) {
 
 // 종료 문장은 허브의 이름·기간·장소로 만들어, 새 허브에 종료 문장이 빠질 수 없다.
 // 확정 전 예정 기간이 지나면 실제로 열렸는지 모르므로 "열릴 예정이었습니다"라고 쓴다.
-export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period" | "place">) {
+export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "place"> & { period: HubDatedPeriod }) {
   const { startDate, endDate, confirmed } = hub.period;
   return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 ${confirmed ? "열렸습니다" : "열릴 예정이었습니다"}.`;
 }
 
 // 진행 전·중·후 안내 문장. 확정 전 예정 기간은 날짜를 사실처럼 말하지 않는다.
-function getSeasonHubNotice(hub: Pick<SeasonHub, "name" | "period">, status: SeasonHubStatus) {
+function getSeasonHubNotice(hub: Pick<SeasonHub, "name"> & { period: HubDatedPeriod }, status: SeasonHubStatus) {
   const { period } = hub;
   const start = formatHubDate(period.startDate);
   const end = formatHubDate(period.endDate);
@@ -990,14 +1622,23 @@ export function getSeasonHubCopy(
   status: SeasonHubStatus,
 ): SeasonHubCopy {
   const spots = hub.spots?.items ?? [];
-  const notice = getSeasonHubNotice(hub, status);
   const comparison = hub.comparison ?? null;
+  const { period } = hub;
+  if (!hasHubDates(period)) {
+    // 날짜가 없으면 진행 중·종료가 될 수 없다(getSeasonHubStatuses).
+    if (status !== "upcoming") {
+      throw new Error(`${hub.name}: 일정 발표 전 허브는 진행 전만 있습니다(${status})`);
+    }
+    return { description: hub.description, notice: period.text, intro: hub.intro, spots, comparison, pastEvent: false };
+  }
+  const dated = { ...hub, period };
+  const notice = getSeasonHubNotice(dated, status);
   if (status !== "ended") {
     return { description: hub.description, notice, intro: hub.intro, spots, comparison, pastEvent: false };
   }
-  const { confirmed } = hub.period;
+  const { confirmed } = period;
   return {
-    description: `${getSeasonHubEndedSentence(hub)} ${
+    description: `${getSeasonHubEndedSentence(dated)} ${
       confirmed ? "지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다." : "예정 기간과 공식 누리집 링크를 정리했습니다."
     }`,
     notice,
@@ -1021,13 +1662,14 @@ export interface SeasonHubEventCandidate {
   title: string;
 }
 
-// eventId가 없는 허브의 행사가 행사 데이터에 들어왔는지 본다. 찾으면 허브에 eventId를 넣을 때다.
+// eventId가 없는 단독 행사 허브의 행사가 행사 데이터에 들어왔는지 본다. 찾으면 허브에 eventId를 넣을 때다.
+// 행사 연결 허브와 장소 목록 허브는 찾을 말이 없어 보지 않는다.
 export function findSeasonHubEventCandidates(
   events: readonly { id: string; title: string }[],
   hubs: readonly SeasonHub[] = SEASON_HUBS,
 ): SeasonHubEventCandidate[] {
   return hubs.flatMap((hub) => {
-    if (hub.eventId !== undefined) {
+    if (hub.eventSearchTerms === undefined) {
       return [];
     }
     const terms = hub.eventSearchTerms.map(withoutSpaces);
@@ -1039,4 +1681,21 @@ export function findSeasonHubEventCandidates(
 
 export function formatSeasonHubEventCandidate({ slug, eventId, title }: SeasonHubEventCandidate) {
   return `${getSeasonHubPath({ slug })}/ 허브에 eventId가 없는데 행사 데이터에 "${title}"(${eventId})가 있습니다. 같은 행사면 허브에 eventId "${eventId}"를 넣어 행사 상세와 이어 주세요.`;
+}
+
+export interface SeasonHubRevisit {
+  slug: string;
+  text: string;
+  revisitOn: string;
+}
+
+// 일정 발표 전 허브의 다시 볼 날짜가 됐는지 본다(그날부터). 됐는데 기간이 아직 비어 있으면 빌드 로그가 알린다.
+export function findSeasonHubsToRevisit(today: string, hubs: readonly SeasonHub[] = SEASON_HUBS): SeasonHubRevisit[] {
+  return hubs.flatMap(({ slug, period }) =>
+    !hasHubDates(period) && today >= period.revisitOn ? [{ slug, text: period.text, revisitOn: period.revisitOn }] : [],
+  );
+}
+
+export function formatSeasonHubRevisit({ slug, text, revisitOn }: SeasonHubRevisit) {
+  return `${getSeasonHubPath({ slug })}/ 허브의 다시 볼 날짜(${revisitOn})가 됐는데 기간이 아직 비어 있습니다("${text}"). 공식 일정을 확인해 기간을 넣거나 다시 볼 날짜를 고쳐 주세요.`;
 }

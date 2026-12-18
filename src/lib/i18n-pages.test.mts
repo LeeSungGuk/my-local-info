@@ -36,7 +36,15 @@ import {
 } from "./i18n-items.ts";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getPageCount } from "./list-pagination.ts";
 import { getAllPosts } from "./posts.ts";
-import { formatHubPeriod, getSeasonHubBySlug, getSeasonHubCopy, getSeasonHubsForEvent, SEASON_HUBS } from "./season-hubs.ts";
+import {
+  formatHubPeriod,
+  getSeasonHubBySlug,
+  getSeasonHubCopy,
+  getSeasonHubPeriodText,
+  getSeasonHubsForEvent,
+  hasHubDates,
+  SEASON_HUBS,
+} from "./season-hubs.ts";
 import { writeTranslationFixture } from "./i18n-test-data.ts";
 import { buildPageMetadata, DEFAULT_OG_IMAGE } from "./page-metadata.ts";
 import { isForeignKindIndexed, type ForeignIndexPolicy } from "./index-policy-config.ts";
@@ -216,8 +224,9 @@ test("the district list, season hub, and situation pages wait for their own data
 
 test("the Yeouido hub page waits for every field it shows: period memo, last year, comparison tables, and notices", () => {
   const hub = getSeasonHubBySlug("yeouido-spring-flower-festival")!;
-  assert.ok(!hub.period.confirmed);
-  const { memo, remark } = hub.period;
+  const { period } = hub;
+  assert.ok(hasHubDates(period) && !period.confirmed);
+  const { memo, remark } = period;
   const lastYear = formatHubPeriod(hub.previousPeriod!);
   const sources = seasonHubPageSources(hub);
   const shown = [
@@ -230,7 +239,9 @@ test("the Yeouido hub page waits for every field it shows: period memo, last yea
     ...hub.comparison!.tables.flatMap((table) => [
       table.heading,
       table.footnote?.text ?? "",
-      ...table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)]),
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
     ]),
     ...(["upcoming", "ongoing", "ended"] as const).map((status) => getSeasonHubCopy(hub, status).notice),
   ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
@@ -242,7 +253,70 @@ test("the Yeouido hub page waits for every field it shows: period memo, last yea
     return getForeignPages().some((page) => page.path === "/en/seasons/yeouido-spring-flower-festival/");
   };
   assert.ok(hasEnglishPage(sources));
-  for (const missing of [memo, remark!.text, lastYear, hub.comparison!.tables[1].rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
+  const traffic = hub.comparison!.tables[1];
+  assert.ok(traffic.kind === "compare");
+  for (const missing of [memo, remark!.text, lastYear, traffic.rows[1].previous, hub.comparison!.tables[2].footnote!.text]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the Seokchon hub page waits for every field it shows: the period notice, last year, both kinds of tables and their years", () => {
+  const hub = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const { period } = hub;
+  assert.ok(!hasHubDates(period));
+  const lastYear = formatHubPeriod(hub.previousPeriod!);
+  const sources = seasonHubPageSources(hub);
+  const [schedule, traffic, , bloom] = hub.comparison!.tables;
+  assert.ok(schedule.kind === "compare" && traffic.kind === "info" && bloom.kind === "info");
+  const shown = [
+    period.text,
+    hub.previousPeriod!.label,
+    lastYear,
+    traffic.basisLabel!,
+    ...hub.comparison!.tables.flatMap((table) => [
+      table.heading,
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
+    ]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  assert.ok(!sources.some((text) => hub.eventSearchTerms!.includes(text)), "search words are not shown, so not translated");
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seokchon-cherry-blossom-festival/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [period.text, lastYear, traffic.basisLabel!, traffic.rows[1].basis!, bloom.rows[0].text, schedule.rows[0].previous]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
+test("the cherry blossom spots hub page waits for its facts heading, its spots, the note under them and the period notice", () => {
+  const hub = getSeasonHubBySlug("seoul-cherry-blossom")!;
+  const sources = seasonHubPageSources(hub);
+  const [firstSpot] = hub.spots!.items;
+  const shown = [
+    hub.factsHeading!,
+    getSeasonHubPeriodText(hub.period),
+    hub.spots!.heading,
+    hub.spots!.footnote!.text,
+    ...hub.facts.flatMap((fact) => [fact.label, fact.text]),
+    ...hub.spots!.items.flatMap((spot) => [spot.name, spot.text, ...spot.sources.map((source) => source.label)]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ];
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  // 장소가 있는 20개 구의 이름도 장소마다 구 페이지 링크로 보인다.
+  assert.ok(sources.includes("도봉구") && sources.includes("서초구"));
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seoul-cherry-blossom/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [hub.factsHeading!, hub.spots!.footnote!.text, firstSpot.text, getSeasonHubPeriodText(hub.period)]) {
     assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
   }
 });

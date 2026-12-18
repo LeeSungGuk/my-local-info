@@ -28,11 +28,13 @@ import {
 import {
   formatHubPeriod,
   getSeasonHubCopy,
+  getSeasonHubPeriodText,
+  getSeasonHubStatuses,
   getSeasonHubsForDistrict,
+  hasHubDates,
   SEASON_HUB_STATUS_LABELS,
   SEASON_HUBS,
   type SeasonHub,
-  type SeasonHubStatus,
 } from "./season-hubs.ts";
 import { getAllSituations } from "./situations.ts";
 
@@ -73,18 +75,16 @@ export function districtTranslationSources(): string[] {
   ]);
 }
 
-const SEASON_HUB_STATUSES = Object.keys(SEASON_HUB_STATUS_LABELS) as SeasonHubStatus[];
-
 // 행사 데이터 제목에서 찾을 말(eventSearchTerms)은 화면에 나오지 않아 뺀다.
 const SEASON_HUB_HIDDEN_KEYS = new Set(["eventSearchTerms"]);
 
-// 허브 한 개의 글 전부: 데이터 글, 기간·지난해 기간, 진행 전·중·후의 안내 문장
+// 허브 한 개의 글 전부: 데이터 글, 기간·지난해 기간, 허브가 가질 수 있는 상태(일정 발표 전이면 진행 전뿐)의 안내 문장
 function seasonHubOwnSources(hub: SeasonHub): string[] {
   return [
     ...collectKoreanText(hub, SEASON_HUB_HIDDEN_KEYS),
-    formatHubPeriod(hub.period),
+    getSeasonHubPeriodText(hub.period),
     ...(hub.previousPeriod ? [formatHubPeriod(hub.previousPeriod)] : []),
-    ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
+    ...getSeasonHubStatuses(hub).flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
   ];
 }
 
@@ -198,10 +198,17 @@ export function districtFoodPageSources(district: GuidedDistrict): string[] {
   );
 }
 
-// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모
+// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모, 일정 발표 전 허브의 안내 문구
+function seasonHubCardPeriodText(period: SeasonHub["period"]): string[] {
+  if (!hasHubDates(period)) {
+    return [period.text];
+  }
+  return period.confirmed ? [] : [period.memo];
+}
+
 export function seasonHubLinkSources(hubs: readonly SeasonHub[] = SEASON_HUBS): string[] {
   return unique([
-    ...hubs.flatMap((hub) => (hub.period.confirmed ? [hub.name] : [hub.name, hub.period.memo])),
+    ...hubs.flatMap((hub) => [hub.name, ...seasonHubCardPeriodText(hub.period)]),
     ...Object.values(SEASON_HUB_STATUS_LABELS),
   ]);
 }

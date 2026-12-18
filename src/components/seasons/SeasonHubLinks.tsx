@@ -5,12 +5,14 @@ import { getLocaleView } from "@/lib/i18n-view";
 import {
   getSeasonHubPath,
   getSeasonHubStatus,
+  hasHubDates,
   SEASON_HUB_STATUS_LABELS,
   type SeasonHub,
 } from "@/lib/season-hubs";
 
 // 행사 목록, 행사 상세, 구 페이지가 시즌 허브로 가는 정적 링크를 같은 모양으로 그린다.
-// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다. 확정 전 기간은 날짜 아래에 메모("예정, …")를 붙인다.
+// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다. 확정 전 기간은 날짜 아래에 메모("예정, …")를 붙이고,
+// 일정 발표 전 허브는 날짜 대신 허브 데이터의 안내 문구("2027 일정 발표 전")를 보인다.
 export default function SeasonHubLinks({
   hubs,
   today,
@@ -36,6 +38,7 @@ export default function SeasonHubLinks({
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {hubs.map((hub) => {
           const status = getSeasonHubStatus(hub, today);
+          const { period } = hub;
           return (
             <li key={hub.slug}>
               <Link
@@ -47,10 +50,16 @@ export default function SeasonHubLinks({
                   <span className="font-bold text-slate-950">{ts(hub.name)}</span>
                 </span>
                 <span className="mt-2 block text-sm leading-6 text-slate-600">
-                  {formatLocaleDateWithWeekday(localeCode, hub.period.startDate)} ~ {formatLocaleDateWithWeekday(localeCode, hub.period.endDate)}
+                  {hasHubDates(period) ? (
+                    <>
+                      {formatLocaleDateWithWeekday(localeCode, period.startDate)} ~ {formatLocaleDateWithWeekday(localeCode, period.endDate)}
+                    </>
+                  ) : (
+                    ts(period.text)
+                  )}
                 </span>
-                {hub.period.confirmed ? null : (
-                  <span className="mt-1 block text-xs font-semibold leading-5 text-amber-800">{ts(hub.period.memo)}</span>
+                {!hasHubDates(period) || period.confirmed ? null : (
+                  <span className="mt-1 block text-xs font-semibold leading-5 text-amber-800">{ts(period.memo)}</span>
                 )}
               </Link>
             </li>
