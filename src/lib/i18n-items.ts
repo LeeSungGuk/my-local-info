@@ -7,7 +7,7 @@ import path from "node:path";
 import { getBenefitHighlight } from "./benefit-utils.ts";
 import { getBlogCardTitle } from "./blog-card-title.ts";
 import { isMeaningfulFactValue } from "./detail-facts.ts";
-import { applyEventFieldOverrides } from "./event-overrides.ts";
+import { applyEventFieldOverrides, applyEventTextRemovals } from "./event-overrides.ts";
 import { filterVisibleEvents, getTodayInSeoul } from "./event-visibility.ts";
 import { collectKoreanText } from "./i18n-sources.ts";
 import { getAllPosts, type Post } from "./posts.ts";
@@ -82,14 +82,17 @@ function toItems(records: DataRecord[], fields: readonly string[]): TranslationI
 }
 
 type OverridableEvent = Parameters<typeof applyEventFieldOverrides>[0];
+type RemovableEvent = Parameters<typeof applyEventTextRemovals>[0];
 
 // 오늘 보이는 행사만. 목록 카드(index.json), 상세(items/{id}.json), 공식 값 덮어쓰기를 반영한 상세의 원문을 함께 넣는다.
+// 상세는 문장 지우기(event-overrides.ts)를 먼저 한다. 지운 문장은 화면에 없으므로 번역하지 않는다.
 export function eventTranslationItems(dataDir = DATA_DIR, today = getTodayInSeoul()): TranslationItem[] {
   const summaries = readIndexItems(dataDir, "events") as Array<DataRecord & { startDate: string; endDate: string }>;
   return filterVisibleEvents(summaries, today)
     .map((summary) => {
       const id = String(summary.id ?? "");
-      const detail = readJson<DataRecord>(path.join(dataDir, "events", "items", `${id}.json`));
+      const collected = readJson<DataRecord>(path.join(dataDir, "events", "items", `${id}.json`));
+      const detail = collected ? (applyEventTextRemovals(collected as unknown as RemovableEvent) as unknown as DataRecord) : null;
       const overridden = detail ? (applyEventFieldOverrides(detail as unknown as OverridableEvent) as unknown as DataRecord) : null;
       return {
         id,

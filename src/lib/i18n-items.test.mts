@@ -77,6 +77,24 @@ test("event sources cover today's events only, with detail fields and official o
   assert.equal(new Set(sources).size, sources.length);
 });
 
+test("event sources leave out a sentence a removal rule drops, so it is not translated", () => {
+  const dir = fixtureDataDir();
+  const request =
+    "기존 DDP 건축투어(https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156552&menuNo=200110) 삭제해주시고, 새로 업로드 부탁드립니다.";
+  writeJson(dir, "events/index.json", {
+    items: [{ id: "seoul-event-158747", title: "DDP 건축투어 2026", startDate: "2026-01-02", endDate: "2027-12-31" }],
+  });
+  writeJson(dir, "events/items/seoul-event-158747.json", {
+    id: "seoul-event-158747",
+    title: "DDP 건축투어 2026",
+    description: request,
+    program: "동대문 일대의 역사를 살펴보는 투어 프로그램입니다.",
+  });
+
+  const [item] = eventTranslationItems(dir, "2026-12-18");
+  assert.deepEqual(item.sources, ["DDP 건축투어 2026", "동대문 일대의 역사를 살펴보는 투어 프로그램입니다."]);
+});
+
 test("benefit sources are the card fields and the card's one-line highlight, and food sources are the place card fields", () => {
   const dir = fixtureDataDir();
 

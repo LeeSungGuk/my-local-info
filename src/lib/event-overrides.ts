@@ -129,3 +129,150 @@ export function formatEventOverrideNotice({ kind, override, current }: EventOver
       return `${target}: 수집 원본이 "${override.collected}"에서 "${current}"(으)로 바뀌었습니다. 공식 값을 다시 확인해 주세요.`;
   }
 }
+
+// 행사 설명처럼 기관이 자유롭게 쓰는 칸. 서울 열린데이터의 ETC_DESC·PROGRAM·PLAYER에서 온다.
+export const EVENT_FREE_TEXT_FIELDS = ["description", "program", "performer"] as const;
+export type RemovableEventField = (typeof EVENT_FREE_TEXT_FIELDS)[number];
+
+export interface EventTextRemoval {
+  eventId: string;
+  field: RemovableEventField;
+  // 수집 원본에 있는 그대로의 문장. 이 글과 똑같은 부분만 지운다.
+  text: string;
+  reason: string;
+  checkedAt: string;
+}
+
+type RemovableEvent = { id: string } & { [Field in RemovableEventField]?: unknown };
+
+// 행사 안내가 아닌 문장(등록 기관이 서울시 담당자에게 남긴 게시 관리 요청 등)을 읽을 때 지운다. 수집 파일은 고치지 않는다.
+// 칸의 나머지 글은 그대로 둔다. 원본에서 문장이 사라지거나 행사가 끝나면 빌드 로그로 알린다. 확인 기록은 docs/seoul-event-fetch-workflow.md "행사 설명의 관리 요청 문장 지우기".
+export const EVENT_TEXT_REMOVALS: readonly EventTextRemoval[] = [
+  {
+    eventId: "seoul-event-158747",
+    field: "description",
+    text: "기존 DDP 건축투어(https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156552&menuNo=200110) 삭제해주시고, 새로 업로드 부탁드립니다.",
+    reason: "등록 기관이 남긴 게시 관리 요청. 서울문화포털 행사 페이지에는 없고 열린데이터 ETC_DESC에만 있다.",
+    checkedAt: "2026-12-18",
+  },
+];
+
+// 문장을 지우고 그 자리 앞뒤의 빈칸을 한 칸으로 줄인다. 다른 곳의 줄바꿈과 빈칸은 그대로 둔다.
+function withoutText(value: string, text: string): string {
+  return value
+    .split(text)
+    .reduce((left, right) => {
+      const before = left.replace(/[ \t]+$/, "");
+      const after = right.replace(/^[ \t]+/, "");
+      const joiner = before && after && !before.endsWith("\n") && !after.startsWith("\n") ? " " : "";
+      return before + joiner + after;
+    })
+    .trim();
+}
+
+export function applyEventTextRemovals<T extends RemovableEvent>(
+  event: T,
+  removals: readonly EventTextRemoval[] = EVENT_TEXT_REMOVALS,
+): T {
+  const own = removals.filter((removal) => removal.eventId === event.id);
+  if (own.length === 0) {
+    return event;
+  }
+  const next = { ...event };
+  for (const { field, text } of own) {
+    const value = next[field];
+    if (typeof value === "string" && value.includes(text)) {
+      next[field] = withoutText(value, text) as T[RemovableEventField];
+    }
+  }
+  return next;
+}
+
+export type EventTextRemovalNoticeKind = "event-missing" | "text-gone";
+
+export interface EventTextRemovalNotice {
+  kind: EventTextRemovalNoticeKind;
+  removal: EventTextRemoval;
+}
+
+// 행사 상세가 없어졌거나 지울 문장이 수집 원본에서 사라진 규칙을 찾는다.
+export function findEventTextRemovalNotices(
+  events: readonly RemovableEvent[],
+  removals: readonly EventTextRemoval[] = EVENT_TEXT_REMOVALS,
+): EventTextRemovalNotice[] {
+  const byId = new Map(events.map((event) => [event.id, event]));
+
+  return removals.flatMap((removal): EventTextRemovalNotice[] => {
+    const event = byId.get(removal.eventId);
+    if (!event) {
+      return [{ kind: "event-missing", removal }];
+    }
+    const value = event[removal.field];
+    return typeof value === "string" && value.includes(removal.text) ? [] : [{ kind: "text-gone", removal }];
+  });
+}
+
+export function formatEventTextRemovalNotice({ kind, removal }: EventTextRemovalNotice) {
+  const target = `${removal.eventId} ${removal.field}`;
+  switch (kind) {
+    case "event-missing":
+      return `${target}: 행사 상세가 없어(끝났거나 수집에서 빠짐) 문장 지우기를 쓰지 않습니다. 지워도 됩니다.`;
+    case "text-gone":
+      return `${target}: 수집 원본에 지울 문장이 없습니다. 원본이 바뀌었으니 문장 지우기를 지우거나 새 문장으로 고쳐 주세요.`;
+  }
+}
+
+// 등록 기관이 담당자에게 남긴 관리 요청으로 보이는 말. "사전 신청 부탁드립니다", "SNS에 올려주세요" 같은 안내는 걸리지 않게 좁게 둔다.
+const ADMIN_REQUEST_PATTERNS = [
+  /삭제\s*(?:해|하여)\s*주/,
+  /삭제\s*(?:부탁|요청)/,
+  /새로\s*업로드/,
+  /업로드\s*(?:(?:해|하여)\s*주|부탁)/,
+  /수정\s*부탁/,
+  /기존\s*(?:게시물|게시글)/,
+  /담당자\s*님/,
+];
+
+export interface SuspectedAdminRequest {
+  eventId: string;
+  field: RemovableEventField;
+  sentence: string;
+}
+
+function splitSentences(value: string): string[] {
+  return value
+    .split(/\n+|(?<=[.!?。])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+// 문장 지우기를 적용한 뒤에도 남은 관리 요청 같은 문장. 빌드 로그로 알리기만 하고 지우지 않는다.
+export function findSuspectedAdminRequests(
+  events: readonly RemovableEvent[],
+  removals: readonly EventTextRemoval[] = EVENT_TEXT_REMOVALS,
+): SuspectedAdminRequest[] {
+  return events.flatMap((collected) => {
+    const event = applyEventTextRemovals(collected, removals);
+    return EVENT_FREE_TEXT_FIELDS.flatMap((field) => {
+      const value = event[field];
+      if (typeof value !== "string") {
+        return [];
+      }
+      return splitSentences(value)
+        .filter((sentence) => ADMIN_REQUEST_PATTERNS.some((pattern) => pattern.test(sentence)))
+        .map((sentence) => ({ eventId: event.id, field, sentence }));
+    });
+  });
+}
+
+function excerpt(text: string, limit = 160) {
+  return text.length > limit ? `${text.slice(0, limit)}…` : text;
+}
+
+export function formatSuspectedAdminRequest({ eventId, field, sentence }: SuspectedAdminRequest) {
+  return `${eventId} ${field}: 관리 요청 글로 보이는 문장이 있습니다. 행사 안내가 아니면 문장 지우기(EVENT_TEXT_REMOVALS)에 넣어 주세요: "${excerpt(sentence)}"`;
+}
+
+export function formatEventTextRemoval({ eventId, field, text }: EventTextRemoval) {
+  return `${eventId} ${field}: 문장을 지우고 보여 줍니다: "${excerpt(text)}"`;
+}
