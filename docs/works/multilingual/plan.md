@@ -640,3 +640,4 @@ PR 5c(#59) 위에 쌓는다(#60). 이 PR까지 병합되면 외국어판을 만�
 - `scripts/deploy-workflow.test.js`: 두 작업 모두 Build 바로 뒤에 Build again이 있고 첫 빌드가 실패할 때만 돌며 같은 스크립트·같은 빌드 값을 쓰는지. Actions의 단계 선택 규칙(`if`가 없으면 성공일 때만, `continue-on-error`)을 흉내 내어 첫 빌드 통과·첫 빌드만 실패·두 번 실패에서 배포·커밋이 도는지, 새 번역이 있을 때 두 번·세 번 실패. 스크립트는 가짜 `sleep`·`npm`으로 돌려 `sleep 60`, `npm run build` 한 번, 그때 `out/`·`.next/`가 없음, 종료 코드를 그대로 돌려줌을 확인했다. 지우기 줄을 빼거나 기다림을 바꾸면 실패한다.
 - `scripts/translate-workflows.test.js`, `scripts/translate-bulk-workflow.test.js`는 새 단계 이름·조건에 맞췄다.
 - 워크플로는 돌리지 않았다(workflow_dispatch 없음, 유료 호출 없음).
+- main `a89de1ebd`(#68·#70·#71 병합) 위로 rebase(2026-12-18): 코드·워크플로·README는 충돌 없이 올라갔다. 충돌은 문서 2개(`docs/works/README.md`, 이 문서)였고 두 쪽을 모두 살렸다. 이 문서는 #71의 15절을 그대로 두고 이 PR의 절을 16절로 옮겼으며, 병합된 #68·#70·#71은 완료로 옮겼다. rebase 뒤 `npm test`(499개), `npm run lint`, `npx tsc --noEmit -p .`, `npm run build`(배포 파일 5,610개, 산출물 검사 통과) 통과. `build-again.sh`를 쓰는 곳(`deploy.yml` 두 작업, `translate.yml`)은 그대로다.
