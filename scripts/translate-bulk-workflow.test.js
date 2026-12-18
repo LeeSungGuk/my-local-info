@@ -79,17 +79,31 @@ test("a failed build is retried once, and a second failure ends the run without 
   // 두 번째 빌드는 실패를 삼키지 않는다. 실행이 실패로 끝난다.
   assert.equal(retry["continue-on-error"], undefined);
   // 검토 PR은 빌드가 통과한 실행에서만 연다(always·failure 조건이 없다).
-  assert.equal(openPr.if, "steps.push.outputs.pushed == 'true'");
+  assert.equal(openPr.if, "steps.push.outcome == 'success'");
   assert.ok(names.indexOf("Build") < names.indexOf("Build again"));
   assert.ok(names.indexOf("Build again") < names.indexOf("Open or update review pull request"));
 });
 
-test("a failed run names the branch and warns an open review PR that holds commits this run pushed", () => {
+test("a run whose build passes reports on the open review PR only when it built the branch head, even with nothing new pushed", () => {
+  const run = step(translateJob(), "Open or update review pull request").run;
+  const guard = run.indexOf('if [ "$(git ls-remote origin "refs/heads/$REVIEW_BRANCH" | cut -f1)" != "$head" ]; then');
+  assert.ok(guard > run.indexOf('head="$(git rev-parse HEAD)"'));
+  assert.ok(guard < run.indexOf("gh pr comment"));
+  assert.ok(guard < run.indexOf("gh pr create"));
+  // 보고서 댓글은 빌드 통과를 밝혀 앞 실행의 병합 보류 댓글을 푼다.
+  assert.match(run, /echo "일괄 번역 실행 \$\{\{ github\.run_number \}\}: 빌드 통과/);
+  assert.match(run, /gh pr comment "\$pr" --body-file "\$RUNNER_TEMP\/i18n-review-comment\.md"/);
+});
+
+test("a failed or cancelled run names the branch and warns an open review PR that holds commits this run pushed", () => {
   const job = translateJob();
   const names = job.steps.map((item) => item.name);
   const report = step(job, "Report failure");
 
-  assert.equal(report.if, "failure() && steps.branch.outcome == 'success'");
+  // 취소·작업 시간 초과도 센다(빌드 전 저장은 always()라 그때도 올린다).
+  assert.equal(report.if, "(failure() || cancelled()) && steps.branch.outcome == 'success'");
+  assert.equal(report.env.JOB_STATUS, "${{ job.status }}");
+  assert.match(report.run, /"\$JOB_STATUS" = "cancelled"/);
   assert.ok(names.indexOf("Build again") < names.indexOf("Report failure"));
   assert.ok(names.indexOf("Report failure") < names.indexOf("Open or update review pull request"));
   assert.equal(report.env.BUILD_FAILED, "${{ steps.build_retry.outcome == 'failure' }}");
