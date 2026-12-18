@@ -138,7 +138,10 @@ export function buildReviewReport(input: ReviewReportInput): string {
   for (const localeCode of input.locales) {
     const file = input.files[localeCode];
     const translated = input.units.filter((unit) => translationOf(file, unit) !== undefined).length;
-    const failed = input.units.filter((unit) => file?.failed?.[unit.key]?.source === unit.source).length;
+    // 다시 번역하다 실패한 원문은 예전 번역이 남아 있으므로 번역된 원문으로 센다.
+    const failed = input.units.filter(
+      (unit) => translationOf(file, unit) === undefined && file?.failed?.[unit.key]?.source === unit.source,
+    ).length;
     lines.push(`| ${localeCode} | ${count(translated)} | ${count(failed)} | ${count(input.units.length - translated - failed)} |`);
   }
   lines.push("");

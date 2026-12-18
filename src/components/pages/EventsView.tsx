@@ -16,6 +16,7 @@ import { getLocaleView, localizeEventListItem, pickMessages, type LocaleView } f
 import { EVENTS_CATALOG_KEYS } from "@/lib/messages/events";
 import { getUnfinishedSeasonHubs } from "@/lib/season-hubs";
 import { getAllEvents, type SeoulEventSummary } from "@/lib/seoul-events";
+import { WEEKEND_PATH, WEEKEND_TITLE } from "@/lib/weekend";
 
 export const EVENTS_PATH = "/events/";
 
@@ -102,6 +103,8 @@ export default async function EventsView({ localeCode }: { localeCode: string })
 
           <div className="mt-6 flex flex-wrap gap-3">
             <QuickLink href={L.href("/events?view=ongoing")} label={t("events.quickOngoing")} />
+            {/* 이번 주말 서울은 한국어판만 있다. */}
+            {L.isKorean ? <QuickLink href={WEEKEND_PATH} label={WEEKEND_TITLE} /> : null}
             <QuickLink href={L.href("/events?view=free")} label={t("events.quickFree")} />
             <QuickLink href={L.href("/events?view=indoor")} label={t("events.quickIndoor")} />
             <QuickLink href={listHref} label={t("events.quickAll")} />

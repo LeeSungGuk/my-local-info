@@ -3,11 +3,18 @@ import test from "node:test";
 import { buildEventJsonLd, type EventJsonLdSource } from "./event-json-ld.ts";
 import {
   applyEventFieldOverrides,
+  applyEventTextRemovals,
   EVENT_FIELD_OVERRIDES,
+  EVENT_TEXT_REMOVALS,
   findEventOverrideNotices,
+  findEventTextRemovalNotices,
+  findSuspectedAdminRequests,
   formatEventOverrideNotice,
+  formatEventTextRemovalNotice,
+  formatSuspectedAdminRequest,
   getEventFieldOverrides,
   type EventFieldOverride,
+  type EventTextRemoval,
 } from "./event-overrides.ts";
 import { SEASON_HUBS } from "./season-hubs.ts";
 
@@ -148,4 +155,93 @@ test("the audience override raises the same build notices as hours and inquiry",
     findEventOverrideNotices([{ ...collected, target: "2020년생 및 이전 출생자" }], [skatingTarget])[0].kind,
     "collected-matches-official",
   );
+});
+
+// 서울 열린데이터 ETC_DESC에 2026-12-18에도 있던 글. 서울문화포털 행사 페이지에는 보이지 않는다.
+const ddpRequest =
+  "기존 DDP 건축투어(https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156552&menuNo=200110) 삭제해주시고, 새로 업로드 부탁드립니다.";
+const ddpProgram = "자하 하디드의 혁신적인 건축 철학이 담긴 DDP를 중심으로, 동대문 일대의 역사와 공간의 가치를 전문 해설사와 함께 살펴보는 투어 프로그램입니다.";
+
+const tourRequestRemoval: EventTextRemoval = {
+  eventId: "seoul-event-158747",
+  field: "description",
+  text: ddpRequest,
+  reason: "등록 기관이 남긴 게시 관리 요청",
+  checkedAt: "2026-12-18",
+};
+
+test("the DDP architecture tour detail drops the request to delete and re-upload and keeps the program", () => {
+  const collected = { id: "seoul-event-158747", description: ddpRequest, program: ddpProgram };
+  const event = applyEventTextRemovals(collected);
+
+  assert.equal(event.description, "");
+  assert.equal(event.program, ddpProgram);
+  assert.equal(collected.description, ddpRequest, "the collected record is not changed");
+  assert.equal(applyEventTextRemovals({ ...collected, id: "seoul-event-000000" }).description, ddpRequest);
+});
+
+test("a removal drops only the listed sentence and keeps the rest of the field as written", () => {
+  const removal = { ...tourRequestRemoval, text: "기존 글은 삭제해주시고, 새로 업로드 부탁드립니다." };
+  const apply = (description: string) =>
+    applyEventTextRemovals({ id: "seoul-event-158747", description }, [removal]).description;
+
+  assert.equal(apply("사전 신청 부탁드립니다. 기존 글은 삭제해주시고, 새로 업로드 부탁드립니다. 우천 시 취소됩니다."), "사전 신청 부탁드립니다. 우천 시 취소됩니다.");
+  assert.equal(apply("기존 글은 삭제해주시고, 새로 업로드 부탁드립니다.\n\n투어는 1시간 걸립니다.\n집결: 1층"), "투어는 1시간 걸립니다.\n집결: 1층");
+  assert.equal(apply("투어는 1시간 걸립니다."), "투어는 1시간 걸립니다.", "no change when the sentence is not there");
+});
+
+test("removal notices: the sentence left the collected text, or the event detail is gone", () => {
+  const notices = findEventTextRemovalNotices(
+    [{ id: "seoul-event-158747", description: "투어는 1시간 걸립니다." }],
+    [tourRequestRemoval, { ...tourRequestRemoval, eventId: "seoul-event-156552" }],
+  );
+
+  assert.deepEqual(
+    notices.map(({ kind, removal }) => [kind, removal.eventId]),
+    [
+      ["text-gone", "seoul-event-158747"],
+      ["event-missing", "seoul-event-156552"],
+    ],
+  );
+  assert.match(formatEventTextRemovalNotice(notices[0]), /^seoul-event-158747 description: 수집 원본에 지울 문장이 없습니다/);
+  assert.match(formatEventTextRemovalNotice(notices[1]), /행사 상세가 없어/);
+  assert.deepEqual(findEventTextRemovalNotices([{ id: "seoul-event-158747", description: ddpRequest }], [tourRequestRemoval]), []);
+});
+
+test("the build reports sentences that look like requests to the site staff and removes nothing", () => {
+  const events = [
+    { id: "seoul-event-1", description: `행사 안내입니다.\n${ddpRequest}`, program: "", performer: "" },
+    { id: "seoul-event-2", description: "담당자님, 포스터를 교체해 주세요.", program: "기존 게시물은 내려 주세요." },
+    {
+      id: "seoul-event-3",
+      description: "사전 신청 부탁드립니다. 인증샷을 SNS에 올려주세요. 문의는 담당자에게 해 주세요. 신청서 수정은 마감 전까지 가능합니다.",
+      program: "작품 삭제 기능과 업로드 기능을 배웁니다.",
+    },
+  ];
+  const found = findSuspectedAdminRequests(events, []);
+
+  assert.deepEqual(
+    found.map(({ eventId, field, sentence }) => [eventId, field, sentence]),
+    [
+      ["seoul-event-1", "description", ddpRequest],
+      ["seoul-event-2", "description", "담당자님, 포스터를 교체해 주세요."],
+      ["seoul-event-2", "program", "기존 게시물은 내려 주세요."],
+    ],
+  );
+  assert.match(formatSuspectedAdminRequest(found[1]), /^seoul-event-2 description: 관리 요청 글로 보이는 문장이 있습니다/);
+  assert.deepEqual(findSuspectedAdminRequests([{ ...events[0], id: "seoul-event-158747" }], [{ ...tourRequestRemoval }]), [], "a sentence a rule already removes is not reported again");
+});
+
+test("every removal names a collected field, the exact sentence, a reason and a check date", () => {
+  const keys = new Set<string>();
+  for (const removal of EVENT_TEXT_REMOVALS) {
+    assert.match(removal.eventId, /^seoul-event-\d+$/);
+    assert.match(removal.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(removal.reason.trim());
+    assert.equal(removal.text, removal.text.trim(), `${removal.eventId} sentence has no outer spaces`);
+    assert.ok(removal.text.length >= 10, `${removal.eventId} sentence is specific enough`);
+    keys.add(`${removal.eventId}:${removal.field}:${removal.text}`);
+  }
+  assert.equal(keys.size, EVENT_TEXT_REMOVALS.length);
+  assert.ok(EVENT_TEXT_REMOVALS.some((removal) => removal.eventId === "seoul-event-158747" && removal.text === ddpRequest));
 });

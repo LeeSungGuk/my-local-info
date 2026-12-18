@@ -10,6 +10,35 @@ export interface ValidationOptions {
   localeCode: string;
   // 블로그 본문처럼 Markdown 문서인 원문
   markdown?: boolean;
+  // 틀렸다고 표시한 번역 조각(data/i18n/corrections.json). 번역문에 그대로 있으면 문제다.
+  avoid?: ReadonlyArray<{ text: string; reason: string }>;
+}
+
+// ─── 검사 판 ───
+
+// 검사를 고쳐 예전에 실패한 번역이 이제 통과할 수 있으면 판을 올리고 여기에 적는다.
+// 실패 기록에는 그때의 판(check)을 남긴다. 판이 없는 기록은 1판이다.
+// 고친 검사의 문제로 그 언어에서 예전 판에 실패한 원문은 다음 실행에서 한 번 다시 번역한다. 또 실패하면 새 판으로 적혀 다시 사지 않는다.
+export const CHECK_CHANGES: ReadonlyArray<{ version: number; problem: string; locales: readonly string[]; note: string }> = [
+  {
+    version: 2,
+    problem: "문장 수가 원문과 다릅니다",
+    locales: ["ja", "zh-hans", "zh-hant"],
+    note: "2026-12-18: 일본어·중국어 문장 끝(。, 한자·가나 앞의 !?)을 빈칸 없이도 센다.",
+  },
+];
+
+export const CHECK_VERSION = Math.max(1, ...CHECK_CHANGES.map((change) => change.version));
+
+// 그 뒤에 고친 검사의 문제로 실패한 기록인가
+export function isOutdatedFailure(localeCode: string, failed: { problems: readonly string[]; check?: number }): boolean {
+  const version = failed.check ?? 1;
+  return CHECK_CHANGES.some(
+    (change) =>
+      change.version > version &&
+      change.locales.includes(localeCode) &&
+      failed.problems.some((problem) => problem.startsWith(change.problem)),
+  );
 }
 
 function trimUrl(url: string) {
@@ -214,6 +243,13 @@ const REASONING_PATTERNS: RegExp[] = [
 const ABBREVIATIONS =
   /\b(?:a\.m|p\.m|e\.g|i\.e|etc|vs|approx|mr|ms|mrs|dr|st|no|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|u\.s)\./gi;
 
+// 문장 끝. NFKC가 전각 ！？를 반각으로 바꾸므로 반각만 보면 된다.
+// - 마침표·!?: 뒤에 닫는 따옴표·괄호가 있어도 되고, 그다음 빈칸이나 줄 끝이 와야 한다(한국어·영어).
+// - 일본어·중국어 。: 빈칸 없이 다음 문장이 이어지므로 늘 문장 끝이다.
+// - !?: 바로 뒤에 한자·가나나 여는 괄호가 오면 문장 끝이다("すごい!次は"). 닫는 괄호 뒤에 오는 말은 조사일 수 있어 세지 않는다(「すごい！」と言った).
+const SENTENCE_END =
+  /[.!?。](?=[\s"'”’」』)\]*_]*(?:\s|$))|。|[!?](?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}「『【《〈〔])/gu;
+
 export function countSentences(text: string): number {
   const cleaned = withoutUrls(text.normalize("NFKC"))
     .replace(ABBREVIATIONS, (match) => match.replace(/\./g, ""))
@@ -223,7 +259,7 @@ export function countSentences(text: string): number {
   for (const line of cleaned.split("\n")) {
     const body = line.replace(/^\s*(?:#{1,6}|[-*+]|\d+[.)]|>|\|)\s*/, "").trim();
     if (!body) continue;
-    const ends = body.match(/[.!?。！？](?=[\s"'”’」』)\]*_]*(?:\s|$))/g)?.length ?? 0;
+    const ends = body.match(SENTENCE_END)?.length ?? 0;
     const tail = body.replace(/^.*[.!?。！？][\s"'”’」』)\]*_]*/, "").trim();
     count += ends + (tail && /[\p{L}\p{N}]/u.test(tail) ? 1 : 0);
   }
@@ -312,6 +348,10 @@ export function translationProblems(source: string, text: string, options: Valid
   }
 
   if (markdown) problems.push(...markdownProblems(source, text));
+
+  for (const { text: wrong, reason } of options.avoid ?? []) {
+    if (text.includes(wrong)) problems.push(`틀렸다고 표시한 번역(${wrong})이 그대로 있습니다. ${reason}`);
+  }
 
   return problems;
 }

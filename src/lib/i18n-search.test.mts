@@ -124,7 +124,7 @@ test("a foreign search index holds only items whose shown text is translated, in
   assert.equal(food.isExternal, true);
   assert.match(food.href, /^https:\/\/map\.kakao\.com\/link\/search\//);
   assert.equal(post.title, "[en] 산책 길");
-  assert.equal(post.provider, "[en] 서울시티");
+  assert.equal(post.provider, "Seoulcity");
   assert.equal(post.dateLabel, "Dec 11, 2026");
 });
 

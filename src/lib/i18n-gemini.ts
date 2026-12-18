@@ -4,6 +4,7 @@
 import {
   FatalTranslatorError,
   RateLimitError,
+  SpendingCapError,
   type Translator,
   type TranslatorRequest,
   type TranslatorResponse,
@@ -149,6 +150,8 @@ export function createGeminiTranslator(options: GeminiTranslatorOptions): Transl
     };
 
     if (response.status === 429) {
+      // 월 지출 상한: "...to prevent exceeding its monthly spending cap. Please raise your project spend cap..."
+      if (/\bspend(?:ing)? cap\b/i.test(String(json.error?.message ?? ""))) throw new SpendingCapError(errorSummary(429, json));
       const details = json.error?.details ?? [];
       const retryInfo = details.find((detail) => String(detail["@type"] ?? "").endsWith("RetryInfo"));
       const daily = details.some((detail) =>

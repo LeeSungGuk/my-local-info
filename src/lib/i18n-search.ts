@@ -6,6 +6,7 @@ import { isVisibleEvent } from "./event-visibility.ts";
 import { getFoodPlaceMapSearchUrl, type FoodPlace } from "./food.ts";
 import { formatLocaleDate, formatLocaleEventPeriod } from "./i18n-dates.ts";
 import { shownEventCardFields } from "./i18n-items.ts";
+import { getSiteName } from "./i18n-locales.ts";
 import {
   localizeBenefitListItem,
   localizeFields,
@@ -193,7 +194,7 @@ function foodItems(L: LocaleView, places: readonly FoodPlace[]): SearchIndexItem
 
 function postItems(L: LocaleView, posts: readonly Post[]): SearchIndexItem[] {
   const typeLabel = L.t("search.typeBlog");
-  const provider = L.t("site.name");
+  const provider = getSiteName(L.localeCode);
   return localizePostCards(L.localeCode, posts, POST_LIST_CARD_FIELDS).map((post) => ({
     id: post.slug,
     type: "blog",
