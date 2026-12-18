@@ -7,6 +7,8 @@ const os = require("node:os");
 const path = require("node:path");
 
 const script = path.join(__dirname, "report-event-overrides.mjs");
+const DDP_REQUEST =
+  "기존 DDP 건축투어(https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156552&menuNo=200110) 삭제해주시고, 새로 업로드 부탁드립니다.";
 
 function runWithEventFiles(files, { githubActions = false } = {}) {
   const cwd = mkdtempSync(path.join(os.tmpdir(), "event-overrides-"));
@@ -43,14 +45,40 @@ test("reads the detail file before the index summary, like the event detail page
         { id: "seoul-event-159958", timeText: "stale", inquiry: "stale" },
         { id: "seoul-event-159960", timeText: "(일-목) 17:30~22:00 / (금-토) 17:30~22:30", inquiry: "02-3788-8168" },
         { id: "seoul-event-159961", timeText: "10:00~21:30 (금,토 ~24:30)", inquiry: "02-120", target: "누구나" },
+        { id: "seoul-event-158747", title: "DDP 건축투어 2026" },
       ],
     },
     "items/seoul-event-159958.json": { id: "seoul-event-159958", timeText: "18:00 ~ 23:00", inquiry: "02-3788-8168" },
+    "items/seoul-event-158747.json": { id: "seoul-event-158747", description: DDP_REQUEST, program: "투어 프로그램입니다." },
   });
 
   assert.equal(status, 0);
-  assert.match(output, /덮어쓰기 6건 모두 그대로 씁니다/);
+  assert.match(output, /덮어쓰기 6건, 문장 지우기 1건 모두 그대로 씁니다/);
   assert.doesNotMatch(output, /::warning/);
+});
+
+test("logs each sentence it removes, and warns about request-like sentences no rule covers", () => {
+  const { status, output } = runWithEventFiles(
+    {
+      "index.json": {
+        items: [
+          { id: "seoul-event-158747", title: "DDP 건축투어 2026" },
+          { id: "seoul-event-2", title: "가을 음악회" },
+          { id: "seoul-event-3", title: "야외 영화제" },
+        ],
+      },
+      "items/seoul-event-158747.json": { id: "seoul-event-158747", description: DDP_REQUEST },
+      "items/seoul-event-2.json": { id: "seoul-event-2", description: "공연 안내입니다. 기존 게시물은 삭제 부탁드립니다." },
+      "items/seoul-event-3.json": { id: "seoul-event-3", description: "사전 신청 부탁드립니다. 인증샷을 SNS에 올려주세요." },
+    },
+    { githubActions: true },
+  );
+
+  assert.equal(status, 0);
+  assert.match(output, /\[행사 덮어쓰기\] seoul-event-158747 description: 문장을 지우고 보여 줍니다: "기존 DDP 건축투어/);
+  assert.match(output, /::warning title=행사 덮어쓰기::seoul-event-2 description: 관리 요청 글로 보이는 문장이 있습니다.*"기존 게시물은 삭제 부탁드립니다\."/);
+  assert.doesNotMatch(output, /seoul-event-3/);
+  assert.doesNotMatch(output, /seoul-event-158747 description: 관리 요청/);
 });
 
 test("a missing or broken events index is a notice, not a build failure", () => {
