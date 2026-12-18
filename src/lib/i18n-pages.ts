@@ -309,7 +309,7 @@ export function buildLocalizedPageMetadata(
   const foreign =
     locale && locale.code !== DEFAULT_LOCALE
       ? {
-          siteName: t("site.name"),
+          siteName: locale.siteName,
           ogLocale: locale.ogLocale,
           image: input.image ?? { ...DEFAULT_OG_IMAGE, alt: t("site.homeTitle") },
         }

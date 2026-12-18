@@ -1,5 +1,7 @@
 // 사이트 언어 목록. 한국어가 기본이고 지금 주소를 그대로 쓴다. 외국어는 /{pathPrefix}/ 아래에 둔다.
 // 언어를 더할 때(예: 태국어, 베트남어)는 여기에 한 줄을 더하고 국기 그림(FlagIcon)을 더한다.
+import { SITE_NAME } from "./site-config.ts";
+
 export const DEFAULT_LOCALE = "ko";
 
 export interface SiteLocale {
@@ -11,21 +13,44 @@ export interface SiteLocale {
   ogLocale: string;
   // 그 언어로 쓴 언어 이름
   nativeName: string;
+  // 그 언어로 쓴 사이트 이름. 번역하지 않고 여기에 고정한다. 용어집(data/i18n/glossary.json)의 "서울시티" 표기와 같아야 한다.
+  siteName: string;
   flag: "kr" | "us" | "jp" | "cn" | "tw";
 }
 
 export const SITE_LOCALES: readonly SiteLocale[] = [
-  { code: "ko", pathPrefix: "", langTag: "ko", ogLocale: "ko_KR", nativeName: "한국어", flag: "kr" },
-  { code: "en", pathPrefix: "en", langTag: "en", ogLocale: "en_US", nativeName: "English", flag: "us" },
-  { code: "ja", pathPrefix: "ja", langTag: "ja", ogLocale: "ja_JP", nativeName: "日本語", flag: "jp" },
-  { code: "zh-hans", pathPrefix: "zh-hans", langTag: "zh-Hans", ogLocale: "zh_CN", nativeName: "简体中文", flag: "cn" },
-  { code: "zh-hant", pathPrefix: "zh-hant", langTag: "zh-Hant", ogLocale: "zh_TW", nativeName: "繁體中文", flag: "tw" },
+  { code: "ko", pathPrefix: "", langTag: "ko", ogLocale: "ko_KR", nativeName: "한국어", siteName: SITE_NAME, flag: "kr" },
+  { code: "en", pathPrefix: "en", langTag: "en", ogLocale: "en_US", nativeName: "English", siteName: "Seoulcity", flag: "us" },
+  { code: "ja", pathPrefix: "ja", langTag: "ja", ogLocale: "ja_JP", nativeName: "日本語", siteName: "ソウルシティ", flag: "jp" },
+  {
+    code: "zh-hans",
+    pathPrefix: "zh-hans",
+    langTag: "zh-Hans",
+    ogLocale: "zh_CN",
+    nativeName: "简体中文",
+    siteName: "Seoulcity",
+    flag: "cn",
+  },
+  {
+    code: "zh-hant",
+    pathPrefix: "zh-hant",
+    langTag: "zh-Hant",
+    ogLocale: "zh_TW",
+    nativeName: "繁體中文",
+    siteName: "Seoulcity",
+    flag: "tw",
+  },
 ];
 
 export const FOREIGN_LOCALES = SITE_LOCALES.filter((locale) => locale.code !== DEFAULT_LOCALE);
 
 export function getSiteLocale(code: string): SiteLocale | undefined {
   return SITE_LOCALES.find((locale) => locale.code === code);
+}
+
+// 그 언어의 사이트 이름. 모르는 언어는 한국어 이름이다.
+export function getSiteName(code: string): string {
+  return getSiteLocale(code)?.siteName ?? SITE_NAME;
 }
 
 // 한국어 주소("/about/")를 그 언어의 주소로 바꾼다. 경로는 "/"로 시작하고 "/"로 끝난다.

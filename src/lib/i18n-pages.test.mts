@@ -179,7 +179,8 @@ test("localized page metadata keeps Korean as is and localizes the foreign site 
 
   const english = buildLocalizedPageMetadata("en", "/about/", input, pages);
   const og = english.openGraph as { siteName?: string; locale?: string; images?: Array<{ alt: string }> };
-  assert.equal(og.siteName, "[en] 서울시티");
+  // 사이트 이름은 번역하지 않고 언어마다 고정한 이름이다(i18n-locales.ts siteName).
+  assert.equal(og.siteName, "Seoulcity");
   assert.equal(og.locale, "en_US");
   assert.equal(og.images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
   assert.equal((english.twitter as { images?: Array<{ alt: string }> }).images?.[0].alt, `[en] ${DEFAULT_OG_IMAGE.alt}`);
