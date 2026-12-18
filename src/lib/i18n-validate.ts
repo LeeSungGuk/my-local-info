@@ -10,6 +10,35 @@ export interface ValidationOptions {
   localeCode: string;
   // 블로그 본문처럼 Markdown 문서인 원문
   markdown?: boolean;
+  // 틀렸다고 표시한 번역 조각(data/i18n/corrections.json). 번역문에 그대로 있으면 문제다.
+  avoid?: ReadonlyArray<{ text: string; reason: string }>;
+}
+
+// ─── 검사 판 ───
+
+// 검사를 고쳐 예전에 실패한 번역이 이제 통과할 수 있으면 판을 올리고 여기에 적는다.
+// 실패 기록에는 그때의 판(check)을 남긴다. 판이 없는 기록은 1판이다.
+// 고친 검사의 문제로 그 언어에서 예전 판에 실패한 원문은 다음 실행에서 한 번 다시 번역한다. 또 실패하면 새 판으로 적혀 다시 사지 않는다.
+export const CHECK_CHANGES: ReadonlyArray<{ version: number; problem: string; locales: readonly string[]; note: string }> = [
+  {
+    version: 2,
+    problem: "문장 수가 원문과 다릅니다",
+    locales: ["ja", "zh-hans", "zh-hant"],
+    note: "2026-12-18: 일본어·중국어 문장 끝(。, 한자·가나 앞의 !?)을 빈칸 없이도 센다.",
+  },
+];
+
+export const CHECK_VERSION = Math.max(1, ...CHECK_CHANGES.map((change) => change.version));
+
+// 그 뒤에 고친 검사의 문제로 실패한 기록인가
+export function isOutdatedFailure(localeCode: string, failed: { problems: readonly string[]; check?: number }): boolean {
+  const version = failed.check ?? 1;
+  return CHECK_CHANGES.some(
+    (change) =>
+      change.version > version &&
+      change.locales.includes(localeCode) &&
+      failed.problems.some((problem) => problem.startsWith(change.problem)),
+  );
 }
 
 function trimUrl(url: string) {
@@ -319,6 +348,10 @@ export function translationProblems(source: string, text: string, options: Valid
   }
 
   if (markdown) problems.push(...markdownProblems(source, text));
+
+  for (const { text: wrong, reason } of options.avoid ?? []) {
+    if (text.includes(wrong)) problems.push(`틀렸다고 표시한 번역(${wrong})이 그대로 있습니다. ${reason}`);
+  }
 
   return problems;
 }

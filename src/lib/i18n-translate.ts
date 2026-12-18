@@ -1,14 +1,18 @@
 // 번역 실행기. 어떤 AI를 쓰는지 모르고 Translator 함수 하나만 부른다(실제 호출은 i18n-gemini.ts, 테스트는 가짜 번역기).
-// 1. 번역 파일에 같은 원문의 번역이 있으면 건너뛴다(원문 해시 캐시).
+// 1. 번역 파일에 같은 원문의 번역이 있으면 건너뛴다(원문 해시 캐시). 다만 아래 번역은 다시 번역한다(pendingReason).
+//    - 용어집에서 다시 맞추라고 한 용어(retranslate)가 들었는데 그 표기의 지문이 번역에 없다
+//    - 틀렸다고 표시한 조각(data/i18n/corrections.json)이 번역문에 남아 있다
+//    - 실패 기록이 그 뒤에 고친 검사의 문제였다(i18n-validate.ts CHECK_CHANGES)
 // 2. 원문을 묶어 보내고, 돌아온 번역문을 검사한다(i18n-validate.ts). 통과하면 저장한다.
 // 3. 검사에 걸린 원문은 문제를 알려 주며 하나씩 한 번 더 번역한다. 또 걸리면 실패로 적고 그 원문의 외국어판은 만들지 않는다.
 // 4. 요청 한도(429)에 걸리면 기다렸다 다시 보내고, 하루 한도이거나 너무 오래 걸리면 그때까지의 결과를 저장하고 멈춘다.
 //    월 지출 상한(429)은 기다려도 풀리지 않으므로 기다리지 않고 바로 멈춘다.
 //    다음 실행은 저장된 번역을 건너뛰므로 멈춘 곳부터 이어진다.
 // 5. 한 번에 번역할 원문 수, 비용, 시간 상한을 넘기기 전에 멈춘다.
-import type { Glossary } from "./i18n-glossary.ts";
-import { sourceKey, type TranslationFile } from "./i18n-store.ts";
-import { translationProblems } from "./i18n-validate.ts";
+import { correctionsFor, type TranslationCorrection } from "./i18n-corrections.ts";
+import { glossaryName, requiredGlossaryMarks, type Glossary } from "./i18n-glossary.ts";
+import { sourceKey, type TranslationEntry, type TranslationFile } from "./i18n-store.ts";
+import { CHECK_VERSION, isOutdatedFailure, translationProblems } from "./i18n-validate.ts";
 
 export interface TranslationUnit {
   key: string;
@@ -101,11 +105,9 @@ export function glossaryHintsFor(glossary: Glossary, localeCode: string, sources
     const words = [term.ko, ...(term.aliases ?? [])];
     const found = words.filter((word) => sources.some((source) => source.includes(word)));
     if (found.length === 0) continue;
-    const own = term.names[localeCode];
-    const simplified = localeCode === "zh-hant" && !own ? term.names["zh-hans"] : undefined;
-    const name = own ?? simplified;
+    const name = glossaryName(term, localeCode);
     if (!name) continue;
-    for (const ko of found) hints.push({ ko, name, ...(simplified ? { fromSimplified: true } : {}) });
+    for (const ko of found) hints.push({ ko, name: name.name, ...(name.fromSimplified ? { fromSimplified: true } : {}) });
   }
   return hints;
 }
@@ -233,6 +235,7 @@ export interface TranslateLocaleOptions {
   file: TranslationFile;
   translator: Translator;
   glossary: Glossary;
+  corrections?: readonly TranslationCorrection[];
   limits?: RunLimits;
   prices?: Prices;
   batchLimits?: BatchLimits;
@@ -260,12 +263,53 @@ export function pruneTranslationFile(file: TranslationFile, units: readonly Tran
   return removed;
 }
 
-export function pendingUnits(units: readonly TranslationUnit[], file: TranslationFile, retryFailed = false): TranslationUnit[] {
-  return units.filter((unit) => {
-    if (file.entries[unit.key]?.source === unit.source) return false;
-    if (!retryFailed && file.failed?.[unit.key]?.source === unit.source) return false;
-    return true;
-  });
+// ─── 번역할 원문 ───
+
+// 이번 실행에서 번역하는 까닭.
+// new: 번역이 없다. glossary: 다시 맞출 용어집 표기를 맞추지 않았다. correction: 틀렸다고 표시한 조각이 남았다.
+// check: 그 뒤에 고친 검사의 문제로 실패했다. retry-failed: --retry-failed로 실패한 원문을 다시 시도한다.
+export type PendingReason = "new" | "glossary" | "correction" | "check" | "retry-failed";
+
+export interface PendingContext {
+  localeCode: string;
+  glossary: Glossary;
+  corrections?: readonly TranslationCorrection[];
+  retryFailed?: boolean;
+}
+
+function missingGlossaryMarks(context: PendingContext, source: string, done: readonly string[] = []) {
+  const have = new Set(done);
+  return requiredGlossaryMarks(context.glossary, context.localeCode, source).some((mark) => !have.has(mark));
+}
+
+// 있는 번역을 다시 번역해야 하는 까닭
+function staleReason(unit: TranslationUnit, entry: TranslationEntry, context: PendingContext): PendingReason | undefined {
+  const corrections = correctionsFor(context.corrections ?? [], context.localeCode, unit.key);
+  if (corrections.some((item) => entry.text.includes(item.wrong))) return "correction";
+  if (missingGlossaryMarks(context, unit.source, entry.glossary)) return "glossary";
+  return undefined;
+}
+
+// 이 원문을 이번에 번역할 까닭. 번역하지 않으면 undefined다.
+// 검사를 두 번 통과하지 못한 원문은 같은 조건으로 다시 사지 않는다. 그 뒤에 검사를 고쳤거나 맞출 용어집 표기가 바뀌었을 때만 한 번 더 번역한다.
+// 다시 번역하다 실패한 원문은 예전 번역을 그대로 보여 준다.
+export function pendingReason(unit: TranslationUnit, file: TranslationFile, context: PendingContext): PendingReason | undefined {
+  const entry = file.entries[unit.key];
+  const hasEntry = entry?.source === unit.source;
+  const stale = hasEntry ? staleReason(unit, entry, context) : undefined;
+  if (hasEntry && !stale) return undefined;
+  const failed = file.failed?.[unit.key];
+  if (failed?.source === unit.source) {
+    if (context.retryFailed) return "retry-failed";
+    if (isOutdatedFailure(context.localeCode, failed)) return "check";
+    if (missingGlossaryMarks(context, unit.source, failed.glossary)) return "glossary";
+    return undefined;
+  }
+  return stale ?? "new";
+}
+
+export function pendingUnits(units: readonly TranslationUnit[], file: TranslationFile, context: PendingContext): TranslationUnit[] {
+  return units.filter((unit) => pendingReason(unit, file, context) !== undefined);
 }
 
 class StopRun extends Error {
@@ -286,6 +330,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     file,
     translator,
     glossary,
+    corrections = [],
     limits = {},
     prices = HYDROGEN_PRICES,
     batchLimits = DEFAULT_BATCH_LIMITS,
@@ -314,7 +359,8 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     stopReason: "done",
     errors: [],
   };
-  const pending = pendingUnits(units, file, retryFailed);
+  const context: PendingContext = { localeCode, glossary, corrections, retryFailed };
+  const pending = pendingUnits(units, file, context);
 
   // 한도·일시 오류를 처리하며 한 번 보낸다. 더 보낼 수 없으면 StopRun을 던진다.
   async function send(request: TranslatorRequest, baseEstimateUsd: number): Promise<TranslatorResponse> {
@@ -370,10 +416,21 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     }
   }
 
+  // 맞춘 용어집 표기의 지문을 함께 남긴다. 다음 실행은 이 지문으로 다시 번역할지 정한다.
+  function glossaryMarks(unit: TranslationUnit) {
+    const marks = requiredGlossaryMarks(glossary, localeCode, unit.source);
+    return marks.length > 0 ? { glossary: marks } : {};
+  }
+
   function accept(unit: TranslationUnit, text: string) {
-    file.entries[unit.key] = { source: unit.source, text };
+    file.entries[unit.key] = { source: unit.source, text, ...glossaryMarks(unit) };
     delete file.failed![unit.key];
     result.translated += 1;
+  }
+
+  function problemsOf(unit: TranslationUnit, text: string) {
+    const avoid = correctionsFor(corrections, localeCode, unit.key).map(({ wrong, reason }) => ({ text: wrong, reason }));
+    return translationProblems(unit.source, text, { localeCode, markdown: unit.markdown, avoid });
   }
 
   async function translateBatch(batch: TranslationUnit[]) {
@@ -390,7 +447,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
 
     for (const [index, unit] of batch.entries()) {
       const text = texts.get(String(index)) ?? "";
-      const problems = translationProblems(unit.source, text, { localeCode, markdown: unit.markdown });
+      const problems = problemsOf(unit, text);
       if (problems.length === 0) {
         accept(unit, text);
         continue;
@@ -403,11 +460,17 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
         estimateRequest(localeCode, [unit], hints.length, prices).costUsd,
       );
       const retryText = retry.items.find((item) => item.id === "0")?.text ?? "";
-      const retryProblems = translationProblems(unit.source, retryText, { localeCode, markdown: unit.markdown });
+      const retryProblems = problemsOf(unit, retryText);
       if (retryProblems.length === 0) {
         accept(unit, retryText);
       } else {
-        file.failed![unit.key] = { source: unit.source, problems: retryProblems, failedOn: today };
+        file.failed![unit.key] = {
+          source: unit.source,
+          problems: retryProblems,
+          failedOn: today,
+          check: CHECK_VERSION,
+          ...glossaryMarks(unit),
+        };
         result.failed += 1;
         log(`검사를 두 번 통과하지 못해 건너뜁니다(${unit.group}): ${retryProblems.join(" / ")}`);
       }
@@ -433,6 +496,6 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     save(file);
   }
 
-  result.pending = pendingUnits(units, file, false).length;
+  result.pending = pendingUnits(units, file, { ...context, retryFailed: false }).length;
   return result;
 }

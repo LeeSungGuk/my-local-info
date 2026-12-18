@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Glossary } from "./i18n-glossary.ts";
+import { requiredGlossaryMarks, type Glossary } from "./i18n-glossary.ts";
 import { sourceKey, type TranslationFile } from "./i18n-store.ts";
 import {
   buildTranslationUnits,
   FatalTranslatorError,
   glossaryHintsFor,
   makeBatches,
+  pendingReason,
   pendingUnits,
   pruneTranslationFile,
   RateLimitError,
@@ -16,6 +17,7 @@ import {
   type Translator,
   type TranslatorRequest,
 } from "./i18n-translate.ts";
+import { CHECK_VERSION } from "./i18n-validate.ts";
 
 const GLOSSARY: Glossary = {
   sources: {},
@@ -358,5 +360,120 @@ test("prune drops translations and failures whose source is gone", () => {
   assert.equal(pruneTranslationFile(file, units("홈")), 2);
   assert.deepEqual(Object.keys(file.entries), [sourceKey("홈")]);
   assert.deepEqual(file.failed, {});
-  assert.deepEqual(pendingUnits(units("홈", "새 글"), file).map((unit) => unit.source), ["새 글"]);
+  assert.deepEqual(pendingUnits(units("홈", "새 글"), file, { localeCode: "en", glossary: GLOSSARY }).map((unit) => unit.source), ["새 글"]);
+});
+
+// ─── 다시 번역 표시 ───
+
+const SITE_TERM = {
+  ko: "서울시티",
+  category: "site" as const,
+  names: { en: "Seoulcity", ja: "ソウルシティ" },
+  sources: [],
+  retranslate: ["ja"],
+};
+const MARKED_GLOSSARY: Glossary = { sources: {}, terms: [...GLOSSARY.terms, SITE_TERM] };
+const marked = { ...base, glossary: MARKED_GLOSSARY };
+
+test("a cached translation with a term marked for retranslation is translated once and records the term's fingerprint", async () => {
+  const file = emptyFile();
+  const key = sourceKey("서울시티 홈");
+  file.entries[key] = { source: "서울시티 홈", text: "ソウルシティ (서울시티) ホーム" };
+  const english: TranslationFile = { entries: { [key]: { source: "서울시티 홈", text: "Seoulcity Home" } }, failed: {} };
+  const list = units("서울시티 홈");
+
+  assert.equal(pendingReason(list[0], file, { localeCode: "ja", glossary: MARKED_GLOSSARY }), "glossary");
+  // retranslate에 없는 언어는 예전 번역을 그대로 쓴다.
+  assert.equal(pendingReason(list[0], english, { localeCode: "en", glossary: MARKED_GLOSSARY }), undefined);
+
+  const { translator, calls } = fakeTranslator(() => "ソウルシティ ホーム");
+  const first = await translateLocale({ ...marked, localeCode: "ja", units: list, file, translator });
+  assert.deepEqual([first.translated, calls.length], [1, 1]);
+  assert.deepEqual(calls[0].glossary, [{ ko: "서울시티", name: "ソウルシティ" }]);
+  assert.equal(file.entries[key].text, "ソウルシティ ホーム");
+  assert.deepEqual(file.entries[key].glossary, requiredGlossaryMarks(MARKED_GLOSSARY, "ja", "서울시티 홈"));
+
+  // 표시가 풀려 다음 실행은 사지 않는다.
+  const again = await translateLocale({ ...marked, localeCode: "ja", units: list, file, translator });
+  assert.deepEqual([again.translated, calls.length], [0, 1]);
+
+  // 표기를 바꾸면 지문이 바뀌어 다시 번역한다.
+  const renamed: Glossary = { sources: {}, terms: [{ ...SITE_TERM, names: { ...SITE_TERM.names, ja: "ソウル・シティ" } }] };
+  assert.equal(pendingReason(list[0], file, { localeCode: "ja", glossary: renamed }), "glossary");
+});
+
+test("a translation marked wrong is translated again, told why, and the mark clears once the wrong text is gone", async () => {
+  const source = "모래상점";
+  const key = sourceKey(source);
+  const file: TranslationFile = { entries: { [key]: { source, text: "沙漏商店 (모래상점)" } }, failed: {} };
+  const corrections = [{ locale: "zh-hans", key, wrong: "沙漏商店", reason: "모래시계 가게가 아닙니다.", addedOn: "2026-12-18" }];
+  const list = units(source);
+
+  assert.equal(pendingReason(list[0], file, { localeCode: "zh-hans", glossary: GLOSSARY, corrections }), "correction");
+  assert.equal(pendingReason(list[0], file, { localeCode: "ja", glossary: GLOSSARY, corrections }), undefined);
+
+  // 첫 번역이 또 틀리면 이유를 알려 주며 한 번 더 번역한다.
+  const { translator, calls } = fakeTranslator((_source, request) => (request.problems ? "沙子商店 (모래상점)" : "沙漏商店 (모래상점)"));
+  const result = await translateLocale({ ...base, localeCode: "zh-hans", units: list, file, translator, corrections });
+  assert.deepEqual([result.translated, result.retried, calls.length], [1, 1, 2]);
+  assert.match(calls[1].problems?.join() ?? "", /沙漏商店.*모래시계 가게가 아닙니다/);
+  assert.equal(file.entries[key].text, "沙子商店 (모래상점)");
+  assert.equal(pendingReason(list[0], file, { localeCode: "zh-hans", glossary: GLOSSARY, corrections }), undefined);
+});
+
+test("a retranslation that fails twice keeps the old translation and is not bought again", async () => {
+  const source = "모래상점";
+  const key = sourceKey(source);
+  const file: TranslationFile = { entries: { [key]: { source, text: "沙漏商店 (모래상점)" } }, failed: {} };
+  const corrections = [{ locale: "zh-hans", key, wrong: "沙漏商店", reason: "모래시계 가게가 아닙니다.", addedOn: "2026-12-18" }];
+  const { translator, calls } = fakeTranslator(() => "沙漏商店 (모래상점)");
+
+  const first = await translateLocale({ ...base, localeCode: "zh-hans", units: units(source), file, translator, corrections });
+  assert.deepEqual([first.translated, first.failed, calls.length], [0, 1, 2]);
+  assert.equal(file.entries[key].text, "沙漏商店 (모래상점)");
+  assert.equal(file.failed?.[key]?.check, CHECK_VERSION);
+
+  await translateLocale({ ...base, localeCode: "zh-hans", units: units(source), file, translator, corrections });
+  assert.equal(calls.length, 2);
+});
+
+test("a failure from a check fixed later is retried once in the languages the fix affects", async () => {
+  const source = "첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.";
+  const key = sourceKey(source);
+  const failedBefore = (): TranslationFile => ({
+    entries: {},
+    failed: { [key]: { source, problems: ["문장 수가 원문과 다릅니다(3 → 1)."], failedOn: "2026-12-18" } },
+  });
+  const list = units(source);
+
+  assert.equal(pendingReason(list[0], failedBefore(), { localeCode: "ja", glossary: GLOSSARY }), "check");
+  assert.equal(pendingReason(list[0], failedBefore(), { localeCode: "en", glossary: GLOSSARY }), undefined);
+
+  const file = failedBefore();
+  const { translator } = fakeTranslator(() => "一文目です。二文目です。三文目です。");
+  const result = await translateLocale({ ...base, localeCode: "ja", units: list, file, translator });
+  assert.equal(result.translated, 1);
+  assert.equal(file.failed?.[key], undefined);
+
+  // 고친 검사로도 또 실패하면 새 판으로 적어 다시 사지 않는다.
+  const stillBroken = failedBefore();
+  const broken = fakeTranslator(() => "一文目です。");
+  await translateLocale({ ...base, localeCode: "ja", units: list, file: stillBroken, translator: broken.translator });
+  assert.equal(stillBroken.failed?.[key]?.check, CHECK_VERSION);
+  assert.equal(pendingReason(list[0], stillBroken, { localeCode: "ja", glossary: GLOSSARY }), undefined);
+});
+
+test("an old failure whose source has a term marked for retranslation is tried once with the glossary name", () => {
+  const source = "서울시티 소개 3건";
+  const key = sourceKey(source);
+  const file: TranslationFile = {
+    entries: {},
+    failed: { [key]: { source, problems: ["숫자가 빠졌거나 바뀌었습니다: 3"], failedOn: "2026-12-18" } },
+  };
+  const [unit] = units(source);
+
+  assert.equal(pendingReason(unit, file, { localeCode: "ja", glossary: MARKED_GLOSSARY }), "glossary");
+  file.failed![key] = { ...file.failed![key], check: CHECK_VERSION, glossary: requiredGlossaryMarks(MARKED_GLOSSARY, "ja", source) };
+  assert.equal(pendingReason(unit, file, { localeCode: "ja", glossary: MARKED_GLOSSARY }), undefined);
+  assert.equal(pendingReason(unit, file, { localeCode: "ja", glossary: MARKED_GLOSSARY, retryFailed: true }), "retry-failed");
 });

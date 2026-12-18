@@ -11,13 +11,20 @@ import { MESSAGES, type MessageKey } from "./i18n-messages.ts";
 export interface TranslationEntry {
   source: string;
   text: string;
+  // 이 번역이 맞춘 용어집 표기의 지문(용어집 retranslate에 그 언어가 있는 용어만, i18n-glossary.ts)
+  glossary?: string[];
 }
 
 // 검사를 두 번 통과하지 못한 원문. 원문이 그대로면 다음 실행에서도 건너뛴다(--retry-failed로 다시 시도).
+// 검사 판(check)이 그 뒤에 고친 검사의 문제거나, 맞춰야 할 용어집 지문이 바뀌면 다음 실행에서 한 번 다시 번역한다(i18n-translate.ts).
 export interface FailedTranslation {
   source: string;
   problems: string[];
   failedOn: string;
+  // 실패를 적은 검사 판(i18n-validate.ts CHECK_VERSION). 없으면 1판이다.
+  check?: number;
+  // 그때 맞추려던 용어집 지문
+  glossary?: string[];
 }
 
 export interface TranslationFile {

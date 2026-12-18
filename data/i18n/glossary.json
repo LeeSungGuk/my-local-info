@@ -16,6 +16,14 @@
     "shin-in-ryu": {
       "name": "신인류 공식 유튜브 채널",
       "url": "https://www.youtube.com/@shin_in_ryu"
+    },
+    "seoulcities": {
+      "name": "서울시티 누리집",
+      "url": "https://seoulcities.net/"
+    },
+    "seoul-library": {
+      "name": "서울도서관 영문 누리집",
+      "url": "https://lib.seoul.go.kr/rwww/html/en/"
     }
   },
   "terms": [
@@ -1343,6 +1351,71 @@
         }
       ],
       "note": "밴드 이름이다. 뜻(새로운 인류)을 옮기지 않고 밴드가 공식 채널에 쓰는 로마자 이름을 쓴다."
+    },
+    {
+      "ko": "서울도서관",
+      "category": "place",
+      "names": {
+        "en": "Seoul Metropolitan Library",
+        "ja": "ソウル図書館",
+        "zh-hans": "首尔图书馆"
+      },
+      "sources": [
+        {
+          "id": "seoul-dictionary",
+          "term": "서울도서관",
+          "url": "https://news.seoul.go.kr/culture/dictionaryseoul/search?schKeyword=%EC%84%9C%EC%9A%B8%EB%8F%84%EC%84%9C%EA%B4%80",
+          "checkedOn": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "ko": "생각마루",
+      "category": "place",
+      "names": {
+        "en": "Saenggak Maru",
+        "ja": "センガンマル",
+        "zh-hans": "思考廊",
+        "zh-hant": "思考廊"
+      },
+      "sources": [
+        {
+          "id": "seoul-library",
+          "term": "Saenggak Maru(Think Floor)",
+          "url": "https://lib.seoul.go.kr/rwww/html/en/generalRoom.jsp",
+          "checkedOn": "2026-12-18"
+        }
+      ],
+      "note": "서울도서관 1·2층의 계단식 나무 열람 공간. en은 서울도서관 영문 누리집 표기다. 서울도서관 일본어·중국어 누리집과 서울시 외국어 표기 사전에는 이 공간의 표기가 없어 ja·zh는 정했다. ja는 다른 구 이름(チョンノ区)처럼 발음대로 센강마루를 옮긴 センガンマル(첫 일괄 번역 4건 모두 이 표기). zh는 서울시 외국어 표기 사전이 같은 이름의 뚝섬 '서울 생각마루'를 首尔思考廊으로 옮긴 것을 따라 思考廊(번체도 같은 글자). 뚝섬한강공원의 '서울생각마루'는 다른 곳이다.",
+      "retranslate": [
+        "en",
+        "zh-hans",
+        "zh-hant"
+      ]
+    },
+    {
+      "ko": "서울시티",
+      "category": "site",
+      "names": {
+        "en": "Seoulcity",
+        "ja": "ソウルシティ",
+        "zh-hans": "Seoulcity",
+        "zh-hant": "Seoulcity"
+      },
+      "sources": [
+        {
+          "id": "seoulcities",
+          "term": "서울시티",
+          "url": "https://seoulcities.net/",
+          "checkedOn": "2026-12-18"
+        }
+      ],
+      "note": "이 사이트의 이름. 공식 외국어 표기가 따로 없어 정했다(2026-12-18). en·zh-hans·zh-hant는 Seoulcity: 도메인(seoulcities.net)과 같고, 첫 일괄 번역에서 en 24건 모두, zh-hans 25건 중 18건, zh-hant 24건 중 13건이 이 표기다. 首尔城市·首爾城市는 '서울이라는 도시'로 읽혀 사이트 이름과 도시가 헷갈린다. ja는 ソウルシティ: 첫 일괄 번역 23건 중 19건이 이 표기이고, 일본 독자는 외래 브랜드 이름을 가타카나로 읽고 찾는다. 머리말·제목의 사이트 이름(src/lib/i18n-locales.ts siteName)도 같은 표기다.",
+      "retranslate": [
+        "ja",
+        "zh-hans",
+        "zh-hant"
+      ]
     }
   ]
 }
