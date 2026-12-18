@@ -107,6 +107,45 @@ test("sentence counts ignore abbreviations, decimals, and ellipses", () => {
   assert.equal(countSentences("## 제목\n\n- 항목 하나\n- 항목 둘."), 3);
 });
 
+test("Japanese and Chinese sentence ends count without a following space", () => {
+  assert.equal(countSentences("これは一文目です。これは二文目です。これは三文目です。"), 3);
+  assert.equal(countSentences("这是第一句。这是第二句！这是第三句？"), 3);
+  assert.equal(countSentences("這是第一句。這是第二句！這是第三句？"), 3);
+  // 반각 !?도 바로 뒤에 한자·가나가 오면 문장 끝이다.
+  assert.equal(countSentences("すごい!次へ行こう。"), 2);
+  assert.equal(countSentences("太好了?我们走吧。"), 2);
+  // 마지막 문장 끝이 없어도 센다.
+  assert.equal(countSentences("一文目です。二文目"), 2);
+});
+
+test("Japanese and Chinese sentence counts handle decimals, ellipses, ?!, and closing brackets", () => {
+  assert.equal(countSentences("価格は3.5ドルです。合計は1,000.5ウォンです。"), 2);
+  assert.equal(countSentences("そうですね……。次に行きます。"), 2);
+  assert.equal(countSentences("待って……次は行きます。"), 1);
+  assert.equal(countSentences("本当？！次は行きます。"), 2);
+  assert.equal(countSentences("「これは一文目です。」これは二文目です。"), 2);
+  assert.equal(countSentences("『本の名前』を読みました。次です。"), 2);
+  assert.equal(countSentences("（注意してください。）次へ進みます。"), 2);
+  // 따옴표 안의 느낌표 뒤에 조사가 이어지면 한 문장이다.
+  assert.equal(countSentences("「すごい！」と言った。"), 1);
+});
+
+test("Korean and English sentence counts stay the same", () => {
+  assert.equal(countSentences("첫째 문장입니다. 둘째 문장입니다! 셋째 문장입니까?"), 3);
+  assert.equal(countSentences("가격은 3.5달러입니다. 합계는 1,000.5원입니다."), 2);
+  assert.equal(countSentences("와!정말"), 1);
+  assert.equal(countSentences("“좋다!”라고 말했다."), 1);
+  assert.equal(countSentences("Really?! Yes."), 2);
+  assert.equal(countSentences("Wait... next one."), 2);
+});
+
+test("a Japanese or Chinese translation of a three-sentence source passes the sentence check", () => {
+  const source = "첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다.";
+  assert.deepEqual(problems(source, "一文目です。二文目です。三文目です。", { localeCode: "ja" }), []);
+  assert.deepEqual(problems(source, "第一句。第二句。第三句。", { localeCode: "zh-hans" }), []);
+  assert.match(problems(source, "一文目です。", { localeCode: "ja" }).join(), /문장 수/);
+});
+
 test("a dropped sentence fails", () => {
   const source = "첫째 문장입니다. 둘째 문장입니다. 셋째 문장입니다. 넷째 문장입니다.";
   assert.deepEqual(problems(source, "First. Second. Third. Fourth."), []);
