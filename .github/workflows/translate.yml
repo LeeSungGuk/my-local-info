@@ -181,24 +181,40 @@ jobs:
           sleep 60
           npm run build
 
-      # 빌드가 두 번 실패하면 검토 PR을 열지 않는다. 번역은 이미 검토 브랜치와 아티팩트에 있다.
-      - name: Report build failure
-        if: failure() && steps.build_retry.outcome == 'failure'
+      # 빌드 확인 전에 실패하거나 빌드가 두 번 실패하면 검토 PR을 열지 않는다. 번역은 검토 브랜치와 아티팩트에 남는다.
+      # 이번 실행이 검토 브랜치에 올렸는데 검토 PR이 이미 열려 있으면, 그 PR에 빌드로 확인하지 않은 커밋이 있으니 병합하지 말라고 댓글을 단다.
+      - name: Report failure
+        if: failure() && steps.branch.outcome == 'success'
         env:
-          PUSHED: ${{ steps.push.outputs.pushed }}
+          GH_TOKEN: ${{ github.token }}
+          BUILD_FAILED: ${{ steps.build_retry.outcome == 'failure' }}
+          PUSH_MARKER: ${{ runner.temp }}/i18n-pushed
         run: |
-          if [ "$PUSHED" = "true" ]; then
-            where="검토 브랜치 \`$REVIEW_BRANCH\`와 아티팩트 \`i18n-bulk-translation\`"
+          if [ "$BUILD_FAILED" = "true" ]; then
+            reason="빌드가 두 번 실패했습니다"
           else
-            where="아티팩트 \`i18n-bulk-translation\`(이번 실행에서 검토 브랜치에 새로 올린 것은 없음)"
+            reason="빌드 확인 전에 실패했습니다"
           fi
-          echo "::error::빌드가 두 번 실패했습니다. 검토 PR은 열지 않았습니다."
+          if [ -e "$PUSH_MARKER" ]; then
+            where="검토 브랜치(\`$REVIEW_BRANCH\`)와 아티팩트(\`i18n-bulk-translation\`)"
+          else
+            where="아티팩트(\`i18n-bulk-translation\`, 이번 실행에서 검토 브랜치에 새로 올린 것은 없음)"
+          fi
+          echo "::error::${reason}. 검토 PR은 열지 않았습니다."
           {
             echo ""
-            echo "## 빌드 실패"
+            echo "## 실행 실패"
             echo ""
-            echo "빌드가 두 번 실패해 검토 PR을 열지 않았습니다. 번역은 ${where}에 있습니다. 빌드 오류를 고친 뒤 다시 실행하면 이 번역에서 이어 갑니다."
+            echo "${reason}. 검토 PR은 열지 않았습니다. 번역은 ${where}에 있습니다. 오류를 고친 뒤 다시 실행하면 이 번역에서 이어 갑니다."
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ -e "$PUSH_MARKER" ]; then
+            pr="$(gh pr list --head "$REVIEW_BRANCH" --base main --state open --json number --jq '.[0].number // empty' || true)"
+            if [ -n "$pr" ]; then
+              run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              gh pr comment "$pr" --body "일괄 번역 실행 ${{ github.run_number }}: ${reason}. 이 브랜치에 빌드로 확인하지 않은 번역 커밋이 올라갔습니다. 빌드가 통과한 실행이 새 보고서를 달기 전에는 병합하지 마세요. 실행: ${run_url}" \
+                || echo "::warning::검토 PR #${pr}에 경고 댓글을 달지 못했습니다."
+            fi
+          fi
 
       # 열린 검토 PR이 있으면 보고서를 댓글로 단다. 없으면 PR을 연다.
       # 저장소 설정이 Actions의 PR 만들기를 막고 있으면 PR을 여는 주소를 실행 요약에 남긴다(설정은 바꾸지 않는다).

@@ -71,7 +71,6 @@ test("a failed build is retried once, and a second failure ends the run without 
   const names = job.steps.map((item) => item.name);
   const build = step(job, "Build");
   const retry = step(job, "Build again");
-  const report = step(job, "Report build failure");
   const openPr = step(job, "Open or update review pull request");
 
   assert.equal(build["continue-on-error"], true);
@@ -79,13 +78,30 @@ test("a failed build is retried once, and a second failure ends the run without 
   assert.match(retry.run, /npm run build/);
   // 두 번째 빌드는 실패를 삼키지 않는다. 실행이 실패로 끝난다.
   assert.equal(retry["continue-on-error"], undefined);
-  assert.match(report.if, /failure\(\)/);
-  assert.match(report.if, /steps\.build_retry\.outcome == 'failure'/);
-  assert.match(report.run, /\$REVIEW_BRANCH/);
   // 검토 PR은 빌드가 통과한 실행에서만 연다(always·failure 조건이 없다).
   assert.equal(openPr.if, "steps.push.outputs.pushed == 'true'");
   assert.ok(names.indexOf("Build") < names.indexOf("Build again"));
   assert.ok(names.indexOf("Build again") < names.indexOf("Open or update review pull request"));
+});
+
+test("a failed run names the branch and warns an open review PR that holds commits this run pushed", () => {
+  const job = translateJob();
+  const names = job.steps.map((item) => item.name);
+  const report = step(job, "Report failure");
+
+  assert.equal(report.if, "failure() && steps.branch.outcome == 'success'");
+  assert.ok(names.indexOf("Build again") < names.indexOf("Report failure"));
+  assert.ok(names.indexOf("Report failure") < names.indexOf("Open or update review pull request"));
+  assert.equal(report.env.BUILD_FAILED, "${{ steps.build_retry.outcome == 'failure' }}");
+  // 중간 저장이 올린 것도 센다(빌드 전 저장 단계의 출력만 보지 않는다).
+  assert.equal(report.env.PUSH_MARKER, step(job, "Translate").env.PUSH_MARKER);
+  assert.match(report.run, /\$REVIEW_BRANCH/);
+  assert.match(report.run, />> "\$GITHUB_STEP_SUMMARY"/);
+  // 열린 검토 PR에는 이번 실행이 올렸을 때만 병합하지 말라는 댓글을 단다. 댓글이 실패해도 실행 결과는 그대로다.
+  const warn = report.run.slice(report.run.lastIndexOf('if [ -e "$PUSH_MARKER" ]; then'));
+  assert.match(warn, /gh pr list --head "\$REVIEW_BRANCH" --base main --state open/);
+  assert.match(warn, /gh pr comment "\$pr" --body "[^"]*병합하지 마세요/);
+  assert.match(warn, /\|\| echo "::warning::/);
 });
 
 // ─── 스크립트 동작 ───
