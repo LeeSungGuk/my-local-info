@@ -40,7 +40,7 @@ const hub: RssSeasonHub = {
   slug: "test-hub",
   name: "시험 허브",
   title: "시험 허브 일정",
-  period: { startDate: "2026-12-01", endDate: "2027-01-31", sources: [] },
+  period: { confirmed: true, startDate: "2026-12-01", endDate: "2027-01-31", sources: [] },
   place: "청계천",
   description: "시험 허브 설명입니다.",
   intro: [{ text: "진행 중 문단", endedText: "끝난 문단", sources: [] }],

@@ -75,16 +75,22 @@ export function districtTranslationSources(): string[] {
 
 const SEASON_HUB_STATUSES = Object.keys(SEASON_HUB_STATUS_LABELS) as SeasonHubStatus[];
 
+// 행사 데이터 제목에서 찾을 말(eventSearchTerms)은 화면에 나오지 않아 뺀다.
+const SEASON_HUB_HIDDEN_KEYS = new Set(["eventSearchTerms"]);
+
+// 허브 한 개의 글 전부: 데이터 글, 기간·지난해 기간, 진행 전·중·후의 안내 문장
+function seasonHubOwnSources(hub: SeasonHub): string[] {
+  return [
+    ...collectKoreanText(hub, SEASON_HUB_HIDDEN_KEYS),
+    formatHubPeriod(hub.period),
+    ...(hub.previousPeriod ? [formatHubPeriod(hub.previousPeriod)] : []),
+    ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
+  ];
+}
+
 // 시즌 허브 글, 상태 이름, 기간, 진행 전·중·후의 안내 문장
 export function seasonHubTranslationSources(): string[] {
-  return unique([
-    ...collectKoreanText(SEASON_HUBS),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
-    ...SEASON_HUBS.flatMap((hub) => [
-      formatHubPeriod(hub.period),
-      ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
-    ]),
-  ]);
+  return unique([...SEASON_HUBS.flatMap(seasonHubOwnSources), ...Object.values(SEASON_HUB_STATUS_LABELS)]);
 }
 
 // 구 페이지가 보여 주는 먹거리 추천 수
@@ -111,8 +117,7 @@ export function districtPageSources(district: District): string[] {
     ...collectKoreanText(district, new Set(["keywords"])),
     ...Object.values(getDistrictPageCopy(district)),
     ...collectKoreanText(getNeighborDistricts(district).map((neighbor) => [neighbor.name, neighbor.guide?.summary ?? neighbor.intro])),
-    ...getSeasonHubsForDistrict(district.slug).map((hub) => hub.name),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
+    ...seasonHubLinkSources(getSeasonHubsForDistrict(district.slug)),
     ...collectKoreanText(
       getFoodIntentsByDistrict(district.slug)
         .slice(0, DISTRICT_FOOD_INTENT_COUNT)
@@ -121,16 +126,13 @@ export function districtPageSources(district: District): string[] {
   ]);
 }
 
-// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 이름과 상태
+// 시즌 허브 페이지(/seasons/{허브}/): 허브 글 전부(진행 전·중·후 안내 포함), 구 이름, 다른 허브 카드(이름·상태·기간 메모)
 export function seasonHubPageSources(hub: SeasonHub): string[] {
   const districtSlugs = [hub.districtSlug, ...(hub.spots?.items.map((spot) => spot.districtSlug) ?? [])];
   return unique([
-    ...collectKoreanText(hub),
-    formatHubPeriod(hub.period),
-    ...SEASON_HUB_STATUSES.flatMap((status) => collectKoreanText(getSeasonHubCopy(hub, status))),
-    ...Object.values(SEASON_HUB_STATUS_LABELS),
+    ...seasonHubOwnSources(hub),
     ...collectKoreanText(districtSlugs.map((slug) => getDistrictBySlug(slug)?.name)),
-    ...SEASON_HUBS.filter((other) => other.slug !== hub.slug).map((other) => other.name),
+    ...seasonHubLinkSources(SEASON_HUBS.filter((other) => other.slug !== hub.slug)),
   ]);
 }
 
@@ -196,9 +198,12 @@ export function districtFoodPageSources(district: GuidedDistrict): string[] {
   );
 }
 
-// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름과 상태
+// 시즌 허브 링크(SeasonHubLinks)가 보이는 허브 이름, 상태, 확정 전 기간의 메모
 export function seasonHubLinkSources(hubs: readonly SeasonHub[] = SEASON_HUBS): string[] {
-  return unique([...hubs.map((hub) => hub.name), ...Object.values(SEASON_HUB_STATUS_LABELS)]);
+  return unique([
+    ...hubs.flatMap((hub) => (hub.period.confirmed ? [hub.name] : [hub.name, hub.period.memo])),
+    ...Object.values(SEASON_HUB_STATUS_LABELS),
+  ]);
 }
 
 // 행사 상세에 보이는 공식 값 덮어쓰기의 출처 이름(event-overrides.ts)

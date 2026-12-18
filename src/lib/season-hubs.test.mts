@@ -40,6 +40,7 @@ const newHub: SeasonHub = {
   heading: "시험용 새 허브 일정",
   description: "시험용 새 허브 일정을 정리했습니다.",
   period: {
+    confirmed: true,
     startDate: "2026-12-18",
     endDate: "2027-02-09",
     sources: [{ label: "서울윈터페스티벌 세부 축제", url: "https://winterfestival.co.kr/program-festivals" }],
@@ -61,7 +62,7 @@ const cherryHub: SeasonHub = {
   title: "서울 벚꽃 명소",
   heading: "서울 벚꽃 명소",
   description: "서울 벚꽃 명소를 정리했습니다.",
-  period: { startDate: "2027-03-28", endDate: "2027-04-12", sources: newHub.period.sources },
+  period: { confirmed: true, startDate: "2027-03-28", endDate: "2027-04-12", sources: newHub.period.sources },
   place: "서울 곳곳",
   districtSlug: "yeongdeungpo",
   spots: {
@@ -205,17 +206,26 @@ test("ended copy switches description, notice and body to past-tense facts", () 
 test("every hub has ended copy in the past tense with no guess about next year", () => {
   for (const hub of [...SEASON_HUBS, newHub, cherryHub]) {
     const copy = getSeasonHubCopy(hub, "ended");
-    assert.match(getSeasonHubEndedSentence(hub), /열렸습니다\.$/, `${hub.slug} ended sentence`);
+    // 해마다 같은 사실이라 끝난 뒤에도 그대로 두는 문단(endedText === text)은 시제를 보지 않는다.
+    const kept = new Set(hub.intro.filter((p) => p.endedText === p.text).map((p) => p.text));
+    const shown = (items: { endedText: string | null }[]) => items.filter((item) => item.endedText !== null).length;
+    assert.match(
+      getSeasonHubEndedSentence(hub),
+      hub.period.confirmed ? /열렸습니다\.$/ : /열릴 예정이었습니다\.$/,
+      `${hub.slug} ended sentence`,
+    );
     assert.ok(hub.place.trim(), `${hub.slug} has a place for the ended sentence`);
-    assert.equal(copy.intro.length, hub.intro.length, `${hub.slug} keeps one paragraph per intro paragraph`);
-    assert.equal(copy.spots.length, hub.spots?.items.length ?? 0, `${hub.slug} keeps one entry per spot`);
+    assert.equal(copy.intro.length, shown(hub.intro), `${hub.slug} keeps one paragraph per intro paragraph with ended text`);
+    assert.equal(copy.spots.length, shown(hub.spots?.items ?? []), `${hub.slug} keeps one entry per spot with ended text`);
     for (const text of [copy.description, copy.notice, ...copy.intro.map((p) => p.text), ...copy.spots.map((s) => s.text)]) {
       assert.ok(text.trim(), `${hub.slug} ended text is not empty`);
-      assert.doesNotMatch(text, FUTURE_TENSE, `${hub.slug} ended text: ${text}`);
+      if (!kept.has(text)) {
+        assert.doesNotMatch(text, FUTURE_TENSE, `${hub.slug} ended text: ${text}`);
+      }
       assert.doesNotMatch(text, new RegExp(String(Number(hub.period.endDate.slice(0, 4)) + 1) + "년 \\d+월"), `${hub.slug} names no next-year date`);
     }
   }
-  for (const hub of [...SEASON_HUBS, cherryHub]) {
+  for (const hub of [...SEASON_HUBS.filter((item) => item.eventId !== undefined), cherryHub]) {
     for (const paragraph of [...hub.intro, ...(hub.spots?.items ?? [])]) {
       assert.notEqual(paragraph.endedText, paragraph.text, `${hub.slug} rewrites each paragraph and spot for the ended state`);
     }
@@ -307,7 +317,15 @@ test("links each hub from its main event, related events and district page", () 
 
 test("every hub fact and spot carries an official source and every link points to an official site", () => {
   for (const hub of [...SEASON_HUBS, cherryHub]) {
-    const sourced = [hub.period, ...hub.facts, ...hub.intro, ...(hub.spots?.items ?? [])];
+    const sourced = [
+      hub.period,
+      ...(hub.period.confirmed || !hub.period.remark ? [] : [hub.period.remark]),
+      ...(hub.previousPeriod ? [hub.previousPeriod] : []),
+      ...hub.facts,
+      ...hub.intro,
+      ...(hub.spots?.items ?? []),
+      ...(hub.comparison?.tables.flatMap((table) => [...table.rows, ...(table.footnote ? [table.footnote] : [])]) ?? []),
+    ];
     for (const item of sourced) {
       assert.ok(item.sources.length > 0, `${hub.slug} item has a source`);
     }
@@ -319,14 +337,19 @@ test("every hub fact and spot carries an official source and every link points t
       assert.ok(isOfficialHost(url) || (via && isOfficialHost(via.url)), `${hub.slug} ${url} is official or announced by an official page`);
     }
     for (const spot of hub.spots?.items ?? []) {
-      assert.ok(spot.name.trim() && spot.text.trim() && spot.endedText.trim(), `${hub.slug} ${spot.name} has text and ended text`);
+      assert.ok(spot.name.trim() && spot.text.trim() && spot.endedText?.trim(), `${hub.slug} ${spot.name} has text and ended text`);
       assert.ok(getDistrictBySlug(spot.districtSlug), `${hub.slug} ${spot.name} district exists`);
     }
     assert.ok(!hub.spots || (hub.spots.heading.trim() && hub.spots.items.length > 0), `${hub.slug} spot list has a heading and spots`);
   }
+  // 비교 표가 있는 허브는 시간·장소·요금을 표의 줄("프로그램 운영시간")로 보인다.
   for (const hub of SEASON_HUBS) {
+    const rows = hub.comparison?.tables.flatMap((table) => table.rows) ?? [];
     for (const label of ["시간", "장소", "요금"]) {
-      assert.ok(hub.facts.some((fact) => fact.label === label), `${hub.slug} has ${label}`);
+      assert.ok(
+        hub.facts.some((fact) => fact.label === label) || rows.some((row) => row.label.includes(label)),
+        `${hub.slug} has ${label}`,
+      );
     }
   }
 });

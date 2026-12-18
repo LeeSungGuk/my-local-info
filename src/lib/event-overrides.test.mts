@@ -109,7 +109,7 @@ test("every override names an official https source, a check date and a real cha
 test("an overridden hub event shows the same hours, inquiry and audience as its hub", () => {
   const hubFactLabel = { timeText: "시간", inquiry: "문의", target: "이용 대상" } as const;
   for (const hub of SEASON_HUBS) {
-    for (const override of getEventFieldOverrides(hub.eventId)) {
+    for (const override of hub.eventId === undefined ? [] : getEventFieldOverrides(hub.eventId)) {
       const fact = hub.facts.find((item) => item.label === hubFactLabel[override.field]);
       assert.equal(override.official, fact?.text, `${hub.slug} ${override.field}`);
     }

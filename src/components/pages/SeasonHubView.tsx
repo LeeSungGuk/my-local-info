@@ -12,6 +12,8 @@ import {
   getSeasonHubPath,
   getSeasonHubStatus,
   SEASON_HUBS,
+  type HubComparison,
+  type HubComparisonTable,
   type HubLink,
   type OfficialSource,
   type SeasonHub,
@@ -62,7 +64,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
       event,
     ]),
   );
-  const mainEvent = visibleEvents.get(hub.eventId);
+  const mainEvent = hub.eventId === undefined ? undefined : visibleEvents.get(hub.eventId);
   const relatedEvents = hub.relatedEventIds.flatMap((id) => visibleEvents.get(id) ?? []);
   const otherHubs = SEASON_HUBS.filter((other) => other.slug !== hub.slug);
 
@@ -116,7 +118,19 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
             {status === "ended" ? t("season.factsHeadingEnded") : t("season.factsHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-slate-100">
-            <FactRow L={L} label={t("season.periodLabel")} text={ts(formatHubPeriod(hub.period))} sources={hub.period.sources} />
+            {hub.period.confirmed ? (
+              <FactRow L={L} label={t("season.periodLabel")} text={ts(formatHubPeriod(hub.period))} sources={hub.period.sources} />
+            ) : (
+              <PlannedPeriodRow L={L} label={t("season.periodLabel")} period={hub.period} />
+            )}
+            {hub.previousPeriod ? (
+              <FactRow
+                L={L}
+                label={ts(hub.previousPeriod.label)}
+                text={ts(formatHubPeriod(hub.previousPeriod))}
+                sources={hub.previousPeriod.sources}
+              />
+            ) : null}
             {hub.facts.map((fact) => (
               <FactRow key={fact.label} L={L} label={ts(fact.label)} text={ts(fact.text)} sources={fact.sources} />
             ))}
@@ -127,6 +141,8 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
             })}
           </p>
         </section>
+
+        {hub.comparison ? <ComparisonSections L={L} comparison={hub.comparison} /> : null}
 
         {hub.spots ? (
           <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
@@ -249,6 +265,99 @@ function FactRow({ L, label, text, sources }: { L: LocaleView; label: string; te
         <SourceLinks L={L} sources={sources} />
       </dd>
     </div>
+  );
+}
+
+// 확정 전 예정 기간: 기간 바로 옆에 메모("예정, …"), 출처 아래에 예정 기간이 바뀔 수 있는 까닭 한 문장
+function PlannedPeriodRow({
+  L,
+  label,
+  period,
+}: {
+  L: LocaleView;
+  label: string;
+  period: Extract<SeasonHub["period"], { confirmed: false }>;
+}) {
+  return (
+    <div className="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+      <dt className="text-sm font-bold text-slate-500">{label}</dt>
+      <dd className="min-w-0">
+        <p className="text-base font-semibold leading-7 text-slate-900">
+          {L.ts(formatHubPeriod(period))}{" "}
+          <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 align-middle text-xs font-bold leading-5 text-amber-800">
+            {L.ts(period.memo)}
+          </span>
+        </p>
+        <SourceLinks L={L} sources={period.sources} />
+        {period.remark ? (
+          <>
+            <p className="mt-3 text-sm leading-6 text-slate-700">{L.ts(period.remark.text)}</p>
+            <SourceLinks L={L} sources={period.remark.sources} />
+          </>
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
+// 올해와 지난해 값을 한 줄에 두 칸으로 견준다. 좁은 화면에서는 두 칸이 위아래로 쌓이고 칸마다 열 이름을 보인다.
+function ComparisonSections({ L, comparison }: { L: LocaleView; comparison: HubComparison }) {
+  const current = L.ts(comparison.currentLabel);
+  const previous = L.ts(comparison.previousLabel);
+
+  return comparison.tables.map((table) => (
+    <ComparisonSection key={table.heading} L={L} current={current} previous={previous} table={table} />
+  ));
+}
+
+function ComparisonSection({
+  L,
+  current,
+  previous,
+  table,
+}: {
+  L: LocaleView;
+  current: string;
+  previous: string;
+  table: HubComparisonTable;
+}) {
+  return (
+    <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-soft sm:p-8">
+      <h2 className="text-2xl font-extrabold text-slate-950">{L.ts(table.heading)}</h2>
+      <div aria-hidden="true" className="mt-5 hidden gap-4 border-b border-slate-100 pb-2 sm:grid sm:grid-cols-[7rem_1fr]">
+        <span />
+        <span className="grid grid-cols-2 gap-4 text-xs font-bold">
+          <span className="text-sky-700">{current}</span>
+          <span className="text-slate-500">{previous}</span>
+        </span>
+      </div>
+      <dl className="mt-5 divide-y divide-slate-100 sm:mt-0">
+        {table.rows.map((row) => (
+          <div key={row.label} className="grid gap-2 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
+            <dt className="text-sm font-bold text-slate-500">{L.ts(row.label)}</dt>
+            <dd className="min-w-0">
+              <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                <p className="min-w-0">
+                  <span className="block text-xs font-bold text-sky-700 sm:sr-only">{current}</span>
+                  <span className="block text-base font-semibold leading-7 text-slate-900">{L.ts(row.current)}</span>
+                </p>
+                <p className="min-w-0">
+                  <span className="block text-xs font-bold text-slate-500 sm:sr-only">{previous}</span>
+                  <span className="block text-base leading-7 text-slate-700">{L.ts(row.previous)}</span>
+                </p>
+              </div>
+              <SourceLinks L={L} sources={row.sources} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {table.footnote ? (
+        <div className="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
+          <p className="text-sm leading-6 text-slate-700">{L.ts(table.footnote.text)}</p>
+          <SourceLinks L={L} sources={table.footnote.sources} />
+        </div>
+      ) : null}
+    </section>
   );
 }
 

@@ -10,7 +10,7 @@ import {
 } from "@/lib/season-hubs";
 
 // 행사 목록, 행사 상세, 구 페이지가 시즌 허브로 가는 정적 링크를 같은 모양으로 그린다.
-// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다.
+// 외국어판은 허브 이름·상태를 번역하고 그 언어의 날짜 표기를 쓴다. 확정 전 기간은 날짜 아래에 메모("예정, …")를 붙인다.
 export default function SeasonHubLinks({
   hubs,
   today,
@@ -49,6 +49,9 @@ export default function SeasonHubLinks({
                 <span className="mt-2 block text-sm leading-6 text-slate-600">
                   {formatLocaleDateWithWeekday(localeCode, hub.period.startDate)} ~ {formatLocaleDateWithWeekday(localeCode, hub.period.endDate)}
                 </span>
+                {hub.period.confirmed ? null : (
+                  <span className="mt-1 block text-xs font-semibold leading-5 text-amber-800">{ts(hub.period.memo)}</span>
+                )}
               </Link>
             </li>
           );

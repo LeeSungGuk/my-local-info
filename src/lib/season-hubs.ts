@@ -21,17 +21,60 @@ export interface HubLink extends OfficialSource {
 
 export interface HubParagraph extends SourcedText {
   // 종료 뒤에 text 대신 보이는 과거형 문단. 다음 해 일정은 추측해 쓰지 않는다.
-  endedText: string;
+  // null이면 종료 뒤에 그 문단을 보이지 않는다(발표 전 사실이라 아직 과거형으로 쓸 수 없는 문단).
+  endedText: string | null;
+}
+
+export interface HubPeriodDates {
+  startDate: string;
+  endDate: string;
+  // 기간 뒤에 붙는 짧은 말("52일")
+  note?: string;
+  sources: OfficialSource[];
 }
 
 // 기간은 상태(진행 전·진행 중·종료) 판정과 일정 표가 함께 쓰므로 날짜를 한 번만 적는다.
-export interface HubPeriod {
-  startDate: string;
-  endDate: string;
-  note?: string;
+// 공식 발표 전이면 주최 측 예정 기간을 confirmed: false로 두고, 기간 바로 옆에 memo를 보인다.
+// 확정 전 기간은 안내 문장이 "예정"으로 말한다(getSeasonHubCopy).
+export type HubPeriod = HubPeriodDates & {
   // 하루짜리 밤 행사처럼 "지금 열리고 있습니다"가 낮에 틀리는 허브의 진행 중 안내
   ongoingNotice?: string;
+} & (
+    | { confirmed: true }
+    | {
+        confirmed: false;
+        // 기간 바로 옆에 붙는 말("예정, 개화 시기에 따라 바뀔 수 있음")
+        memo: string;
+        // 기간 아래 한 문장. 예정 기간이 왜 바뀔 수 있는지 보여 준다.
+        remark?: SourcedText;
+      }
+  );
+
+// 지난해 기간. 올해 기간과 섞지 않도록 라벨("지난해")을 붙여 따로 보인다. 상태 판정에는 쓰지 않는다.
+export interface HubPastPeriod extends HubPeriodDates {
+  label: string;
+}
+
+// "2027"과 "지난해(2026)" 두 칸을 한 줄씩 견주는 표. 두 해의 값을 한 칸에 섞지 않는다.
+export interface HubComparisonRow {
+  label: string;
+  current: string;
+  previous: string;
   sources: OfficialSource[];
+}
+
+export interface HubComparisonTable {
+  heading: string;
+  rows: HubComparisonRow[];
+  // 표 아래 안내 문장
+  footnote?: SourcedText;
+}
+
+export interface HubComparison {
+  // 열 이름("2027", "지난해(2026)")
+  currentLabel: string;
+  previousLabel: string;
+  tables: HubComparisonTable[];
 }
 
 // 해돋이·벚꽃 명소처럼 여러 구에 흩어진 장소. 그해 행사 시각처럼 지나가는 사실은 종료 뒤 endedText로 바꾼다.
@@ -45,25 +88,35 @@ export interface HubSpotList {
   items: HubSpot[];
 }
 
-export interface SeasonHub {
+interface SeasonHubContent {
   slug: string;
   name: string;
   title: string;
   heading: string;
   description: string;
   period: HubPeriod;
+  previousPeriod?: HubPastPeriod;
   // 종료 문장("…에서 열렸습니다")에 들어가는 짧은 장소
   place: string;
   // 공식 페이지를 직접 열어 사실을 대조한 날
   checkedAt: string;
   districtSlug: District["slug"];
-  eventId: string;
   relatedEventIds: string[];
   intro: HubParagraph[];
   facts: HubFact[];
+  comparison?: HubComparison;
   spots?: HubSpotList;
   officialLinks: HubLink[];
 }
+
+// 행사 연결 허브는 행사 데이터의 대표 행사(eventId) 상세로 링크한다.
+// 행사 데이터에 없는 단독 행사 허브는 eventId 대신 행사 제목에서 찾을 말을 둔다. 그 말이 든 행사가
+// 행사 데이터에 들어오면 빌드 로그가 알리고(scripts/report-season-hubs.mjs), eventId를 넣으면 행사 연결 허브가 된다.
+export type SeasonHubEventLink =
+  | { eventId: string; eventSearchTerms?: never }
+  | { eventId?: never; eventSearchTerms: readonly string[] };
+
+export type SeasonHub = SeasonHubContent & SeasonHubEventLink;
 
 export type SeasonHubStatus = "upcoming" | "ongoing" | "ended";
 
@@ -136,6 +189,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     description:
       "2026 서울빛초롱축제는 12월 11일부터 2027년 1월 31일까지 매일 18시~23시 청계천(청계광장~삼일교)에서 무료로 열립니다. 일정, 가는 법, 함께 볼 겨울 행사를 정리했습니다.",
     period: {
+      confirmed: true,
       startDate: "2026-12-11",
       endDate: "2027-01-31",
       note: "52일",
@@ -200,6 +254,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     description:
       "2026 광화문 마켓은 12월 11일부터 2027년 1월 10일까지 광화문광장과 세종로공원에서 열립니다. 입장은 무료입니다. 운영시간, 12월 31일 연장, 가는 법, 함께 볼 행사를 정리했습니다.",
     period: {
+      confirmed: true,
       startDate: "2026-12-11",
       endDate: "2027-01-10",
       note: "31일",
@@ -269,6 +324,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     description:
       "2026-2027 서울광장 스케이트장은 12월 18일부터 2027년 2월 9일까지 열립니다. 이용료는 1시간 1,000원이고 스케이트화 대여가 포함됩니다. 금·토는 다음 날 0시 30분까지 운영합니다. 예약 방법과 운영시간을 정리했습니다.",
     period: {
+      confirmed: true,
       startDate: "2026-12-18",
       endDate: "2027-02-09",
       note: "54일",
@@ -353,6 +409,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     description:
       "2026 제야의 종 타종행사는 12월 31일 23시 15분부터 다음 날 0시 25분까지 보신각 일대에서 무료로 열립니다. 가까운 역, 광화문 마켓 연장 운영, 1월 1일 서울 일출 시각(7시 47분)과 해맞이 명소를 정리했습니다.",
     period: {
+      confirmed: true,
       startDate: "2026-12-31",
       endDate: "2027-01-01",
       // 운영 빌드가 07:30에 돌아 12월 31일 낮과 1월 1일 아침에도 이 안내가 보인다. 밤 행사라 "지금 열리고 있습니다"를 쓰지 않는다.
@@ -607,7 +664,7 @@ export function formatHubDate(date: string) {
   return `${formatKoreanDate(date)}(${weekday})`;
 }
 
-export function formatHubPeriod({ startDate, endDate, note }: HubPeriod) {
+export function formatHubPeriod({ startDate, endDate, note }: HubPeriodDates) {
   return `${formatHubDate(startDate)} ~ ${formatHubDate(endDate)}${note ? `, ${note}` : ""}`;
 }
 
@@ -624,9 +681,32 @@ function withTopicParticle(name: string) {
 }
 
 // 종료 문장은 허브의 이름·기간·장소로 만들어, 새 허브에 종료 문장이 빠질 수 없다.
+// 확정 전 예정 기간이 지나면 실제로 열렸는지 모르므로 "열릴 예정이었습니다"라고 쓴다.
 export function getSeasonHubEndedSentence(hub: Pick<SeasonHub, "name" | "period" | "place">) {
-  const { startDate, endDate } = hub.period;
-  return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 열렸습니다.`;
+  const { startDate, endDate, confirmed } = hub.period;
+  return `${withTopicParticle(hub.name)} ${formatKoreanDate(startDate)}부터 ${formatKoreanDate(endDate)}까지 ${hub.place}에서 ${confirmed ? "열렸습니다" : "열릴 예정이었습니다"}.`;
+}
+
+// 진행 전·중·후 안내 문장. 확정 전 예정 기간은 날짜를 사실처럼 말하지 않는다.
+function getSeasonHubNotice(hub: Pick<SeasonHub, "name" | "period">, status: SeasonHubStatus) {
+  const { period } = hub;
+  const start = formatHubDate(period.startDate);
+  const end = formatHubDate(period.endDate);
+  switch (status) {
+    case "upcoming":
+      return period.confirmed ? `${start}에 시작합니다.` : `${start}에 시작할 예정입니다. 확정 일정은 발표 전입니다.`;
+    case "ongoing":
+      return (
+        period.ongoingNotice ??
+        (period.confirmed
+          ? `지금 열리고 있습니다. ${end}까지입니다.`
+          : "예정 기간입니다. 방문 전에 공식 누리집에서 실제 일정을 확인해 주세요.")
+      );
+    case "ended":
+      return period.confirmed
+        ? `${withTopicParticle(hub.name)} ${end}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`
+        : `${withTopicParticle(hub.name)} ${end}까지 열릴 예정이었습니다. 아래는 지난 정보입니다. 실제 일정과 다음 일정은 공식 누리집에서 확인해 주세요.`;
+  }
 }
 
 export interface SpotCopy extends SourcedText {
@@ -647,27 +727,47 @@ export function getSeasonHubCopy(
   status: SeasonHubStatus,
 ): SeasonHubCopy {
   const spots = hub.spots?.items ?? [];
-  switch (status) {
-    case "upcoming":
-      return {
-        description: hub.description,
-        notice: `${formatHubDate(hub.period.startDate)}에 시작합니다.`,
-        intro: hub.intro,
-        spots,
-      };
-    case "ongoing":
-      return {
-        description: hub.description,
-        notice: hub.period.ongoingNotice ?? `지금 열리고 있습니다. ${formatHubDate(hub.period.endDate)}까지입니다.`,
-        intro: hub.intro,
-        spots,
-      };
-    case "ended":
-      return {
-        description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
-        notice: `${withTopicParticle(hub.name)} ${formatHubDate(hub.period.endDate)}에 끝났습니다. 아래는 지난 행사 정보입니다. 다음 일정은 공식 누리집에서 확인해 주세요.`,
-        intro: hub.intro.map(({ endedText, sources }) => ({ text: endedText, sources })),
-        spots: spots.map(({ name, districtSlug, endedText, sources }) => ({ name, districtSlug, text: endedText, sources })),
-      };
+  const notice = getSeasonHubNotice(hub, status);
+  if (status !== "ended") {
+    return { description: hub.description, notice, intro: hub.intro, spots };
   }
+  return {
+    description: `${getSeasonHubEndedSentence(hub)} 지난 행사의 시간·장소·가는 법과 공식 누리집 링크를 정리했습니다.`,
+    notice,
+    intro: hub.intro.flatMap(({ endedText, sources }) => (endedText === null ? [] : [{ text: endedText, sources }])),
+    spots: spots.flatMap(({ name, districtSlug, endedText, sources }) =>
+      endedText === null ? [] : [{ name, districtSlug, text: endedText, sources }],
+    ),
+  };
+}
+
+// 행사 데이터 제목에서 단독 행사 허브의 찾을 말을 찾는다. 띄어쓰기는 보지 않는다("여의도봄꽃축제"도 찾는다).
+function withoutSpaces(text: string) {
+  return text.replace(/\s+/g, "");
+}
+
+export interface SeasonHubEventCandidate {
+  slug: string;
+  eventId: string;
+  title: string;
+}
+
+// eventId가 없는 허브의 행사가 행사 데이터에 들어왔는지 본다. 찾으면 허브에 eventId를 넣을 때다.
+export function findSeasonHubEventCandidates(
+  events: readonly { id: string; title: string }[],
+  hubs: readonly SeasonHub[] = SEASON_HUBS,
+): SeasonHubEventCandidate[] {
+  return hubs.flatMap((hub) => {
+    if (hub.eventId !== undefined) {
+      return [];
+    }
+    const terms = hub.eventSearchTerms.map(withoutSpaces);
+    return events
+      .filter((event) => terms.some((term) => withoutSpaces(event.title).includes(term)))
+      .map((event) => ({ slug: hub.slug, eventId: event.id, title: event.title }));
+  });
+}
+
+export function formatSeasonHubEventCandidate({ slug, eventId, title }: SeasonHubEventCandidate) {
+  return `${getSeasonHubPath({ slug })}/ 허브에 eventId가 없는데 행사 데이터에 "${title}"(${eventId})가 있습니다. 같은 행사면 허브에 eventId "${eventId}"를 넣어 행사 상세와 이어 주세요.`;
 }
