@@ -23,6 +23,7 @@ import { formatLocaleDateWithWeekday } from "@/lib/i18n-dates";
 import { fillMessage, formatMessage } from "@/lib/i18n-messages";
 import { buildLocalizedPageMetadata } from "@/lib/i18n-pages";
 import { getLocaleView, localizeItems, type LocaleView } from "@/lib/i18n-view";
+import { formatWeekendRange, getWeekendTarget, WEEKEND_PATH, WEEKEND_TITLE } from "@/lib/weekend";
 
 function hubFromPath(koreanPath: string) {
   return getSeasonHubBySlug(koreanPath.split("/").filter(Boolean).at(-1) ?? "");
@@ -167,6 +168,14 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
                 note={t("season.relatedEventNote")}
               />
             ))}
+            {/* 이번 주말 서울은 한국어판만 있다. */}
+            {L.isKorean ? (
+              <HubLinkItem
+                href={WEEKEND_PATH}
+                label={`${WEEKEND_TITLE} (${formatWeekendRange(getWeekendTarget(today))})`}
+                note="이번 주말"
+              />
+            ) : null}
             {district ? (
               <HubLinkItem
                 href={L.href(`/districts/${district.slug}`)}

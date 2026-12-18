@@ -7,6 +7,7 @@ import { filterVisibleEvents, getTodayInSeoul } from "@/lib/event-visibility";
 import { getEventById, getEventsIndex } from "@/lib/seoul-events";
 import { BENEFIT_LIST_PAGES, BLOG_LIST_PAGES, getExtraPageNumbers, getListPagePath } from "@/lib/list-pagination";
 import { addLanguageVersions } from "@/lib/i18n-pages";
+import { WEEKEND_PATH } from "@/lib/weekend";
 
 // 색인 기준은 이 파일 한 곳에서 정한다. NOINDEX_ROBOTS를 쓰는 페이지는 getSitemapPages에 넣지 않는다.
 // 외국어판은 한국어판을 따른다: 한국어판이 사이트맵에 있을 때만 넣고, 한국어판이 noindex면 외국어판도 noindex다.
@@ -61,6 +62,8 @@ export async function getSitemapPages(): Promise<{ pages: SitemapPage[]; distric
       lastModified: blogLastModified,
     })),
     { path: "/events", lastModified: eventsLastModified },
+    // 이번 주말 서울은 빌드한 날로 주말을 고르는 한국어 전용 페이지라 근거 날짜(lastmod)를 두지 않는다.
+    { path: WEEKEND_PATH },
     { path: "/benefits", lastModified: benefitsLastModified },
     // 혜택 상세는 사이트맵에 없으므로, 상세 링크를 모두 담은 목록 페이지를 넣는다.
     ...getExtraPageNumbers(BENEFIT_LIST_PAGES, benefitsIndex.items.length).map((page) => ({
