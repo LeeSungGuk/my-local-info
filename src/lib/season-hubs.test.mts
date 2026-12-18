@@ -44,6 +44,7 @@ const market = withDates(getSeasonHubBySlug("gwanghwamun-market")!);
 const skating = withDates(getSeasonHubBySlug("seoul-plaza-skating-rink")!);
 const newYear = withDates(getSeasonHubBySlug("seoul-new-year")!);
 const yeouido = withDates(getSeasonHubBySlug("yeouido-spring-flower-festival")!);
+const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
 
 function isOfficialHost(url: string) {
   const { protocol, hostname } = new URL(url);
@@ -100,13 +101,14 @@ const cherryHub: SeasonHub & { period: HubDatedPeriod } = {
   },
 };
 
-test("opens the lantern festival, Gwanghwamun market, Seoul Plaza skating rink, New Year and Yeouido hubs under /seasons/", () => {
+test("opens the lantern festival, Gwanghwamun market, Seoul Plaza skating rink, New Year, Yeouido and Seokchon hubs under /seasons/", () => {
   assert.deepEqual(getSeasonHubSitemapPaths(), [
     "/seasons/seoul-lantern-festival",
     "/seasons/gwanghwamun-market",
     "/seasons/seoul-plaza-skating-rink",
     "/seasons/seoul-new-year",
     "/seasons/yeouido-spring-flower-festival",
+    "/seasons/seokchon-cherry-blossom-festival",
   ]);
   assert.equal(newYear.eventId, "seoul-event-160382");
   assert.equal(lantern.eventId, "seoul-event-159958");
@@ -127,7 +129,7 @@ test("a new hub opens from one data entry: route, sitemap, event and district li
   assert.deepEqual(getSeasonHubsForDistrict("yongsan", hubs), [newHub]);
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-20", hubs).map((hub) => hub.slug),
-    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub", "yeouido-spring-flower-festival"],
+    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "test-new-hub", "yeouido-spring-flower-festival", "seokchon-cherry-blossom-festival"],
   );
 });
 
@@ -135,7 +137,7 @@ test("a hub with a spot list opens it from data: heading, spot district links an
   const hubs = [...SEASON_HUBS, cherryHub];
 
   assert.equal(cherryHub.spots?.heading, "서울 벚꽃 명소");
-  assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [newYear, cherryHub]);
+  assert.deepEqual(getSeasonHubsForDistrict("songpa", hubs), [newYear, cherryHub, seokchon]);
   assert.deepEqual(getSeasonHubsForDistrict("yeongdeungpo", hubs), [cherryHub, yeouido]);
   assert.deepEqual(getSeasonHubsForDistrict("seocho", hubs), []);
   assert.deepEqual(
@@ -316,11 +318,12 @@ test("facts not yet announced stay on the New Year hub as 발표 전", () => {
 test("ended hubs leave the list of current hubs", () => {
   assert.deepEqual(
     getUnfinishedSeasonHubs("2027-01-11").map((hub) => hub.slug),
-    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "yeouido-spring-flower-festival"],
+    ["seoul-lantern-festival", "seoul-plaza-skating-rink", "yeouido-spring-flower-festival", "seokchon-cherry-blossom-festival"],
   );
-  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-01"), [skating, yeouido]);
-  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-10"), [yeouido]);
-  assert.deepEqual(getUnfinishedSeasonHubs("2027-04-06"), []);
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-01"), [skating, yeouido, seokchon]);
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-02-10"), [yeouido, seokchon]);
+  // 일정 발표 전 허브는 끝나지 않는다. 다시 볼 날짜부터 빌드 로그가 기간을 넣으라고 알린다.
+  assert.deepEqual(getUnfinishedSeasonHubs("2027-04-06"), [seokchon]);
 });
 
 test("formats official periods with Korean weekdays", () => {
@@ -642,4 +645,82 @@ test("hub JSON-LD is a web page and breadcrumbs only, with no Event, before or a
     );
     assert.doesNotMatch(JSON.stringify(data), /"Event"|startDate|endDate/, `${hub.slug} has no Event`);
   }
+});
+
+test("the Seokchon hub keeps \"석촌호수 벚꽃\" in its title and opens before the 2027 schedule is announced", () => {
+  // "석촌호수 벚꽃"은 축제 이름보다 검색이 많다(숏티 초안).
+  assert.match(seokchon.title, /석촌호수 벚꽃/);
+  assert.equal(seokchon.title, "2027 석촌호수 벚꽃축제 일정·개화 시기·가는 법");
+  assert.equal(seokchon.heading, "2027 석촌호수 벚꽃축제: 일정은 발표 전, 지난해 일정과 가는 길");
+  assert.equal(getSeasonHubPath(seokchon), "/seasons/seokchon-cherry-blossom-festival");
+  assert.equal(seokchon.eventId, undefined);
+  assert.deepEqual(seokchon.eventSearchTerms, ["호수벚꽃축제", "석촌호수 벚꽃"]);
+  assert.equal(seokchon.districtSlug, "songpa");
+
+  const { period } = seokchon;
+  assert.ok(!hasHubDates(period));
+  assert.equal(getSeasonHubPeriodText(period), "2027 일정 발표 전");
+  assert.equal(period.revisitOn, "2027-03-20");
+  // 공개일(1/30), 지난해 축제 기간 안(2026-04-05), 올해 벚꽃철(2027-04-05) 모두 진행 전이다.
+  for (const today of ["2026-12-18", "2027-01-30", "2026-04-05", "2027-04-05"]) {
+    assert.equal(getSeasonHubStatus(seokchon, today), "upcoming", today);
+  }
+  const copy = getSeasonHubCopy(seokchon, "upcoming");
+  assert.equal(copy.notice, "2027 일정 발표 전");
+  assert.equal(copy.description, seokchon.description);
+  assert.equal(copy.intro.length, 5);
+
+  // 지난해 기간은 기간 칸이 아닌 "지난해(2026)" 칸이다.
+  assert.equal(seokchon.previousPeriod?.label, "지난해(2026)");
+  assert.equal(formatHubPeriod(seokchon.previousPeriod!), "2026년 4월 3일(금) ~ 2026년 4월 11일(토), 9일");
+
+  const data = getSeasonHubStructuredData(KOREAN_VIEW, seokchon, copy.description);
+  assert.doesNotMatch(JSON.stringify(data), /"Event"|startDate|endDate/);
+});
+
+test("the Seokchon build log stays quiet before 2027-03-20 and names the hub from that day while the period is empty", () => {
+  assert.deepEqual(findSeasonHubsToRevisit("2027-03-19"), []);
+  assert.deepEqual(findSeasonHubsToRevisit("2027-03-20"), [
+    { slug: "seokchon-cherry-blossom-festival", text: "2027 일정 발표 전", revisitOn: "2027-03-20" },
+  ]);
+  const lastYearTitle = "[송파구청] 아름다운 봄, 벚꽃이야기 호수벚꽃축제";
+  assert.deepEqual(findSeasonHubEventCandidates([{ id: "seoul-event-157113", title: lastYearTitle }]), [
+    { slug: "seokchon-cherry-blossom-festival", eventId: "seoul-event-157113", title: lastYearTitle },
+  ]);
+  assert.equal(findSeasonHubEventCandidates([{ id: "seoul-event-900003", title: "석촌호수벚꽃 야경 사진전" }]).length, 1);
+});
+
+test("the Seokchon tables keep 2027 and last year apart, say the year of each one-column value, and source every fact", () => {
+  const comparison = seokchon.comparison!;
+  assert.equal(comparison.currentLabel, "2027");
+  assert.equal(comparison.previousLabel, "지난해(2026)");
+  assert.deepEqual(
+    comparison.tables.map((table) => [table.kind, table.heading, table.rows.length]),
+    [
+      ["compare", "석촌호수 벚꽃축제: 일정·장소·요금", 12],
+      ["info", "가는 길·가까운 역·주차·교통 통제", 8],
+      ["compare", "야간 조명", 3],
+      ["info", "벚꽃 개화 시기", 7],
+    ],
+  );
+  for (const table of comparison.tables) {
+    if (table.kind === "compare") {
+      for (const row of table.rows) {
+        // 2027 칸에는 발표 전이거나 값이 없다. 지난해 값을 2027 칸에 쓰지 않는다.
+        assert.ok(["발표 전", "-"].includes(row.current), `${row.label} 2027 is not announced`);
+      }
+    } else {
+      for (const row of table.rows) {
+        assert.ok(row.sources.length > 0, `${row.label} has a source`);
+        assert.doesNotMatch(row.text, /^2026/, `${row.label} does not lead with a 2026 value`);
+      }
+    }
+  }
+  const traffic = comparison.tables[1];
+  assert.ok(traffic.kind === "info");
+  assert.equal(traffic.basisLabel, "연도");
+  assert.ok(traffic.rows.every((row) => row.basis), "each way-to-get-there row says its year");
+  const lighting = comparison.tables[2];
+  assert.ok(lighting.kind === "compare");
+  assert.deepEqual(lighting.rows.at(-1), { label: "점등 시간", current: "발표 전", previous: "공식 안내에서 찾지 못함", sources: [] });
 });

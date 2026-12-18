@@ -223,6 +223,51 @@ const SOURCES = {
     label: "기상청 봄꽃 개화 현황",
     url: "https://www.weather.go.kr/w/theme/seasonal-observation/spring-flower.do",
   },
+  // 석촌호수 벚꽃축제: 숏티가 2026-12-18에 직접 열어 읽은 공식 페이지(docs/works/season_hubs/spec.md 17절)
+  songpaFestival: {
+    label: "송파구 호수벚꽃축제",
+    url: "https://www.songpa.go.kr/culture/detailInfo.do?key=3794&resrceCd=CT0155-1000031",
+  },
+  songpaPressList: { label: "송파구 보도자료", url: "https://www.songpa.go.kr/www/selectBbsNttList.do?bbsNo=96&key=2781" },
+  songpaPress20260326: {
+    label: "송파구 보도자료 2026-03-26",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19275406&key=2781",
+  },
+  songpaPress20260327: {
+    label: "송파구 보도자료 2026-03-27",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19275453&key=2781",
+  },
+  songpaPress20260504: {
+    label: "송파구 보도자료 2026-05-04",
+    url: "https://www.songpa.go.kr/www/selectBbsNttView.do?bbsNo=96&nttNo=19276265&key=2781",
+  },
+  songpaLake: {
+    label: "송파구 석촌호수 소개",
+    url: "https://www.songpa.go.kr/culture/detailInfo.do?resrceCd=TR0147-1000053&sc1=TR0147&rcpp=6&key=3822",
+  },
+  songpaParking: { label: "송파구 공영주차장 현황", url: "https://www.songpa.go.kr/culture/contents.do?key=5273" },
+  lakeFestivalCulture: {
+    label: "서울문화포털 호수벚꽃축제",
+    url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157113&menuNo=200010",
+  },
+  seoulTraffic2024: { label: "서울시 교통 소식(2024)", url: "https://news.seoul.go.kr/traffic/archives/512200" },
+  seokchonPark: {
+    label: "서울의 공원 송파나루근린공원",
+    url: "https://parks.seoul.go.kr/park/detailView.do?pIdx=118&tabTarget=1&key=2604070019",
+  },
+  kmaPress2016: {
+    label: "기상청 보도자료 2016-02-11",
+    url: "https://www.kma.go.kr/kma/flexer/html/press/2016/02/11/ATC201602111019131_eab6c714-482c-4e54-810c-1727b7b8b5cb.hwp.files/Sections1.html",
+  },
+  // kmaBloom2026과 같은 보도자료를 날씨누리 주소로 연다(숏티 초안의 주소).
+  weatherBloom2026: {
+    label: "기상청 보도자료 2026-03-29",
+    url: "https://www.weather.go.kr/kma/flexer/html/press/2026/03/29/ATC202603291603412_b86c30ac-d966-46d4-94a2-02c312fb8a7f.hwp.files/Sections1.html",
+  },
+  weatherSpringFlower: {
+    label: "기상청 날씨누리 봄꽃개화현황",
+    url: "https://www.weather.go.kr/w/forecast/life/seasonal-observation/spring-flower.do",
+  },
 } satisfies Record<string, OfficialSource>;
 
 // 해맞이 명소는 서울시가 2026년 1월 1일 구청 해맞이 행사를 모아 소개한 16곳이다. 2027년 행사는 발표되면 고친다.
@@ -903,6 +948,261 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       { label: "영등포구 여의도 봄꽃축제", url: SOURCES.ydpFestival.url },
       { label: "영등포문화재단 봄꽃축제", url: SOURCES.ydpcfFestival.url },
       { label: "기상청 봄꽃 개화 현황", url: SOURCES.kmaSpringFlower.url },
+    ],
+  },
+  {
+    slug: "seokchon-cherry-blossom-festival",
+    name: "2027 석촌호수 벚꽃축제",
+    // "석촌호수 벚꽃"은 축제 이름보다 검색이 많다(숏티 초안, 네이버 2026-12-18). title에서 빼지 않는다(테스트).
+    title: "2027 석촌호수 벚꽃축제 일정·개화 시기·가는 법",
+    heading: "2027 석촌호수 벚꽃축제: 일정은 발표 전, 지난해 일정과 가는 길",
+    description:
+      "2027 석촌호수 벚꽃축제 일정은 아직 발표 전입니다. 지난해(2026년) 호수벚꽃축제는 4월 3일부터 11일까지 석촌호수 동호·서호 일대에서 무료로 열렸습니다. 가까운 역, 주차, 야간 경관조명, 서울 벚꽃 개화 시기를 정리했습니다.",
+    // 2027 일정도 주최 측 예정 기간도 없다. 1/30에 열고 기간 칸을 비운다. 지난해 날짜를 넣으면 축제를 앞둔 페이지가
+    // "종료"가 된다(키키 결정 2026-12-18). 송파구는 2026년 축제를 3월 26일, 2025년 축제를 3월 27일에 알렸다.
+    // 3월 20일부터 기간이 비어 있으면 빌드 로그가 알린다(라온 결정). 발표되면 날짜를 넣는다(spec 17절).
+    period: {
+      confirmed: false,
+      text: "2027 일정 발표 전",
+      revisitOn: "2027-03-20",
+      sources: [SOURCES.songpaFestival, SOURCES.songpaPressList],
+    },
+    previousPeriod: {
+      label: "지난해(2026)",
+      startDate: "2026-04-03",
+      endDate: "2026-04-11",
+      note: "9일",
+      sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326],
+    },
+    place: "석촌호수 동호·서호 일대",
+    checkedAt: "2026-12-18",
+    districtSlug: "songpa",
+    // 2026년 행사는 행사 데이터에 "[송파구청] 아름다운 봄, 벚꽃이야기 호수벚꽃축제"(seoul-event-157113)로 있었다.
+    eventSearchTerms: ["호수벚꽃축제", "석촌호수 벚꽃"],
+    relatedEventIds: [],
+    intro: [
+      {
+        text: "석촌호수 벚꽃축제는 송파구가 해마다 봄에 석촌호수에서 여는 벚꽃 축제입니다. 공식 이름은 '아름다운 봄, 벚꽃이야기 호수벚꽃축제'입니다. 석촌호수는 둘레 2.5km의 호수공원이고 송파대로를 사이에 두고 동호와 서호로 나뉩니다. 봄이면 호숫가 산책로를 따라 벚꽃이 핍니다. 송파구는 석촌호수를 서울에서 호수를 배경으로 벚꽃을 볼 수 있는 유일한 곳으로 소개합니다.",
+        // 해마다 같은 사실이라 축제가 끝나도 그대로 둔다.
+        endedText:
+          "석촌호수 벚꽃축제는 송파구가 해마다 봄에 석촌호수에서 여는 벚꽃 축제입니다. 공식 이름은 '아름다운 봄, 벚꽃이야기 호수벚꽃축제'입니다. 석촌호수는 둘레 2.5km의 호수공원이고 송파대로를 사이에 두고 동호와 서호로 나뉩니다. 봄이면 호숫가 산책로를 따라 벚꽃이 핍니다. 송파구는 석촌호수를 서울에서 호수를 배경으로 벚꽃을 볼 수 있는 유일한 곳으로 소개합니다.",
+        sources: [SOURCES.songpaLake, SOURCES.songpaPress20260326],
+      },
+      {
+        text: "2027년 축제 일정은 12월 18일 현재 발표 전입니다. 지난해(2026년) 축제는 4월 3일(금)부터 11일(토)까지 9일 동안 동호와 서호 일대에서 무료로 열렸습니다. 첫날 저녁 6시에는 동호 수변무대에서 개막 점등식이 열렸고 마지막 날 저녁 6시에는 벚꽃만개 콘서트가 열렸습니다. 축제 기간에는 프리마켓, 푸드트럭, 체험 부스가 11시부터 20시까지 문을 열었습니다. 송파구는 지난해 벚꽃 시즌 17일 동안 석촌호수와 주변 상권에 901만 명이 다녀갔다고 밝혔습니다. 2027년 일정이 발표되면 이 페이지를 고칩니다.",
+        // 종료 뒤 문장은 2027년 일정이 나온 뒤 숏티가 다시 쓴다. 지금 쓰면 추측이다(숏티 초안).
+        endedText: null,
+        sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326, SOURCES.songpaPress20260504],
+      },
+      {
+        text: "지난해 송파구는 밤에도 벚꽃을 볼 수 있게 산책로 전 구간(2.5km)에 경관조명을 달았습니다. 축제 시작 일주일 전인 3월 27일부터 4월 2일까지는 롯데와 함께 핑크 경관조명도 켰습니다. 2027년 조명 계획과 점등 시간은 발표 전입니다.",
+        endedText: null,
+        sources: [SOURCES.songpaPress20260326, SOURCES.songpaPress20260504],
+      },
+      {
+        text: "석촌호수는 잠실역(2·8호선)과 석촌역(8·9호선) 가까이에 있습니다. 서울시는 2024년 축제 때 두 역을 혼잡·안전 관리 대상 역으로 정했습니다. 호수 둘레의 송파구 공영주차장은 서호1, 서호2, 서울놀이마당 3곳이고 모두 합쳐 50면입니다. 서울시 공원 안내는 대중교통 이용을 권합니다. 2027년 교통 통제는 발표 전입니다.",
+        endedText: null,
+        sources: [SOURCES.seoulTraffic2024, SOURCES.songpaParking, SOURCES.seokchonPark],
+      },
+      {
+        text: "서울의 벚꽃 개화일은 기상청이 종로구 서울기상관측소의 관측표준목(왕벚나무)을 보고 정합니다. 2026년 서울 벚꽃은 3월 29일에 피어 평년(4월 8일)보다 10일 빨랐습니다. 기상청은 2016년부터 개화 예상 시기를 내지 않고 꽃이 핀 날을 관측해 발표합니다. 그래서 2027년 개화 예상은 아직 공식 값이 없습니다. 지난해 송파구는 3월 27일부터 4월 10일까지 매일 오후 2시에 인스타그램과 유튜브로 석촌호수 개화 상황을 알렸습니다.",
+        endedText: null,
+        sources: [SOURCES.weatherBloom2026, SOURCES.kmaPress2016, SOURCES.songpaPress20260327],
+      },
+    ],
+    facts: [],
+    comparison: {
+      currentLabel: "2027",
+      previousLabel: "지난해(2026)",
+      tables: [
+        {
+          kind: "compare",
+          heading: "석촌호수 벚꽃축제: 일정·장소·요금",
+          rows: [
+            {
+              label: "행사명",
+              current: "발표 전",
+              previous: "아름다운 봄, 벚꽃이야기 호수벚꽃축제(2026 호수벚꽃축제)",
+              sources: [SOURCES.songpaFestival, SOURCES.songpaPress20260326],
+            },
+            {
+              label: "기간",
+              current: "발표 전",
+              previous: "2026-04-03(금) ~ 2026-04-11(토), 9일. 2025년 5일에서 늘림",
+              sources: [SOURCES.songpaFestival, SOURCES.lakeFestivalCulture, SOURCES.songpaPress20260326],
+            },
+            {
+              label: "장소",
+              current: "발표 전",
+              previous: "석촌호수 동호 및 서호 일대(서울 송파구). 축제 안내 주소 송파나루길 206",
+              sources: [SOURCES.lakeFestivalCulture, SOURCES.songpaFestival],
+            },
+            { label: "요금", current: "발표 전", previous: "무료", sources: [SOURCES.lakeFestivalCulture] },
+            { label: "주최·주관", current: "발표 전", previous: "송파구청(후원 우리은행)", sources: [SOURCES.songpaFestival] },
+            {
+              label: "개막",
+              current: "발표 전",
+              previous: "4/3(금) 18:00 동호 수변무대, 벚꽃맞이 개막 점등식과 축하공연",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "낮 공연",
+              current: "발표 전",
+              previous: "4/4(토) ~ 4/10(금) 14:00 ~ 19:00(날마다 다름) 동호 수변무대, 벚꽃라이브공연·벚꽃극장",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "폐막",
+              current: "발표 전",
+              previous: "4/11(토) 18:00 동호 수변무대, 벚꽃만개 콘서트",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "프리마켓·푸드트럭·체험부스",
+              current: "발표 전",
+              previous: "11:00 ~ 20:00, 동호 행사장",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "안전 인력",
+              current: "발표 전",
+              previous: "공식 행사 다음 날인 4/12(일)까지 배치",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "방문객",
+              current: "-",
+              previous:
+                "벚꽃 시즌 17일(3/27~4/12) 901만 명(내국인 875만, 외국인 26만). 석촌호수와 주변 상권, 롯데월드몰 일원 포함. 송파구 빅데이터 분석",
+              sources: [SOURCES.songpaPress20260504],
+            },
+            {
+              label: "문의",
+              current: "발표 전",
+              previous: "송파구청 문화예술과 문화진흥팀 02-2147-2800",
+              sources: [SOURCES.songpaFestival],
+            },
+          ],
+        },
+        {
+          kind: "info",
+          heading: "가는 길·가까운 역·주차·교통 통제",
+          basisLabel: "연도",
+          rows: [
+            {
+              label: "위치",
+              text: "석촌호수, 서울 송파구 잠실동 47. 둘레 2.5km. 송파대로를 사이에 두고 동호와 서호로 나뉨",
+              basis: "현재 안내",
+              sources: [SOURCES.songpaLake],
+            },
+            {
+              label: "가까운 역",
+              text: "잠실역(2·8호선), 석촌역(8·9호선). 서울시가 석촌호수 벚꽃축제 때 혼잡·안전 관리 대상으로 정한 역",
+              basis: "2024년 서울시 자료",
+              sources: [SOURCES.seoulTraffic2024],
+            },
+            {
+              label: "지하철 혼잡 관리",
+              text: "2027: 발표 전. 2024년에는 잠실역·석촌역에서 상황실 운영과 안전요원 추가 배치",
+              basis: "2024년 서울시 자료",
+              sources: [SOURCES.seoulTraffic2024],
+            },
+            {
+              label: "교통 통제",
+              text: "2027: 발표 전. 지난해(2026) 송파구 안내에는 차량 통제 안내가 없었음",
+              basis: "2026",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "주차(호수 둘레 공영)",
+              text: "서호1(석촌호수로 197) 15면, 서호2(잠실로 148) 18면, 서울놀이마당(삼학사로 136) 17면. 모두 5분 500원",
+              basis: "송파구 공영주차장 현황(최종 수정 2025-12-30)",
+              sources: [SOURCES.songpaParking],
+            },
+            {
+              label: "주차(잠실역 환승)",
+              text: "잠실역환승(신천동 29) 357면, 5분 440원",
+              basis: "송파구 공영주차장 현황(최종 수정 2025-12-30)",
+              sources: [SOURCES.songpaParking],
+            },
+            {
+              label: "축제 기간 주차",
+              text: "2027: 발표 전. 지난해(2026) 축제 안내에는 주차 안내가 없었음",
+              basis: "2026",
+              sources: [SOURCES.songpaFestival],
+            },
+            {
+              label: "이용 안내",
+              text: "\"대중교통을 이용해 주세요\"(송파나루근린공원(석촌호수) 이용 시 참고사항)",
+              basis: "현재 안내",
+              sources: [SOURCES.seokchonPark],
+            },
+          ],
+        },
+        {
+          kind: "compare",
+          heading: "야간 조명",
+          rows: [
+            {
+              label: "경관조명",
+              current: "발표 전",
+              previous: "산책로 전 구간(2.5km) 경관조명 \"꽃 빛 터널\", 벚꽃 게이트, 투광등 수백 개",
+              sources: [SOURCES.songpaPress20260326],
+            },
+            {
+              label: "핑크 경관조명",
+              current: "발표 전",
+              previous: "3/27 ~ 4/2, 롯데와 협업, 축제 시작 일주일 전부터",
+              sources: [SOURCES.songpaPress20260504],
+            },
+            // 두 칸 모두 사실이 없어 출처가 없다(숏티 초안 "-"). 펀서울의 18:00~22:00은 2025년 표 값이라 쓰지 않는다.
+            { label: "점등 시간", current: "발표 전", previous: "공식 안내에서 찾지 못함", sources: [] },
+          ],
+        },
+        {
+          kind: "info",
+          heading: "벚꽃 개화 시기",
+          rows: [
+            {
+              label: "2027 개화 예상",
+              text: "발표 전. 기상청은 2016년부터 개화 예상 시기를 내지 않음(관측만 발표)",
+              sources: [SOURCES.kmaPress2016],
+            },
+            {
+              label: "지난해(2026) 서울 개화",
+              text: "3월 29일(일). 2025년보다 6일, 평년보다 10일 빠름",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            { label: "평년", text: "개화 4월 8일, 만발 4월 10일", sources: [SOURCES.weatherBloom2026] },
+            {
+              label: "최근 서울 개화일",
+              text: "2022년 4월 4일, 2023년 3월 25일, 2024년 4월 1일, 2025년 4월 4일, 2026년 3월 29일",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            {
+              label: "관측 기준",
+              text: "서울기상관측소(종로구 송월길 52)의 관측표준목(왕벚나무). 한 가지에 세 송이 이상 활짝 피면 개화. 석촌호수 나무가 기준은 아님",
+              sources: [SOURCES.weatherBloom2026],
+            },
+            {
+              label: "실시간 현황",
+              text: "기상청 날씨누리 봄꽃개화현황. 3월 초순 ~ 5월 하순에만 제공",
+              sources: [SOURCES.weatherSpringFlower],
+            },
+            {
+              label: "석촌호수 개화 중계",
+              text: "2027: 발표 전. 지난해(2026)에는 송파구가 3/27 ~ 4/10 매일 14:00 인스타그램·유튜브로 \"벚꽃 개화 카운트다운\"(5단계 지수) 중계",
+              sources: [SOURCES.songpaPress20260327],
+            },
+          ],
+        },
+      ],
+    },
+    // 초안에 공식 링크 목록이 따로 없어, 초안이 "확인할 곳"으로 든 공식 페이지에서 골랐다.
+    officialLinks: [
+      { label: "송파구 호수벚꽃축제", url: SOURCES.songpaFestival.url },
+      { label: "송파구 보도자료", url: SOURCES.songpaPressList.url },
+      { label: "기상청 날씨누리 봄꽃개화현황", url: SOURCES.weatherSpringFlower.url },
     ],
   },
 ];

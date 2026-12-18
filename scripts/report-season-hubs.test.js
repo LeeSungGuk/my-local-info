@@ -8,12 +8,12 @@ const path = require("node:path");
 
 const script = path.join(__dirname, "report-season-hubs.mjs");
 
-function runWithEventsIndex(index, { githubActions = false } = {}) {
+function runWithEventsIndex(index, { githubActions = false, today } = {}) {
   const cwd = mkdtempSync(path.join(os.tmpdir(), "season-hubs-"));
   const target = path.join(cwd, "public", "data", "events", "index.json");
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, typeof index === "string" ? index : JSON.stringify(index));
-  const result = spawnSync(process.execPath, [script], {
+  const result = spawnSync(process.execPath, [script, ...(today ? [`--today=${today}`] : [])], {
     cwd,
     encoding: "utf8",
     env: { ...process.env, GITHUB_ACTIONS: githubActions ? "true" : "" },
@@ -54,4 +54,32 @@ test("a missing or broken events index is a notice, not a build failure", () => 
 
   assert.equal(status, 0);
   assert.match(output, /행사 데이터를 확인하지 못했습니다/);
+});
+
+test("an undated hub is quiet before its revisit day and logs one line from that day, still exiting 0", () => {
+  const before = runWithEventsIndex({ items: [] }, { today: "2027-03-19", githubActions: true });
+  assert.equal(before.status, 0);
+  assert.match(before.output, /\[시즌 허브\] 일정 발표 전 허브 1개가 다시 볼 날짜 전입니다\(2027-03-19\)\. 알림 없음\./);
+  assert.doesNotMatch(before.output, /::warning/);
+
+  const due = runWithEventsIndex({ items: [] }, { today: "2027-03-20", githubActions: true });
+  assert.equal(due.status, 0);
+  assert.match(
+    due.output,
+    /\[시즌 허브\] \/seasons\/seokchon-cherry-blossom-festival\/ 허브의 다시 볼 날짜\(2027-03-20\)가 됐는데 기간이 아직 비어 있습니다\("2027 일정 발표 전"\)/,
+  );
+  assert.match(due.output, /::warning title=시즌 허브::\/seasons\/seokchon-cherry-blossom-festival\//);
+  assert.doesNotMatch(due.output, /다시 볼 날짜 전입니다/);
+});
+
+test("the Seokchon festival in event data is reported for its hub", () => {
+  const { status, output } = runWithEventsIndex({
+    items: [{ id: "seoul-event-157113", title: "[송파구청] 아름다운 봄, 벚꽃이야기 호수벚꽃축제" }],
+  });
+
+  assert.equal(status, 0);
+  assert.match(
+    output,
+    /\/seasons\/seokchon-cherry-blossom-festival\/ 허브에 eventId가 없는데 행사 데이터에 "\[송파구청\] 아름다운 봄, 벚꽃이야기 호수벚꽃축제"\(seoul-event-157113\)가 있습니다/,
+  );
 });

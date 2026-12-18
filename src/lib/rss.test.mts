@@ -127,7 +127,11 @@ test("real season hubs that have not ended are in the feed with their page urls"
     assert.match(item.link, /^https:\/\/seoulcities\.net\/seasons\/[a-z0-9-]+\/$/);
     assert.ok(item.description.length > 100);
   }
-  assert.equal(collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).length, 0);
+  // 일정 발표 전 허브만 끝나지 않고 남는다(다시 볼 날짜부터 빌드 로그가 알린다).
+  assert.deepEqual(
+    collectRssItems({ posts: [], events: [], hubs: SEASON_HUBS, today: "2099-01-01" }).map((item) => item.link),
+    ["https://seoulcities.net/seasons/seokchon-cherry-blossom-festival/"],
+  );
 });
 
 test("a planned-period hub carries its memo and comparison rows into the feed, as on the page", () => {
@@ -181,6 +185,22 @@ test("a hub with no announced schedule carries its notice and one-column table r
     assert.ok(lines.includes("표 아래 메모"));
     assert.doesNotMatch(item.description, /^일정: /m);
   }
+});
+
+test("the Seokchon hub is in the feed with its notice, its comparison rows and its one-column rows with their year", () => {
+  const seokchon = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const [item] = collectRssItems({ posts: [], events: [], hubs: [seokchon], today: TODAY });
+  const lines = item.description.split("\n");
+
+  assert.ok(lines.includes("2027 일정 발표 전"));
+  assert.ok(lines.includes("행사명: 2027 발표 전 / 지난해(2026) 아름다운 봄, 벚꽃이야기 호수벚꽃축제(2026 호수벚꽃축제)"));
+  assert.ok(
+    lines.includes(
+      "가까운 역: 잠실역(2·8호선), 석촌역(8·9호선). 서울시가 석촌호수 벚꽃축제 때 혼잡·안전 관리 대상으로 정한 역 (연도 2024년 서울시 자료)",
+    ),
+  );
+  assert.ok(lines.includes("평년: 개화 4월 8일, 만발 4월 10일"));
+  assert.doesNotMatch(item.description, /^일정: /m);
 });
 
 test("pubDate uses RFC 822 in Korea time", () => {

@@ -259,6 +259,40 @@ test("the Yeouido hub page waits for every field it shows: period memo, last yea
   }
 });
 
+test("the Seokchon hub page waits for every field it shows: the period notice, last year, both kinds of tables and their years", () => {
+  const hub = getSeasonHubBySlug("seokchon-cherry-blossom-festival")!;
+  const { period } = hub;
+  assert.ok(!hasHubDates(period));
+  const lastYear = formatHubPeriod(hub.previousPeriod!);
+  const sources = seasonHubPageSources(hub);
+  const [schedule, traffic, , bloom] = hub.comparison!.tables;
+  assert.ok(schedule.kind === "compare" && traffic.kind === "info" && bloom.kind === "info");
+  const shown = [
+    period.text,
+    hub.previousPeriod!.label,
+    lastYear,
+    traffic.basisLabel!,
+    ...hub.comparison!.tables.flatMap((table) => [
+      table.heading,
+      ...(table.kind === "compare"
+        ? table.rows.flatMap((row) => [row.label, row.current, row.previous, ...row.sources.map((source) => source.label)])
+        : table.rows.flatMap((row) => [row.label, row.text, row.basis ?? "", ...row.sources.map((source) => source.label)])),
+    ]),
+    getSeasonHubCopy(hub, "upcoming").notice,
+  ].filter((text) => /[\uAC00-\uD7A3]/.test(text));
+  for (const text of shown) assert.ok(sources.includes(text), `page sources include ${text}`);
+  assert.ok(!sources.some((text) => hub.eventSearchTerms!.includes(text)), "search words are not shown, so not translated");
+
+  const hasEnglishPage = (translated: readonly string[]) => {
+    process.env.I18N_DATA_DIR = writeTranslationFixture({ en: [...CHROME, "season."] }, { en: translated });
+    return getForeignPages().some((page) => page.path === "/en/seasons/seokchon-cherry-blossom-festival/");
+  };
+  assert.ok(hasEnglishPage(sources));
+  for (const missing of [period.text, lastYear, traffic.basisLabel!, traffic.rows[1].basis!, bloom.rows[0].text, schedule.rows[0].previous]) {
+    assert.ok(!hasEnglishPage(sources.filter((text) => text !== missing)), `no English page while "${missing}" is untranslated`);
+  }
+});
+
 test("the event list waits for its page text, the season hub names it links, and at least one translated event card", () => {
   const firstCard = [...eventCardSourcesById().values()][0];
   useFixture({ ja: [...CHROME, "events.", "card."] }, { ja: firstCard });
