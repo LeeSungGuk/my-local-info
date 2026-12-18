@@ -1,6 +1,6 @@
 # 이번 주말 서울(`/weekend/`)
 
-- 상태: 로컬 구현·검증 완료, [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 리뷰 대기(머지는 주인 승인 뒤 키키). 소개 문단 숏티 문구는 #62 브랜치 위 PR(`LeeSungGuk/weekend-intro`) 리뷰 대기, #62 머지 뒤 main으로 rebase
+- 상태: 로컬 구현·검증 완료, [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 리뷰 대기(머지는 주인 승인 뒤 키키). 소개 문단 숏티 문구는 #62 브랜치 위 [PR #64](https://github.com/LeeSungGuk/my-local-info/pull/64)(`LeeSungGuk/weekend-intro`) 리뷰 대기, #62 머지 뒤 main으로 rebase
 - 작성일: 2026-12-18
 - 상위 목록: [works 현황](../README.md)
 - 입력: 키키 요청(2026-12-18, 계획 마감 1/9, 원문은 작업자 spec), 라온 결정(A1~A7)과 변경 알림(다국어 PR #54~#60 병합 뒤 main `c0ab01f6d`에서 시작), 숏티 소개 문단 초안(2026-12-18)과 키키 결정(`emptySunday` 추가, "이번 주" 띄어쓰기 유지)
@@ -26,7 +26,7 @@
 남은 작업:
 
 - [ ] PR #62 리뷰(Bugbot 포함) 답변, 머지 준비
-- [ ] 소개 문단 PR 리뷰 답변, #62 머지 뒤 base를 main으로 바꾸고 rebase(머지는 주인 승인 뒤 키키)
+- [ ] PR #64(소개 문단) 리뷰 답변, #62 머지 뒤 base를 main으로 바꾸고 rebase(머지는 주인 승인 뒤 키키)
 - [ ] (운영자) 배포 뒤 쇼츠·카카오톡 도착 주소로 `https://seoulcities.net/weekend/` 사용
 
 ## 1. 주소: `/weekend/` (A1)
