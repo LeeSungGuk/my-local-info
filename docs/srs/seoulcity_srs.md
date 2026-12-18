@@ -456,7 +456,7 @@ erDiagram
 | REQ-FUNC-039 | 언어 주소와 준비된 페이지만 외국어판 | 8.10 | PRD, works `multilingual` | 외국어 사용자 탐색 | Must | Test | 2026-12-17 추가, PR 2(구조, 외국어판 가능 페이지는 소개 하나). PR 3에서 문의·고지·공지·개인정보를 더함. 번역문은 PR 4. PR 5a에서 구 목록·구 25개·시즌 허브·상황(주소별 판정, 번역된 항목만). PR 5b에서 행사 목록·행사 상세·혜택 목록(혜택 상세 제외). PR 5c(#59)에서 블로그 목록·블로그 글·먹거리·구 먹거리. PR 5d(#60)에서 홈·통합 검색(검색은 한국어판처럼 noindex, 언어별 검색 색인은 번역된 항목만) |
 | REQ-FUNC-040 | 첫 방문 언어 카드 | 8.10 | PRD, works `multilingual` | 언어 선택 | Must | Test | 2026-12-17 추가, PR 2 |
 | REQ-FUNC-041 | 머리글 국기 언어 메뉴 | 8.10 | PRD, works `multilingual` | 언어 전환 | Must | Test | 2026-12-17 추가, PR 2 |
-| REQ-FUNC-042 | 매일 자동 번역·캐시·검증 | 8.10 | PRD, works `multilingual` | 외국어판 최신성 | Must | Test | 2026-12-17 추가. PR 4 번역 도구·워크플로(매일 단계는 꺼 둔 채 병합). 항목 외국어판 화면은 PR 5. 2026-12-18 보완: 일본어·중국어 문장 수, 다시 번역 표시(용어집 지문·틀린 번역 표시·고친 검사) |
+| REQ-FUNC-042 | 매일 자동 번역·캐시·검증 | 8.10 | PRD, works `multilingual` | 외국어판 최신성 | Must | Test | 2026-12-17 추가. PR 4 번역 도구·워크플로(매일 단계는 꺼 둔 채 병합). 항목 외국어판 화면은 PR 5. 2026-12-18 보완(PR #71): 일본어·중국어 문장 수, 다시 번역 표시(용어집 지문·틀린 번역 표시·고친 검사) |
 | REQ-FUNC-032 | 홈 구별 타일 지도 | 8.1, 6.3 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포. 2026-12-04 타일 배치를 25개 구 목록(`src/lib/districts.ts`)으로 옮김(SEO 10단계 PR 1). 2026-12-04 모든 구의 주요 버튼을 구 페이지로 바꿈(PR 2). 2026-12-05 타일을 구 페이지 링크로 바꿔 홈 정적 HTML에 25개 구 링크(PR 6) |
 | REQ-FUNC-033 | 혜택 목록 지역 주소 필터 | 8.3, 8.1 | PRD, works `home_district_tile_map` | 구 기준 탐색 | Should | Test | 2026-10-30 추가, PR #8 병합·운영 배포 |
 | REQ-FUNC-034 | 검색 군더더기 단어 제외·일부 단어 결과 | 8.8, 6.4 | PRD, works `design_critique_fixes` | 통합 검색 | Should | Test | 2026-11-02 추가, 로컬 구현 |
@@ -503,8 +503,8 @@ erDiagram
 | REQ-DATA-015 | 공개 글 필터 | 8.7 | PRD | 콘텐츠 노출 | Must | Inspection |  |
 | REQ-DATA-016 | AI·공식 확인 보존 | 10 | PRD | 콘텐츠 신뢰 | Must | Review |  |
 | REQ-DATA-018 | 번역 저장 형식 | 8.10, 9 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 2 |
-| REQ-DATA-019 | 고유명사 용어집 | 8.10, 9 | PRD, works `multilingual` | 번역 품질 | Must | Test | 2026-12-17 추가, PR 3(75개, 번체 칸은 PR 4 지침). 2026-12-18 보완: 서울시티·서울도서관·생각마루(78개), `retranslate`, 언어별 고정 사이트 이름 |
-| REQ-DATA-020 | 메시지 목록과 번역 원문 목록 | 8.10 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 3(고정 페이지·구·시즌·상황). 2026-12-18 보완: 외국어 개인정보처리방침의 한국어판 우선 안내(고정 문장) |
+| REQ-DATA-019 | 고유명사 용어집 | 8.10, 9 | PRD, works `multilingual` | 번역 품질 | Must | Test | 2026-12-17 추가, PR 3(75개, 번체 칸은 PR 4 지침). 2026-12-18 보완(PR #71): 서울시티·서울도서관·생각마루(78개), `retranslate`, 언어별 고정 사이트 이름 |
+| REQ-DATA-020 | 메시지 목록과 번역 원문 목록 | 8.10 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 3(고정 페이지·구·시즌·상황). 2026-12-18 보완(PR #71): 외국어 개인정보처리방침의 한국어판 우선 안내(고정 문장) |
 | REQ-DATA-017 | 행사 공식 값 덮어쓰기 | 8.2, 9 | PRD, works `season_hubs` | 공식 정보 확인 | Should | Test | 2026-12-05 추가. 빛초롱·광화문 마켓 상세의 운영 시간과 문의 4건. 2026-12-05 스케이트장 운영 시간·이용 대상 2건 |
 | REQ-CON-001 | 예약·결제·신청 대행 제외 | 7 | PRD | 범위 제한 | Must | Review |  |
 | REQ-CON-002 | 계정·개인화 제외 | 7 | PRD | 범위 제한 | Must | Review |  |
