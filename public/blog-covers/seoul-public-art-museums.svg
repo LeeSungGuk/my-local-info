@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="art" data-cover-scene="poster-display" data-cover-palette="sea">
+  <title id="cover-title">부담 없는 관람료로 누리는 예술적 영감, 서울 권역별 공공 미술관 나들이 🎨</title>
+  <desc id="cover-desc">포스터와 판화가 놓인 전시 공간. 분류: 저비용선택지. 추천 장소: 중구 서소문동 서울시립미술관 서소문본관, 노원구 중계동 서울시립 북서울미술관, 종로구 소격동 국립현대미술관 서울</desc>
+  <rect width="1600" height="900" fill="#F7F3EB"/>
+  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#DCE8E2"/>
+  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
+  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="155" y="85" width="220" height="280" rx="3" fill="#F7F3EB"/><rect x="173" y="103" width="184" height="244" rx="1" fill="#DCE8E2"/><circle cx="302.4" cy="174.60000000000002" r="22" fill="#67948B"/><path d="M174 345L249.6 197L300.20000000000005 281L356 225V346Z" fill="#B48365" /><rect x="430" y="150" width="190" height="245" rx="3" fill="#F7F3EB"/><rect x="448" y="168" width="154" height="209" rx="1" fill="#DCE8E2"/><circle cx="557.3" cy="228.4" r="19" fill="#67948B"/><path d="M449 375L511.7 248L555.4 321.5L601 272.5V376Z" fill="#B48365" /><rect x="675" y="65" width="170" height="220" rx="3" fill="#F7F3EB"/><rect x="693" y="83" width="134" height="184" rx="1" fill="#DCE8E2"/><circle cx="788.9" cy="135.4" r="17" fill="#67948B"/><path d="M694 265L748.1 153L787.2 219L826 175V266Z" fill="#B48365" /><rect x="250" y="440" width="500" height="32" rx="3" fill="#B48365"/><path d="M290 472L280 515" fill="none" /><path d="M710 472L720 515" fill="none" /></g>
+</svg>
