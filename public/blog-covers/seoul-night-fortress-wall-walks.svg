@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="view" data-cover-scene="observatory" data-cover-palette="clay">
   <title id="cover-title">은은한 조명 따라 걷는 밤 산책, 서울 도심 야경이 한눈에 들어오는 한양도성 성곽길 코스</title>
-  <desc id="cover-desc">삼각대 망원경과 별을 보는 관측 공간. 분류: 도심산책. 추천 장소: 종로구 낙산공원 한양도성길, 성북구 혜화문 성곽길, 서대문구 인왕산 자락길</desc>
+  <desc id="cover-desc">삼각대 망원경과 별을 보는 관측 공간. 분류: 도심산책. 추천 장소: 종로구 낙산공원 한양도성길, 종로구 혜화문 성곽길</desc>
   <rect width="1600" height="900" fill="#F7F3EB"/>
   <rect x="120" y="65" width="1360" height="770" rx="54" fill="#EEDDD0"/>
   <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
