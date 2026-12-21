@@ -48,6 +48,6 @@ coverAlt: 돈 많이 안 들고 즐기는 서울 무료 명소 추천을 보여�
 ### 공식 확인 링크
 - [서울도서관 이용안내](https://lib.seoul.go.kr/main/useInfo)
 - [청계천 공식 안내](https://www.sisul.or.kr/open_content/cheonggye/)
-- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/template/sub/dreamforest.do)
-- [서울숲 공식 안내](https://parks.seoul.go.kr/template/seoulforest/main.do)
+- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300016)
+- [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
