@@ -30,7 +30,6 @@ const cardTitles: Record<string, string> = {
   "seoul-industrial-alleys-creative-hubs": "낡은 공장 골목의 새로운 취향",
   "seoul-hidden-university-museums": "캠퍼스 안의 작은 박물관",
   "seoul-free-contemporary-art-galleries": "가볍게 들르는 무료 갤러리",
-  "seoul-indoor-botanical-greenhouses": "사계절 초록, 서울 실내 온실",
   "seoul-curated-indie-bookshops": "책방지기의 취향을 읽는 서점",
   "seoul-historic-secondhand-bookstores": "오래된 책장에서 보물 찾기",
   "seoul-modern-korean-dessert-cafes": "새로운 한 입, 서울 K디저트",
@@ -174,7 +173,6 @@ const cardTitles: Record<string, string> = {
   "seoul-bookstore-cafe-walk": "책 향기와 커피가 있는 동네",
   "seoul-free-spot-guide": "가볍게 떠나는 서울 무료 나들이",
   "seoul-family-weekend-course": "아이와 함께 걷는 서울의 주말",
-  "seoul-rainy-day-indoor": "비 오는 날의 서울 실내 나들이",
   "seoul-night-walk-route": "하루의 끝, 서울 야경 산책",
 };
 

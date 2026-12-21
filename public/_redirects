@@ -1,0 +1,10 @@
+# 합친 블로그 글의 옛 주소를 남긴 글로 보낸다. 형식: 옛 주소, 새 주소, 상태 번호.
+# 끝 "/"가 있는 주소와 없는 주소를 모두 적고, 끝 "/"가 있는 최종 주소로 한 번에 보낸다. 와일드카드는 쓰지 않는다.
+/blog/2026-04-15-seoul-rainy-day-indoor /blog/2026-05-10-seoul-indoor-date-rainy-day/ 301
+/blog/2026-04-15-seoul-rainy-day-indoor/ /blog/2026-05-10-seoul-indoor-date-rainy-day/ 301
+/blog/2026-09-18-seoul-indoor-botanical-greenhouses /blog/2026-06-13-seoul-indoor-greenhouses/ 301
+/blog/2026-09-18-seoul-indoor-botanical-greenhouses/ /blog/2026-06-13-seoul-indoor-greenhouses/ 301
+/blog/2026-11-07-seoul-indoor-botanical-gardens /blog/2026-06-13-seoul-indoor-greenhouses/ 301
+/blog/2026-11-07-seoul-indoor-botanical-gardens/ /blog/2026-06-13-seoul-indoor-greenhouses/ 301
+/blog/2026-11-18-seoul-public-hanok-libraries /blog/2026-06-10-seoul-hanok-libraries/ 301
+/blog/2026-11-18-seoul-public-hanok-libraries/ /blog/2026-06-10-seoul-hanok-libraries/ 301

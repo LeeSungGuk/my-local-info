@@ -6,11 +6,6 @@ module.exports = {
         "sceneId": "tower-night",
         "legacyHash": "57cd239434a7fe1a5f96c2a7fa5d42fada74c05c6d217586135e7724a81065f0"
     },
-    "seoul-rainy-day-indoor": {
-        "subjectId": "art",
-        "reason": "서울 비 오는 날 실내 나들이 추천 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "349c02c998af206c16514591e403b6266886bbf8bcd9d4925a1d173cabc8efad"
-    },
     "seoul-family-weekend-course": {
         "subjectId": "family",
         "reason": "아이와 함께 가기 좋은 서울 주말 코스 — 주요 활동과 추천 공간 기준으로 분류",
@@ -750,12 +745,6 @@ module.exports = {
         "subjectId": "book",
         "reason": "책방지기의 확고한 취향을 읽다, 독특한 독립 출판물로 가득한 서울 큐레이션 서점 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "17c39f2c0c36a41f0e2c5c9e208052b516c09f442b14bbd6c28ea82ad3ada7c5"
-    },
-    "seoul-indoor-botanical-greenhouses": {
-        "subjectId": "plant",
-        "reason": "사계절 내내 푸르른 힐링 아지트, 비가 와도 쾌적하게 걷는 서울 실내 온실 정원 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "38bca2b0b350be9f1479e05c34a760b15c0529447307a22d742ea026a8e6a547",
-        "sceneId": "greenhouse-path"
     },
     "seoul-free-contemporary-art-galleries": {
         "subjectId": "art",
