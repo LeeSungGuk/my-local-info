@@ -829,11 +829,6 @@ module.exports = {
         "reason": "노른자 띄운 쌍화차부터 은은한 대추차까지, 시간이 멈춘 듯한 서울 전통 다방 및 찻집 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "1d421237a22136d64b940d85bc54efa062570708b8551a5a757b93cd26fbfc56"
     },
-    "seoul-specialty-theme-libraries": {
-        "subjectId": "book",
-        "reason": "디자인부터 여행·예술까지, 깊고 넓은 취향의 세계를 채우는 서울 전문 테마 도서관 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "525cd6ad9210e6ebf56015c0f460159fb674cadfa142f21d30147f113f2a0af7"
-    },
     "seoul-art-poster-print-shops": {
         "subjectId": "art",
         "reason": "내 방의 감도를 높이는 그림 한 점, 공간을 감각적으로 채워줄 서울 아트 포스터 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
