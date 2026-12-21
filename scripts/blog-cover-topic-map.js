@@ -158,11 +158,6 @@ module.exports = {
         "reason": "과거와 현재가 섞인 을지로·종로 특유의 '힙한' 분위기 코스 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "ae676f05423b9233ce6a3f3bd0897ee138c1d27115cc176371f3222d77cf1209"
     },
-    "seoul-design-architecture-tour": {
-        "subjectId": "architecture",
-        "reason": "건축물의 미학을 감상하며 걷는 서울 디자인 투어 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "c02d3a4cff7e11ccdc383ce6717daf0c0b8ebe662d5ad0b21abc526952aebe71"
-    },
     "seoul-underground-walkway-course": {
         "subjectId": "architecture",
         "reason": "비 오거나 추운 날 밖으로 나가지 않고 걷는 서울 지하 연결로 — 주요 활동과 추천 공간 기준으로 분류",
@@ -404,11 +399,6 @@ module.exports = {
         "subjectId": "pet",
         "reason": "목줄 없이 마음껏 뛰놀자! 서울 시내 무료 반려견 전용 놀이터 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "ea0be705a1ca3b1ff3efee3ffc0f39556e5104fd8938189fb08af0c1e6aabf91"
-    },
-    "seoul-architectural-masterpieces": {
-        "subjectId": "architecture",
-        "reason": "거장의 숨결이 살아있는 공간, 보기만 해도 영감이 떠오르는 서울 이색 건축 투어 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "4d1f0bb3955bb0c74315fafc02b9c97c1bb0d970366532fe283c79652a148025"
     },
     "seoul-modern-traditional-desserts": {
         "subjectId": "bakery",
