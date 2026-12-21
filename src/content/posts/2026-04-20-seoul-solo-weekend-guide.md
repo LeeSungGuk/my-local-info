@@ -44,7 +44,7 @@ coverAlt: 혼자 보내기 좋은 서울 주말 추천 코스를 보여주는 �
 복잡한 인간관계에서 잠시 로그아웃하고 싶은 분, 나만의 취향을 반영한 맞춤형 동선을 계획하고 싶은 분, 그리고 서울의 숨은 매력을 천천히 발견하고 싶은 분들께 이 코스를 추천합니다. 혼자 보내는 주말이 외로움이 아닌, 나를 채우는 소중한 충전의 시간이 될 것입니다.
 
 ### 공식 확인 링크
-- [서울숲 공식 안내](https://parks.seoul.go.kr/template/seoulforest/main.do)
+- [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)
 - [국립현대미술관 공식 홈페이지](https://www.mmca.go.kr/)
 - [서울도서관 이용안내](https://lib.seoul.go.kr/main/useInfo)
-- [문화비축기지 공식 안내](https://parks.seoul.go.kr/template/sub/culturetank.do)
+- [문화비축기지 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300014)

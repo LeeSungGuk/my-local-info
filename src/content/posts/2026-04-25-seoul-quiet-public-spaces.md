@@ -51,5 +51,5 @@ coverAlt: 조용히 머물기 좋은 서울 공공 공간 추천을 보여주는
 - [서울도서관 이용안내](https://lib.seoul.go.kr/main/useInfo)
 - [서울책보고 공식 홈페이지](https://www.seoulbookbogo.kr/)
 - [서울식물원 공식 홈페이지](https://botanicpark.seoul.go.kr/front/main.do)
-- [문화비축기지 공식 안내](https://parks.seoul.go.kr/template/sub/culturetank.do)
-- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/template/sub/dreamforest.do)
+- [문화비축기지 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300014)
+- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300016)
