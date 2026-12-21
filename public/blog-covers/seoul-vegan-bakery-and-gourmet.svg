@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="bakery" data-cover-scene="baking-tray" data-cover-palette="clay">
-  <title id="cover-title">버터 없이도 풍성한 맛, 속이 편안한 서울 비건 베이커리 &amp; 디저트 카페</title>
-  <desc id="cover-desc">바게트와 둥근 빵이 놓인 베이킹 트레이. 분류: 생활취향. 추천 장소: 마포구 해밀비건베이커리, 용산구 써니브레드, 서초구 더닐크팩토리</desc>
-  <rect width="1600" height="900" fill="#F7F3EB"/>
-  <rect x="120" y="65" width="1360" height="770" rx="54" fill="#EEDDD0"/>
-  <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>
-  <g transform="translate(280 130) scale(1.04)" stroke="#303A33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="150" y="170" width="700" height="280" rx="28" fill="#68765D"/><g transform="translate(360 300) scale(-0.85)"><path d="M-130-45Q-160 0-130 45H130Q160 0 130-45Z" fill="#B77658" /><path d="M-85-30L-50 30M-20-30L15 30M45-30L80 30" fill="none" /></g><circle cx="680" cy="295" r="80" fill="#B77658"/><path d="M641 254L681 334M681 254L721 334" fill="none" /><path d="M237 118Q220 89 239 60M290 118Q273 89 292 60" fill="none" /></g>
-</svg>
