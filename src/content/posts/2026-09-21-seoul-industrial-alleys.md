@@ -14,6 +14,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-industrial-alleys-creative-hubs
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-industrial-alleys-creative-hubs.svg
 coverAlt: '쇳가루 날리던 공장 골목의 힙한 변신, 서울의 과거와 현재가 공존하는 이색 산업유산 골목을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -49,3 +50,7 @@ coverAlt: '쇳가루 날리던 공장 골목의 힙한 변신, 서울의 과거�
 * 화려한 빌딩 숲을 벗어나 서울의 숨겨진 옛 정취와 뉴트로 감성을 느끼고 싶으신 분
 * 대형 프랜차이즈 매장 대신 개성 있는 독립 예술가들의 작업실과 독특한 분위기의 편집숍을 탐방하고 싶으신 분
 * 카메라 한 대를 메고 골목 구석구석의 아날로그 풍경을 렌즈에 담고 싶으신 도보 여행자
+
+### 공식 확인 링크
+- [문래창작촌 서울시 소개](https://mediahub.seoul.go.kr/archives/2017226)
+- [충무로·을지로 인쇄골목 안내(중구)](https://www.junggu.seoul.kr/industry/streetMap/print/list.do)
