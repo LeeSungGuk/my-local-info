@@ -48,7 +48,7 @@ coverAlt: "자연과 예술이 만나는 도심 산책, 서울 야외 조각공�
 정적인 실내 전시장이 다소 답답하게 느껴지거나, 아이 또는 동행자와 함께 대화하며 편하게 예술 작품을 접하고 싶은 분들에게 잘 맞습니다. 주말에 가벼운 걷기 운동과 함께 도심 속에서 색다른 풍경을 감상하고 싶은 서울 생활자나 여행자에게도 좋은 선택지가 될 것입니다.
 
 ### 공식 확인 링크
-- [올림픽공원 조각작품 안내](https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20303010000)
+- [올림픽공원 조각작품 안내](https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20304010000)
 - [노을공원 조각공원 작품 안내(서울시)](https://news.seoul.go.kr/culture/archives/528718)
 - [노을공원 원로작가 작품 안내(서울시)](https://news.seoul.go.kr/culture/archives/525730)
 - [월드컵공원 안내(서울의 공원)](https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=6)
