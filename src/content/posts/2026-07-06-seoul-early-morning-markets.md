@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-early-morning-markets
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-early-morning-markets.svg
 coverAlt: '아침을 깨우는 에너지, 새벽에만 열리는 서울의 이색 도매 시장을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -37,3 +38,7 @@ coverAlt: '아침을 깨우는 에너지, 새벽에만 열리는 서울의 이�
 * **안전에 유의하기**: 상인들이 바쁘게 일하고 거래를 진행하는 업무 공간이므로, 동선에 방해가 되지 않도록 서로 배려하며 관람해야 합니다.
 
 이 이색 코스는 일상 속에서 색다른 변화를 시도해보고 싶은 분, 서울의 역동적인 일면을 깊이 있게 체험하고 싶은 분, 그리고 이른 아침을 알차게 활용하고 싶은 얼리버드 서울러에게 특별한 영감을 줄 것입니다.
+
+### 공식 확인 링크
+- [양재꽃시장 경매일 공식 안내](https://flower.at.or.kr/yfmc/front/content/view.do?contentId=20&menuId=31)
+- [노량진수산물도매시장 공식 홈페이지](http://www.susansijang.co.kr/)
