@@ -6,14 +6,14 @@ on:
       - main
   schedule:
     # 정각과 30분은 GitHub 예약 실행이 몰려 늦게 시작하기 쉬워 피한다. 하루 한 번만 돈다.
-    - cron: '17 15 * * *'  # 매일 UTC 15:17 = 한국시간 00:17, 행사/혜택 동기화 + 서울 정보글 1건 생성
+    - cron: '17 15 * * *'  # 매일 UTC 15:17 = 한국시간 00:17, 행사/혜택 동기화(블로그 새 글은 저장소 변수로 켰을 때만 1건)
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  # ─── 스케줄/수동 실행: 행사/혜택 수집 → 서울 정보글 생성 → 검증 → 커밋 ───
+  # ─── 스케줄/수동 실행: 행사/혜택 수집 → 서울 정보글 생성(켰을 때만) → 검증 → 커밋 ───
   # 배포는 이 작업이 끝난 뒤 아래 deploy 작업이 main 최신으로 한다.
   # 음식점 인허가 데이터는 조회량이 커서 한국시간 기준 이번 달에 성공한 수집이 없을 때 또는 수동 실행에서만 수집합니다.
   update-data:
@@ -71,7 +71,24 @@ jobs:
         if: steps.sync-scope.outputs.run_food != 'true'
         run: echo "이번 달(한국시간) 일반음식점 데이터 수집이 이미 끝나 건너뜁니다."
 
+      # 블로그 새 글 자동 생성. 저장소 변수 BLOG_DAILY_GENERATION이 정확히 'true'일 때만 돈다(기본은 꺼짐).
+      # 유료 호출(주제 보충, 글 쓰기)은 모두 아래 Generate blog post 단계의 스크립트 안에 있어, 꺼지면 함께 멈춘다.
+      # if 식의 ==는 대소문자를 가리지 않아 셸에서 비교한다.
+      - name: Check blog generation switch
+        id: blog
+        run: |
+          if [ "$BLOG_DAILY_GENERATION" = "true" ]; then
+            echo "블로그 새 글 자동 생성: 켜짐"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "블로그 새 글 자동 생성: 꺼짐"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          BLOG_DAILY_GENERATION: ${{ vars.BLOG_DAILY_GENERATION }}
+
       - name: Generate blog post
+        if: steps.blog.outputs.enabled == 'true'
         run: node scripts/generate-blog-post.js
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -175,7 +192,12 @@ jobs:
             public/data \
             src/content/posts
           if ! git diff --staged --quiet; then
-            git commit -m "자동 업데이트: 공공데이터 수집 및 블로그 글 생성"
+            # 새 글이 없는 날의 커밋 메시지에는 블로그 글 생성을 적지 않는다.
+            if git diff --staged --quiet -- src/content/posts; then
+              git commit -m "자동 업데이트: 공공데이터 수집"
+            else
+              git commit -m "자동 업데이트: 공공데이터 수집 및 블로그 글 생성"
+            fi
             committed=true
           fi
           # 번역은 따로 커밋한다. 번역만 되돌릴 때 이 커밋 하나를 git revert 하면 된다.

@@ -197,13 +197,16 @@ node scripts/translate-site.mts --locales ja --groups messages,privacy  # 언어
 
 Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용합니다.
 
-매일 번역은 GitHub Actions 저장소 변수(비밀값 아님)로 켜고 상한을 정합니다.
+블로그 새 글 자동 생성과 매일 번역은 GitHub Actions 저장소 변수(비밀값 아님)로 켭니다. 번역은 상한도 정합니다.
 
 | 저장소 변수 | 기본값 | 용도 |
 | --- | --- | --- |
+| `BLOG_DAILY_GENERATION` | 없음(꺼짐) | 정확히 `true`일 때만 매일 실행이 블로그 새 글을 만듭니다. 지금은 꺼 두었습니다 |
 | `I18N_DAILY_TRANSLATION` | 없음(꺼짐) | `true`일 때만 매일 번역 단계가 돕니다. 첫 일괄 번역을 끝낸 뒤 켭니다 |
 | `I18N_DAILY_MAX_UNITS` | `600` | 하루에 새로 번역할 원문 수 상한(모든 언어 합) |
 | `I18N_DAILY_MAX_COST_USD` | `0.5` | 하루 번역 비용 상한(USD, 표준가 기준) |
+
+블로그 새 글 자동 생성은 글의 자료와 사실 확인 절차를 고치고 주인 승인을 받은 뒤 다시 켭니다. 켤 때는 저장소 Settings → Secrets and variables → Actions → Variables에서 `BLOG_DAILY_GENERATION`을 `true`로 만들고, 끌 때는 지우거나 `false`로 바꿉니다.
 
 ## 빌드와 배포
 
@@ -241,7 +244,7 @@ npx wrangler pages deploy out --project-name=my-local-info
 GitHub Actions는 다음 흐름으로 동작합니다.
 
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포
-- 매일 UTC 15:17, 한국시간 00:17(정각과 30분은 예약 실행이 늦게 시작하기 쉬워 피함): 행사·혜택 수집, 블로그 글 생성, lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋(`update-data` 작업), 그 뒤 Cloudflare Pages 배포(`deploy` 작업). 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
+- 매일 UTC 15:17, 한국시간 00:17(정각과 30분은 예약 실행이 늦게 시작하기 쉬워 피함): 행사·혜택 수집, 블로그 글 생성(저장소 변수 `BLOG_DAILY_GENERATION`이 `true`일 때만), lint, test, build, 허용된 생성 경로(`public/data`, `public/blog-covers`, `src/content/posts`, `data/seoul-blog-topic-queue.json`)만 검증·커밋(`update-data` 작업), 그 뒤 Cloudflare Pages 배포(`deploy` 작업). 먹거리는 한국시간 기준 이번 달에 성공한 수집이 없을 때만 함께 수집합니다(`scripts/resolve-food-sync.js`). 1일 수집이 실패하면 다음 날 다시 시도합니다.
 - 서울 열린데이터광장 호출은 네트워크 오류, 응답 시간 초과, HTTP `429`·`5xx`에서 최대 5회까지 2초부터 두 배씩(최대 60초) 늘려 재시도합니다. 끝내 실패하면 기존 데이터를 유지하고 Actions 경고와 실행 요약(Step Summary)에 원인을 남깁니다.
 - 매일 실행의 번역 단계: 저장소 변수 `I18N_DAILY_TRANSLATION`이 `true`일 때만 test 뒤에 새 원문을 번역합니다(상한은 위 환경변수 표). 번역이 실패해도 배포는 계속하고, 새 번역을 넣은 빌드가 두 번 실패하면 새 번역을 버리고 다시 빌드합니다. 번역 파일(`data/i18n/<언어>.json`)은 데이터 커밋과 따로 `자동 번역: 새 원문 번역` 커밋으로 남깁니다(되돌리기는 "번역 명령" 참고).
 - 수동 실행: 먹거리를 포함해 같은 수집·생성·배포 흐름 실행. main이 아닌 브랜치에서 실행하면 배포하지 않습니다.
