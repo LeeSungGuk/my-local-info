@@ -18,7 +18,6 @@ const cardTitles: Record<string, string> = {
   "seoul-unique-spas-and-saunas": "피로를 내려놓는 서울 사우나",
   "seoul-night-fortress-wall-walks": "불빛을 따라 걷는 한양도성",
   "seoul-art-poster-print-shops": "방 안의 작은 전시, 포스터숍",
-  "seoul-specialty-theme-libraries": "취향이 깊어지는 테마 도서관",
   "seoul-nostalgic-traditional-teahouses": "시간이 느려지는 서울 찻집",
   "seoul-foreign-cultural-centers": "문화원에서 만나는 작은 세계",
   "seoul-specialty-roastery-bars": "나만의 한 잔, 로스터리 바",
