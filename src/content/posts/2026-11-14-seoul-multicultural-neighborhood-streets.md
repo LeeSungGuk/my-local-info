@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-multicultural-neighborhood-streets
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-multicultural-neighborhood-streets.svg
 coverAlt: '서울 한복판에서 만나는 이국적인 풍경, 현지의 맛과 멋이 어우러진 다문화 골목 탐방을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -45,3 +46,7 @@ coverAlt: '서울 한복판에서 만나는 이국적인 풍경, 현지의 맛�
 - 서울 각 자치구의 숨겨진 이색 골목을 둘러보며 동네 산책을 하고 싶으신 분
 
 서울의 다문화 골목은 단순히 음식을 먹는 장소를 넘어, 서로 다른 문화가 서울이라는 공간에 정착하며 만들어낸 매력적인 삶의 흔적입니다. 이번 주말, 익숙했던 서울에서 벗어나 이색적인 골목으로 가벼운 동네 여행을 떠나보는 건 어떨까요?
+
+### 공식 확인 링크
+- [대림동 차이나타운 한국관광공사 안내](https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=eb6afe54-826f-4104-b6c1-9b761ae265ac)
+- [자양동 양꼬치거리 한국관광공사 안내](https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f225fdfa-d60b-44a7-8b40-b22eeb83442a)

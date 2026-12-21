@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-public-study-and-work-libraries
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-public-study-and-work-libraries.svg
 coverAlt: "카페 눈치 없이 몰입하기 좋은 서울 공공 도서관 라운지 4곳 \U0001F4DA를 보여주는 서울 정보글 커버 이미지"
 ---
@@ -45,3 +46,8 @@ coverAlt: "카페 눈치 없이 몰입하기 좋은 서울 공공 도서관 라�
 ### 이런 분들에게 잘 맞습니다 ✨
 
 카페의 소음과 자리 눈치 때문에 일의 효율이 떨어졌던 프리랜서나 외근이 잦은 직장인에게 특히 유용합니다. 또한 별도의 공간 대여 비용 없이 조용하고 안정적인 공부 환경을 찾는 대학생과 수험생, 그리고 주말만큼은 디지털 기기의 알림에서 벗어나 쾌적한 공간에서 온전히 독서의 즐거움을 누리고 싶은 서울 시민 모두에게 훌륭한 선택지가 될 것입니다.
+
+### 공식 확인 링크
+- [서울도서관 이용안내](https://lib.seoul.go.kr/main/useInfo)
+- [마포중앙도서관 공식 홈페이지](https://mplib.mapo.go.kr/mcl/index.do)
+- [개포하늘꿈도서관 공식 홈페이지](https://library.gangnam.go.kr/hnkklib/index.do)
