@@ -190,3 +190,85 @@ test("the build-again script waits 60 seconds, removes out/ and .next/, builds o
   assert.equal(failed.result.status, 3);
   assert.deepEqual(failed.calls, ["sleep 60", "npm run build out=no .next=no"]);
 });
+
+// 워크플로 단계의 run을 GitHub Actions처럼 bash -e로 실제로 돌린다.
+function runStep(item, { cwd, env = {} }) {
+  const output = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "step-output-")), "output");
+  fs.writeFileSync(output, "");
+  const result = spawnSync("bash", ["-e", "-c", item.run], {
+    cwd,
+    env: { ...process.env, GITHUB_OUTPUT: output, ...env },
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  return { stdout: result.stdout, output: fs.readFileSync(output, "utf8").trim() };
+}
+
+test("the blog step runs only when the repository variable is exactly 'true', and says so in the log", () => {
+  const job = workflow.jobs["update-data"];
+  const names = job.steps.map((item) => item.name);
+  const check = step(job, "Check blog generation switch");
+  const generate = step(job, "Generate blog post");
+
+  assert.deepEqual(check.env, { BLOG_DAILY_GENERATION: "${{ vars.BLOG_DAILY_GENERATION }}" });
+  assert.equal(names.indexOf("Generate blog post"), names.indexOf("Check blog generation switch") + 1);
+  assert.equal(generate.if, `steps.${check.id}.outputs.enabled == 'true'`);
+
+  // 저장소 변수가 없으면 GitHub Actions는 빈 글자를 넘긴다.
+  for (const value of ["", "false", "TRUE", "True", "1", " true", "true "]) {
+    const { stdout, output } = runStep(check, { env: { BLOG_DAILY_GENERATION: value } });
+    assert.equal(stdout.trim(), "블로그 새 글 자동 생성: 꺼짐", JSON.stringify(value));
+    assert.equal(output, "enabled=false", JSON.stringify(value));
+  }
+  const on = runStep(check, { env: { BLOG_DAILY_GENERATION: "true" } });
+  assert.equal(on.stdout.trim(), "블로그 새 글 자동 생성: 켜짐");
+  assert.equal(on.output, "enabled=true");
+
+  // 글을 만드는 단계는 어느 작업에도 이것 하나뿐이다. push 실행이 도는 deploy 작업에는 없다.
+  const generators = Object.entries(workflow.jobs).flatMap(([name, item]) =>
+    item.steps.filter((found) => /generate-blog-post/.test(found.run ?? "")).map((found) => `${name}: ${found.name}`),
+  );
+  assert.deepEqual(generators, ["update-data: Generate blog post"]);
+});
+
+test("the commit step works without a new post: nothing to commit, data only, and data with a post", () => {
+  const commit = step(workflow.jobs["update-data"], "Commit and push changes");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "commit-step-"));
+  const repo = path.join(root, "repo");
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo, file), text);
+  };
+  const pushed = () => git("log", "origin/main", "--format=%s").split("\n");
+
+  spawnSync("git", ["init", "-q", "--bare", "-b", "main", path.join(root, "origin.git")]);
+  spawnSync("git", ["clone", "-q", path.join(root, "origin.git"), repo]);
+  git("symbolic-ref", "HEAD", "refs/heads/main");
+  write("data/seoul-blog-topic-queue.json", "{}\n");
+  write("data/i18n/en.json", "{}\n");
+  write("public/blog-covers/a.svg", "<svg/>\n");
+  write("public/data/events/index.json", "[]\n");
+  write("src/content/posts/a.md", "글\n");
+  git("add", "-A");
+  git("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "처음");
+  git("push", "-q", "-u", "origin", "main");
+  git("config", "commit.gpgsign", "false");
+
+  assert.match(runStep(commit, { cwd: repo }).stdout, /변경사항 없음/);
+  assert.deepEqual(pushed(), ["처음"]);
+
+  write("public/data/events/index.json", "[1]\n");
+  runStep(commit, { cwd: repo });
+  assert.equal(pushed()[0], "자동 업데이트: 공공데이터 수집");
+
+  write("public/data/events/index.json", "[2]\n");
+  write("src/content/posts/b.md", "새 글\n");
+  runStep(commit, { cwd: repo });
+  assert.equal(pushed()[0], "자동 업데이트: 공공데이터 수집 및 블로그 글 생성");
+  assert.equal(pushed().length, 3);
+});
