@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-public-coworking-spaces
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-public-coworking-spaces.svg
 coverAlt: 카페 눈치 보지 않고 집중해서 일하기 좋은 서울 무료·저가 공공 워크스페이스를 보여주는 서울 정보글 커버 이미지
 ---
@@ -38,3 +39,7 @@ coverAlt: 카페 눈치 보지 않고 집중해서 일하기 좋은 서울 무�
   - 쾌적하고 넓은 공간에서 새로운 아이디어를 구상하고 싶은 1인 창작자
 
 늘 가던 익숙한 카페 투어 대신, 나만의 아지트 같은 서울의 공공 워크스페이스를 방문해 보세요. 한결 가벼워진 마음과 함께 한층 더 깊어진 집중력을 경험하실 수 있을 것입니다.
+
+### 공식 확인 링크
+- [서울청년센터 마포 공식 안내](https://youth.seoul.go.kr/orang/cntr/intro.do?key=2309210001&cntrId=CT00009)
+- [서울창업허브 공덕 공식 홈페이지](https://hubgongdeok.startup-plus.kr/)
