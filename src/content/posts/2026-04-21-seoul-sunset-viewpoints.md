@@ -52,7 +52,7 @@ coverAlt: 노을 보기 좋은 서울 전망 포인트 추천을 보여주는 �
 - 서울 여행 중 가장 서울다운 풍경을 한눈에 확인하고 싶은 방문객
 
 ### 공식 확인 링크
-- [월드컵공원 공식 안내](https://parks.seoul.go.kr/template/sub/worldcuppark.do)
+- [월드컵공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300022)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
-- [낙산공원 공식 안내](https://parks.seoul.go.kr/template/sub/naksan.do)
+- [낙산공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300011)
 - [남산서울타워 공식 홈페이지](https://www.nseoultower.co.kr/)

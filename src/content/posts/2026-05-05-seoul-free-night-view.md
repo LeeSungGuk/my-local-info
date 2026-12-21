@@ -49,7 +49,7 @@ coverAlt: 무료로 야경 보기 좋은 서울 장소 추천을 보여주는 �
 - 저녁 식사 후 가벼운 데이트 코스를 찾는 분들에게 추천합니다 🚶
 
 ### 공식 확인 링크
-- [낙산공원 공식 안내](https://parks.seoul.go.kr/template/sub/naksan.do)
-- [월드컵공원 공식 안내](https://parks.seoul.go.kr/template/sub/worldcuppark.do)
+- [낙산공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300011)
+- [월드컵공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300022)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
 - [청계천 공식 안내](https://www.sisul.or.kr/open_content/cheonggye/)
