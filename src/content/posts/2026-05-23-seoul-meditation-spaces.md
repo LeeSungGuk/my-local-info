@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-meditation-silence-space
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-meditation-silence-space.svg
 coverAlt: 도심 속 소음에서 잠시 벗어나 생각 정리하기 좋은 공간을 보여주는 서울 정보글 커버 이미지
 ---
@@ -36,3 +37,8 @@ coverAlt: 도심 속 소음에서 잠시 벗어나 생각 정리하기 좋은 �
 - 쉴 새 없이 쏟아지는 업무 연락과 소음에서 벗어나고 싶은 분
 - 중요한 결정을 앞두고 생각을 정리할 조용한 장소가 필요한 분
 - 서울의 화려함 뒤에 숨겨진 차분한 매력을 경험하고 싶은 방문객 👣
+
+### 공식 확인 링크
+- [조계사 공식 누리집](https://www.jogyesa.kr/)
+- [진관사 공식 누리집](https://www.jinkwansa.org/)
+- [길상사 서울시 소개](https://mediahub.seoul.go.kr/archives/2019030)

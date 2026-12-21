@@ -792,12 +792,6 @@ module.exports = {
         "reason": "노른자 띄운 쌍화차부터 은은한 대추차까지, 시간이 멈춘 듯한 서울 전통 다방 및 찻집 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "1d421237a22136d64b940d85bc54efa062570708b8551a5a757b93cd26fbfc56"
     },
-    "seoul-art-poster-print-shops": {
-        "subjectId": "art",
-        "reason": "내 방의 감도를 높이는 그림 한 점, 공간을 감각적으로 채워줄 서울 아트 포스터 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "3dc7f62f353c7dd381560ebfba85ee44ca7ee0cf40a22556c38517654a7d01e0",
-        "sceneId": "poster-display"
-    },
     "seoul-night-fortress-wall-walks": {
         "subjectId": "view",
         "reason": "은은한 조명 따라 걷는 밤 산책, 서울 도심 야경이 한눈에 들어오는 한양도성 성곽길 코스 — 주요 활동과 추천 공간 기준으로 분류",
@@ -845,12 +839,6 @@ module.exports = {
         "reason": "고즈넉한 대청마루에서 쉬어가기, 누구나 자유롭게 이용하는 서울의 공공 한옥 쉼터 — 주요 활동과 추천 공간 기준으로 분류",
         "sceneId": "hanok-courtyard",
         "legacyHash": "b81c65091d7ba4e271907b818e6007d70ec208608b9df3c3cf635f804a757f90"
-    },
-    "seoul-modern-tea-house-experiences": {
-        "subjectId": "tea",
-        "reason": "커피 대신 차분하게 차 한 잔, 다도를 일상처럼 경험하는 서울의 현대식 티 하우스 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "tea-set",
-        "legacyHash": "9ddfdacddca86697111379d3c631aa96f26b0783527fe4cbf39d730c1b91d6ac"
     },
     "seoul-panoramic-sunset-view-spots": {
         "subjectId": "view",
