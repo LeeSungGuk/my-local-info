@@ -49,4 +49,4 @@ coverAlt: 서울에서 오전 반나절 보내기 좋은 코스를 보여주는 
 
 ### 공식 확인 링크
 - [서울한옥포털 공식 안내](https://hanok.seoul.go.kr/front/index.do)
-- [서울숲 공식 안내](https://parks.seoul.go.kr/template/seoulforest/main.do)
+- [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)

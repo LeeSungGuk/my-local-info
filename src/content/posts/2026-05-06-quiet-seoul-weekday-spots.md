@@ -58,4 +58,4 @@ coverAlt: 평일 오후에 비교적 한적한 서울 장소 추천을 보여주
 - [서소문성지 역사박물관 공식 홈페이지](https://www.seosomun.org/)
 - [서울식물원 공식 홈페이지](https://botanicpark.seoul.go.kr/front/main.do)
 - [서울책보고 공식 홈페이지](https://www.seoulbookbogo.kr/)
-- [문화비축기지 공식 안내](https://parks.seoul.go.kr/template/sub/culturetank.do)
+- [문화비축기지 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300014)

@@ -53,6 +53,6 @@ coverAlt: 부모님과 함께 걷기 좋은 서울 산책 코스를 보여주는
 
 ### 공식 확인 링크
 - [서울식물원 공식 홈페이지](https://botanicpark.seoul.go.kr/front/main.do)
-- [남산공원 공식 안내](https://parks.seoul.go.kr/namsan/)
+- [남산공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300012)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
 - [서울한옥포털 공식 안내](https://hanok.seoul.go.kr/front/index.do)
