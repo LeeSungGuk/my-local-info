@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-public-science-and-astronomy-centers
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-public-science-and-astronomy-centers.svg
 coverAlt: '호기심을 깨우는 우주와 과학의 세계, 부담 없이 즐기는 서울 공공 과학·천문관 4곳을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -56,3 +57,9 @@ coverAlt: '호기심을 깨우는 우주와 과학의 세계, 부담 없이 즐�
 - **자녀와 함께 교육적인 실내 나들이를 계획 중인 가족**: 놀이와 학습이 자연스럽게 이어지는 공간을 찾는 분들에게 잘 맞습니다.
 - **가성비 좋은 이색 데이트나 혼자만의 나들이를 원하는 어른**: 조용히 전시를 관람하며 새로운 지식을 얻는 색다른 시간을 보낼 수 있습니다.
 - **날씨 변수 없는 서울 여행 코스를 찾는 방문객**: 비가 오거나 기온이 극단적인 날에도 일정 차질 없이 알차게 둘러볼 수 있는 실내 명소입니다.
+
+### 공식 확인 링크
+- [노원천문우주과학관 공식 홈페이지](https://www.nowoncosmos.or.kr/)
+- [서울시립과학관 공식 홈페이지](https://science.seoul.go.kr/)
+- [국립어린이과학관 공식 홈페이지](https://www.sciencecenter.go.kr/csc/)
+- [서대문자연사박물관 공식 홈페이지](https://namu.sdm.go.kr/)
