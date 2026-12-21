@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-railway-forest-trails
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-railway-forest-trails.svg
 coverAlt: '기찻길 옆 오막살이 대신 초록빛 산책로, 서울 도심 속 폐철길을 살려 만든 선형 공원을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -53,3 +54,8 @@ coverAlt: '기찻길 옆 오막살이 대신 초록빛 산책로, 서울 도심 
 * 복잡한 등산 코스 대신 평탄하고 걷기 쉬운 평지 산책로를 찾는 이들
 * 도심 속에서 자연을 배경으로 개성 있고 아날로그한 감성의 사진을 남기고 싶은 분
 * 지하철로 가볍게 이동해 반나절 동안 여유로운 휴식을 만끽하고 싶은 서울 방문객
+
+### 공식 확인 링크
+- [경의선숲길 서울 공식 관광정보](https://korean.visitseoul.net/hallyu/%EB%8F%84%EC%8B%AC-%EC%86%8D-%EC%89%BC%ED%84%B0-%EA%B2%BD%EC%9D%98%EC%84%A0-%EC%88%B2%EA%B8%B8/KON017350)
+- [화랑대 철도공원 서울 공식 관광정보](https://korean.visitseoul.net/nature/%ED%99%94%EB%9E%91%EB%8C%80%EC%B2%A0%EB%8F%84%EA%B3%B5%EC%9B%90_/35622)
+- [푸른수목원·항동 철길 구로구청 안내](https://www.guro.go.kr/www/contents.do?key=2986&)

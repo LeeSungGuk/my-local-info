@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-unique-spas-and-saunas
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-unique-spas-and-saunas.svg
 coverAlt: '도심 속에서 즐기는 뜨끈한 힐링, 일상의 피로를 싹 씻어내 줄 서울 이색 스파 및 참숯가마를 보여주는 서울 정보글 커버 이미지'
 ---
@@ -45,3 +46,8 @@ coverAlt: '도심 속에서 즐기는 뜨끈한 힐링, 일상의 피로를 싹 
 * 주말에 멀리 떠나기는 부담스럽지만 일상의 확실한 리프레시가 필요한 분
 * 늘 가던 카페나 영화관 대신 편안하고 이색적인 실내 데이트 코스를 찾는 커플
 * 도심 속에서 아이들과 함께, 혹은 부모님을 모시고 편안하게 가족 나들이를 즐기고 싶은 분
+
+### 공식 확인 링크
+- [숲속한방랜드 서울 공식 관광정보](https://korean.visitseoul.net/entertainment/2024-sshbl/KOPnnbbgy)
+- [클럽케이서울 강남구 관광 안내](https://visitgangnam.net/places/club-k-seoul)
+- [파크하비오 워터킹덤 공식 홈페이지](http://waterkingdom.habio.co.kr/)
