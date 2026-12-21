@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cover-title cover-desc" data-cover-generator="seoulcity" data-cover-version="2" data-cover-subject="plant" data-cover-scene="greenhouse-path" data-cover-palette="lilac">
-  <title id="cover-title">비가 오나 미세먼지가 심하나 언제나 싱그러운 초록빛, 서울 대형 유리 온실 3곳</title>
-  <desc id="cover-desc">유리 온실 안 식물과 보행 통로. 분류: 실내대안. 추천 장소: 강서구 서울식물원 온실, 광진구 어린이대공원 식물원, 종로구 창경궁 대온실</desc>
+  <title id="cover-title">비가 오나 미세먼지가 심하나 언제나 싱그러운 초록빛, 서울 대형 유리 온실 2곳</title>
+  <desc id="cover-desc">유리 온실 안 식물과 보행 통로. 분류: 실내대안. 추천 장소: 강서구 서울식물원 온실, 종로구 창경궁 대온실</desc>
   <rect width="1600" height="900" fill="#F7F3EB"/>
   <rect x="120" y="65" width="1360" height="770" rx="54" fill="#E5DFEA"/>
   <ellipse cx="800" cy="763" rx="420" ry="18" fill="#303A33" opacity=".06"/>

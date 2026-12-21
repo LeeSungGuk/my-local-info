@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-historic-bakeries
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-historic-bakeries.svg
 coverAlt: 세월의 맛이 가득한 서울에서 가장 오래된 노포 빵집 순례를 보여주는 서울 정보글 커버 이미지
 ---
@@ -44,3 +45,7 @@ coverAlt: 세월의 맛이 가득한 서울에서 가장 오래된 노포 빵집
 * 주말을 맞아 부모님 모시고 정겨운 서울 나들이를 계획하시는 분
 * 인위적인 유행에 지쳐 진짜 오리지널 레트로 분위기를 경험하고 싶은 분
 * 빵 하나에 담긴 깊은 역사와 스토리를 음미하는 빵지순례자
+
+### 공식 확인 링크
+- [태극당 공식 홈페이지](http://www.taegeukdang.com/)
+- [나폴레옹과자점 공식 홈페이지](https://napoleonbakery.co.kr/)

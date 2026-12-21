@@ -50,4 +50,4 @@ coverAlt: 바쁜 날에도 짧게 리프레시하기 좋은 서울 장소를 보
 - [서울로7017 공식 관광 안내](https://korean.visitseoul.net/attractions/%EC%84%9C%EC%9A%B8%EB%A1%9C7017/KOP023496)
 - [덕수궁 공식 안내](https://royal.khs.go.kr/ROYAL/contents/R707000000.do?schGroupCode=dsg)
 - [광화문광장 공식 홈페이지](https://gwanghwamun.seoul.go.kr/)
-- [서울숲 공식 안내](https://parks.seoul.go.kr/template/seoulforest/main.do)
+- [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)

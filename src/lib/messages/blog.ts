@@ -19,7 +19,7 @@ export const BLOG_MESSAGES = {
   "blog.noticeWithSource":
     "이 글은 공공데이터포털({link}) 또는 공공기관 공개 정보를 바탕으로 AI가 작성하였습니다. 정확한 내용은 원문 링크를 통해 확인해주세요.",
   "blog.noticeWithoutSource":
-    "이 글은 서울 생활형 공개 정보와 일반 안내 목적의 자료를 바탕으로 AI가 작성한 정보글입니다. 실제 방문이나 이용 전에는 관련 기관의 최신 안내를 다시 확인해주세요.",
+    "이 글은 AI가 썼습니다. 위치, 운영 시간, 요금은 방문 전에 공식 채널에서 확인하세요.",
   "blog.officialCheck": "공식 확인",
   // {site}는 원문 사이트 주소(예: seoul.go.kr)다.
   "blog.sourceLink": "{site} 바로가기",

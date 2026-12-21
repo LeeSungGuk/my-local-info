@@ -42,6 +42,6 @@ coverAlt: 부담 적게 즐기는 서울 저비용 데이트 코스를 보여주
 이 코스들은 학업이나 취업 준비로 예산 관리가 필요한 학생 커플, 혹은 복잡한 상업 시설보다는 조용히 대화를 나누며 걷는 것을 선호하는 직장인 커플에게 가장 잘 어울립니다. 서울의 숨은 매력을 발견하며 소박하지만 진심 어린 시간을 만들어보시기 바랍니다.
 
 ### 공식 확인 링크
-- [서울숲 공식 안내](https://parks.seoul.go.kr/template/seoulforest/main.do)
+- [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
-- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/template/sub/dreamforest.do)
+- [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300016)

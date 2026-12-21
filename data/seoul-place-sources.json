@@ -13,11 +13,11 @@
   },
   "북서울꿈의숲": {
     "label": "북서울꿈의숲 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/sub/dreamforest.do"
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300016"
   },
   "서울숲": {
     "label": "서울숲 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/seoulforest/main.do"
+    "url": "https://parks.seoul.go.kr/mini/seoulforest/main.do"
   },
   "한강공원": {
     "label": "한강공원 공식 홈페이지",
@@ -85,7 +85,7 @@
   },
   "문화비축기지": {
     "label": "문화비축기지 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/sub/culturetank.do"
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300014"
   },
   "남산서울타워": {
     "label": "남산서울타워 공식 홈페이지",
@@ -125,15 +125,15 @@
   },
   "낙산공원": {
     "label": "낙산공원 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/sub/naksan.do"
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300011"
   },
   "하늘공원": {
     "label": "월드컵공원 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/sub/worldcuppark.do"
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300022"
   },
   "남산공원": {
     "label": "남산공원 공식 안내",
-    "url": "https://parks.seoul.go.kr/namsan/"
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300012"
   },
   "북촌한옥마을": {
     "label": "서울한옥포털 공식 안내",
@@ -144,8 +144,8 @@
     "url": "https://museum.seoul.go.kr/cgcm/index.do"
   },
   "양재시민의숲": {
-    "label": "양재시민의숲 공식 안내",
-    "url": "https://parks.seoul.go.kr/template/sub/citizen.do"
+    "label": "매헌시민의숲 공식 안내",
+    "url": "https://parks.seoul.go.kr/content.do?key=2604300013"
   },
   "서울로7017": {
     "label": "서울로7017 공식 관광 안내",

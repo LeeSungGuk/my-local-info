@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-hanok-libraries
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-hanok-libraries.svg
 coverAlt: 은은한 솔향과 책 냄새가 어우러지는 서울 한옥 도서관 추천을 보여주는 서울 정보글 커버 이미지
 ---
@@ -45,3 +46,8 @@ coverAlt: 은은한 솔향과 책 냄새가 어우러지는 서울 한옥 도서
 * 복잡한 빌딩 숲에서 벗어나 고요한 한옥 정취 속에서 휴식을 취하고 싶은 분
 * 아이와 함께 전통 공간에서 책 읽는 색다른 경험을 즐기고 싶은 가족
 * 서울 여행 중 소란스럽지 않고 여유로운 서울만의 감성 스폿을 찾고 있는 방문객
+
+### 공식 확인 링크
+- [청운문학도서관 공식 안내](https://www.jfac.or.kr/site/main/content/chungwoon01)
+- [구로구립도서관 공식 홈페이지](https://lib.guro.go.kr/)
+- [종로구립도서관 공식 홈페이지](https://lib.jongno.go.kr/)
