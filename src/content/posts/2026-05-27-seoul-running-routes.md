@@ -11,6 +11,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-city-running-routes
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-city-running-routes.svg
 coverAlt: 러닝 크루가 아니어도 달리기 좋은 서울 러닝 코스를 보여주는 서울 정보글 커버 이미지
 ---
@@ -33,3 +34,8 @@ coverAlt: 러닝 크루가 아니어도 달리기 좋은 서울 러닝 코스를
 ### 방문 팁 및 추천 대상 📍
 * **추천 대상**: 페이스 조절이 미숙해 평탄한 길을 찾는 러닝 입문자, 단체 활동보다 혼자만의 페이스와 사색을 선호하는 솔로 러너, 퇴근 후 저녁 시간을 활용해 가볍게 야간 운동을 즐기고 싶은 직장인.
 * **방문 팁**: 양재천과 중랑천 코스는 저녁 시간대 자전거 이용자가 늘어날 수 있으므로 진입 시 보행자 전용 선을 반드시 준수해야 합니다. 여의도공원은 주말 낮 시간대 가족 단위 나들이객이 많을 수 있으므로, 여유로운 러닝을 원한다면 평일 저녁이나 이른 아침 시간대를 활용하는 것을 권장합니다.
+
+### 공식 확인 링크
+- [양재천 강남구청 안내](https://www.gangnam.go.kr/contents/yangjae/2/view.do?mid=FM011101)
+- [중랑천 장미거리 중랑구청 안내](https://www.jungnang.go.kr/portal/main/contents.do?menuNo=200606)
+- [여의도공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300020)
