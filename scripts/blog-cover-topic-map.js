@@ -894,12 +894,6 @@ module.exports = {
         "sceneId": "hanok-courtyard",
         "legacyHash": "b81c65091d7ba4e271907b818e6007d70ec208608b9df3c3cf635f804a757f90"
     },
-    "seoul-modern-tea-house-experiences": {
-        "subjectId": "tea",
-        "reason": "커피 대신 차분하게 차 한 잔, 다도를 일상처럼 경험하는 서울의 현대식 티 하우스 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "tea-set",
-        "legacyHash": "9ddfdacddca86697111379d3c631aa96f26b0783527fe4cbf39d730c1b91d6ac"
-    },
     "seoul-panoramic-sunset-view-spots": {
         "subjectId": "view",
         "reason": "하루의 끝을 물들이는 노을 맛집, 붉게 타오르는 하늘을 감상하기 좋은 서울 낙조 명소 — 주요 활동과 추천 공간 기준으로 분류",

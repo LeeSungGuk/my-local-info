@@ -8,7 +8,6 @@ const cardTitles: Record<string, string> = {
   "seoul-rare-plant-and-gardening-shops": "초보 식집사를 위한 식물 편집숍",
   "seoul-curated-vintage-clothing-warehouses": "한 벌의 발견, 서울 빈티지숍",
   "seoul-panoramic-sunset-view-spots": "하루의 끝을 만나는 서울 노을",
-  "seoul-modern-tea-house-experiences": "차 한 잔의 여유, 서울 티하우스",
   "seoul-public-hanok-resting-spaces": "누구나 쉬어가는 공공 한옥",
   "seoul-vegan-bakery-and-gourmet": "속 편한 한 입, 비건 베이커리",
   "seoul-local-indie-designer-shops": "서울 로컬 디자이너 편집숍",
