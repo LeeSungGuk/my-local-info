@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-stationery-and-pencil-shops
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-stationery-and-pencil-shops.svg
 coverAlt: '사각사각 연필 소리와 아날로그 감성, 필기구 덕후들을 위한 서울 문구 전문 편집숍을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -38,3 +39,8 @@ coverAlt: '사각사각 연필 소리와 아날로그 감성, 필기구 덕후�
   * 사각거리는 연필과 종이 질감을 사랑하는 필기구 수집가
   * 다이어리 꾸미기나 손글씨 기록이 취미인 아날로그 애호가
   * 지루한 일상에서 벗어나 신선한 시각적 자극과 영감을 얻고 싶은 창작자
+
+### 공식 확인 링크
+- [흑심 공식 홈페이지](https://blackheart.kr/)
+- [포인트오브뷰 공식 홈페이지](https://pointofview.kr/)
+- [프레젠트모먼트 공식 홈페이지](https://www.presentmoment.kr/)

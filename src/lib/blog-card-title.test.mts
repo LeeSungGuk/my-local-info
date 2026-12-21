@@ -5,10 +5,10 @@ import { getBlogCardTitle } from "./blog-card-title.ts";
 test("cards use a short editorial title while the full article title stays intact", () => {
   const post = {
     sourceId: "seoul-vinyl-listening-bars",
-    title: "턴테이블 위에서 퍼지는 감성, 음악에 온전히 몰입하는 서울 LP & 리스닝 바",
+    title: "턴테이블 위에서 퍼지는 감성, 음악에 온전히 몰입하는 서울 LP & 청음 공간 3곳",
   };
   const original = post.title;
-  assert.equal(getBlogCardTitle(post), "음악에 머무는 밤, 서울 LP바");
+  assert.equal(getBlogCardTitle(post), "음악에 머무는 시간, 서울 청음 공간");
   assert.equal(post.title, original);
 });
 
