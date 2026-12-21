@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-classic-indie-cinemas
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-classic-indie-cinemas.svg
 coverAlt: '영화를 사랑하는 이들의 은밀한 아지트, 아날로그 낭만이 살아 있는 서울 독립·예술 영화관을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -48,3 +49,8 @@ coverAlt: '영화를 사랑하는 이들의 은밀한 아지트, 아날로그 �
 * 대형 극장의 획일화된 상영작에 아쉬움을 느꼈던 시네필
 * 조용하고 이색적인 공간에서 차분한 문화 데이트를 즐기고 싶은 연인들
 * 혼자만의 시간 속에서 영화를 통한 깊은 사색과 여유를 얻고 싶은 분들
+
+### 공식 확인 링크
+- [필름포럼 공식 홈페이지](http://www.filmforum.kr/)
+- [에무시네마 공식 홈페이지](http://www.emuartspace.com/)
+- [시네마테크KOFA(한국영상자료원)](https://www.koreafilm.or.kr/)

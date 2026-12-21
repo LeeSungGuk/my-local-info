@@ -45,7 +45,6 @@ const cardTitles: Record<string, string> = {
   "seoul-barefoot-earthing-trails": "발끝으로 만나는 서울의 흙길",
   "seoul-modern-tea-salons": "마음이 차분해지는 티하우스",
   "seoul-flower-plant-wholesale-markets": "초록을 데려오는 꽃시장 산책",
-  "seoul-quiet-hanok-workspace-cafes": "노트북과 함께 머무는 한옥 카페",
   "seoul-vegan-gluten-free-bakeries": "가볍게 즐기는 비건 디저트",
   "seoul-indoor-skating-rinks": "사계절 시원한 서울 아이스링크",
   "seoul-shaded-forest-picnic-spots": "나무 그늘 아래 숲속 피크닉",

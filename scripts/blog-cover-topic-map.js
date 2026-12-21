@@ -637,11 +637,6 @@ module.exports = {
         "reason": "속 편하고 건강한 디저트 한 조각, 채식주의자와 밀가루 민감러를 위한 서울 비건·글루텐프리 디저트 가게 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "dac42a62120cf2bb73714dca05e7cc9a73bb6142036d5884321379991761e7dc"
     },
-    "seoul-quiet-hanok-workspace-cafes": {
-        "subjectId": "cafe",
-        "reason": "고즈넉한 한옥 마당을 바라보며 노트북 작업하기 좋은 서울 차분한 한옥 카페 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "e54f0f50271ed9ed6731daf55f0884ed630613206289519845b1fc8d46defbbe"
-    },
     "seoul-flower-plant-wholesale-markets": {
         "subjectId": "plant",
         "reason": "내 방 안에 작은 정원 가꾸기, 초보 식집사를 위한 서울 최대 꽃·식물 도매 시장 — 주요 활동과 추천 공간 기준으로 분류",
