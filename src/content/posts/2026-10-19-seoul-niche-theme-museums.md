@@ -52,3 +52,4 @@ coverAlt: '짚풀부터 떡, 종이까지, 상상해 본 적 없는 이색 주�
 ### 공식 확인 링크
 - [짚풀생활사박물관 공식 홈페이지](https://jipul.com/)
 - [떡박물관 공식 홈페이지](http://www.tkmuseum.or.kr/)
+- [종이나라박물관 안내(한국관광공사)](https://access.visitkorea.or.kr/ms/detail.do?cotId=05d548d4-df4a-45b1-94b8-98c5a9408966)

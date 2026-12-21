@@ -50,4 +50,4 @@ coverAlt: '시원한 물줄기와 음악의 만남, 돗자리 깔고 감상하�
 ### 공식 확인 링크
 - [한강공원 분수 운영 안내](https://hangang.seoul.go.kr/www/contents/775.do?mid=510)
 - [예술의전당 세계음악분수 안내](https://www.sac.or.kr/site/main/pzfountain/pzfountain)
-- [보라매공원 안내(서울의 공원)](https://parks.seoul.go.kr/content.do?key=2604300015)
+- [보라매공원 안내(서울의 공원)](https://parks.seoul.go.kr/park/detailView.do?key=2604070019&pIdx=25)
