@@ -60,4 +60,4 @@ coverAlt: 서울 야경 산책 코스를 표현한 서울타워와 도심 일러
 
 ### 공식 확인 링크
 - [남산서울타워 공식 홈페이지](https://www.nseoultower.co.kr/)
-- [서울타워 새 단장 보도자료(YTN)](https://inside.ytn.co.kr/news/view.php?id=1082)
+- [서울타워 새 단장 보도자료(YTN)](https://inside.ytn.co.kr/news/view.php?page=1&sort=2&id=1082)
