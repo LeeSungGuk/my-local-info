@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-photo-walk-local
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-photo-walk-local.svg
 coverAlt: 사진 찍으며 걷기 좋은 서울 동네 추천을 보여주는 서울 정보글 커버 이미지
 ---
@@ -40,3 +41,8 @@ coverAlt: 사진 찍으며 걷기 좋은 서울 동네 추천을 보여주는 �
 - 인스타그램에 올릴 나만의 감성 사진을 남기고 싶은 분
 - 복잡한 번화가 대신 골목길의 한적한 분위기를 즐기고 싶은 분
 - 서울의 숨은 매력을 발견하고 싶은 초보 사진가 또는 산책가 ✨
+
+### 공식 확인 링크
+- [서촌한옥마을 서울 공식 관광정보](https://korean.visitseoul.net/attractions/SeochonHanokVillage/KOPhyd9ee)
+- [연희동 서울 공식 관광정보](https://korean.visitseoul.net/editorspicks/2026-Yeonhuidong/KON1itsml)
+- [성수동 서울 공식 관광정보](https://korean.visitseoul.net/editorspicks/Seongsu-dong/KONg9y9rs)
