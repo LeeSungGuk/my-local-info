@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-underground-walkway-course
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-underground-walkway-course.svg
 coverAlt: 비 오거나 추운 날 밖으로 나가지 않고 걷는 서울 지하 연결로를 보여주는 서울 정보글 커버 이미지
 ---
@@ -41,3 +42,9 @@ coverAlt: 비 오거나 추운 날 밖으로 나가지 않고 걷는 서울 지�
 지하 공간은 지상보다 공기가 다소 건조할 수 있으므로 가벼운 물 한 병을 지참하는 것이 좋습니다. 또한 수 킬로미터에 달하는 구간을 걷게 되므로 충격 흡수가 잘 되는 편안한 운동화를 착용하시길 권장합니다. 👟
 
 이 코스는 날씨에 상관없이 꾸준히 걷고 싶은 시민, 아이와 함께 유모차를 끌고 쾌적하게 이동하고 싶은 가족 방문객, 그리고 복잡한 도심 속에서 조용히 쇼핑과 산책을 병행하고 싶은 분들에게 최적의 선택지가 될 것입니다. 이번 주말, 날씨가 고민된다면 서울의 지하 세계로 산책을 떠나보는 것은 어떨까요?
+
+### 공식 확인 링크
+- [을지로 지하보도 서울시 소개](https://mediahub.seoul.go.kr/archives/2000394)
+- [종각 지하쇼핑센터 안내(서울시설공단)](https://sisul.or.kr/open_content/undershop/guide/jongno/jonggak.jsp)
+- [고투몰 공식 누리집](https://www.gotomall.kr/)
+- [파미에스테이션 안내(비짓서울)](https://korean.visitseoul.net/restaurants/%ED%8C%8C%EB%AF%B8%EC%97%90%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98_/29545)
