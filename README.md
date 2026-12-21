@@ -241,6 +241,12 @@ npx wrangler pages deploy out --project-name=my-local-info
 - HTML·데이터·공개 파일 캐시는 Cloudflare 기본값을 유지합니다. 전체 CSP는 GA·AdSense 허용 목록을 정한 뒤 추가합니다.
 - 기대값은 `scripts/cloudflare-headers.test.js`가 확인합니다.
 
+합쳐서 없앤 블로그 글의 옛 주소는 `public/_redirects`에서 남긴 글로 301로 보냅니다. 빌드할 때 `out/_redirects`로 복사되고, Cloudflare Pages가 파일보다 먼저 적용합니다.
+
+- 옛 주소마다 끝 `/`가 있는 줄과 없는 줄을 넣고, 둘 다 끝 `/`가 있는 최종 주소로 보냅니다. 와일드카드는 쓰지 않습니다.
+- 글을 합칠 때는 옛 주소로 가는 링크를 새 주소로 바꾸고, `scripts/seoul-blog-topics.js`에서 그 주제를 뺍니다. `data/seoul-blog-topic-queue.json`의 주제는 지우지 않고 `used`로 남깁니다. 그래야 자동 생성을 켜도 같은 주제가 다시 나오지 않습니다.
+- `scripts/cloudflare-redirects.test.js`가 상태 번호, 도착할 글, 이동 횟수, 주제 상태를 확인합니다.
+
 GitHub Actions는 다음 흐름으로 동작합니다.
 
 - `push` to `main`: lint, test, build, Cloudflare Pages 배포

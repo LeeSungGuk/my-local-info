@@ -56,4 +56,5 @@ coverAlt: 노을 보기 좋은 서울 전망 포인트 추천을 보여주는 �
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
 - [낙산공원 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300011)
 - [남산서울타워 공식 홈페이지](https://www.nseoultower.co.kr/)
+- [서울타워 새 단장 보도자료(YTN)](https://inside.ytn.co.kr/news/view.php?id=1082)
 - [응봉산 팔각정 안내(서울관광재단)](https://korean.visitseoul.net/nature/%EC%9D%91%EB%B4%89%EC%82%B0-%ED%8C%94%EA%B0%81%EC%A0%95/KOP038785)
