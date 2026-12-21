@@ -6,7 +6,7 @@ function resolveThinkingLevel(value, fallback = "medium") {
 }
 
 function buildThinkingConfig(model, thinkingLevel) {
-  if (!/^gemini-4(?:[.-]|$)/i.test(String(model || "").trim())) {
+  if (!/^gemini-(?:4|helium)(?:[.-]|$)/i.test(String(model || "").trim())) {
     return null;
   }
 

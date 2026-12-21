@@ -140,6 +140,22 @@ test("the skating rink detail shows the official Dec 24 and Dec 31 late hours th
   assert.equal(buildEventJsonLd(event)!.endDate, collectedSkating.endDate, "mixed hours stay a date, not a guessed clock time");
 });
 
+test("the Nodeul Island exhibit detail shows the indoor access notice instead of hours, and no clock time reaches its JSON-LD", () => {
+  const collectedExhibit = {
+    ...collectedLantern,
+    id: "seoul-event-157363",
+    startDate: "2026-03-27",
+    endDate: "2026-12-31",
+    timeText: "[2-11월] 화-일 10:00~20:00 / [3-10월] 화-금 10:00~21:00 / 주말·공휴일 10:00~22:00",
+  };
+  const event = applyEventFieldOverrides(collectedExhibit);
+
+  assert.equal(event.timeText, "노들섬 공지에 따라 12월 14일부터 실내 공간 출입 제한. 방문 전 문의");
+  assert.deepEqual(findEventOverrideNotices([collectedExhibit], getEventFieldOverrides("seoul-event-157363")), []);
+  assert.deepEqual(buildEventJsonLd(event), buildEventJsonLd(collectedExhibit));
+  assert.equal(buildEventJsonLd(event)!.endDate, "2026-12-31");
+});
+
 test("the audience override raises the same build notices as hours and inquiry", () => {
   const skatingTarget = EVENT_FIELD_OVERRIDES.find(
     (override) => override.eventId === "seoul-event-159961" && override.field === "target",

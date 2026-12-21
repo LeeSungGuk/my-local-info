@@ -12,7 +12,7 @@
 //   --concurrency N                      동시에 번역할 언어 수(기본 4)
 //   --retry-failed                       검사를 두 번 통과하지 못해 건너뛴 원문도 다시 번역한다
 //   --no-prune                           지금 원문 목록에 없는 번역을 지우지 않는다
-//   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-4-hydrogen
+//   --model M (I18N_TRANSLATION_MODEL)   기본 gemini-helium
 //   --result-json 파일                    번역 결과(언어별 새 번역·재번역·실패·비용)를 JSON으로 남긴다
 //
 // 다시 번역: 아래 번역은 옵션 없이 다음 실행이 다시 번역한다(i18n-translate.ts pendingReason). --estimate가 까닭별 수와 비용을 보여 준다.

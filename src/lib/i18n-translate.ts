@@ -154,15 +154,15 @@ export interface Prices {
   outputPerMillion: number;
 }
 
-// gemini-4-hydrogen 표준가(1M 토큰당 USD). 생각 토큰은 출력 값으로 친다.
-export const HYDROGEN_PRICES: Prices = { inputPerMillion: 1.5, outputPerMillion: 7.5 };
+// gemini-helium 표준가(1M 토큰당 USD). 생각 토큰은 출력 값으로 친다.
+export const HELIUM_PRICES: Prices = { inputPerMillion: 1.5, outputPerMillion: 7.5 };
 
 // 공백을 뺀 글자 수 × 0.79. 1단계에서 countTokens로 잰 원문 643,724토큰에 맞춘 값이다(묶음별 오차 ±20%).
 export function estimateTokens(text: string): number {
   return Math.ceil(text.replace(/\s/g, "").length * 0.79);
 }
 
-// 원문 1토큰당 번역문 토큰(1단계 표본 실측). JSON 감싸기 1.08배, 생각 토큰 1.2배를 곱한다.
+// 원문 1토큰당 번역문 토큰(1단계 표본을 gemini-4-hydrogen으로 실측). JSON 감싸기 1.08배, 생각 토큰 1.2배를 곱한다.
 export const OUTPUT_RATIO: Record<string, number> = { en: 0.935, ja: 0.959, "zh-hans": 0.876, "zh-hant": 0.94 };
 export const OUTPUT_OVERHEAD = 1.08 * 1.2;
 // 지시문(약 700토큰)과 용어집 이름 하나(약 15토큰)
@@ -173,7 +173,7 @@ export function estimateRequest(
   localeCode: string,
   batch: readonly TranslationUnit[],
   hints: number,
-  prices: Prices = HYDROGEN_PRICES,
+  prices: Prices = HELIUM_PRICES,
 ): TranslatorUsage & { costUsd: number } {
   const sourceTokens = batch.reduce((sum, unit) => sum + estimateTokens(unit.source), 0);
   const inputTokens = PROMPT_TOKENS + hints * GLOSSARY_HINT_TOKENS + Math.ceil(sourceTokens * 1.08);
@@ -181,7 +181,7 @@ export function estimateRequest(
   return { inputTokens, outputTokens, costUsd: usageCost({ inputTokens, outputTokens }, prices) };
 }
 
-export function usageCost(usage: TranslatorUsage, prices: Prices = HYDROGEN_PRICES): number {
+export function usageCost(usage: TranslatorUsage, prices: Prices = HELIUM_PRICES): number {
   return (usage.inputTokens * prices.inputPerMillion + usage.outputTokens * prices.outputPerMillion) / 1e6;
 }
 
@@ -343,7 +343,7 @@ export async function translateLocale(options: TranslateLocaleOptions): Promise<
     glossary,
     corrections = [],
     limits = {},
-    prices = HYDROGEN_PRICES,
+    prices = HELIUM_PRICES,
     batchLimits = DEFAULT_BATCH_LIMITS,
     retryFailed = false,
     budget = { costUsd: 0, units: 0 },
