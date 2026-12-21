@@ -509,7 +509,7 @@ erDiagram
 | REQ-DATA-018 | 번역 저장 형식 | 8.10, 9 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 2 |
 | REQ-DATA-019 | 고유명사 용어집 | 8.10, 9 | PRD, works `multilingual` | 번역 품질 | Must | Test | 2026-12-17 추가, PR 3(75개, 번체 칸은 PR 4 지침). 2026-12-18 보완(PR #71): 서울시티·서울도서관·생각마루(78개), `retranslate`, 언어별 고정 사이트 이름 |
 | REQ-DATA-020 | 메시지 목록과 번역 원문 목록 | 8.10 | PRD, works `multilingual` | 번역 운영 | Must | Test | 2026-12-17 추가, PR 3(고정 페이지·구·시즌·상황). 2026-12-18 보완(PR #71): 외국어 개인정보처리방침의 한국어판 우선 안내(고정 문장) |
-| REQ-DATA-017 | 행사 공식 값 덮어쓰기 | 8.2, 9 | PRD, works `season_hubs` | 공식 정보 확인 | Should | Test | 2026-12-05 추가. 빛초롱·광화문 마켓 상세의 운영 시간과 문의 4건. 2026-12-05 스케이트장 운영 시간·이용 대상 2건 |
+| REQ-DATA-017 | 행사 공식 값 덮어쓰기 | 8.2, 9 | PRD, works `season_hubs` | 공식 정보 확인 | Should | Test | 2026-12-05 추가. 빛초롱·광화문 마켓 상세의 운영 시간과 문의 4건. 2026-12-05 스케이트장 운영 시간·이용 대상 2건. 2026-12-21 노들섬 전시 운영 시간 1건 |
 | REQ-CON-001 | 예약·결제·신청 대행 제외 | 7 | PRD | 범위 제한 | Must | Review |  |
 | REQ-CON-002 | 계정·개인화 제외 | 7 | PRD | 범위 제한 | Must | Review |  |
 | REQ-CON-003 | 실시간 위치 추천 제외 | 7 | PRD | 범위 제한 | Must | Review |  |

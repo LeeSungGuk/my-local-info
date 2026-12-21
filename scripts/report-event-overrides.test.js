@@ -45,6 +45,10 @@ test("reads the detail file before the index summary, like the event detail page
         { id: "seoul-event-159958", timeText: "stale", inquiry: "stale" },
         { id: "seoul-event-159960", timeText: "(일-목) 17:30~22:00 / (금-토) 17:30~22:30", inquiry: "02-3788-8168" },
         { id: "seoul-event-159961", timeText: "10:00~21:30 (금,토 ~24:30)", inquiry: "02-120", target: "누구나" },
+        {
+          id: "seoul-event-157363",
+          timeText: "[2-11월] 화-일 10:00~20:00 / [3-10월] 화-금 10:00~21:00 / 주말·공휴일 10:00~22:00",
+        },
         { id: "seoul-event-158747", title: "DDP 건축투어 2026" },
       ],
     },
@@ -53,7 +57,7 @@ test("reads the detail file before the index summary, like the event detail page
   });
 
   assert.equal(status, 0);
-  assert.match(output, /덮어쓰기 6건, 문장 지우기 1건 모두 그대로 씁니다/);
+  assert.match(output, /덮어쓰기 7건, 문장 지우기 1건 모두 그대로 씁니다/);
   assert.doesNotMatch(output, /::warning/);
 });
 
