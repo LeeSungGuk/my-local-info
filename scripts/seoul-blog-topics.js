@@ -10,14 +10,6 @@ module.exports = [
     coverAlt: "서울 야경 산책 코스를 표현한 서울타워와 도심 일러스트",
   },
   {
-    id: "seoul-rainy-day-indoor",
-    titleHint: "서울 비 오는 날 실내 나들이 추천",
-    topicCategory: "실내나들이",
-    angle: "날씨가 좋지 않은 날에도 일정이 무너지지 않도록 서울 실내 장소를 추천한다.",
-    places: ["국립중앙박물관", "서울시립미술관", "코엑스 별마당도서관", "서울식물원 온실", "DDP"],
-    tags: ["서울실내", "비오는날", "서울나들이", "박물관", "전시"],
-  },
-  {
     id: "seoul-family-weekend-course",
     titleHint: "아이와 함께 가기 좋은 서울 주말 코스",
     topicCategory: "가족코스",

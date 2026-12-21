@@ -6,11 +6,6 @@ module.exports = {
         "sceneId": "tower-night",
         "legacyHash": "57cd239434a7fe1a5f96c2a7fa5d42fada74c05c6d217586135e7724a81065f0"
     },
-    "seoul-rainy-day-indoor": {
-        "subjectId": "art",
-        "reason": "서울 비 오는 날 실내 나들이 추천 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "349c02c998af206c16514591e403b6266886bbf8bcd9d4925a1d173cabc8efad"
-    },
     "seoul-family-weekend-course": {
         "subjectId": "family",
         "reason": "아이와 함께 가기 좋은 서울 주말 코스 — 주요 활동과 추천 공간 기준으로 분류",
@@ -193,11 +188,6 @@ module.exports = {
         "reason": "학생이 아니어도 괜찮아, 경치 예쁜 서울 대학교 캠퍼스 산책 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "fd915dcdbc73dcddf781814caf46bef2527f8e9d9b5d7dde62366b96c913df7d"
     },
-    "seoul-late-night-lifestyle-space": {
-        "subjectId": "cinema",
-        "reason": "밤이 더 활기찬 사람들을 위한 서울 심야 활동 공간 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "e02ba022cc9a580ad9c4aa4c16fa109ced45a42a3cf68bf895e20204b47ad35a"
-    },
     "seoul-city-running-routes": {
         "subjectId": "sports",
         "reason": "러닝 크루가 아니어도 달리기 좋은 서울 러닝 코스 — 주요 활동과 추천 공간 기준으로 분류",
@@ -346,7 +336,7 @@ module.exports = {
     },
     "seoul-public-foot-baths": {
         "subjectId": "wellness",
-        "reason": "걷다 지친 발을 무료로 사르르 녹여주는 서울 야외 족욕 체험장 — 주요 활동과 추천 공간 기준으로 분류",
+        "reason": "걷다 지친 발을 사르르 녹여주는 서울 공공 족욕장 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "116afe633f7fab76f558e92a0084925d28fdf08cb9f64f16113aa37f1b25f153"
     },
     "seoul-historic-bakeries": {
@@ -399,11 +389,6 @@ module.exports = {
         "subjectId": "shop",
         "reason": "폭염과 한파에도 끄떡없는 실내 도보 쇼핑, 서울 주요 지하상가 투어 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "6b85d319481e0497d3320dbc7c700155ad3df4d334707e54379c895e60645b2b"
-    },
-    "seoul-companion-plant-healing-shops": {
-        "subjectId": "plant",
-        "reason": "초보 식집사를 위한 구원투수, 서울 반려식물 병원 및 플랜트 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "4a390df16ad55d775ca66657c9565eb7c6d6fa66ee810c8b63031e296febdb18"
     },
     "seoul-free-cultural-archives": {
         "subjectId": "cinema",
@@ -525,11 +510,6 @@ module.exports = {
         "reason": "단 하나의 메뉴로 골목을 평정했다! 역사가 깃든 서울의 단일 메뉴 특화 음식 거리 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "87d8b1f17f93d5d285c4b2c8dfe0998762437b8b12f528a46002c60f42a99ac9"
     },
-    "seoul-specialty-indie-bookstores": {
-        "subjectId": "book",
-        "reason": "고양이부터 역사까지, 오직 한 가지 분야만 깊게 파는 서울 이색 독립 서점 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "ac9e7722b8aec9698daa7ef054a1ea11795887d229896794bedab36f37644eb2"
-    },
     "seoul-easy-hiking-sunset-spots": {
         "subjectId": "view",
         "reason": "등산화 없이 가볍게 평상복 입고 오르는 서울 초급 코스 일몰·야경 전망대 — 주요 활동과 추천 공간 기준으로 분류",
@@ -633,7 +613,7 @@ module.exports = {
     },
     "seoul-unique-concept-photobooths": {
         "subjectId": "photo",
-        "reason": "인싸들만 아는 이색 앵글, 독특한 콘셉트의 서울 셀프 포토 스튜디오 — 주요 활동과 추천 공간 기준으로 분류",
+        "reason": "인싸들만 아는 이색 앵글, 독특한 콘셉트의 서울 포토 스튜디오 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "97ac39b9d8a63816cd36908fec14fc642d5727460306d6b61777ce2bce252421"
     },
     "seoul-retro-arcade-game-spots": {
@@ -654,7 +634,7 @@ module.exports = {
     },
     "seoul-vegan-gluten-free-bakeries": {
         "subjectId": "bakery",
-        "reason": "속 편하고 건강한 빵 한 조각, 채식주의자와 밀가루 민감러를 위한 서울 비건·글루텐프리 베이커리 — 주요 활동과 추천 공간 기준으로 분류",
+        "reason": "속 편하고 건강한 디저트 한 조각, 채식주의자와 밀가루 민감러를 위한 서울 비건·글루텐프리 디저트 가게 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "dac42a62120cf2bb73714dca05e7cc9a73bb6142036d5884321379991761e7dc"
     },
     "seoul-quiet-hanok-workspace-cafes": {
@@ -766,12 +746,6 @@ module.exports = {
         "reason": "책방지기의 확고한 취향을 읽다, 독특한 독립 출판물로 가득한 서울 큐레이션 서점 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "17c39f2c0c36a41f0e2c5c9e208052b516c09f442b14bbd6c28ea82ad3ada7c5"
     },
-    "seoul-indoor-botanical-greenhouses": {
-        "subjectId": "plant",
-        "reason": "사계절 내내 푸르른 힐링 아지트, 비가 와도 쾌적하게 걷는 서울 실내 온실 정원 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "38bca2b0b350be9f1479e05c34a760b15c0529447307a22d742ea026a8e6a547",
-        "sceneId": "greenhouse-path"
-    },
     "seoul-free-contemporary-art-galleries": {
         "subjectId": "art",
         "reason": "예술적 영감을 채우는 골목길 투어, 예약 없이 부담 없이 들르는 서울의 무료 현대미술 갤러리 — 주요 활동과 추천 공간 기준으로 분류",
@@ -798,12 +772,6 @@ module.exports = {
         "reason": "한강 말고 동네 천(川)을 따라서, 물소리를 들으며 유유자적 걷는 서울 숨은 수변 산책로 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "8afc7daaa9a16c664e6755c87e9d577b390ac467a0404b1dccf9f2860acd0c44"
     },
-    "seoul-midcentury-furniture-showrooms": {
-        "subjectId": "shop",
-        "reason": "나만의 인테리어 취향을 찾는 여정, 빈티지 감성이 돋보이는 서울 미드센추리 가구 쇼룸 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "212c085bbfc0e5f200b3cdc10bf968e231ff793a72cde075545594d0c034fbff",
-        "sceneId": "furniture-showroom"
-    },
     "seoul-free-rooftop-observatories": {
         "subjectId": "view",
         "reason": "입장료 없이 누리는 파노라마 시티뷰, 서울 도심 한가운데 숨겨진 무료 개방 전망대 — 주요 활동과 추천 공간 기준으로 분류",
@@ -813,11 +781,6 @@ module.exports = {
         "subjectId": "cafe",
         "reason": "한 잔의 원두에 담긴 예술, 나만의 커피 취향을 찾아가는 서울 전문 에스프레소 & 로스터리 바 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "965012d1582230c34d661a598fe24764d571c54adf21a83a309f818441d8233a"
-    },
-    "seoul-outdoor-foot-bath-spots": {
-        "subjectId": "wellness",
-        "reason": "따뜻한 온수에 피로를 녹이다, 누구나 무료로 즐길 수 있는 서울 야외 족욕 체험장 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "80957ee70ec2f64ad84ca31dd799130016746f627c52fc61e90b1511185db9d2"
     },
     "seoul-foreign-cultural-centers": {
         "subjectId": "art",
@@ -829,21 +792,10 @@ module.exports = {
         "reason": "노른자 띄운 쌍화차부터 은은한 대추차까지, 시간이 멈춘 듯한 서울 전통 다방 및 찻집 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "1d421237a22136d64b940d85bc54efa062570708b8551a5a757b93cd26fbfc56"
     },
-    "seoul-specialty-theme-libraries": {
-        "subjectId": "book",
-        "reason": "디자인부터 여행·예술까지, 깊고 넓은 취향의 세계를 채우는 서울 전문 테마 도서관 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "525cd6ad9210e6ebf56015c0f460159fb674cadfa142f21d30147f113f2a0af7"
-    },
     "seoul-night-fortress-wall-walks": {
         "subjectId": "view",
         "reason": "은은한 조명 따라 걷는 밤 산책, 서울 도심 야경이 한눈에 들어오는 한양도성 성곽길 코스 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "d53ece9084157d84ddfac9137a2d56bd066bcbeaf745b6578531ca4103cb300f"
-    },
-    "seoul-zero-waste-shops": {
-        "subjectId": "shop",
-        "reason": "지구를 구하는 작은 발걸음, 용기를 가져가서 채우는 서울 제로웨이스트 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "512a42a1da9168205021166fc6b1cb74af365617470e3c100ceb34a0bbfcf5da",
-        "sceneId": "refill-shop"
     },
     "seoul-unique-spas-and-saunas": {
         "subjectId": "wellness",
@@ -867,7 +819,7 @@ module.exports = {
     },
     "seoul-comic-book-archives": {
         "subjectId": "book",
-        "reason": "시간 가는 줄 모르는 종이 만화책의 매력, 조용하게 덕질하기 좋은 서울 만화 아카이브 & 북카페 — 주요 활동과 추천 공간 기준으로 분류",
+        "reason": "시간 가는 줄 모르는 종이 만화책의 매력, 조용하게 덕질하기 좋은 서울 만화 도서관 & 서점 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "525dcefc0a73676add407ebdec5c0da1a0d4d6e7fcb6c09e9a75e096ec2e258b"
     },
     "seoul-scenic-bicycle-routes": {
@@ -881,12 +833,6 @@ module.exports = {
         "reason": "흔치 않은 감각과 독창적인 디테일, 트렌드를 선도하는 서울 로컬 디자이너 브랜드 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
         "sceneId": "designer-shelf",
         "legacyHash": "68f73bb32ffb23f57025cb21813a87cf8f4d79921201f03c31ecf23e1c1a8af2"
-    },
-    "seoul-vegan-bakery-and-gourmet": {
-        "subjectId": "bakery",
-        "reason": "버터와 달걀 없이도 풍성한 맛, 속이 편안한 서울 비건 베이커리 & 디저트 카페 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "baking-tray",
-        "legacyHash": "929da769d3192b5d18351015f68a0045d4c3c5fb1a7a43218aea1a5ec6161b38"
     },
     "seoul-public-hanok-resting-spaces": {
         "subjectId": "hanok",
@@ -905,12 +851,6 @@ module.exports = {
         "reason": "세상에 단 하나뿐인 보물 찾기, 감각적인 셀렉션이 돋보이는 서울 구제 및 빈티지 숍 — 주요 활동과 추천 공간 기준으로 분류",
         "sceneId": "vintage-rail",
         "legacyHash": "563ee98e6125489eef1ef5ed9b58424b0f040d6e6a558130f55ddb24dd0241a1"
-    },
-    "seoul-rare-plant-and-gardening-shops": {
-        "subjectId": "plant",
-        "reason": "초보 식집사를 위한 초록색 아지트, 희귀 식물과 감각적인 화분을 만나는 서울 식물 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "potting-bench",
-        "legacyHash": "d665bf3902e162d36eabdd8026bd97320d0a2311e8e60af20812c28dfa89d543"
     },
     "seoul-museum-design-and-gift-shops": {
         "subjectId": "shop",
@@ -932,7 +872,7 @@ module.exports = {
     },
     "seoul-vinyl-listening-bars": {
         "subjectId": "music",
-        "reason": "턴테이블 위 바늘 끝에서 퍼지는 감성, 음악에 온전히 몰입하는 서울 LP & 리스닝 바 — 주요 활동과 추천 공간 기준으로 분류",
+        "reason": "턴테이블 위 바늘 끝에서 퍼지는 감성, 음악에 온전히 몰입하는 서울 LP & 청음 공간 — 주요 활동과 추천 공간 기준으로 분류",
         "sceneId": "turntable-room",
         "legacyHash": "3e44ce186f28613194ab2d9322697d6ac082fc3e4cf226f8f67f022019f32283"
     },
