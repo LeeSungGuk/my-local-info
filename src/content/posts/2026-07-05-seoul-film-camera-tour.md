@@ -12,8 +12,9 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-film-camera-nostalgia
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-film-camera-nostalgia.svg
-coverAlt: '필름 카메라를 고치고, 사고, 현상하는 충무로·종로 아날로그 사진 투어를 보여주는 서울 정보글 커버 이미지'
+coverAlt: '필름 카메라를 고치고, 사고, 현상하는 충무로·남대문 아날로그 사진 투어를 보여주는 서울 정보글 커버 이미지'
 ---
 ### 📷 스마트폰 대신 필름, 서울에서 만나는 아날로그 감성
 
@@ -51,3 +52,8 @@ coverAlt: '필름 카메라를 고치고, 사고, 현상하는 충무로·종로
 * 스마트폰의 선명함 대신 필름 고유의 따뜻하고 거친 입자감을 직접 경험해보고 싶은 분
 * 부모님이 쓰시던 장롱 속 수동 필름 카메라를 다시 사용해보고 싶은 분
 * 서울의 유서 깊은 골목길을 거닐며 아날로그 취미를 시작하고 싶은 입문자
+
+### 공식 확인 링크
+- [남대문카메라 공식 홈페이지](http://www.ndcamera.co.kr/)
+- [반도카메라 공식 홈페이지](http://www.bandocamera.co.kr/)
+- [고래사진관 공식 홈페이지](https://slowlens.net/)
