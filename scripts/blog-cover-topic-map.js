@@ -767,12 +767,6 @@ module.exports = {
         "reason": "한강 말고 동네 천(川)을 따라서, 물소리를 들으며 유유자적 걷는 서울 숨은 수변 산책로 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "8afc7daaa9a16c664e6755c87e9d577b390ac467a0404b1dccf9f2860acd0c44"
     },
-    "seoul-midcentury-furniture-showrooms": {
-        "subjectId": "shop",
-        "reason": "나만의 인테리어 취향을 찾는 여정, 빈티지 감성이 돋보이는 서울 미드센추리 가구 쇼룸 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "212c085bbfc0e5f200b3cdc10bf968e231ff793a72cde075545594d0c034fbff",
-        "sceneId": "furniture-showroom"
-    },
     "seoul-free-rooftop-observatories": {
         "subjectId": "view",
         "reason": "입장료 없이 누리는 파노라마 시티뷰, 서울 도심 한가운데 숨겨진 무료 개방 전망대 — 주요 활동과 추천 공간 기준으로 분류",
@@ -792,17 +786,6 @@ module.exports = {
         "subjectId": "tea",
         "reason": "노른자 띄운 쌍화차부터 은은한 대추차까지, 시간이 멈춘 듯한 서울 전통 다방 및 찻집 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "1d421237a22136d64b940d85bc54efa062570708b8551a5a757b93cd26fbfc56"
-    },
-    "seoul-specialty-theme-libraries": {
-        "subjectId": "book",
-        "reason": "디자인부터 여행·예술까지, 깊고 넓은 취향의 세계를 채우는 서울 전문 테마 도서관 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "525cd6ad9210e6ebf56015c0f460159fb674cadfa142f21d30147f113f2a0af7"
-    },
-    "seoul-art-poster-print-shops": {
-        "subjectId": "art",
-        "reason": "내 방의 감도를 높이는 그림 한 점, 공간을 감각적으로 채워줄 서울 아트 포스터 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "3dc7f62f353c7dd381560ebfba85ee44ca7ee0cf40a22556c38517654a7d01e0",
-        "sceneId": "poster-display"
     },
     "seoul-night-fortress-wall-walks": {
         "subjectId": "view",
@@ -852,12 +835,6 @@ module.exports = {
         "sceneId": "hanok-courtyard",
         "legacyHash": "b81c65091d7ba4e271907b818e6007d70ec208608b9df3c3cf635f804a757f90"
     },
-    "seoul-modern-tea-house-experiences": {
-        "subjectId": "tea",
-        "reason": "커피 대신 차분하게 차 한 잔, 다도를 일상처럼 경험하는 서울의 현대식 티 하우스 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "tea-set",
-        "legacyHash": "9ddfdacddca86697111379d3c631aa96f26b0783527fe4cbf39d730c1b91d6ac"
-    },
     "seoul-panoramic-sunset-view-spots": {
         "subjectId": "view",
         "reason": "하루의 끝을 물들이는 노을 맛집, 붉게 타오르는 하늘을 감상하기 좋은 서울 낙조 명소 — 주요 활동과 추천 공간 기준으로 분류",
@@ -869,12 +846,6 @@ module.exports = {
         "reason": "세상에 단 하나뿐인 보물 찾기, 감각적인 셀렉션이 돋보이는 서울 구제 및 빈티지 숍 — 주요 활동과 추천 공간 기준으로 분류",
         "sceneId": "vintage-rail",
         "legacyHash": "563ee98e6125489eef1ef5ed9b58424b0f040d6e6a558130f55ddb24dd0241a1"
-    },
-    "seoul-rare-plant-and-gardening-shops": {
-        "subjectId": "plant",
-        "reason": "초보 식집사를 위한 초록색 아지트, 희귀 식물과 감각적인 화분을 만나는 서울 식물 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "sceneId": "potting-bench",
-        "legacyHash": "d665bf3902e162d36eabdd8026bd97320d0a2311e8e60af20812c28dfa89d543"
     },
     "seoul-museum-design-and-gift-shops": {
         "subjectId": "shop",
