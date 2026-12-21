@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-scenic-public-libraries
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-scenic-public-libraries.svg
 coverAlt: '빽빽한 책장 대신 초록빛 풍경을 품은, 서울의 자연 친화적 뷰맛집 공공 도서관을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -44,3 +45,8 @@ coverAlt: '빽빽한 책장 대신 초록빛 풍경을 품은, 서울의 자연 
 * 도심 속에서 일상적인 소음과 스트레스로부터 벗어나 조용히 생각 정리와 힐링이 필요한 분
 * 연인 또는 친구와 함께 뻔한 카페 데이트 대신 고즈넉하고 감성 가득한 이색 데이트를 즐기고 싶은 분
 * 자녀에게 자연 친화적인 환경 속에서 책을 읽는 즐거움을 선물하고 싶은 가족 방문객
+
+### 공식 확인 링크
+- [청운문학도서관 공식 안내](https://www.jfac.or.kr/site/main/content/chungwoon01/)
+- [배봉산숲속도서관 공식 안내(동대문구립도서관)](https://www.l4d.or.kr/intro/index.do)
+- [다산성곽도서관 공식 안내(중구구립도서관)](https://www.junggulib.or.kr/SJGL/index.do)
