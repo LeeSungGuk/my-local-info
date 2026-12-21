@@ -834,12 +834,6 @@ module.exports = {
         "reason": "디자인부터 여행·예술까지, 깊고 넓은 취향의 세계를 채우는 서울 전문 테마 도서관 — 주요 활동과 추천 공간 기준으로 분류",
         "legacyHash": "525cd6ad9210e6ebf56015c0f460159fb674cadfa142f21d30147f113f2a0af7"
     },
-    "seoul-art-poster-print-shops": {
-        "subjectId": "art",
-        "reason": "내 방의 감도를 높이는 그림 한 점, 공간을 감각적으로 채워줄 서울 아트 포스터 편집숍 — 주요 활동과 추천 공간 기준으로 분류",
-        "legacyHash": "3dc7f62f353c7dd381560ebfba85ee44ca7ee0cf40a22556c38517654a7d01e0",
-        "sceneId": "poster-display"
-    },
     "seoul-night-fortress-wall-walks": {
         "subjectId": "view",
         "reason": "은은한 조명 따라 걷는 밤 산책, 서울 도심 야경이 한눈에 들어오는 한양도성 성곽길 코스 — 주요 활동과 추천 공간 기준으로 분류",

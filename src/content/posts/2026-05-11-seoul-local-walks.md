@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-local-walk-by-district
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-local-walk-by-district.svg
 coverAlt: 구별로 분위기가 다른 서울 산책 동네 추천을 보여주는 서울 정보글 커버 이미지
 ---
@@ -45,3 +46,10 @@ coverAlt: 구별로 분위기가 다른 서울 산책 동네 추천을 보여주
 - 화려한 도심보다는 서울의 로컬한 감성을 찾는 분
 - 카메라 하나 메고 조용히 동네 풍경을 담고 싶은 분
 - 뻔한 데이트 코스나 산책길에서 벗어나고 싶은 분
+
+### 공식 확인 링크
+- [성수동 서울시 소개](https://mediahub.seoul.go.kr/archives/2013658)
+- [망원동 서울시 소개](https://mediahub.seoul.go.kr/archives/2012523)
+- [서촌 서울시 소개](https://mediahub.seoul.go.kr/archives/2017570)
+- [경춘선숲길 서울시 소개](https://mediahub.seoul.go.kr/archives/2018781)
+- [문래창작촌 서울시 소개](https://mediahub.seoul.go.kr/archives/2017226)
