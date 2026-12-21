@@ -57,6 +57,6 @@ coverAlt: '계절 상관없이 미끄러지는 즐거움, 도심 속 사계절 �
 이번 주말에는 갑갑한 일상에서 벗어나, 시원하고 활기찬 서울의 실내 아이스링크에서 은반 위를 매끄럽게 달리며 특별한 추억을 만들어보세요!
 
 ### 공식 확인 링크
-- [롯데월드 아이스링크 공식 홈페이지](https://adventure.lotteworld.com/kor/icerink/main/index.do)
+- [롯데월드 아이스링크 공식 이용 안내](https://adventure.lotteworld.com/icerink/guide/usage-info)
 - [고려대학교 아이스링크 공식 홈페이지](https://icerink.korea.ac.kr/)
 - [동천재활체육센터 빙상장 공식 안내](https://www.dcsports.co.kr/program-guide/ice-skating.php)
