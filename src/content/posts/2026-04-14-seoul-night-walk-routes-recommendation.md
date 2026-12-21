@@ -8,6 +8,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-night-walk-route
 sourceUrl:
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-night-walk-route.svg
 coverAlt: 서울 야경 산책 코스를 표현한 서울타워와 도심 일러스트
 ---
