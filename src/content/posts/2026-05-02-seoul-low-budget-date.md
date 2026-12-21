@@ -45,3 +45,4 @@ coverAlt: 부담 적게 즐기는 서울 저비용 데이트 코스를 보여주
 - [서울숲 공식 안내](https://parks.seoul.go.kr/mini/seoulforest/main.do)
 - [한강공원 공식 홈페이지](https://hangang.seoul.go.kr/www/main.do)
 - [북서울꿈의숲 공식 안내](https://parks.seoul.go.kr/content.do?key=2604300016)
+- [서울시립미술관 서소문본관 공식 안내](https://sema.seoul.go.kr/kr/visit/seosomun)
