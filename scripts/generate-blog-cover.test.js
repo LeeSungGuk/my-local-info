@@ -41,7 +41,7 @@ test("ensureTopicCoverAsset creates a default SVG cover when cover metadata is m
   try {
     const result = ensureTopicCoverAsset(
       {
-        id: "seoul-rainy-day-indoor",
+        id: "seoul-rainy-evening-date-indoor",
         titleHint: "서울 비 오는 날 실내 나들이 추천",
         topicCategory: "실내나들이",
         places: ["국립중앙박물관", "서울시립미술관", "코엑스 별마당도서관"],
@@ -51,11 +51,11 @@ test("ensureTopicCoverAsset creates a default SVG cover when cover metadata is m
     );
 
     assert.deepEqual(result, {
-      coverImage: "/blog-covers/seoul-rainy-day-indoor.svg",
+      coverImage: "/blog-covers/seoul-rainy-evening-date-indoor.svg",
       coverAlt: "서울 비 오는 날 실내 나들이 추천을 보여주는 서울 정보글 커버 이미지",
     });
 
-    const coverPath = path.join(publicDir, "blog-covers", "seoul-rainy-day-indoor.svg");
+    const coverPath = path.join(publicDir, "blog-covers", "seoul-rainy-evening-date-indoor.svg");
     assert.equal(fs.existsSync(coverPath), true);
 
     const svg = fs.readFileSync(coverPath, "utf8");

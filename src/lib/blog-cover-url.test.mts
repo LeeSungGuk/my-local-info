@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -86,19 +87,36 @@ test("versioning never follows a cover file or directory symlink", (t) => {
   assert.equal(getVersionedBlogCoverUrl("/blog-covers/sample.svg", directory), "/blog-covers/sample.svg");
 });
 
-test("list and detail loaders version both configured and fallback covers consistently", () => {
+test("list and detail loaders version every post cover consistently", () => {
   const posts = getAllPosts();
   assert.ok(posts.length > 0);
-  let fallbackCount = 0;
 
   for (const post of posts) {
-    const markdown = fs.readFileSync(path.join(process.cwd(), "src/content/posts", `${post.slug}.md`), "utf8");
-    if (!/^coverImage:/m.test(markdown)) fallbackCount += 1;
     assert.match(post.coverImage, /^\/blog-covers\/[A-Za-z0-9_-]+\.svg\?v=[a-f0-9]{12}$/);
     assert.equal(getPostBySlug(post.slug)?.coverImage, post.coverImage);
   }
+});
 
-  assert.ok(fallbackCount > 0, "the existing fallback cover must also be checked");
+// 지금은 coverImage가 없는 글이 없어 임시 글로 확인한다. 로더는 불러올 때의 작업 폴더를 읽으므로 따로 실행한다.
+test("list and detail loaders version the generated cover of a post without coverImage", (t) => {
+  const { directory } = createFixture();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const postsDirectory = path.join(directory, "src/content/posts");
+  fs.mkdirSync(postsDirectory, { recursive: true });
+  fs.cpSync(path.join(directory, "blog-covers"), path.join(directory, "public/blog-covers"), { recursive: true });
+  fs.writeFileSync(
+    path.join(postsDirectory, "no-cover.md"),
+    "---\ntitle: 표지 없는 글\ndate: '2026-01-01'\nregion: 서울\nsourceType: 정보글\nsourceId: sample\n---\n본문\n",
+  );
+
+  const script = `
+    const { getAllPosts, getPostBySlug } = await import(${JSON.stringify(new URL("./posts.ts", import.meta.url).href)});
+    console.log(JSON.stringify([getAllPosts()[0]?.coverImage, getPostBySlug("no-cover")?.coverImage]));
+  `;
+  const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { cwd: directory, encoding: "utf8" });
+  const [listCover, detailCover] = JSON.parse(output);
+  assert.match(listCover, /^\/blog-covers\/sample\.svg\?v=[a-f0-9]{12}$/);
+  assert.equal(detailCover, listCover);
 });
 
 test("the share image is the versioned PNG next to an SVG cover, and empty without one", (t) => {

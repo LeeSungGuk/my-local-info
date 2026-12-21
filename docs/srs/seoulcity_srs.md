@@ -204,6 +204,7 @@
 | REQ-NF-017 | 외국어판이 있는 페이지는 hreflang(ko, 준비된 외국어, x-default=한국어)과 언어별 자기 canonical·`og:locale`을 갖고, 사이트맵에는 각 언어판 주소와 같은 언어 링크를 둔다. 색인 기준은 `src/lib/index-policy.ts` 하나를 따라 한국어판이 noindex면 외국어판도 noindex이고 사이트맵에 넣지 않는다. 외국어판은 언어·페이지 종류별 설정(`src/lib/index-policy-config.ts` `FOREIGN_INDEX_POLICY`)에서 아직 색인하지 않을 수 있고(처음에는 행사 상세·블로그 글), 그 외국어판은 noindex이며 사이트맵과 hreflang(한국어판 쪽 포함)에서 빠진다. hreflang은 양쪽이 모두 색인 대상인 쌍에만 넣는다. 언어판의 JSON-LD는 그 언어로 만든다. | 11 | Must | Inspection | 빌드 검사(`scripts/check-build-output.js`)가 외국어 페이지의 hreflang·x-default, 자기 주소, 대상 페이지 존재, 서로 같은 hreflang, 사이트맵 언어 링크와 페이지 hreflang 일치를 확인하고 어긋나면 실패한다. |
 | REQ-NF-018 | 배포 파일 수는 Cloudflare Pages Free 한도(20,000개)의 90%인 18,000개 이하여야 한다. 빌드는 `.txt` 파일을 설정 단계(`src/lib/deploy-files.ts`)에 맞춰 지우고 남은 파일을 세며, 넘으면 실패한다. 사이트 안 링크는 지운 `.txt`를 요청하지 않아야 한다. | 12 | Must | Test | 18,001개면 빌드가 실패하고 18,000개면 통과한다. 운영 빌드에서 링크 클릭 이동은 `index.txt` 한 번이고, 이동과 스크롤 중 404 요청이 0건이다. |
 | REQ-NF-016 | 빌드는 네이버 서치어드바이저 제출용 RSS 2.0 피드 `/rss.xml`과 `/favicon.ico`를 만들어야 한다. 피드는 UTF-8이고 channel에 title·link·description을 두며, item마다 title, 절대 주소 link, 본문 description, RFC 822 한국시간(+0900) pubDate, link와 같은 guid를 둔다. 끝나지 않은 시즌 허브, 최근 글, 최근 등록 행사를 종류별 정해진 수만큼 최신순으로 담고, 끝난 행사(REQ-DATA-011)와 끝난 허브는 넣지 않는다. 모든 HTML head는 `rel="alternate" type="application/rss+xml"`로 피드를 알린다. | 11 | Should | Test | 테스트가 끝난 행사·허브 제외, 종류별 개수, 최신순, pubDate 형식, XML 이스케이프, `favicon.ico`의 정사각형 16px 이상 이미지를 확인한다. 빌드 산출물 `out/rss.xml`이 XML 파서로 읽히고 모든 link가 noindex가 아닌 사이트맵 주소이며, `out/favicon.ico`가 있고, 모든 HTML에 RSS 링크가 있다. |
+| REQ-NF-019 | 합쳐서 없앤 블로그 글의 옛 주소는 남긴 글로 301로 한 번에 이동해야 한다. 끝 `/`가 있는 주소와 없는 주소를 모두 `public/_redirects`에 적는다. 사이트 안 링크, 사이트맵, RSS, 검색 데이터는 새 주소만 쓴다. | 11 | Must | Test | 옛 주소가 301이고 도착 주소가 200이며 이동이 한 번이다. 빌드 산출물의 링크와 목록에 옛 주소가 없다. |
 
 ## 8. Interface Requirements
 
@@ -481,6 +482,7 @@ erDiagram
 | REQ-NF-017 | 언어별 hreflang·canonical·사이트맵 | 11 | PRD, works `multilingual` | SEO | Must | Inspection | 2026-12-17 추가, PR 2. 2026-12-18 외국어 색인 설정(키키 결정, #58): 외국어 행사 상세·블로그 글 noindex로 시작, hreflang은 색인 쌍만. 블로그 글 설정은 PR 5c에서 켬 |
 | REQ-NF-018 | 배포 파일 18,000개 이하 | 12 | PRD, works `multilingual` | 안정 운영 | Must | Test | 2026-12-17 추가, PR 2(`.txt` 설정 D, 16,268→4,211) |
 | REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md). 2026-12-17부터 빌드 검사가 모든 HTML의 RSS 링크를 확인(works `multilingual` PR 2) |
+| REQ-NF-019 | 합친 글의 옛 주소 301 | 11 | PRD | SEO | Must | Test | 2026-12-21 추가, 겹치는 블로그 글 4개를 3개로 합침 |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |
 | REQ-IF-003 | 카카오맵 외부 연결 | 8.4 | PRD | 먹거리 탐색 | Must | Test |  |

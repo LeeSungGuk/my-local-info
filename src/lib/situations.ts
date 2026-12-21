@@ -80,7 +80,7 @@ const situations: SituationGuide[] = [
     searchIntent: "서울 비 오는 날 실내",
     accent: "teal",
     tags: ["비 오는 날", "실내", "박물관", "전시", "가족"],
-    relatedSourceIds: ["seoul-rainy-day-indoor"],
+    relatedSourceIds: ["seoul-rainy-evening-date-indoor"],
     guideSections: [
       {
         title: "이동이 짧은 권역을 고르세요",
