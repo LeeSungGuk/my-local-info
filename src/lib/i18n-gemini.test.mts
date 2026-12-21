@@ -33,7 +33,7 @@ test("the request sends the key only in a header and asks for JSON with the tran
   await createGeminiTranslator({ apiKey: TEST_KEY, fetchImpl })(request);
 
   const [{ url, init }] = calls;
-  assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent");
+  assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent");
   assert.ok(!url.includes(TEST_KEY));
   assert.equal((init.headers as Record<string, string>)["x-goog-api-key"], TEST_KEY);
 

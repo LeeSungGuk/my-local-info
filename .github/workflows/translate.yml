@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       max_cost_usd:
-        description: 이번 실행의 비용 상한(USD, gemini-4-hydrogen 표준가 기준, 모든 언어 합)
+        description: 이번 실행의 비용 상한(USD, gemini-helium 표준가 기준, 모든 언어 합)
         required: true
         default: "20"
       max_units:

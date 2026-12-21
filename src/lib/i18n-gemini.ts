@@ -10,7 +10,7 @@ import {
   type TranslatorResponse,
 } from "./i18n-translate.ts";
 
-export const DEFAULT_TRANSLATION_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_TRANSLATION_MODEL = "gemini-helium";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: "English",
@@ -134,7 +134,7 @@ export function createGeminiTranslator(options: GeminiTranslatorOptions): Transl
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
-        ...(/^gemini-4(?:[.-]|$)/i.test(model) && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
+        ...(/^gemini-(?:4|helium)(?:[.-]|$)/i.test(model) && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
       },
     };
 
