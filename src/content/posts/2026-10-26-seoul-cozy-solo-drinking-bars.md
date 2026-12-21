@@ -13,6 +13,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-cozy-solo-drinking-bars
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-cozy-solo-drinking-bars.svg
 coverAlt: '혼자여서 더 완벽한 조용한 밤, 부담 없이 잔술을 즐기는 서울 독서 & 싱글 바를 보여주는 서울 정보글 커버 이미지'
 ---
@@ -43,3 +44,7 @@ coverAlt: '혼자여서 더 완벽한 조용한 밤, 부담 없이 잔술을 즐
 - 복잡한 도심을 벗어나 혼자만의 차분한 심야 아지트가 필요한 분
 - 시끌벅적한 회식이나 모임 대신 깔끔하게 잔술 한 잔을 즐기고 싶은 분
 - 퇴근길에 책 한 권 들고 마음 편히 들를 수 있는 동네 바를 찾는 서울 시민 및 여행자
+
+### 공식 확인 링크
+- [책바 공식 인스타그램](https://www.instagram.com/chaegbar/)
+- [바참 공식 인스타그램](https://www.instagram.com/bar.cham/)

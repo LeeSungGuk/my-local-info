@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-ceramic-craft-showrooms
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-ceramic-craft-showrooms.svg
 coverAlt: '손끝에서 태어난 온기, 수제 도자기와 리빙 오브제를 만나다: 서울 공예 작가 쇼룸 추천을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -49,3 +50,7 @@ coverAlt: '손끝에서 태어난 온기, 수제 도자기와 리빙 오브제�
 - 정형화되지 않은 나만의 주방 식기나 다기를 찾고 계신 분
 - 집 안 분위기를 전환할 정갈한 인테리어 오브제를 수집하는 분
 - 국내 공예 작가들의 아름다운 작품을 직접 눈으로 보고 정성스럽게 고르고 싶은 분
+
+### 공식 확인 링크
+- [TWL 매장 안내](https://twl-shop.com/store/index.html)
+- [챕터원 매장 안내](https://chapterone.kr/shopinfo/company.html)
