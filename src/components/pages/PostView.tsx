@@ -231,7 +231,7 @@ export default function PostView({ localeCode, koreanPath }: { localeCode: strin
                       이 글은 공공데이터포털(<a href="http://data.go.kr/" target="_blank" rel="noreferrer" className="font-semibold text-sky-700 underline underline-offset-2">data.go.kr</a>) 또는 공공기관 공개 정보를 바탕으로 AI가 작성하였습니다. 정확한 내용은 원문 링크를 통해 확인해주세요.
                     </>
                   )
-                  : "이 글은 서울 생활형 공개 정보와 일반 안내 목적의 자료를 바탕으로 AI가 작성한 정보글입니다. 실제 방문이나 이용 전에는 관련 기관의 최신 안내를 다시 확인해주세요."}
+                  : t("blog.noticeWithoutSource")}
               </p>
             ) : (
               <p className="mt-2">

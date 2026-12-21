@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-dog-friendly-parks
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-dog-friendly-parks.svg
 coverAlt: '눈치 보지 않고 마음껏 뛰어놀기, 반려견 오프리쉬 구역이 있는 서울 무료 반려견 놀이터를 보여주는 서울 정보글 커버 이미지'
 ---
@@ -45,3 +46,6 @@ coverAlt: '눈치 보지 않고 마음껏 뛰어놀기, 반려견 오프리쉬 �
 * 집 주변 인도나 좁은 골목길 산책만으로는 반려견의 에너지를 다 풀어주지 못해 아쉬웠던 보호자
 * 다른 강아지들과 자연스럽게 어울리며 사회성을 기르고 싶은 반려견
 * 목줄을 풀고 흙을 밟으며 자유롭게 달리는 반려견의 행복한 모습을 보고 싶은 모든 반려가족
+
+### 공식 확인 링크
+- [서울시 반려견 놀이터 안내](https://news.seoul.go.kr/env/animal-protection/pet-playground)
