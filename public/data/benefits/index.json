@@ -10,11 +10,11 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-21T22:41:23.800Z",
+    "collectedAt": "2026-12-22T20:54:38.580Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10859,
-    "fetchedCount": 1129,
-    "activeCount": 1097,
+    "availableCount": 10857,
+    "fetchedCount": 1128,
+    "activeCount": 1096,
     "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
@@ -22,34 +22,120 @@
   },
   "items": [
     {
-      "id": "gov-benefit-312000000125",
-      "sourceId": "312000000125",
-      "title": "임신축하금 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 서대문구",
+      "id": "gov-benefit-320000000122",
+      "sourceId": "320000000122",
+      "title": "관악구 장애인 관광활동 이동비용 지원",
+      "field": "문화·환경",
+      "provider": "서울특별시 관악구",
       "providerType": "자치구",
-      "district": "서대문구",
+      "district": "관악구",
       "userType": "개인",
       "deadlineText": "상시신청",
       "deadlineSortKey": "9999-12-31",
       "isAlwaysOpen": true,
-      "targetSummary": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\n   - 소득, 재산 기준 없음\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
-      "summary": "서울특별시 서대문구에서 제공하는 임신·출산 혜택입니다. 출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
+      "targetSummary": "휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체",
+      "summary": "서울특별시 관악구에서 제공하는 문화·환경 혜택입니다. 일반인에 비해 문화관광 향유 기회가 부족한 휠체어 이용 장애인이 편리하게 여행할 수 있도록 관광활동 이동비용을 지원함으로써 \n이동약자의 문화관광 활동 참여 확대 및 광역 이동편의 증진에 기여하고자 함",
       "supportType": "현금",
-      "supportSummary": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
+      "supportSummary": "장애인버스 이용비용 지원\n - 지원기간: 연중(예산 소진시까지)\n - 지원대상 :휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체\n - 지원내용 : 서울장애인버스 및 사설 관광버스, 미니밴 등 차량 대절비, 통행료, 주차비 등 이동비용 일체…",
       "receptionAgency": "접수기관 정보 없음",
       "applicationMethodTypes": [
+        "정부24온라인신청",
         "방문신청",
         "직접입력"
       ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110236&bnefType=all&svcId=320000000122",
       "onlineUrl": "",
       "inquiry": [
-        "서대문구보건소 임신출산상담실/02-330-3818",
-        "서대문구보건소 임신출산상담실/02-330-1785"
+        "관악구 장애인복지과/02-879-6023"
       ],
       "updatedAt": "2026-12-22",
-      "registeredAt": "2023-06-21"
+      "registeredAt": "2023-08-28"
+    },
+    {
+      "id": "gov-benefit-304000000105",
+      "sourceId": "304000000105",
+      "title": "장애인가정 양육지원금 지급",
+      "field": "임신·출산",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)",
+      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 장애로 인해 어려움을 겪고 있는 장애인 가정의 자녀 양육 부담을 경감하기 위함",
+      "supportType": "현금",
+      "supportSummary": "양육지원금은 신청을 한 날이 속하는 달부터 7세가 되는 날이 속하는 달의 전달까지 매월 10만원 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 장애인복지과/02-450-7626"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-314000000103",
+      "sourceId": "314000000103",
+      "title": "양천구 국가보훈대상자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2620-4602"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-314000000115",
+      "sourceId": "314000000115",
+      "title": "양천구 보훈예우수당",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)\n* 지원대상\n  - 본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민…",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자에게 보훈예우수당 월7만원 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 신청일 현재 양천구 거주  국가보훈대상자에게 신청한 달부터 월7만원 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004183&bnefType=all&svcId=314000000115",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2620-4599"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-306000000229",
@@ -2682,35 +2768,6 @@
       ],
       "updatedAt": "2026-12-02",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-314000000103",
-      "sourceId": "314000000103",
-      "title": "양천구 국가보훈대상자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2620-4602"
-      ],
-      "updatedAt": "2026-12-02",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-314000000256",
@@ -17722,35 +17779,6 @@
       "registeredAt": "2021-10-26"
     },
     {
-      "id": "gov-benefit-304000000105",
-      "sourceId": "304000000105",
-      "title": "장애인가정 양육지원금 지급",
-      "field": "임신·출산",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)",
-      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 장애로 인해 어려움을 겪고 있는 장애인 가정의 자녀 양육 부담을 경감하기 위함",
-      "supportType": "현금",
-      "supportSummary": "양육지원금은 신청을 한 날이 속하는 달부터 7세가 되는 날이 속하는 달의 전달까지 매월 10만원 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 장애인복지과/02-450-7626"
-      ],
-      "updatedAt": "2026-10-30",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-304000000102",
       "sourceId": "304000000102",
       "title": "장애인가정 출산비용 지원(구비)",
@@ -18602,35 +18630,6 @@
       "registeredAt": "2025-11-03"
     },
     {
-      "id": "gov-benefit-314000000115",
-      "sourceId": "314000000115",
-      "title": "양천구 보훈예우수당",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)\n* 지원대상\n  - 본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민…",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자에게 보훈예우수당 월7만원 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 신청일 현재 양천구 거주  국가보훈대상자에게 신청한 달부터 월7만원 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004183&bnefType=all&svcId=314000000115",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2620-4599"
-      ],
-      "updatedAt": "2026-10-30",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-314000000270",
       "sourceId": "314000000270",
       "title": "양천형 긴급복지 지원",
@@ -18958,36 +18957,6 @@
       ],
       "updatedAt": "2026-10-29",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-320000000122",
-      "sourceId": "320000000122",
-      "title": "관악구 장애인 관광활동 이동비용 지원",
-      "field": "문화·환경",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체",
-      "summary": "서울특별시 관악구에서 제공하는 문화·환경 혜택입니다. 일반인에 비해 문화관광 향유 기회가 부족한 휠체어 이용 장애인이 편리하게 여행할 수 있도록 관광활동 이동비용을 지원함으로써 \n이동약자의 문화관광 활동 참여 확대 및 광역 이동편의 증진에 기여하고자 함",
-      "supportType": "현금",
-      "supportSummary": "장애인버스 이용비용 지원\n - 지원기간: 연중(예산 소진시까지)\n - 지원대상 :휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체\n - 지원내용 : 서울장애인버스 및 사설 관광버스, 미니밴 등 차량 대절비, 통행료, 주차비 등 이동비용 일체…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110236&bnefType=all&svcId=320000000122",
-      "onlineUrl": "",
-      "inquiry": [
-        "관악구 장애인복지과/02-879-6023"
-      ],
-      "updatedAt": "2026-10-29",
-      "registeredAt": "2023-08-28"
     },
     {
       "id": "gov-benefit-320000000124",

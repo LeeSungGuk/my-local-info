@@ -16,7 +16,6 @@
   "supportSummary": "양육지원금은 신청을 한 날이 속하는 달부터 7세가 되는 날이 속하는 달의 전달까지 매월 10만원 지급",
   "receptionAgency": "접수기관 정보 없음",
   "applicationMethodTypes": [
-    "정부24온라인신청",
     "방문신청"
   ],
   "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
@@ -24,10 +23,10 @@
   "inquiry": [
     "광진구 장애인복지과/02-450-7626"
   ],
-  "updatedAt": "2026-10-30",
+  "updatedAt": "2026-12-22",
   "registeredAt": "2021-09-23",
   "viewCount": 1384,
-  "collectedAt": "2026-12-21T22:41:23.800Z",
+  "collectedAt": "2026-12-22T20:54:38.580Z",
   "purpose": "장애로 인해 어려움을 겪고 있는 장애인 가정의 자녀 양육 부담을 경감하기 위함",
   "target": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)",
   "selectionCriteria": "",
