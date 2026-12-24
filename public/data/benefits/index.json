@@ -10,9 +10,9 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-22T20:54:38.580Z",
+    "collectedAt": "2026-12-24T20:43:17.467Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10857,
+    "availableCount": 10849,
     "fetchedCount": 1128,
     "activeCount": 1096,
     "expiredCount": 32,
@@ -21,6 +21,35 @@
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-305000000286",
+      "sourceId": "305000000286",
+      "title": "임산부 및 배우자 백일해 예방접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "개인",
+      "deadlineText": "2027. 1. 6.  ~ 2027. 12. 31.",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 동대문구민(주민등록상 주소지, 외국인의 경우 등록된 체류지 기준) 중\n - 임신 27~36주 임신부 또는 출산 후 2개월 이내 산모\n - 해당 임산부의 배우자(부부 모두 동대문구민인 경우에 한함)\n※ 외국인의 경우 부부 중 1명 이상이 대한민국 국적이어야 지원 가능",
+      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임산부와 배우자에게 백일해(Tdap) 예방접종을 지원하여 가정 내 백일해 감염 위험을 줄이고, 산모와 신생아를 보호함으로써 안전한 출산·양육 환경을 조성하고자 함",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 임산부 및 배우자 백일해(Tdap) 무료 예방접종 지원\n - 임신부 : 매 임신 시 1회\n - 산모 및 배우자 : 최근 10년 이내 백일해(Tdap) 백신 접종력이 없는 경우 1회\n\n○ 접종기관\n - 관내 지정 위탁의료기관",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
+      "onlineUrl": "",
+      "inquiry": [
+        "동대문구보건소 예방접종실/02-2127-5421",
+        "동대문구보건소 예방접종실/02-2127-4942"
+      ],
+      "updatedAt": "2026-12-24",
+      "registeredAt": "2025-12-10"
+    },
     {
       "id": "gov-benefit-320000000122",
       "sourceId": "320000000122",
@@ -16101,34 +16130,6 @@
       ],
       "updatedAt": "2026-11-04",
       "registeredAt": "2024-02-07"
-    },
-    {
-      "id": "gov-benefit-305000000286",
-      "sourceId": "305000000286",
-      "title": "임신부 백일해 예방접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "접종일 현재 동대문구에 주민등록을 두고 있는\n임신 27주 이상 36주 이내의 임신부 및\n임신기간에 접종하지 않은 분만 2주 이내 산모",
-      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임신부 대상 백일해 예방접종 지원을 통해 태어날 아기를 감염병으로부터 보호",
-      "supportType": "서비스(의료)",
-      "supportSummary": "접종일 현재 동대문구에 주민등록을 두고 있는\n임신 27주 이상 36주 이내의 임신부 및\n임신기간에 접종하지 않은 분만 2주 이내 산모에게 백일해 백신 접종",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
-      "onlineUrl": "",
-      "inquiry": [
-        "동대문구보건소 예방접종실/02-2127-4942"
-      ],
-      "updatedAt": "2026-11-04",
-      "registeredAt": "2025-12-10"
     },
     {
       "id": "gov-benefit-319000000181",
