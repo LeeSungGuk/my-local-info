@@ -760,7 +760,7 @@
 | 강북구 | 북서울꿈의숲 → 북한산 도선사(도선사길 278). 메모 "장소 바뀜"과 2026년 장소 |
 | 동작구 | 서달산 카드를 뺐다. 2027년 15곳에 없다. 동작구 페이지의 새해맞이 허브 카드도 없어진다 |
 | 송파구 문의 | 구청 공지 번호 02-2147-2800(첨부 파일은 02-2147-2816) |
-| 시간·통제 | 첨부 파일에는 시간이 없다. 구청 공지가 있는 3곳만 넣었다: [성동구 공지](https://www.sd.go.kr/main/selectBbsNttView.do?bbsNo=183&nttNo=364394&key=1472), [광진구](https://www.gwangjin.go.kr/portal/main/main.do)와 [송파구](https://www.songpa.go.kr/www/index.do) 누리집 첫 화면 알림 |
+| 시간·통제 | 첨부 파일에는 시간이 없다. 구청 공지가 있는 3곳만 넣었다: [성동구 공지](https://www.sd.go.kr/main/selectBbsNttView.do?bbsNo=183&nttNo=364394&key=1472), [광진구](https://www.gwangjin.go.kr/portal/main/main.do)와 [송파구](https://www.songpa.go.kr/www/index.do) 누리집 첫 화면 알림. 성동구는 행사장 주변 차량 진입 불가와 대중교통 이용 안내도 넣었다 |
 | 날씨에 따른 변경 | 2027년 공식 자료에 없어 "날씨에 따라 바뀔 수 있습니다"를 뺐다 |
 
 서울시 해맞이 누리집(`seoul.go.kr/story/sunrise`)은 2026-12-29에 2027년 내용이 올라온다고 공지에 적혀 있다. 2026-12-27에는 2026년 내용이라 출처에서 뺐다.

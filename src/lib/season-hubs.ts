@@ -770,7 +770,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
           programs: "새해 첫 북 타고, 축하공연, 소원지 작성, 일출 감상",
           contact: "문화체육과 02-2286-5203",
           notice: {
-            text: "시간은 07:00입니다. 팔각정 일대에 사람이 몰리면 행사장 진입을 통제할 수 있습니다.",
+            text: "시간은 07:00입니다. 행사장 주변은 차량이 진입할 수 없어 대중교통을 이용해야 합니다. 팔각정 일대에 사람이 몰리면 행사장 진입을 통제할 수 있습니다.",
             sources: [SOURCES.sunrise2027Seongdong],
           },
         }),
