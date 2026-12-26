@@ -15,6 +15,7 @@ import {
   type HubComparison,
   type HubComparisonTable,
   type HubDatedPeriod,
+  type HubFact,
   type HubInfoTable,
   type HubLink,
   type HubPeriod,
@@ -132,7 +133,14 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
               />
             ) : null}
             {hub.facts.map((fact) => (
-              <FactRow key={fact.label} L={L} label={ts(fact.label)} text={ts(fact.text)} sources={fact.sources} />
+              <FactRow
+                key={fact.label}
+                L={L}
+                label={ts(fact.label)}
+                text={ts(fact.text)}
+                details={fact.details}
+                sources={fact.sources}
+              />
             ))}
           </dl>
           <p className="mt-5 text-xs leading-5 text-slate-500">
@@ -269,12 +277,34 @@ function LinkAnnouncements({ L, links }: { L: LocaleView; links: HubLink[] }) {
   ));
 }
 
-function FactRow({ L, label, text, sources }: { L: LocaleView; label: string; text: string; sources: OfficialSource[] }) {
+function FactRow({
+  L,
+  label,
+  text,
+  details,
+  sources,
+}: {
+  L: LocaleView;
+  label: string;
+  text: string;
+  details?: HubFact["details"];
+  sources: OfficialSource[];
+}) {
   return (
     <div className="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-4">
       <dt className="text-sm font-bold text-slate-500">{label}</dt>
       <dd className="min-w-0">
         <p className="text-base font-semibold leading-7 text-slate-900">{text}</p>
+        {details ? (
+          <dl className="mt-3 divide-y divide-slate-100 border-y border-slate-100">
+            {details.map((detail) => (
+              <div key={detail.label} className="grid grid-cols-[6.5rem_1fr] gap-3 py-2 text-sm leading-6">
+                <dt className="font-bold text-slate-900">{L.ts(detail.label)}</dt>
+                <dd className="min-w-0 text-slate-700">{L.ts(detail.text)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         <SourceLinks L={L} sources={sources} />
       </dd>
     </div>
@@ -427,7 +457,17 @@ function SpotItem({ L, spot }: { L: LocaleView; spot: SpotCopy }) {
 
   return (
     <li className="py-4">
-      <h3 className="text-lg font-bold leading-7 text-slate-950">{L.ts(spot.name)}</h3>
+      <h3 className="text-lg font-bold leading-7 text-slate-950">
+        {L.ts(spot.name)}
+        {spot.memo ? (
+          <>
+            {" "}
+            <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 align-middle text-xs font-bold leading-5 text-amber-800">
+              {L.ts(spot.memo)}
+            </span>
+          </>
+        ) : null}
+      </h3>
       <p className="mt-1 text-base leading-7 text-slate-700">{L.ts(spot.text)}</p>
       <SourceLinks L={L} sources={spot.sources} />
       {district ? (
