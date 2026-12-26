@@ -116,6 +116,15 @@ test("item text is the page body: post body without markdown, event facts, hub p
   assert.match(season.description, /진행 중 문단/);
   assert.match(season.description, /시간: 18:00~23:00/);
   assert.doesNotMatch(season.description, /끝난 문단/);
+
+  const details = [{ label: "홍길동", text: "시험 소개" }];
+  const [withDetails] = collectRssItems({
+    posts: [],
+    events: [],
+    hubs: [{ ...hub, facts: [{ label: "타종 인사", text: "시민대표", details, sources: [] }] }],
+    today: TODAY,
+  });
+  assert.match(withDetails.description, /타종 인사: 시민대표\n홍길동: 시험 소개/);
 });
 
 test("real season hubs that have not ended are in the feed with their page urls", () => {

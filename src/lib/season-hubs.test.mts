@@ -311,44 +311,102 @@ test("the New Year hub is a two-day hub with a night-safe ongoing notice", () =>
   );
 });
 
-test("the New Year hub description names the nearest station, not traffic news, in every state", () => {
+test("the New Year hub description names traffic control, last trains and buses, the Jonggak skip and the 15 sunrise events", () => {
   for (const status of ["upcoming", "ongoing"] as const) {
     const { description } = getSeasonHubCopy(newYear, status);
-    assert.equal(description, newYear.description);
-    assert.match(description, /가까운 역, 광화문 마켓 연장 운영/);
+    assert.match(description, /교통 통제, 지하철·버스 막차 연장, 종각역 무정차, .*구청 해맞이 15곳/, status);
+    assert.ok(description.length <= 140, `${status} description is ${description.length} characters`);
   }
-  const ended = getSeasonHubCopy(newYear, "ended").description;
-  assert.ok(ended.startsWith(getSeasonHubEndedSentence(newYear)));
-  for (const status of ["upcoming", "ongoing", "ended"] as const) {
-    assert.doesNotMatch(getSeasonHubCopy(newYear, status).description, /교통 안내/, status);
-  }
-  assert.equal(newYear.description.length, 128);
+  assert.ok(getSeasonHubCopy(newYear, "ended").description.startsWith(getSeasonHubEndedSentence(newYear)));
 });
 
-test("the New Year hub lists 16 sunrise spots and links each spot's district page to the hub", () => {
-  const districts = newYear.spots!.items.map((spot) => spot.districtSlug);
+test("the New Year hub lists the 15 sunrise events of 2027 and links each spot's district page to the hub", () => {
+  const { heading, items } = newYear.spots!;
+  const districts = items.map((spot) => spot.districtSlug);
 
-  assert.equal(newYear.spots!.heading, "서울 해돋이 명소 16곳");
-  assert.equal(districts.length, 16);
-  assert.equal(new Set(districts).size, 16, "one spot per district");
+  assert.equal(heading, "2027 서울 해맞이 행사 15곳");
+  assert.equal(districts.length, 15);
+  assert.equal(new Set(districts).size, 15, "one spot per district");
   for (const slug of districts) {
     assert.ok(getSeasonHubsForDistrict(slug).includes(newYear), `${slug} links the New Year hub`);
   }
-  assert.ok(!getSeasonHubsForDistrict("jung").includes(newYear), "a district without a spot does not link the hub");
+  for (const slug of ["jung", "dongjak"]) {
+    assert.ok(!getSeasonHubsForDistrict(slug).includes(newYear), `${slug} has no 2027 event and does not link the hub`);
+  }
   for (const spot of getSeasonHubCopy(newYear, "ongoing").spots) {
-    assert.match(spot.text, /2027년 1월 1일 구청 행사는 발표 전입니다\.$/, spot.name);
+    assert.match(spot.text, /2027년 1월 1일\(금\) 구청 행사는 '[^']+'입니다\./, spot.name);
+    assert.match(spot.text, /문의는 \S+ 02-\d{3,4}-\d{4}입니다\./, spot.name);
+    assert.ok(spot.sources.some(({ url }) => url.startsWith("https://parks.seoul.go.kr/story/news/")), `${spot.name} cites the city's list`);
   }
   for (const spot of getSeasonHubCopy(newYear, "ended").spots) {
-    assert.doesNotMatch(spot.text, /발표 전/, `${spot.name} ended text`);
+    assert.match(spot.text, /2027년 1월 1일\(금\) 구청 해맞이 행사 장소였습니다\./, `${spot.name} ended text`);
+    assert.doesNotMatch(spot.text, /문의|통제/, `${spot.name} ended text drops the visit notes`);
   }
 });
 
-test("facts not yet announced stay on the New Year hub as 발표 전", () => {
-  for (const label of ["교통 통제", "연장 운행", "타종 인사", "구청 해맞이"]) {
-    const fact = newYear.facts.find((item) => item.label === label);
-    assert.match(fact?.text ?? "", /발표 전/, label);
+test("sunrise spots that moved in 2027 say so beside the name and keep the 2026 place, before and after the day", () => {
+  const moved = { "용마산(5보루)": "봉화산 정상 일대", "북한산(도선사)": "북서울꿈의숲 청운답원" };
+  for (const status of ["upcoming", "ended"] as const) {
+    const withMemo = getSeasonHubCopy(newYear, status).spots.filter((spot) => spot.memo !== undefined);
+    assert.deepEqual(withMemo.map(({ name, memo }) => [name, memo]), Object.keys(moved).map((name) => [name, "장소 바뀜"]), status);
+    for (const spot of withMemo) {
+      assert.ok(spot.text.includes(`2026년 행사는 ${moved[spot.name as keyof typeof moved]}에서 열렸습니다.`), `${status} ${spot.name}`);
+    }
   }
-  assert.match(newYear.facts.find((item) => item.label === "가까운 역")!.text, /무정차 통과 여부는 발표 전/);
+});
+
+test("sunrise times and controls appear only for the three districts that announced them", () => {
+  const timed = newYear.spots!.items.filter((spot) => /\d{2}:\d{2}/.test(spot.text));
+  assert.deepEqual(
+    timed.map((spot) => [spot.districtSlug, spot.sources.some(({ url }) => !url.includes("seoul.go.kr") && url.includes(".go.kr"))]),
+    [["seongdong", true], ["gwangjin", true], ["songpa", true]],
+  );
+});
+
+test("the New Year hub has no 발표 전 left", () => {
+  for (const status of ["upcoming", "ongoing", "ended"] as const) {
+    const { description, notice, intro, spots } = getSeasonHubCopy(newYear, status);
+    for (const text of [description, notice, ...intro.map((item) => item.text), ...spots.map((spot) => spot.text)]) {
+      assert.doesNotMatch(text, /발표 전/, status);
+    }
+  }
+  for (const { label, text } of newYear.facts) {
+    assert.doesNotMatch(text, /발표 전|12월 5일/, label);
+  }
+});
+
+test("the New Year hub shows Seoul's announced traffic and safety values with the city's page as the source", () => {
+  const announced: [label: string, values: string[]][] = [
+    ["가까운 역", ["종각역", "안국역", "종로3가역", "을지로입구역", "광화문역"]],
+    ["종각역 무정차", ["12월 31일(목) 23:00", "무정차 통과"]],
+    ["교통 통제", ["12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 07:00", "종로(", "청계천로(", "우정국로("]],
+    ["지하철 연장", ["다음 날 02:00", "99회"]],
+    ["버스 연장", ["44개 노선", "다음 날 02:00"]],
+    ["버스 우회", ["시내버스 56개", "마을버스 2개", "공항·투어버스 4개", "경기버스 36개", "12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 07:00", "남대문로("]],
+    ["폐쇄 정류소", ["25곳", "7곳"]],
+    ["따릉이", ["15곳", "12월 31일(목) 09:00 ~ 2027년 1월 1일(금) 09:00"]],
+    ["공유 PM·전기자전거", ["12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 09:00"]],
+    ["타종 인사", ["시민대표 12명"]],
+  ];
+  for (const [label, values] of announced) {
+    const fact = newYear.facts.find((item) => item.label === label);
+    assert.ok(fact, `${label} row exists`);
+    for (const value of values) {
+      assert.ok(fact.text.includes(value), `${label} says ${value}`);
+    }
+    assert.ok(
+      fact.sources.some(({ url }) => url === "https://www.seoul.go.kr/story/bell/pc.html"),
+      `${label} cites the city's page`,
+    );
+  }
+});
+
+test("the bell ringer row lists all 12 people under its sentence", () => {
+  const { details = [] } = newYear.facts.find((fact) => fact.label === "타종 인사")!;
+  assert.equal(details.flatMap(({ label }) => label.split("·")).length, 12);
+  for (const { label, text } of details) {
+    assert.ok(text.trim(), `${label} has an introduction`);
+  }
 });
 
 test("ended hubs leave the list of current hubs", () => {
