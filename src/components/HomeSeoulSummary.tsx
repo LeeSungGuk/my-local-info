@@ -70,7 +70,7 @@ export default function HomeSeoulSummary({ summary, localeCode = DEFAULT_LOCALE 
                 {t("home.summaryHeading")}
               </h2>
             </div>
-            <p className="text-sm text-slate-500">{fillMessage(t("home.summaryBasis"), { date: today })}</p>
+            <p data-change-ignore className="text-sm text-slate-500">{fillMessage(t("home.summaryBasis"), { date: today })}</p>
           </div>
         </div>
 

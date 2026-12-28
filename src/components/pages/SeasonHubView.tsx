@@ -143,7 +143,7 @@ export default async function SeasonHubView({ localeCode, koreanPath }: { locale
               />
             ))}
           </dl>
-          <p className="mt-5 text-xs leading-5 text-slate-500">
+          <p data-change-ignore className="mt-5 text-xs leading-5 text-slate-500">
             {fillMessage(t(status === "ended" ? "season.checkedEnded" : "season.checkedActive"), {
               date: formatLocaleDateWithWeekday(localeCode, hub.checkedAt),
             })}

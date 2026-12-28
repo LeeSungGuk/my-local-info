@@ -64,3 +64,6 @@ knowledge/
 
 # 번역 파일을 쓰는 중에 생기는 임시 파일(scripts/translate-site.mts)
 data/i18n/*.tmp
+
+# IndexNow 기준 파일(scripts/indexnow.mjs)
+/.indexnow/
