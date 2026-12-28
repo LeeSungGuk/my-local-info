@@ -205,6 +205,7 @@
 | REQ-NF-018 | 배포 파일 수는 Cloudflare Pages Free 한도(20,000개)의 90%인 18,000개 이하여야 한다. 빌드는 `.txt` 파일을 설정 단계(`src/lib/deploy-files.ts`)에 맞춰 지우고 남은 파일을 세며, 넘으면 실패한다. 사이트 안 링크는 지운 `.txt`를 요청하지 않아야 한다. | 12 | Must | Test | 18,001개면 빌드가 실패하고 18,000개면 통과한다. 운영 빌드에서 링크 클릭 이동은 `index.txt` 한 번이고, 이동과 스크롤 중 404 요청이 0건이다. |
 | REQ-NF-016 | 빌드는 네이버 서치어드바이저 제출용 RSS 2.0 피드 `/rss.xml`과 `/favicon.ico`를 만들어야 한다. 피드는 UTF-8이고 channel에 title·link·description을 두며, item마다 title, 절대 주소 link, 본문 description, RFC 822 한국시간(+0900) pubDate, link와 같은 guid를 둔다. 끝나지 않은 시즌 허브, 최근 글, 최근 등록 행사를 종류별 정해진 수만큼 최신순으로 담고, 끝난 행사(REQ-DATA-011)와 끝난 허브는 넣지 않는다. 모든 HTML head는 `rel="alternate" type="application/rss+xml"`로 피드를 알린다. | 11 | Should | Test | 테스트가 끝난 행사·허브 제외, 종류별 개수, 최신순, pubDate 형식, XML 이스케이프, `favicon.ico`의 정사각형 16px 이상 이미지를 확인한다. 빌드 산출물 `out/rss.xml`이 XML 파서로 읽히고 모든 link가 noindex가 아닌 사이트맵 주소이며, `out/favicon.ico`가 있고, 모든 HTML에 RSS 링크가 있다. |
 | REQ-NF-019 | 합쳐서 없앤 블로그 글의 옛 주소는 남긴 글로 301로 한 번에 이동해야 한다. 끝 `/`가 있는 주소와 없는 주소를 모두 `public/_redirects`에 적는다. 사이트 안 링크, 사이트맵, RSS, 검색 데이터는 새 주소만 쓴다. | 11 | Must | Test | 옛 주소가 301이고 도착 주소가 200이며 이동이 한 번이다. 빌드 산출물의 링크와 목록에 옛 주소가 없다. |
+| REQ-NF-020 | 운영 배포가 성공한 뒤에만 새로 생기거나 본문이 바뀌거나 없어진 사이트맵 주소를 IndexNow로 보내야 한다. noindex 페이지와 날짜·빌드 번호만 바뀐 페이지는 보내지 않는다. 행사 목록과 이번 주말은 들어 있는 행사의 집합이 달라졌을 때 바뀐 것으로 센다. 견줄 기준이 없거나 깨졌으면 0개를 보내고 기준만 새로 만든다. 보내지 못한 주소는 다음 배포에서 다시 보낸다. 실패·지연은 배포 결과를 바꾸지 않고, 보낸 개수와 응답 코드를 로그에 남긴다. 키는 로그와 기준 파일에 적지 않는다. | 11 | Should | Test | 같은 커밋을 두 번 빌드하면 보낼 주소가 0개다. 키가 없거나 IndexNow가 4xx·5xx·시간 초과여도 배포 작업은 성공한다. main의 GitHub Actions가 아니면 보내지 않는다. |
 
 ## 8. Interface Requirements
 
@@ -483,6 +484,7 @@ erDiagram
 | REQ-NF-018 | 배포 파일 18,000개 이하 | 12 | PRD, works `multilingual` | 안정 운영 | Must | Test | 2026-12-17 추가, PR 2(`.txt` 설정 D, 16,268→4,211) |
 | REQ-NF-016 | 네이버 제출용 RSS·favicon.ico | 11 | PRD, works `seo_indexing_fixes` 6절 | SEO | Should | Test | 2026-12-14 추가, [네이버 색인 조사](../seo/2026-12-14/naver-indexing-investigation.md). 2026-12-17부터 빌드 검사가 모든 HTML의 RSS 링크를 확인(works `multilingual` PR 2) |
 | REQ-NF-019 | 합친 글의 옛 주소 301 | 11 | PRD | SEO | Must | Test | 2026-12-21 추가, 겹치는 블로그 글 4개를 3개로 합침 |
+| REQ-NF-020 | 바뀐 주소 IndexNow 알리기 | 11 | PRD, works `indexnow` | SEO | Should | Test | 2026-12-28 추가 |
 | REQ-IF-001 | 주요 웹 UI | 7, 8 | PRD | 탐색 | Must | Test |  |
 | REQ-IF-002 | 공식 링크 인터페이스 | 6.5, 8.2, 8.3 | PRD | 공식 확인 | Must | Inspection |  |
 | REQ-IF-003 | 카카오맵 외부 연결 | 8.4 | PRD | 먹거리 탐색 | Must | Test |  |

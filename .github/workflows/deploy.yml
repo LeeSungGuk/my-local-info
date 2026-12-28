@@ -283,8 +283,50 @@ jobs:
           NEXT_PUBLIC_COUPANG_PARTNER_ID: ${{ secrets.NEXT_PUBLIC_COUPANG_PARTNER_ID }}
           NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
 
+      # IndexNow 키 파일(out/{키}.txt)을 배포 직전에만 만든다. 저장소가 공개라 키는 비밀값에 둔다.
+      # 비밀값이 없으면 만들지 않는다. 이 단계와 배포 뒤 IndexNow 단계는 실패해도 배포 결과를 바꾸지 않는다.
+      - name: Write IndexNow key file
+        continue-on-error: true
+        run: node scripts/indexnow.mjs key-file
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+
       - name: Deploy to Cloudflare Pages
         run: npx wrangler pages deploy out --project-name=my-local-info
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # 배포가 성공한 뒤에만 바뀐 주소를 IndexNow로 검색엔진에 알린다(docs/works/indexnow/spec.md).
+      # 기준(검색엔진에 마지막으로 알린 페이지 상태)은 Actions 캐시에 둔다. 배포마다 새 이름으로 저장하고 가장 최근 것을 읽는다.
+      # 배포가 실패하거나 취소되면 여기까지 오지 않아 기준이 그대로다. 배포는 한 번에 하나만 돌아(pages-deploy) 기준도 차례로 바뀐다.
+      - name: Restore IndexNow baseline
+        id: indexnow-baseline
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/restore@v6
+        with:
+          path: .indexnow
+          key: indexnow-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-baseline-
+
+      # 기준 읽기가 멈추거나 실패하면 건너뛴다. 옛 기준이 그대로 남아 다음 배포가 이번 변경까지 보낸다.
+      # 스크립트는 보내기를 2분 안에 끝낸다. 단계 제한 3분은 그래도 멈출 때를 위한 것이다.
+      - name: Submit changed URLs to IndexNow
+        id: indexnow
+        if: steps.indexnow-baseline.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/indexnow.mjs deploy
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_DISABLED: ${{ vars.INDEXNOW_DISABLED }}
+
+      - name: Save IndexNow baseline
+        if: steps.indexnow.outputs.baseline == 'updated'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@v6
+        with:
+          path: .indexnow
+          key: indexnow-baseline-${{ github.run_id }}-${{ github.run_attempt }}

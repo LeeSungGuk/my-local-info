@@ -194,6 +194,7 @@ node scripts/translate-site.mts --locales ja --groups messages,privacy  # 언어
 | `NEXT_PUBLIC_COUPANG_PARTNER_ID` | 쿠팡파트너스 제휴 ID |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare Pages 배포 |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Pages 배포 |
+| `INDEXNOW_KEY` | IndexNow 키. GitHub Actions secrets에만 둡니다. 없으면 보내지 않고 배포는 그대로 합니다 |
 
 Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용합니다.
 
@@ -205,6 +206,7 @@ Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용
 | `I18N_DAILY_TRANSLATION` | 없음(꺼짐) | `true`일 때만 매일 번역 단계가 돕니다. 첫 일괄 번역을 끝낸 뒤 켭니다 |
 | `I18N_DAILY_MAX_UNITS` | `600` | 하루에 새로 번역할 원문 수 상한(모든 언어 합) |
 | `I18N_DAILY_MAX_COST_USD` | `0.5` | 하루 번역 비용 상한(USD, 표준가 기준) |
+| `INDEXNOW_DISABLED` | 없음(켜짐) | `true`면 배포 뒤 IndexNow로 주소를 보내지 않습니다 |
 
 블로그 새 글 자동 생성은 글의 자료와 사실 확인 절차를 고치고 주인 승인을 받은 뒤 다시 켭니다. 켤 때는 저장소 Settings → Secrets and variables → Actions → Variables에서 `BLOG_DAILY_GENERATION`을 `true`로 만들고, 끌 때는 지우거나 `false`로 바꿉니다.
 
@@ -257,8 +259,9 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 - 배포 순서: Cloudflare Pages 배포는 push 실행과 매일·수동 실행 모두 `deploy` 작업 하나가 맡고, `pages-deploy` 묶음에서 한 번에 하나만 돕니다. 올리는 중인 배포는 끊지 않고, 기다리는 배포는 하나만 남깁니다(더 새 배포가 오면 기다리던 배포는 `cancelled`로 끝납니다). 배포 작업은 트리거 커밋이 아니라 시작한 순간의 main 최신을 받아 빌드하고, 빌드한 커밋을 실행 요약에 남깁니다. 그래서 마지막으로 끝나는 배포가 언제나 main 최신입니다. 데이터 커밋은 따로 `site-data-commit` 묶음에서 취소 없이 차례로 돕니다.
 - 빌드 한 번 더: `update-data`·`deploy` 작업은 첫 빌드가 실패하면 60초 뒤 `out/`·`.next/`를 지우고 한 번 더 빌드합니다(`scripts/build-again.sh`, 일괄 번역과 같은 스크립트). Google Fonts가 가끔 주는 동적 글꼴 주소를 Next.js 16.1의 Turbopack이 읽지 못해 빌드가 깨질 수 있기 때문입니다. 두 번째 빌드도 실패하면 커밋·배포하지 않습니다(새 번역이 있으면 새 번역을 버리고 한 번 더 빌드합니다).
 - 일괄 번역(`.github/workflows/translate.yml`, 수동 실행만): 비용·원문 수·시간 상한을 입력받아 번역하고, 번역 파일만 main이 아닌 검토 브랜치 `i18n/bulk-translation`에 커밋합니다. 번역하는 동안 10분마다, 그리고 번역이 끝나면(성공·실패·한도·취소 모두) 빌드 전에 검토 브랜치에 올리고, 번역 파일과 번역 결과(`i18n-result.json`)를 아티팩트 `i18n-bulk-translation`(14일 보관)에도 남깁니다. 그 뒤 빌드를 확인하고, 실패하면 60초 뒤 `out/`·`.next/`를 지우고 한 번 더 빌드합니다. 또 실패하면 검토 PR을 열지 않고 실행을 실패로 끝냅니다(번역은 브랜치와 아티팩트에 남습니다). 실행이 실패하거나 취소됐는데 이미 열린 검토 PR에 이번 실행의 커밋이 올라갔으면, 그 PR에 병합하지 말라는 댓글을 답니다. 빌드가 통과한 실행은 빌드한 커밋이 검토 브랜치 머리일 때 새로 올린 것이 없어도 "빌드 통과" 보고서를 답니다(머리를 조회하지 못하면 보고서 대신 경고와 실행 요약 한 줄을 남깁니다). 검토 보고서(표본 30개 포함)는 빌드 전에 실행 요약에 남기고, 빌드가 통과하면 검토 PR(`일괄 번역 검토`)에도 남깁니다. 사람이 표본을 보고 병합해야 사이트에 나갑니다. 품질이 나쁘면 PR을 닫고, 다시 시작할 때는 `restart`를 켭니다. 한도에 걸려 멈추면 다시 실행해 같은 브랜치에서 이어 갑니다. 지금 저장소 설정은 Actions의 PR 만들기를 막고 있어, 실행 요약에 남긴 주소에서 PR을 손으로 엽니다.
+- 바뀐 주소 알리기: `deploy` 작업은 배포가 성공한 뒤 새로 생기거나 본문이 바뀌거나 없어진 주소만 IndexNow로 보냅니다(`scripts/indexnow.mjs`). 실패해도 배포는 성공이고, 보낸 개수와 응답 코드를 로그에 남깁니다. 모든 주소를 보내는 `indexnow-submit-all.yml`은 사람이 켤 때만 돕니다. 판단 기준, 키 등록·교체, 끄는 방법은 [IndexNow 명세](docs/works/indexnow/spec.md)에 있습니다.
 
-워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`입니다.
+워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`, `.github/workflows/indexnow-submit-all.yml`입니다.
 
 ## 문서와 작업 기록
 

@@ -198,4 +198,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { checkSitemapRobots, checkLanguageVersions, checkRssLinks };
+module.exports = { checkSitemapRobots, checkLanguageVersions, checkRssLinks, listHtmlFiles, toUrlPath };

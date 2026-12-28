@@ -21,7 +21,7 @@ export default function FoodSourceNotice({ source, localeCode = DEFAULT_LOCALE }
           {t("food.noticeBody")}
         </p>
         {collectedAt ? (
-          <p className="mt-2 text-xs font-semibold text-slate-500">
+          <p data-change-ignore className="mt-2 text-xs font-semibold text-slate-500">
             {isKorean
               ? ["최근 수집일: ", collectedAt, " · ", source?.syncSchedule]
               : [formatMessage(t("food.collectedAt"), { date: formatLocaleDate(localeCode, collectedAt) }), ...(schedule ? [schedule] : [])].join(" · ")}

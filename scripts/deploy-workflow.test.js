@@ -149,9 +149,67 @@ test("the deploy job uploads after a first or second build that passes, and neve
 
   assert.equal(step(job, "Build again")["continue-on-error"], undefined);
   assert.equal(step(job, "Deploy to Cloudflare Pages").if, undefined);
-  assert.deepEqual(run(job), { ran: ["Build", "Deploy to Cloudflare Pages"], failed: false });
-  assert.deepEqual(run(job, { failing: ["Build"] }), { ran: ["Build", "Build again", "Deploy to Cloudflare Pages"], failed: false });
+  const deploy = ["Write IndexNow key file", "Deploy to Cloudflare Pages", "Restore IndexNow baseline", "Submit changed URLs to IndexNow"];
+  assert.deepEqual(run(job), { ran: ["Build", ...deploy], failed: false });
+  assert.deepEqual(run(job, { failing: ["Build"] }), { ran: ["Build", "Build again", ...deploy], failed: false });
   assert.deepEqual(run(job, { failing: ["Build", "Build again"] }), { ran: ["Build", "Build again"], failed: true });
+});
+
+test("IndexNow steps run only after a successful upload and never change the deploy result", () => {
+  const job = workflow.jobs.deploy;
+  const steps = ["Write IndexNow key file", "Restore IndexNow baseline", "Submit changed URLs to IndexNow", "Save IndexNow baseline"];
+  const outputs = { indexnow: { baseline: "updated" } };
+
+  assert.deepEqual(run(job, { outputs }), {
+    ran: ["Build", steps[0], "Deploy to Cloudflare Pages", ...steps.slice(1)],
+    failed: false,
+  });
+  assert.deepEqual(run(job, { outputs, failing: ["Deploy to Cloudflare Pages"] }), {
+    ran: ["Build", steps[0], "Deploy to Cloudflare Pages"],
+    failed: true,
+  });
+  for (const name of steps) assert.equal(run(job, { outputs, failing: [name] }).failed, false, name);
+  assert.equal(run(job, { outputs, failing: steps }).failed, false);
+
+  // 기준을 읽다가 실패하면 "기준 없음"으로 보고 새로 쓰지 않는다. 옛 기준이 남는다.
+  assert.deepEqual(run(job, { outputs: {}, failing: ["Restore IndexNow baseline"] }).ran.slice(-2), ["Deploy to Cloudflare Pages", steps[1]]);
+
+  // 기준을 새로 쓰지 못한 배포는 옛 기준을 남겨 다음 배포에서 다시 견준다.
+  assert.ok(!run(job).ran.includes("Save IndexNow baseline"));
+
+  // 배포 뒤 단계는 모두 시간 제한이 있어 다음 배포를 5분 넘게 붙잡지 않는다.
+  const limits = steps.slice(1).map((name) => step(job, name)["timeout-minutes"]);
+  assert.ok(limits.every((minutes) => minutes > 0) && limits.reduce((sum, minutes) => sum + minutes) <= 5, limits.join());
+
+  const restore = step(job, "Restore IndexNow baseline").with;
+  const save = step(job, "Save IndexNow baseline").with;
+  assert.deepEqual(save, { path: restore.path, key: restore.key });
+  assert.ok(restore.key.startsWith(restore["restore-keys"]));
+});
+
+test("the IndexNow key reaches only its own steps, and submitting all URLs needs a person", () => {
+  const withKey = Object.entries(workflow.jobs).flatMap(([name, job]) =>
+    job.steps.filter((item) => JSON.stringify(item).includes("secrets.INDEXNOW_KEY")).map((item) => `${name}: ${item.name}`),
+  );
+  assert.deepEqual(withKey, ["deploy: Write IndexNow key file", "deploy: Submit changed URLs to IndexNow"]);
+
+  const submitAll = matter.engines.yaml.parse(
+    fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "indexnow-submit-all.yml"), "utf8"),
+  );
+  assert.deepEqual(Object.keys(submitAll.on), ["workflow_dispatch"]);
+  assert.deepEqual(submitAll.permissions, { contents: "read" });
+  const job = submitAll.jobs["submit-all"];
+  assert.equal(job.if, "github.ref == 'refs/heads/main'");
+
+  // confirm 값이 정확할 때만 --send를 붙인다. node 대신 받은 인자를 그대로 출력하는 명령으로 돌린다.
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "submit-all-"));
+  fs.writeFileSync(path.join(bin, "node"), '#!/bin/sh\necho "$*"\n', { mode: 0o755 });
+  for (const [confirm, expected] of [["SEND-ALL", " --send"], ["", ""], ["send-all", ""], ["true", ""]]) {
+    const { stdout } = runStep(step(job, "List or submit all URLs"), {
+      env: { CONFIRM: confirm, PATH: `${bin}${path.delimiter}${process.env.PATH}` },
+    });
+    assert.equal(stdout.trimEnd(), `scripts/indexnow.mjs submit-all${expected}`, confirm);
+  }
 });
 
 test("the data commit goes on after a second build that passes, and stops after two failed builds without new translations", () => {
