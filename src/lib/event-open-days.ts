@@ -1,6 +1,3 @@
-// 행사가 그날 실제로 여는지 보기. 이번 주말 페이지(weekend.ts)와 행사 목록(event-visibility.ts)이 함께 쓴다.
-// 두 파일이 이 파일을 가져다 쓰므로, 서로 물고 물리지 않게 여기서는 두 파일을 가져오지 않는다.
-
 export interface OpenDaysEvent {
   startDate: string;
   endDate: string;
@@ -16,7 +13,7 @@ export interface OpenDaysEvent {
 const DAY_ORDER = "월화수목금토일";
 const SATURDAY = 5;
 const SUNDAY = 6;
-// 요일 옆에 적힌 "1월 1일"과 "공휴일"을 담는 칸. 해마다 1월 1일에만 쓰고, 설날과 다른 공휴일은 보지 않는다.
+// "1월 1일"과 "공휴일"을 요일처럼 담는 칸. 해마다 1월 1일에만 쓰고, 설날과 다른 공휴일은 보지 않는다.
 const NEW_YEARS_DAY = 7;
 const HANGUL = /[가-힣]/;
 const DIGIT = /\d/;
@@ -64,8 +61,7 @@ function expandDayRange(from: number, to: number) {
 
 interface DaySpan {
   days: number[];
-  // "월요일"처럼 하루를 따로 적었는지. "화-일", "평일", "주말"은 묶음이다.
-  isNamedDay?: boolean;
+  isSingleDay?: boolean;
   start: number;
   end: number;
 }
@@ -80,7 +76,7 @@ function groupDayTokens(text: string, tokens: DayToken[]) {
       groups.push({ days: expandDayRange(token.day, next.day), start: token.start, end: next.end });
       index += 1;
     } else {
-      groups.push({ days: [token.day], isNamedDay: true, start: token.start, end: token.end });
+      groups.push({ days: [token.day], isSingleDay: true, start: token.start, end: token.end });
     }
   }
   return groups;
@@ -103,14 +99,13 @@ function findDaySpans(text: string) {
 
 interface DayRules {
   open: Set<number>;
-  openByName: Set<number>;
+  openSingly: Set<number>;
   closed: Set<number>;
-  // 여는 요일을 늘어놓았는지. 그러면 적지 않은 요일은 닫는 날이다.
   listsOpenDays: boolean;
 }
 
 function readDayRules(text: string): DayRules {
-  const rules: DayRules = { open: new Set(), openByName: new Set(), closed: new Set(), listsOpenDays: false };
+  const rules: DayRules = { open: new Set(), openSingly: new Set(), closed: new Set(), listsOpenDays: false };
   const spans = findDaySpans(text);
 
   // 구분 기호로만 이어진 요일("토·일", "일·월요일", "토요일과 일요일")은 한 목록이다.
@@ -133,7 +128,7 @@ function readDayRules(text: string): DayRules {
     for (const span of list) {
       for (const day of span.days) {
         rules.open.add(day);
-        if (span.isNamedDay) rules.openByName.add(day);
+        if (span.isSingleDay) rules.openSingly.add(day);
         if (!isLongerHoursOnly && day !== NEW_YEARS_DAY) rules.listsOpenDays = true;
       }
     }
@@ -146,10 +141,10 @@ function readDayRules(text: string): DayRules {
 export function isClosedOnWeekday(timeText: string, weekday: number): boolean {
   const text = timeText ?? "";
   const target = (weekday + 6) % 7;
-  const { open, openByName, closed, listsOpenDays } = readDayRules(text);
+  const { open, openSingly, closed, listsOpenDays } = readDayRules(text);
 
   // 따로 적은 요일이 묶음보다 먼저다. "평일 19:30 / 월요일 공연없음"의 월요일은 닫는다.
-  if (openByName.has(target)) return false;
+  if (openSingly.has(target)) return false;
   if (closed.has(target)) return true;
   if (open.has(target)) return false;
   // 요일을 늘어놓았는데 그 요일이 없으면 닫는 날이다. 다른 날이 있을 수 있는 문구면 연다고 본다.

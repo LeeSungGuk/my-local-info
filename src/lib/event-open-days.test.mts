@@ -22,7 +22,9 @@ test("a closing day is read when dates or holidays share its list, or when the c
 test("a day closed by name stays closed even when a wider range includes it", () => {
   assert.equal(closedDays("평일 19:30 / 주말 15:00 / 월요일 공연없음"), "월");
   assert.equal(closedDays("화·목 19:30┃수·금 14:30, 19:30 토·공휴일 14:00, 19:00┃일 15:00 (월 공연 없음)"), "월");
-  // 쉬는 묶음 안에서 따로 연다고 적은 요일은 연다.
+});
+
+test("a day opened by name stays open even when a closed range includes it", () => {
   assert.equal(closedDays("화-토 11:00~19:00 (일-월 휴무, 일 예약제)"), "월");
 });
 
@@ -30,7 +32,9 @@ test("days that only carry longer hours are not a list of open days", () => {
   assert.equal(closedDays("10:00~21:30 (금,토 ~24:30)"), "");
   assert.equal(closedDays("18:00~22:00 / 금·토 12.24.(목)은 23시까지 연장운영"), "");
   assert.equal(closedDays("10:00~18:30 (30분전 입장마감) *매주 금요일 연장운영/ 매주 월요일 휴관"), "월");
-  // 여는 요일을 적은 목록은 뒤에 연장 안내가 있어도 목록이다.
+});
+
+test("a list of open days stays a list when longer hours follow it", () => {
   assert.equal(closedDays("화-일 10:00~18:00, 금요일 21:00까지 연장"), "월");
   assert.equal(closedDays("월-금 10:00~20:00, 토 ~18:00"), "일");
 });
@@ -42,7 +46,7 @@ test("places that write a January 1 or public holiday closing are closed on Janu
     "화-토 10:00-17:30 ※ 일·월요일, 공휴일 휴무",
     "화-토 10:00~18:00 (일·월요일 및 공휴일 휴관)",
   ]) {
-    // 2027-01-01은 금요일, 이튿날 토요일은 연다.
+    // 2027-01-01은 금요일, 이튿날은 토요일이다.
     assert.equal(isOpenOn("2027-01-01", timeText), false, timeText);
     assert.equal(isOpenOn("2027-01-02", timeText), true, timeText);
   }
@@ -70,7 +74,7 @@ test("holiday hours alone do not make a list of open days", () => {
 });
 
 test("the holiday closing is not used for Seollal or other public holidays", () => {
-  // 2027-02-07(일) 설날, 2027-03-01(월) 삼일절
+  // 2027-02-07(일)은 설날, 2027-03-01(월)은 삼일절이다.
   assert.equal(isOpenOn("2027-02-07", "10:00~18:00 (공휴일 휴관)"), true);
   assert.equal(isOpenOn("2027-03-01", "10:00~18:00 (공휴일 휴관)"), true);
 });

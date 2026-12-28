@@ -134,7 +134,6 @@ export interface TodayAndWeekDigest<T> {
 }
 
 const TODAY_AND_WEEK_HIGHLIGHT_LIMIT = 6;
-// 강좌와 갈래가 분명하지 않은 행사는 수에는 넣고, 골라 보이는 행사에서만 뺀다.
 const HIGHLIGHT_EXCLUDED_CATEGORIES = new Set(["교육/체험", "기타"]);
 
 function startsThisWeek(event: EventDateRange, today: string, weekEnd: string) {
@@ -142,7 +141,10 @@ function startsThisWeek(event: EventDateRange, today: string, weekEnd: string) {
   return start > today && start <= weekEnd;
 }
 
-// 골라 보이는 순서. 첫날이 오늘인지, 전인지, 뒤인지로 나뉘어 한 행사는 한 묶음에만 든다.
+function alreadyStartedAndEndsThisWeek(event: EventDateRange, today: string, weekEnd: string) {
+  return firstDay(event) < today && lastDay(event) <= weekEnd;
+}
+
 // 오래 이어지는 전시가 자리를 다 채우지 않도록 "진행 중"은 이번 주에 끝나는 행사만 고른다.
 const HIGHLIGHT_GROUPS: {
   group: TodayAndWeekGroup;
@@ -152,7 +154,7 @@ const HIGHLIGHT_GROUPS: {
   {
     group: "ongoing",
     matches: (event, today, weekEnd) =>
-      firstDay(event) < today && lastDay(event) <= weekEnd && isOpenOnDate(event, today),
+      alreadyStartedAndEndsThisWeek(event, today, weekEnd) && isOpenOnDate(event, today),
   },
   { group: "startsThisWeek", matches: startsThisWeek },
 ];

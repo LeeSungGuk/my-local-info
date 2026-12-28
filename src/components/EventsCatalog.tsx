@@ -21,7 +21,7 @@ interface EventItem {
   isFree: boolean;
   summary: string;
   imageUrl?: string;
-  // 오늘 여는지는 운영 시간의 한국어 원문으로 정하므로 서버가 정해 넘긴다.
+  // 운영 시간의 한국어 원문으로 정하므로 서버가 넘긴다. 외국어판의 운영 시간은 번역문이다.
   isOpenToday: boolean;
 }
 

@@ -48,7 +48,6 @@ function localizeListEvents(L: LocaleView, events: SeoulEventSummary[], today: s
     if (!localized) return [];
     const { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl } = localized;
     const { href, districtLabel, isIndoor, periodText } = localized;
-    // 운영 시간은 번역되면 요일을 읽을 수 없어 한국어 원문 행사로 정한다.
     const isOpenToday = isOpenOnDate(event, today);
     return [
       { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl, href, districtLabel, isIndoor, periodText, isOpenToday },
