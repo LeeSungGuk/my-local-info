@@ -269,6 +269,27 @@ test("a Sunday build has no rest of the week and picks only events open today", 
   });
 });
 
+test("an overnight event is picked on the evening it starts and only counted on the morning it has ended", () => {
+  const events = [
+    digestEvent("밤샘 행사", "2026-12-31", "2027-01-01", {
+      timeText: "2026.12.31.(목) 23:15 ~ 2027.1.1.(금) 00:25",
+      category: "축제-시민화합",
+    }),
+    digestEvent("낮 전시", "2026-12-20", "2027-01-01"),
+  ];
+
+  assert.deepEqual(summarizeDigest(events, "2026-12-31"), {
+    openTodayCount: 2,
+    startsThisWeekCount: 0,
+    highlights: ["startsToday:밤샘 행사", "ongoing:낮 전시"],
+  });
+  assert.deepEqual(summarizeDigest(events, "2027-01-01"), {
+    openTodayCount: 2,
+    startsThisWeekCount: 0,
+    highlights: ["ongoing:낮 전시"],
+  });
+});
+
 test("an empty event list gives an empty digest", () => {
   assert.deepEqual(selectTodayAndWeekDigest([], "2026-12-10"), {
     today: "2026-12-10",

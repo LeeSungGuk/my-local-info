@@ -1,4 +1,4 @@
-import { isOpenOnDate, type OpenDaysEvent } from "./event-open-days.ts";
+import { endsBeforeMorning, isOpenOnDate, type OpenDaysEvent } from "./event-open-days.ts";
 
 export interface EventDateRange {
   startDate: string;
@@ -30,17 +30,6 @@ export function getTodayInSeoul(date = new Date()) {
 export function isVisibleEvent(event: EventDateRange, today = getTodayInSeoul()) {
   const lastDay = event.endDate || event.startDate;
   return Boolean(lastDay) && lastDay >= today;
-}
-
-export function isOngoingEvent(event: EventDateRange, today = getTodayInSeoul()) {
-  const effectiveStartDate = event.startDate || event.endDate;
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveStartDate || !effectiveEndDate) {
-    return false;
-  }
-
-  return effectiveStartDate <= today && effectiveEndDate >= today;
 }
 
 export function filterVisibleEvents<T extends EventDateRange>(events: T[], today = getTodayInSeoul()) {
@@ -164,7 +153,7 @@ export function selectTodayAndWeekDigest<
 >(events: T[], today: string): TodayAndWeekDigest<T> {
   const weekEnd = getEndOfWeekInSeoul(today);
   const candidates = sortEventsForListing(
-    events.filter((event) => !HIGHLIGHT_EXCLUDED_CATEGORIES.has(event.category)),
+    events.filter((event) => !HIGHLIGHT_EXCLUDED_CATEGORIES.has(event.category) && !endsBeforeMorning(event, today)),
     today,
   );
 

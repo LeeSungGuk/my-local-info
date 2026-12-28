@@ -1,6 +1,7 @@
 import type { PublicBenefitSummary } from "@/lib/public-benefits";
 import type { SeoulEventSummary } from "@/lib/seoul-events";
-import { filterVisibleEvents, getEndOfWeekInSeoul, getTodayInSeoul, isOngoingEvent } from "./event-visibility.ts";
+import { isOpenOnDate } from "./event-open-days.ts";
+import { filterVisibleEvents, getEndOfWeekInSeoul, getTodayInSeoul } from "./event-visibility.ts";
 
 const INDOOR_KEYWORDS = [
   "미술관",
@@ -64,7 +65,7 @@ export function getHomeSummaryMetrics(
   return {
     today,
     weekEnd,
-    ongoingEventsCount: events.filter((event) => isOngoingEvent(event, today)).length,
+    ongoingEventsCount: events.filter((event) => isOpenOnDate(event, today)).length,
     closingBenefitsThisWeekCount: benefits.filter((benefit) =>
       isBenefitClosingThisWeek(benefit, today, weekEnd)
     ).length,
