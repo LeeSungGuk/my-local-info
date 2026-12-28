@@ -11,6 +11,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-stationery-and-prop-shops
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-stationery-and-prop-shops.svg
 coverAlt: 다꾸족과 소품 덕후를 위한 서울 문구 투어를 보여주는 서울 정보글 커버 이미지
 ---
@@ -44,3 +45,7 @@ coverAlt: 다꾸족과 소품 덕후를 위한 서울 문구 투어를 보여주
 - 남들과 다른 나만의 다이어리 꾸미기 아이템을 찾고 계신 분
 - 소중한 사람에게 정성 가득하고 감각적인 선물을 하고 싶으신 분
 - 서울의 개성 넘치는 골목길 탐방과 시각적 영감을 즐기시는 분
+
+### 공식 확인 링크
+- [포인트오브뷰 공식 홈페이지](https://pointofview.kr/)
+- [원모어백 공식 홈페이지](https://onemorebag.kr/)

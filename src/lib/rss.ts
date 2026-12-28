@@ -131,7 +131,7 @@ function seasonHubToItem(hub: RssSeasonHub, today: string): RssItem {
       // 확정 전 기간은 화면처럼 날짜 옆에 메모를 붙인다. 확정 기간과 일정 발표 전은 안내 문장이 이미 기간을 말한다.
       hasHubDates(period) && !period.confirmed ? `일정: ${formatHubPeriod(period)} (${period.memo})` : undefined,
       ...copy.intro.map(({ text }) => text),
-      ...hub.facts.map(({ label, text }) => `${label}: ${text}`),
+      ...hub.facts.flatMap(({ label, text, details = [] }) => [{ label, text }, ...details].map((row) => `${row.label}: ${row.text}`)),
       ...(copy.comparison ? comparisonLines(copy.comparison) : []),
       ...copy.spots.map(({ name, text }) => `${name}: ${text}`),
       hub.spots?.footnote?.text,

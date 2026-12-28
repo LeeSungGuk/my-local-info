@@ -294,6 +294,7 @@ test("parseGeneratedBlogPostResponse normalizes escaped body newlines and enforc
 });
 
 test("generateBlogPost sends a JSON schema and rejects truncated Gemini responses", async () => {
+  let requestUrl = "";
   let requestBody;
 
   await assert.rejects(
@@ -306,7 +307,8 @@ test("generateBlogPost sends a JSON schema and rejects truncated Gemini response
         },
         "2026-04-16",
         {
-          async fetchImpl(_url, options) {
+          async fetchImpl(url, options) {
+            requestUrl = url;
             requestBody = JSON.parse(options.body);
             return {
               ok: true,
@@ -329,6 +331,7 @@ test("generateBlogPost sends a JSON schema and rejects truncated Gemini response
     /Gemini 응답이 정상 종료되지 않았습니다: MAX_TOKENS/
   );
 
+  assert.match(requestUrl, /\/models\/gemini-helium:generateContent/);
   assert.equal(requestBody.generationConfig.responseMimeType, "application/json");
   assert.deepEqual(requestBody.generationConfig.thinkingConfig, {
     thinkingLevel: "medium",
@@ -598,9 +601,9 @@ test("createGeneratedPostMarkdown appends official links and source note from to
 });
 
 test("buildThinkingConfig and extractCandidateText handle Gemini 4 thinking responses", () => {
-  assert.deepEqual(buildThinkingConfig("gemini-4-hydrogen", "medium"), {
-    thinkingLevel: "medium",
-  });
+  for (const model of ["gemini-helium", "gemini-4-hydrogen"]) {
+    assert.deepEqual(buildThinkingConfig(model, "medium"), { thinkingLevel: "medium" });
+  }
   assert.equal(buildThinkingConfig("gemini-3.5-flash-lite", "medium"), null);
   assert.equal(
     extractCandidateText({
@@ -615,13 +618,13 @@ test("buildThinkingConfig and extractCandidateText handle Gemini 4 thinking resp
   );
 });
 
-test("generateTopicCandidates sends thinkingConfig for gemini-4-hydrogen", async () => {
+test("generateTopicCandidates sends thinkingConfig for gemini-helium", async () => {
   let requestedUrl = "";
   let requestedBody = null;
 
   const candidates = await generateTopicCandidates({
     apiKey: "test-key",
-    model: "gemini-4-hydrogen",
+    model: "gemini-helium",
     count: 1,
     existingTopics: [],
     thinkingLevel: "medium",
@@ -659,7 +662,7 @@ test("generateTopicCandidates sends thinkingConfig for gemini-4-hydrogen", async
     },
   });
 
-  assert.match(requestedUrl, /\/models\/gemini-4-hydrogen:generateContent/);
+  assert.match(requestedUrl, /\/models\/gemini-helium:generateContent/);
   assert.deepEqual(requestedBody.generationConfig.thinkingConfig, {
     thinkingLevel: "medium",
   });

@@ -10,17 +10,278 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-19T19:10:29.914Z",
+    "collectedAt": "2026-12-24T20:43:17.467Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10860,
-    "fetchedCount": 1129,
-    "activeCount": 1097,
+    "availableCount": 10849,
+    "fetchedCount": 1128,
+    "activeCount": 1096,
     "expiredCount": 32,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-305000000286",
+      "sourceId": "305000000286",
+      "title": "임산부 및 배우자 백일해 예방접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "개인",
+      "deadlineText": "2027. 1. 6.  ~ 2027. 12. 31.",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 동대문구민(주민등록상 주소지, 외국인의 경우 등록된 체류지 기준) 중\n - 임신 27~36주 임신부 또는 출산 후 2개월 이내 산모\n - 해당 임산부의 배우자(부부 모두 동대문구민인 경우에 한함)\n※ 외국인의 경우 부부 중 1명 이상이 대한민국 국적이어야 지원 가능",
+      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임산부와 배우자에게 백일해(Tdap) 예방접종을 지원하여 가정 내 백일해 감염 위험을 줄이고, 산모와 신생아를 보호함으로써 안전한 출산·양육 환경을 조성하고자 함",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 임산부 및 배우자 백일해(Tdap) 무료 예방접종 지원\n - 임신부 : 매 임신 시 1회\n - 산모 및 배우자 : 최근 10년 이내 백일해(Tdap) 백신 접종력이 없는 경우 1회\n\n○ 접종기관\n - 관내 지정 위탁의료기관",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
+      "onlineUrl": "",
+      "inquiry": [
+        "동대문구보건소 예방접종실/02-2127-5421",
+        "동대문구보건소 예방접종실/02-2127-4942"
+      ],
+      "updatedAt": "2026-12-24",
+      "registeredAt": "2025-12-10"
+    },
+    {
+      "id": "gov-benefit-320000000122",
+      "sourceId": "320000000122",
+      "title": "관악구 장애인 관광활동 이동비용 지원",
+      "field": "문화·환경",
+      "provider": "서울특별시 관악구",
+      "providerType": "자치구",
+      "district": "관악구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체",
+      "summary": "서울특별시 관악구에서 제공하는 문화·환경 혜택입니다. 일반인에 비해 문화관광 향유 기회가 부족한 휠체어 이용 장애인이 편리하게 여행할 수 있도록 관광활동 이동비용을 지원함으로써 \n이동약자의 문화관광 활동 참여 확대 및 광역 이동편의 증진에 기여하고자 함",
+      "supportType": "현금",
+      "supportSummary": "장애인버스 이용비용 지원\n - 지원기간: 연중(예산 소진시까지)\n - 지원대상 :휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체\n - 지원내용 : 서울장애인버스 및 사설 관광버스, 미니밴 등 차량 대절비, 통행료, 주차비 등 이동비용 일체…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110236&bnefType=all&svcId=320000000122",
+      "onlineUrl": "",
+      "inquiry": [
+        "관악구 장애인복지과/02-879-6023"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2023-08-28"
+    },
+    {
+      "id": "gov-benefit-304000000105",
+      "sourceId": "304000000105",
+      "title": "장애인가정 양육지원금 지급",
+      "field": "임신·출산",
+      "provider": "서울특별시 광진구",
+      "providerType": "자치구",
+      "district": "광진구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)",
+      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 장애로 인해 어려움을 겪고 있는 장애인 가정의 자녀 양육 부담을 경감하기 위함",
+      "supportType": "현금",
+      "supportSummary": "양육지원금은 신청을 한 날이 속하는 달부터 7세가 되는 날이 속하는 달의 전달까지 매월 10만원 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
+      "onlineUrl": "",
+      "inquiry": [
+        "광진구 장애인복지과/02-450-7626"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-314000000103",
+      "sourceId": "314000000103",
+      "title": "양천구 국가보훈대상자 사망위로금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
+      "supportType": "현금",
+      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2620-4602"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-314000000115",
+      "sourceId": "314000000115",
+      "title": "양천구 보훈예우수당",
+      "field": "생활안정",
+      "provider": "서울특별시 양천구",
+      "providerType": "자치구",
+      "district": "양천구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)\n* 지원대상\n  - 본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민…",
+      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자에게 보훈예우수당 월7만원 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 신청일 현재 양천구 거주  국가보훈대상자에게 신청한 달부터 월7만원 지급",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004183&bnefType=all&svcId=314000000115",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2620-4599"
+      ],
+      "updatedAt": "2026-12-22",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-306000000229",
+      "sourceId": "306000000229",
+      "title": "생활체육교실 운영",
+      "field": "문화·환경",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "n월 셋째주 월요일 09:00 ~ 금요일 18:00",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "중랑구에 주소지를 둔 20세 이상 중랑구민(주민등록지 기준)\n  * 청소년 생활체육교실은 중랑구에 주소지를 둔 학생 대상으로 실시",
+      "summary": "서울특별시 중랑구에서 제공하는 문화·환경 혜택입니다. 구민들의 체육활동 참여 기회 확대를 위해 다양한 생활체육교실을 운영하여\n구민들의 건강증진을 도모하고 생활체육 저변을 확대하며 구민들의 화합에 기여하고자 함.",
+      "supportType": "기타(교육)",
+      "supportSummary": "○  추진근거\n      - 국민체육진흥법 제8조 및 동법 제16조, 동법 시행령 제6조\n      - 문화체육관광부 지방체육업무편람\n      - 서울특별시 중랑구 체육진흥 조례 제4조 및 동법 제6조\n\n   ○  운영기간 : 2025. 1. ~ 12.\n\n   ○…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153020&bnefType=all&svcId=306000000229",
+      "onlineUrl": "https://www.jungnang.go.kr/portal/app/integrateApp/integrateList.do?programId=integrateApp&amp;division=1&amp;menuNo=200390",
+      "inquiry": [
+        "체육진흥과/02-2094-0074"
+      ],
+      "updatedAt": "2026-12-21",
+      "registeredAt": "2025-08-28"
+    },
+    {
+      "id": "gov-benefit-306000000220",
+      "sourceId": "306000000220",
+      "title": "중랑구 공동육아방 서비스 이용 안내",
+      "field": "보육·교육",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "매주 월요일 오전 10시 다음 한 주간 예약 가능",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "만5세 이하 영유아 및 보호자",
+      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 소규모 실내놀이터, 작은 도서관 등 공동육아를 위한 공간 조성하여, 가정의 육아부담 경감 및 건강한 육아문화 확산 도모",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "(1회차)10:00~12:00 (2회차)13:00~15:00 (3회차)15:30~17:30\n영역별 놀이교구 제공 및 다양한 놀이 프로그램 운영",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152557&bnefType=all&svcId=306000000220",
+      "onlineUrl": "https://www.jccic.or.kr/2018/sub52.php",
+      "inquiry": [
+        "중랑구육아종합지원센터/02-495-0030"
+      ],
+      "updatedAt": "2026-12-21",
+      "registeredAt": "2025-08-27"
+    },
+    {
+      "id": "gov-benefit-306000000233",
+      "sourceId": "306000000233",
+      "title": "중랑청년청 운영",
+      "field": "보육·교육",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 중랑구 청년",
+      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 청년 세대의 소통과 문화활동을 위한 청년 전용 공간 및  청년 특화 프로그램 운영",
+      "supportType": "시설이용",
+      "supportSummary": "ㅇ 청년 정책사업 연계를 위한 중랑청년청 공간 활용 증대 및 참여 욕구별 다양한 청년 활동 지원 프로그램 활성화\nㅇ 청년의 생활권 가까이, 청년과 지역사회를 연결하는 거점 역할 수행을 위하여 지역자원을 활용한 청년-지역 연결성 확대\nㅇ 지역내 다양한 커뮤니티 모임을…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
+      "onlineUrl": "https://booking.naver.com/booking/10/bizes/1231939",
+      "inquiry": [
+        "중랑청년청/02-976-1939",
+        "지역경제과/02-2094-2272",
+        "지역경제과/02-2094-2273"
+      ],
+      "updatedAt": "2026-12-21",
+      "registeredAt": "2025-08-28"
+    },
+    {
+      "id": "gov-benefit-306000000234",
+      "sourceId": "306000000234",
+      "title": "중랑양원미디어센터 미디어 교육 및 영화 상영",
+      "field": "문화·환경",
+      "provider": "서울특별시 중랑구",
+      "providerType": "자치구",
+      "district": "중랑구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생",
+      "summary": "서울특별시 중랑구에서 제공하는 문화·환경 혜택입니다. 중랑구민의 미디어 활용 능력과 이해 능력 향상",
+      "supportType": "기타",
+      "supportSummary": "○ 미디어교육\n - 스마트폰을 활용한 생활 속 미디어 활용 교육\n - 미디어 리터러시, 미디어 인문학 등의 이론 교육\n - 전문적인 영상 제작을 위한 촬영, 편집 등의 기술 교육\n - AI 기본 활용 및 콘텐츠 제작 활용 교육\n\n○ 영화상영\n - 주제별로 엄선한 영화…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
+      "onlineUrl": "https://www.jungnang.go.kr/mediacenter2/M000251/S001/fw/edu/list.do?bdRoom=1",
+      "inquiry": [
+        "중랑양원미디어센터/02-2208-0668"
+      ],
+      "updatedAt": "2026-12-20",
+      "registeredAt": "2025-08-28"
+    },
     {
       "id": "gov-benefit-322000000125",
       "sourceId": "322000000125",
@@ -2425,37 +2686,6 @@
       "registeredAt": "2026-11-03"
     },
     {
-      "id": "gov-benefit-312000000125",
-      "sourceId": "312000000125",
-      "title": "임신축하금 지원",
-      "field": "임신·출산",
-      "provider": "서울특별시 서대문구",
-      "providerType": "자치구",
-      "district": "서대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\n   - 소득, 재산 기준 없음\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
-      "summary": "서울특별시 서대문구에서 제공하는 임신·출산 혜택입니다. 출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
-      "supportType": "현금",
-      "supportSummary": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
-      "onlineUrl": "",
-      "inquiry": [
-        "서대문구보건소 임신출산상담실/02-330-3818",
-        "서대문구보건소 임신출산상담실/02-330-1785"
-      ],
-      "updatedAt": "2026-12-03",
-      "registeredAt": "2023-06-21"
-    },
-    {
       "id": "gov-benefit-323000000108",
       "sourceId": "323000000108",
       "title": "(송파구)장애인 이동기기 수리비 지원",
@@ -2567,35 +2797,6 @@
       ],
       "updatedAt": "2026-12-02",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-314000000103",
-      "sourceId": "314000000103",
-      "title": "양천구 국가보훈대상자 사망위로금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 사망일 현재 양천구 1년 이상 거주한 보훈대상자(유족증 소지자 포함)",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 보훈대상자(유족증 소지자 포함) 사망 시 사망위로금 20만원 지급",
-      "supportType": "현금",
-      "supportSummary": "○ 사망일 현재 양천구에 1년 이상 거주한 보훈대상자(유족증 소지자 포함) 사망시 선순위유족에 1회 20만원 지급\n*사망일로부터 1년이내 관련법률상 선순위유족이 신청하여야함 \n*지원 보훈대상자(유족) :순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 공상군경,…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001724&bnefType=all&svcId=314000000103",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2620-4602"
-      ],
-      "updatedAt": "2026-12-02",
-      "registeredAt": "2021-09-23"
     },
     {
       "id": "gov-benefit-314000000256",
@@ -15931,34 +16132,6 @@
       "registeredAt": "2024-02-07"
     },
     {
-      "id": "gov-benefit-305000000286",
-      "sourceId": "305000000286",
-      "title": "임신부 백일해 예방접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "접종일 현재 동대문구에 주민등록을 두고 있는\n임신 27주 이상 36주 이내의 임신부 및\n임신기간에 접종하지 않은 분만 2주 이내 산모",
-      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임신부 대상 백일해 예방접종 지원을 통해 태어날 아기를 감염병으로부터 보호",
-      "supportType": "서비스(의료)",
-      "supportSummary": "접종일 현재 동대문구에 주민등록을 두고 있는\n임신 27주 이상 36주 이내의 임신부 및\n임신기간에 접종하지 않은 분만 2주 이내 산모에게 백일해 백신 접종",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
-      "onlineUrl": "",
-      "inquiry": [
-        "동대문구보건소 예방접종실/02-2127-4942"
-      ],
-      "updatedAt": "2026-11-04",
-      "registeredAt": "2025-12-10"
-    },
-    {
       "id": "gov-benefit-319000000181",
       "sourceId": "319000000181",
       "title": "동작구 효도 주사",
@@ -17607,35 +17780,6 @@
       "registeredAt": "2021-10-26"
     },
     {
-      "id": "gov-benefit-304000000105",
-      "sourceId": "304000000105",
-      "title": "장애인가정 양육지원금 지급",
-      "field": "임신·출산",
-      "provider": "서울특별시 광진구",
-      "providerType": "자치구",
-      "district": "광진구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "본인 또는 배우자가 출산한 만 7세 미만의 아동을 양육하면서 신청일 기준으로 1년 전부터 계속하여 광진구에 주민등록을 두고 거주하는 장애인(2022.7. 조례개정)",
-      "summary": "서울특별시 광진구에서 제공하는 임신·출산 혜택입니다. 장애로 인해 어려움을 겪고 있는 장애인 가정의 자녀 양육 부담을 경감하기 위함",
-      "supportType": "현금",
-      "supportSummary": "양육지원금은 신청을 한 날이 속하는 달부터 7세가 되는 날이 속하는 달의 전달까지 매월 10만원 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001588&bnefType=all&svcId=304000000105",
-      "onlineUrl": "",
-      "inquiry": [
-        "광진구 장애인복지과/02-450-7626"
-      ],
-      "updatedAt": "2026-10-30",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-304000000102",
       "sourceId": "304000000102",
       "title": "장애인가정 출산비용 지원(구비)",
@@ -18487,35 +18631,6 @@
       "registeredAt": "2025-11-03"
     },
     {
-      "id": "gov-benefit-314000000115",
-      "sourceId": "314000000115",
-      "title": "양천구 보훈예우수당",
-      "field": "생활안정",
-      "provider": "서울특별시 양천구",
-      "providerType": "자치구",
-      "district": "양천구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 신청일 현재 양천구 거주 국가보훈대상자(국가유공자유족증 소지한 선순위 유족 포함)\n* 지원대상\n  - 본인 및 유족 : 순국선열, 애국지사, 전몰군경, 전상군경, 순직군경, 무공수훈자, 보국수훈자, 공상군경, 6ㆍ25참전재일학도의용군인, 특수임무유공자, 5.18민…",
-      "summary": "서울특별시 양천구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자에게 보훈예우수당 월7만원 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 신청일 현재 양천구 거주  국가보훈대상자에게 신청한 달부터 월7만원 지급",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004183&bnefType=all&svcId=314000000115",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2620-4599"
-      ],
-      "updatedAt": "2026-10-30",
-      "registeredAt": "2021-09-23"
-    },
-    {
       "id": "gov-benefit-314000000270",
       "sourceId": "314000000270",
       "title": "양천형 긴급복지 지원",
@@ -18843,36 +18958,6 @@
       ],
       "updatedAt": "2026-10-29",
       "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-320000000122",
-      "sourceId": "320000000122",
-      "title": "관악구 장애인 관광활동 이동비용 지원",
-      "field": "문화·환경",
-      "provider": "서울특별시 관악구",
-      "providerType": "자치구",
-      "district": "관악구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체",
-      "summary": "서울특별시 관악구에서 제공하는 문화·환경 혜택입니다. 일반인에 비해 문화관광 향유 기회가 부족한 휠체어 이용 장애인이 편리하게 여행할 수 있도록 관광활동 이동비용을 지원함으로써 \n이동약자의 문화관광 활동 참여 확대 및 광역 이동편의 증진에 기여하고자 함",
-      "supportType": "현금",
-      "supportSummary": "장애인버스 이용비용 지원\n - 지원기간: 연중(예산 소진시까지)\n - 지원대상 :휠체어 이용 장애인 1인 이상 포함한 가족·모임·단체\n - 지원내용 : 서울장애인버스 및 사설 관광버스, 미니밴 등 차량 대절비, 통행료, 주차비 등 이동비용 일체…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2110236&bnefType=all&svcId=320000000122",
-      "onlineUrl": "",
-      "inquiry": [
-        "관악구 장애인복지과/02-879-6023"
-      ],
-      "updatedAt": "2026-10-29",
-      "registeredAt": "2023-08-28"
     },
     {
       "id": "gov-benefit-320000000124",
@@ -27400,63 +27485,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-306000000229",
-      "sourceId": "306000000229",
-      "title": "생활체육교실 운영",
-      "field": "문화·환경",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "n월 셋째주 월요일 09:00 ~ 금요일 18:00",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "중랑구에 주소지를 둔 20세 이상 중랑구민(주민등록지 기준)\n  * 청소년 생활체육교실은 중랑구에 주소지를 둔 학생 대상으로 실시",
-      "summary": "서울특별시 중랑구에서 제공하는 문화·환경 혜택입니다. 구민들의 체육활동 참여 기회 확대를 위해 다양한 생활체육교실을 운영하여\n구민들의 건강증진을 도모하고 생활체육 저변을 확대하며 구민들의 화합에 기여하고자 함.",
-      "supportType": "기타(교육)",
-      "supportSummary": "○  추진근거\n      - 국민체육진흥법 제8조 및 동법 제16조, 동법 시행령 제6조\n      - 문화체육관광부 지방체육업무편람\n      - 서울특별시 중랑구 체육진흥 조례 제4조 및 동법 제6조\n\n   ○  운영기간 : 2025. 1. ~ 12.\n\n   ○…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153020&bnefType=all&svcId=306000000229",
-      "onlineUrl": "https://www.jungnang.go.kr/portal/app/integrateApp/integrateList.do?programId=integrateApp&amp;division=1&amp;menuNo=200390",
-      "inquiry": [
-        "체육진흥과/02-2094-0074"
-      ],
-      "updatedAt": "2026-08-13",
-      "registeredAt": "2025-08-28"
-    },
-    {
-      "id": "gov-benefit-306000000220",
-      "sourceId": "306000000220",
-      "title": "중랑구 공동육아방 서비스 이용 안내",
-      "field": "보육·교육",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "매주 월요일 오전 10시 다음 한 주간 예약 가능",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "만5세 이하 영유아 및 보호자",
-      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 소규모 실내놀이터, 작은 도서관 등 공동육아를 위한 공간 조성하여, 가정의 육아부담 경감 및 건강한 육아문화 확산 도모",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "(1회차)10:00~12:00 (2회차)13:00~15:00 (3회차)15:30~17:30\n영역별 놀이교구 제공 및 다양한 놀이 프로그램 운영",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2152557&bnefType=all&svcId=306000000220",
-      "onlineUrl": "https://www.jccic.or.kr/2018/sub52.php",
-      "inquiry": [
-        "중랑구육아종합지원센터/02-495-0030"
-      ],
-      "updatedAt": "2026-08-13",
-      "registeredAt": "2025-08-27"
-    },
-    {
       "id": "gov-benefit-306000000232",
       "sourceId": "306000000232",
       "title": "중랑구 환경교육센터 프로그램 신청",
@@ -27480,37 +27508,6 @@
       "onlineUrl": "https://www.jungnang.go.kr/ecoEdu/app/ecoEdu/list.do?programId=ecoEdu&amp;menuNo=360012",
       "inquiry": [
         "중랑구 환경교육센터/02-3423-2981"
-      ],
-      "updatedAt": "2026-08-13",
-      "registeredAt": "2025-08-28"
-    },
-    {
-      "id": "gov-benefit-306000000233",
-      "sourceId": "306000000233",
-      "title": "중랑청년청 운영",
-      "field": "보육·교육",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 중랑구 청년",
-      "summary": "서울특별시 중랑구에서 제공하는 보육·교육 혜택입니다. 청년 세대의 소통과 문화활동을 위한 청년 전용 공간 및  청년 특화 프로그램 운영",
-      "supportType": "시설이용",
-      "supportSummary": "ㅇ 청년 정책사업 연계를 위한 중랑청년청 공간 활용 증대 및 참여   욕구별 다양한 청년 활동 지원 프로그램 활성화\nㅇ 청년의 생활권 가까이, 청년과 지역사회를 연결하는 거점 역할 수행을 위하여 지역자원을 활용한 청년-지역 연결성 확대\nㅇ 지역내 다양한 커뮤니티 모임…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청",
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
-      "onlineUrl": "https://booking.naver.com/booking/10/bizes/1231939",
-      "inquiry": [
-        "중랑청년청/02-976-1939",
-        "지역경제과/02-2094-2272",
-        "지역경제과/02-2094-2273"
       ],
       "updatedAt": "2026-08-13",
       "registeredAt": "2025-08-28"
@@ -27659,34 +27656,6 @@
       ],
       "updatedAt": "2026-08-11",
       "registeredAt": "2022-08-02"
-    },
-    {
-      "id": "gov-benefit-306000000234",
-      "sourceId": "306000000234",
-      "title": "중랑양원미디어센터 미디어 교육 및 영화 상영",
-      "field": "문화·환경",
-      "provider": "서울특별시 중랑구",
-      "providerType": "자치구",
-      "district": "중랑구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생",
-      "summary": "서울특별시 중랑구에서 제공하는 문화·환경 혜택입니다. 중랑구민의 미디어 활용 능력과 이해 능력 향상",
-      "supportType": "기타",
-      "supportSummary": "○ 미디어교육\n - 스마트폰을 활용한 생활 속 미디어 활용 교육\n - 미디어 리터러시, 미디어 인문학 등의 이론교육\n - 전문적인 영상 제작을 위한 촬영, 편집 등의 기술 교육\n\n○ 영화상영\n - 주제별로 엄선한 영화 및 구민들의 추천을 받은 작품 상영\n - 고전영화…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
-      "onlineUrl": "https://yw.jnmc.or.kr/M000251/S001/fw/edu/list.do?bdRoom=1",
-      "inquiry": [
-        "중랑양원미디어센터/02-2208-0668"
-      ],
-      "updatedAt": "2026-08-11",
-      "registeredAt": "2025-08-28"
     },
     {
       "id": "gov-benefit-611000019633",

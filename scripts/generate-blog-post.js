@@ -61,7 +61,7 @@ function loadEnvFile(filePath) {
 
 loadEnvFile(ENV_FILE_PATH);
 
-const DEFAULT_BLOG_GENERATION_MODEL = "gemini-4-hydrogen";
+const DEFAULT_BLOG_GENERATION_MODEL = "gemini-helium";
 const BLOG_GENERATION_MODEL = process.env.GEMINI_BLOG_MODEL || DEFAULT_BLOG_GENERATION_MODEL;
 const TOPIC_GENERATION_MODEL = process.env.GEMINI_BLOG_TOPIC_MODEL || BLOG_GENERATION_MODEL;
 const BLOG_THINKING_LEVEL = resolveThinkingLevel(process.env.GEMINI_BLOG_THINKING_LEVEL, "medium");

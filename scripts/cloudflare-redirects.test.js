@@ -18,6 +18,11 @@ const MERGED_TOPIC_IDS = [
   "seoul-indoor-botanical-greenhouses",
   "seoul-public-greenhouse-botanical-gardens",
   "seoul-public-hanok-libraries",
+  "seoul-design-architecture-tour",
+  "seoul-architectural-masterpieces",
+  "seoul-repurposed-railway-park-trails",
+  "seoul-free-rooftop-city-viewpoints",
+  "seoul-abandoned-railway-walks",
 ];
 
 function readRedirects() {

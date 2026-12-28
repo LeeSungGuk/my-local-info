@@ -10,7 +10,7 @@ tags:
   - 디자인소품
   - 다이어리꾸미기
   - 성수동
-  - 연남동
+  - 서교동
 region: 서울
 sourceType: 정보글
 sourceId: seoul-analog-stationery-and-design-shops

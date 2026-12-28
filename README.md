@@ -80,7 +80,7 @@ docs                    운영·SEO 관련 보조 문서
 - 머리글의 국기 언어 메뉴와 첫 방문 카드는 페이지 head의 hreflang 링크로 이동할 주소를 정합니다. noindex라 hreflang에 없는 언어판은 메뉴만 읽는 meta(`seoulcity-language-versions`)에서 읽습니다. 고른 언어는 브라우저(`localStorage`)에 저장합니다.
 - 행사·혜택 카드·먹거리·블로그 글처럼 매일 바뀌는 항목의 원문은 `src/lib/i18n-items.ts`가 모읍니다. 칸 목록(`EVENT_TEXT_FIELDS` 등)이 번역 도구와 외국어판 화면의 기준입니다.
 - 외국어판 화면은 `src/components/pages/`의 View 하나를 한국어 경로와 외국어 경로(`src/app/[lang]/[[...path]]/page.tsx`)가 함께 씁니다. 지금 외국어판이 있는 페이지는 고정 페이지 4개(소개·문의·고지·개인정보), 공지, 구 목록, 구 25개, 시즌 허브, 상황 페이지, 행사 목록·행사 상세, 혜택 목록, 블로그 목록·블로그 글, 먹거리, 구 먹거리 10개, 홈, 통합 검색입니다(혜택 상세는 외국어판이 없습니다). 행사·혜택·블로그 카드와 음식점 후보는 번역된 항목만 보이고(`src/lib/i18n-view.ts`), 날짜는 언어별 형식으로 씁니다(`src/lib/i18n-dates.ts`). 외국어판 혜택 목록은 번역된 혜택만 24개씩 나누고, 필터는 빌드가 만든 `/{언어}/data/benefits.json`을 받습니다. 필터 값(구·분야)은 한국어 그대로입니다. 외국어판 블로그 목록도 카드가 번역된 글만 24개씩 나누고, 블로그 글은 본문(Markdown 통째)까지 번역된 글만 만듭니다. 카카오맵 검색은 외국어판에서도 한국어 원문으로 찾습니다. 외국어판 통합 검색은 빌드가 만든 `/{언어}/data/search.json`(번역된 행사·혜택·음식점·글만)에서 찾고, 한국어판처럼 noindex입니다. 외국어판이 아직 없는 페이지로 가는 링크는 한국어판으로 갑니다.
-- 번역 도구 `scripts/translate-site.mts`가 원문을 `gemini-4-hydrogen`으로 옮겨 `data/i18n/<언어>.json`에 쌓습니다(아래 "번역 명령"). 이미 번역한 원문은 건너뛰고, 번역문은 저장 전에 검사합니다(`src/lib/i18n-validate.ts`: 자리 표시, 주소, 숫자, 괄호 밖 한글, 생각 글, 문장 수, Markdown 구조). 검사에 걸리면 문제를 알려 주고 한 번 다시 번역하고, 또 걸리면 그 원문을 `failed`에 적고 외국어판에서 뺍니다.
+- 번역 도구 `scripts/translate-site.mts`가 원문을 `gemini-helium`으로 옮겨 `data/i18n/<언어>.json`에 쌓습니다(아래 "번역 명령"). 이미 번역한 원문은 건너뛰고, 번역문은 저장 전에 검사합니다(`src/lib/i18n-validate.ts`: 자리 표시, 주소, 숫자, 괄호 밖 한글, 생각 글, 문장 수, Markdown 구조). 검사에 걸리면 문제를 알려 주고 한 번 다시 번역하고, 또 걸리면 그 원문을 `failed`에 적고 외국어판에서 뺍니다.
 - 번체 중국어는 대만 통용 표기를 따릅니다(예: 首爾). 용어집에 번체 이름이 없으면 간체 공식 이름을 대만 표기 번체로 바꾸게 지시합니다(`src/lib/i18n-gemini.ts`).
 - 번역 파일이 깨져 있으면 그 언어는 번역이 없는 것으로 보고 한국어 빌드는 그대로 진행합니다.
 - 검증 빌드용으로 `I18N_DATA_DIR`에 다른 번역 폴더를 줄 수 있습니다. 이 값으로 만든 번역 파일은 커밋하지 않습니다.
@@ -194,6 +194,7 @@ node scripts/translate-site.mts --locales ja --groups messages,privacy  # 언어
 | `NEXT_PUBLIC_COUPANG_PARTNER_ID` | 쿠팡파트너스 제휴 ID |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare Pages 배포 |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Pages 배포 |
+| `INDEXNOW_KEY` | IndexNow 키. GitHub Actions secrets에만 둡니다. 없으면 보내지 않고 배포는 그대로 합니다 |
 
 Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용합니다.
 
@@ -205,6 +206,7 @@ Cloudflare Functions의 `/api/chat`은 `wrangler.toml`의 `AI` binding을 사용
 | `I18N_DAILY_TRANSLATION` | 없음(꺼짐) | `true`일 때만 매일 번역 단계가 돕니다. 첫 일괄 번역을 끝낸 뒤 켭니다 |
 | `I18N_DAILY_MAX_UNITS` | `600` | 하루에 새로 번역할 원문 수 상한(모든 언어 합) |
 | `I18N_DAILY_MAX_COST_USD` | `0.5` | 하루 번역 비용 상한(USD, 표준가 기준) |
+| `INDEXNOW_DISABLED` | 없음(켜짐) | `true`면 배포 뒤 IndexNow로 주소를 보내지 않습니다 |
 
 블로그 새 글 자동 생성은 글의 자료와 사실 확인 절차를 고치고 주인 승인을 받은 뒤 다시 켭니다. 켤 때는 저장소 Settings → Secrets and variables → Actions → Variables에서 `BLOG_DAILY_GENERATION`을 `true`로 만들고, 끌 때는 지우거나 `false`로 바꿉니다.
 
@@ -257,8 +259,9 @@ GitHub Actions는 다음 흐름으로 동작합니다.
 - 배포 순서: Cloudflare Pages 배포는 push 실행과 매일·수동 실행 모두 `deploy` 작업 하나가 맡고, `pages-deploy` 묶음에서 한 번에 하나만 돕니다. 올리는 중인 배포는 끊지 않고, 기다리는 배포는 하나만 남깁니다(더 새 배포가 오면 기다리던 배포는 `cancelled`로 끝납니다). 배포 작업은 트리거 커밋이 아니라 시작한 순간의 main 최신을 받아 빌드하고, 빌드한 커밋을 실행 요약에 남깁니다. 그래서 마지막으로 끝나는 배포가 언제나 main 최신입니다. 데이터 커밋은 따로 `site-data-commit` 묶음에서 취소 없이 차례로 돕니다.
 - 빌드 한 번 더: `update-data`·`deploy` 작업은 첫 빌드가 실패하면 60초 뒤 `out/`·`.next/`를 지우고 한 번 더 빌드합니다(`scripts/build-again.sh`, 일괄 번역과 같은 스크립트). Google Fonts가 가끔 주는 동적 글꼴 주소를 Next.js 16.1의 Turbopack이 읽지 못해 빌드가 깨질 수 있기 때문입니다. 두 번째 빌드도 실패하면 커밋·배포하지 않습니다(새 번역이 있으면 새 번역을 버리고 한 번 더 빌드합니다).
 - 일괄 번역(`.github/workflows/translate.yml`, 수동 실행만): 비용·원문 수·시간 상한을 입력받아 번역하고, 번역 파일만 main이 아닌 검토 브랜치 `i18n/bulk-translation`에 커밋합니다. 번역하는 동안 10분마다, 그리고 번역이 끝나면(성공·실패·한도·취소 모두) 빌드 전에 검토 브랜치에 올리고, 번역 파일과 번역 결과(`i18n-result.json`)를 아티팩트 `i18n-bulk-translation`(14일 보관)에도 남깁니다. 그 뒤 빌드를 확인하고, 실패하면 60초 뒤 `out/`·`.next/`를 지우고 한 번 더 빌드합니다. 또 실패하면 검토 PR을 열지 않고 실행을 실패로 끝냅니다(번역은 브랜치와 아티팩트에 남습니다). 실행이 실패하거나 취소됐는데 이미 열린 검토 PR에 이번 실행의 커밋이 올라갔으면, 그 PR에 병합하지 말라는 댓글을 답니다. 빌드가 통과한 실행은 빌드한 커밋이 검토 브랜치 머리일 때 새로 올린 것이 없어도 "빌드 통과" 보고서를 답니다(머리를 조회하지 못하면 보고서 대신 경고와 실행 요약 한 줄을 남깁니다). 검토 보고서(표본 30개 포함)는 빌드 전에 실행 요약에 남기고, 빌드가 통과하면 검토 PR(`일괄 번역 검토`)에도 남깁니다. 사람이 표본을 보고 병합해야 사이트에 나갑니다. 품질이 나쁘면 PR을 닫고, 다시 시작할 때는 `restart`를 켭니다. 한도에 걸려 멈추면 다시 실행해 같은 브랜치에서 이어 갑니다. 지금 저장소 설정은 Actions의 PR 만들기를 막고 있어, 실행 요약에 남긴 주소에서 PR을 손으로 엽니다.
+- 바뀐 주소 알리기: `deploy` 작업은 배포가 성공한 뒤 새로 생기거나 본문이 바뀌거나 없어진 주소만 IndexNow로 보냅니다(`scripts/indexnow.mjs`). 실패해도 배포는 성공이고, 보낸 개수와 응답 코드를 로그에 남깁니다. 모든 주소를 보내는 `indexnow-submit-all.yml`은 사람이 켤 때만 돕니다. 판단 기준, 키 등록·교체, 끄는 방법은 [IndexNow 명세](docs/works/indexnow/spec.md)에 있습니다.
 
-워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`입니다.
+워크플로우 파일은 `.github/workflows/deploy.yml`, `.github/workflows/translate.yml`, `.github/workflows/indexnow-submit-all.yml`입니다.
 
 ## 문서와 작업 기록
 

@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-museum-gardens
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-museum-gardens.svg
 coverAlt: '전시를 보지 않아도 좋은, 수려한 조경을 품은 서울 미술관·박물관 야외 정원을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -56,3 +57,8 @@ coverAlt: '전시를 보지 않아도 좋은, 수려한 조경을 품은 서울 
 * 도심 속 복잡하고 소란스러운 대형 공원을 피해 조용한 사색의 시간이 필요하신 분
 * 가벼운 산책과 함께 수준 높은 예술 작품을 일상에서 캐주얼하게 접하고 싶으신 분
 * 서울의 고즈넉한 풍경과 잘 가꿔진 정원 조경을 배경으로 마음의 안정을 찾고 싶으신 분
+
+### 공식 확인 링크
+- [국립중앙박물관 공식 누리집](https://www.museum.go.kr/site/main/home)
+- [소마미술관 공식 누리집](https://soma.kspo.or.kr/)
+- [서울시립미술관 서소문본관 공식 안내](https://sema.seoul.go.kr/kr/visit/seosomun)

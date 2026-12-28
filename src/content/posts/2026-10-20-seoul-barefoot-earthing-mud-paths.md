@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-barefoot-earthing-mud-paths
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-barefoot-earthing-mud-paths.svg
 coverAlt: '맨발로 부드러운 흙을 밟으며 힐링, 도심 피로를 날리는 서울 친환경 황톳길 산책로를 보여주는 서울 정보글 커버 이미지'
 ---
@@ -47,3 +48,8 @@ coverAlt: '맨발로 부드러운 흙을 밟으며 힐링, 도심 피로를 날�
 - 자연 속에서 맨발로 흙을 밟는 어싱과 건강 관리에 관심이 많은 분
 
 서울 시내 황톳길에서 신발을 벗고 흙이 주는 따뜻함과 부드러움을 느껴보세요. 가벼운 발걸음으로 시작하는 하루가 매일의 일상에 활력을 더해줄 것입니다.
+
+### 공식 확인 링크
+- [안산 황톳길 서울시 소개](https://mediahub.seoul.go.kr/archives/2018130)
+- [강남구 맨발 산책길 공식 안내](https://www.gangnam.go.kr/gangnamlife/2024/html/vol348/sub01_09.html)
+- [발바닥공원 황톳길 서울시 소개](https://mediahub.seoul.go.kr/archives/2019053)

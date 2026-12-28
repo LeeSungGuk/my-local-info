@@ -1,7 +1,8 @@
 import type { OfficialSource } from "./season-hubs.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
 
-// 행사 상세에 보이는 값만 덮어쓴다. 장소처럼 목록·검색·지도 링크에 보이는 값은 덮지 않는다. 대상은 검색 키워드에도 들어가지만 화면에는 상세에만 보인다.
+// 행사 상세에 보이는 값만 덮어쓴다. 운영 시간은 이번 주말 페이지(weekend.ts)에도 보여 그곳도 이 목록을 읽는다.
+// 장소처럼 목록·검색·지도 링크에 보이는 값은 덮지 않는다. 대상은 검색 키워드에도 들어가지만 화면에는 상세에만 보인다.
 export type OverridableEventField = "timeText" | "inquiry" | "target";
 
 export interface EventFieldOverride {
@@ -16,7 +17,7 @@ export interface EventFieldOverride {
 
 type OverridableEvent = Pick<SeoulEventSummary, "id" | OverridableEventField>;
 
-// 수집 파일은 매일 새로 받으므로 고치지 않고, 읽을 때 이 목록을 덮는다. 확인 기록은 docs/works/season_hubs/spec.md 7절.
+// 수집 파일은 매일 새로 받으므로 고치지 않고, 읽을 때 이 목록을 덮는다. 확인 기록은 docs/works/season_hubs/spec.md 8절.
 export const EVENT_FIELD_OVERRIDES: readonly EventFieldOverride[] = [
   {
     eventId: "seoul-event-159958",
@@ -65,6 +66,17 @@ export const EVENT_FIELD_OVERRIDES: readonly EventFieldOverride[] = [
     official: "2020년생 및 이전 출생자",
     source: { label: "내 손안에 서울 2026-12-01", url: "https://mediahub.seoul.go.kr/archives/2020215" },
     checkedAt: "2026-12-05",
+  },
+  {
+    eventId: "seoul-event-157363",
+    field: "timeText",
+    collected: "[2-11월] 화-일 10:00~20:00 / [3-10월] 화-금 10:00~21:00 / 주말·공휴일 10:00~22:00",
+    official: "노들섬 공지에 따라 12월 14일부터 실내 공간 출입 제한. 방문 전 문의",
+    source: {
+      label: "노들섬 공지 2026-11-27",
+      url: "https://nodeul.org/%ec%95%88%eb%82%b4-%eb%85%b8%eb%93%a4%ec%84%ac-%ec%9d%bc%eb%b6%80-%ea%b3%b5%ea%b0%84-%ec%9d%b4%ec%9a%a9-%ec%a0%9c%ed%95%9c-%ec%95%88%eb%82%b4-12-14%ec%9b%94/",
+    },
+    checkedAt: "2026-12-21",
   },
 ];
 

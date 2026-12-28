@@ -12,6 +12,7 @@ region: 서울
 sourceType: 정보글
 sourceId: seoul-unique-concept-libraries
 sourceUrl: ''
+sourceNote: 본문 하단의 공식 확인 링크를 참고해주세요. 운영 시간과 세부 시설은 방문 전 다시 확인하는 편이 안전합니다.
 coverImage: /blog-covers/seoul-unique-concept-libraries.svg
 coverAlt: '책을 읽지 않아도 머물고 싶은, 독특한 인테리어의 서울 콘셉트 공공 도서관을 보여주는 서울 정보글 커버 이미지'
 ---
@@ -47,3 +48,8 @@ coverAlt: '책을 읽지 않아도 머물고 싶은, 독특한 인테리어의 �
 *   도심 소음에서 벗어나 조용한 사색의 시간이 필요하신 분
 *   딱딱한 카페 대신 아늑하고 감성적인 실내 공간을 찾으시는 분
 *   아이에게 책과 친해질 수 있는 특별한 경험을 선물하고 싶은 가족 방문객
+
+### 공식 확인 링크
+- [청운문학도서관 서울시 소개](https://mediahub.seoul.go.kr/archives/2019502)
+- [삼청공원 숲속도서관 서울시 소개](https://mediahub.seoul.go.kr/archives/2018711)
+- [도봉기적의도서관 도봉구 공식 관광정보](https://tour.dobong.go.kr/Contents.asp?code=10005994)
