@@ -12,6 +12,8 @@ export interface SourcedText {
 
 export interface HubFact extends SourcedText {
   label: string;
+  // 칸의 문장 아래에 붙는 작은 표(타종 인사 이름과 한 줄 소개). 출처는 칸의 출처와 같다.
+  details?: { label: string; text: string }[];
 }
 
 // 공식 도메인 밖의 링크(네이버 예약, 인스타그램)는 그 링크를 안내한 공식 페이지를 via로 함께 둔다.
@@ -117,6 +119,8 @@ export interface HubComparison {
 export interface HubSpot extends HubParagraph {
   name: string;
   districtSlug: District["slug"];
+  // 장소 이름 옆에 붙는 짧은 말("장소 바뀜")
+  memo?: string;
 }
 
 export interface HubSpotList {
@@ -170,6 +174,7 @@ export const SEASON_HUB_STATUS_LABELS: Record<SeasonHubStatus, string> = {
 };
 
 // 2026-12-05에 직접 열어 대조한 공식 페이지. 확인 기록은 docs/works/season_hubs/spec.md 5·10절.
+// 새해맞이 허브의 2026년 타종행사·2027년 해맞이 출처(bell2026, ddp*, sunrise2027*)는 2026-12-27에 읽었다(23절).
 const SOURCES = {
   lanternAbout: { label: "서울빛초롱축제 소개", url: "https://www.stolantern.com/itc/lantern/about?menuId=2" },
   lanternLocation: { label: "서울빛초롱축제 오시는 길", url: "https://www.stolantern.com/itc/lantern/location?menuId=3" },
@@ -188,11 +193,23 @@ const SOURCES = {
     label: "서울문화포털 제야의 종 타종행사",
     url: "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160382&menuNo=200010",
   },
+  bell2026: { label: "서울시 제야의 종 타종행사", url: "https://www.seoul.go.kr/story/bell/pc.html" },
+  ddpCountdown: { label: "내 손안에 서울 2026-12-15", url: "https://mediahub.seoul.go.kr/archives/2020369" },
+  ddpCountdownNews: { label: "내 손안에 서울 2026-12-24", url: "https://mediahub.seoul.go.kr/archives/2020428" },
   countdownNews: { label: "내 손안에 서울 2026-12-03", url: "https://mediahub.seoul.go.kr/archives/2020235" },
   bell2025Traffic: { label: "내 손안에 서울 2025-12-30 타종행사 교통", url: "https://mediahub.seoul.go.kr/archives/2016628" },
   pressReleases: { label: "서울시 보도자료", url: "https://www.seoul.go.kr/news/news_report.do" },
   sunriseSpotsNews: { label: "내 손안에 서울 2025-12-30 해맞이 명소", url: "https://mediahub.seoul.go.kr/archives/2016654" },
-  sunriseSpots: { label: "서울 해맞이 명소 16선", url: "https://www.seoul.go.kr/story/sunrise/mobile.html" },
+  sunrise2027: {
+    label: "정원도시 서울 공지 2026-12-23(첨부 파일)",
+    url: "https://parks.seoul.go.kr/story/news/detailView.do?key=2604070028&bIdx=3900",
+  },
+  sunrise2027Seongdong: {
+    label: "성동구 공지 2026-12-19",
+    url: "https://www.sd.go.kr/main/selectBbsNttView.do?bbsNo=183&nttNo=364394&key=1472",
+  },
+  sunrise2027Gwangjin: { label: "광진구 누리집 첫 화면 알림", url: "https://www.gwangjin.go.kr/portal/main/main.do" },
+  sunrise2027Songpa: { label: "송파구 누리집 첫 화면 알림", url: "https://www.songpa.go.kr/www/index.do" },
   kasiSunrise: { label: "한국천문연구원 해/달 출몰시각(서울)", url: "https://astro.kasi.re.kr/life/pageView/6" },
   achasanFestival: {
     label: "광진구 아차산 해맞이 축제",
@@ -308,26 +325,38 @@ const SOURCES = {
   },
 } satisfies Record<string, OfficialSource>;
 
-// 해맞이 명소는 서울시가 2026년 1월 1일 구청 해맞이 행사를 모아 소개한 16곳이다. 2027년 행사는 발표되면 고친다.
+// 해맞이 명소는 서울시가 안내한 2027년 1월 1일 구청 해맞이 행사 15곳이다(정원도시 서울 공지의 첨부 파일).
+// 첨부 파일에는 시간이 없어, 구청 공지로 확인한 시간과 통제만 notice에 넣는다.
 function sunriseSpot({
   name,
   districtSlug,
   place,
-  lastEvent,
+  event,
+  programs,
+  contact,
+  notice,
+  movedFrom,
   extra = [],
 }: {
   name: string;
   districtSlug: District["slug"];
   place: string;
-  lastEvent: string;
+  event: string;
+  programs: string;
+  contact: string;
+  notice?: SourcedText;
+  // 2026년 구청 행사 장소. 올해 장소가 바뀐 곳만 넣는다.
+  movedFrom?: string;
   extra?: OfficialSource[];
 }): HubSpot {
+  const moved = movedFrom ? ` 2026년 행사는 ${movedFrom}에서 열렸습니다.` : "";
   return {
     name,
     districtSlug,
-    text: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다. 2027년 1월 1일 구청 행사는 발표 전입니다.`,
-    endedText: `${place}. 2026년 1월 1일에 열린 구청 행사는 '${lastEvent}'입니다.`,
-    sources: [SOURCES.sunriseSpotsNews, SOURCES.sunriseSpots, ...extra],
+    text: `${place}. 2027년 1월 1일(금) 구청 행사는 '${event}'입니다.${notice ? ` ${notice.text}` : ""} 주요 프로그램은 ${programs} 등입니다. 문의는 ${contact}입니다.${moved}`,
+    endedText: `${place}. 2027년 1월 1일(금) 구청 해맞이 행사 장소였습니다. 행사 이름은 '${event}'입니다.${moved}`,
+    sources: [SOURCES.sunrise2027, ...(notice?.sources ?? []), ...(movedFrom ? [SOURCES.sunriseSpotsNews] : []), ...extra],
+    ...(movedFrom ? { memo: "장소 바뀜" } : {}),
   };
 }
 
@@ -580,7 +609,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     title: "2026 제야의 종 타종 시간·교통 | 서울 해돋이 명소",
     heading: "2026 제야의 종과 새해 해돋이: 보신각 타종 시간과 서울 해맞이 명소",
     description:
-      "2026 제야의 종 타종행사는 12월 31일 23시 15분부터 다음 날 0시 25분까지 보신각 일대에서 무료로 열립니다. 가까운 역, 광화문 마켓 연장 운영, 1월 1일 서울 일출 시각(7시 47분)과 해맞이 명소를 정리했습니다.",
+      "2026 제야의 종 타종행사는 12월 31일 23시 15분부터 다음 날 0시 25분까지 보신각 일대에서 무료로 열립니다. 교통 통제, 지하철·버스 막차 연장, 종각역 무정차, 1월 1일 일출 시각(7시 47분)과 구청 해맞이 15곳을 정리했습니다.",
     period: {
       confirmed: true,
       startDate: "2026-12-31",
@@ -591,7 +620,7 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture],
     },
     place: "보신각 일대와 서울 해맞이 명소",
-    checkedAt: "2026-12-05",
+    checkedAt: "2026-12-27",
     districtSlug: "jongno",
     eventId: "seoul-event-160382",
     relatedEventIds: [
@@ -603,22 +632,30 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
     ],
     intro: [
       {
-        text: "제야의 종 타종행사는 12월 31일 밤 종로 보신각에서 새해를 여는 서울시 행사입니다. 2026년 행사는 12월 31일(목) 밤 11시 15분부터 2027년 1월 1일(금) 0시 25분까지 보신각 일대에서 열리고, 누구나 무료로 볼 수 있습니다. 사전공연과 신년인사, 새해맞이 카운트다운에 이어 보신각 종을 33번 치고, 2027년 정미년 붉은 양의 해를 상징하는 미디어 파사드 연출과 축하공연이 이어집니다. 교통 통제와 지하철·버스 연장 운행은 12월 5일 현재 발표 전입니다.",
+        text: "제야의 종 타종행사는 12월 31일 밤 종로 보신각에서 새해를 여는 서울시 행사입니다. 2026년 행사는 12월 31일(목) 밤 11시 15분부터 2027년 1월 1일(금) 0시 25분까지 보신각 일대에서 열리고, 누구나 무료로 볼 수 있습니다. 사전공연과 신년인사, 새해맞이 카운트다운에 이어 보신각 종을 33번 치고, 2027년 정미년 붉은 양의 해를 상징하는 미디어 파사드 연출과 축하공연이 이어집니다. 행사장 주변 종로·청계천로·우정국로는 12월 31일 18시부터 다음 날 7시까지 전면 통제합니다. 지하철 1~9호선(서울교통공사 구간)·우이신설선·신림선과 행사장 주변 버스 44개 노선은 막차를 다음 날 2시까지 연장합니다. 1호선 종각역은 23시부터 행사가 끝날 때까지 무정차 통과합니다.",
         endedText:
           "제야의 종 타종행사는 12월 31일 밤 종로 보신각에서 새해를 여는 서울시 행사입니다. 2026년 행사는 12월 31일(목) 밤 11시 15분부터 2027년 1월 1일(금) 0시 25분까지 보신각 일대에서 무료로 열렸습니다. 사전공연과 신년인사, 새해맞이 카운트다운에 이어 보신각 종을 33번 쳤고, 2027년 정미년 붉은 양의 해를 상징하는 미디어 파사드 연출과 축하공연이 이어졌습니다.",
-        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture, SOURCES.bellCulture],
+        sources: [SOURCES.winterPrograms, SOURCES.winter2026Culture, SOURCES.bellCulture, SOURCES.bell2026],
       },
       {
-        text: "같은 밤 도심에서는 2026 서울윈터페스티벌의 다른 새해맞이 행사도 열립니다. 광화문광장 북측 야외무대에서는 밤 10시 45분부터 다음 날 0시 30분까지 '2027 광화문 신년 카운트다운'이 열립니다. 광화문 마켓은 다음 날 0시 30분까지, 청계천 서울빛초롱축제와 서울광장 스케이트장은 다음 날 1시까지, 서울시청 하늘전망대는 24시까지 운영합니다. 동대문디자인플라자(DDP)에서는 서울라이트 DDP 새해맞이 카운트다운으로 미디어파사드와 아티스트 공연, 불꽃쇼가 열리며, 시작 시각은 발표 전입니다.",
+        text: "같은 밤 도심에서는 2026 서울윈터페스티벌의 다른 새해맞이 행사도 열립니다. 광화문광장 북측 야외무대에서는 밤 10시 45분부터 다음 날 0시 30분까지 '2027 광화문 신년 카운트다운'이 열립니다. 광화문 마켓은 다음 날 0시 30분까지, 청계천 서울빛초롱축제와 서울광장 스케이트장은 다음 날 1시까지, 서울시청 하늘전망대는 24시까지 운영합니다. 동대문디자인플라자(DDP) 어울림광장과 전면부에서는 밤 11시부터 다음 날 1시까지 서울라이트 DDP 새해맞이 카운트다운 '2027 First Light'가 무료로 열리고, 자정 카운트다운에 맞춰 불꽃쇼가 펼쳐집니다.",
         endedText:
           "같은 밤 도심에서는 2026 서울윈터페스티벌의 다른 새해맞이 행사도 열렸습니다. 광화문광장 북측 야외무대에서는 밤 10시 45분부터 다음 날 0시 30분까지 '2027 광화문 신년 카운트다운'이 열렸습니다. 광화문 마켓은 다음 날 0시 30분까지, 청계천 서울빛초롱축제와 서울광장 스케이트장은 다음 날 1시까지, 서울시청 하늘전망대는 24시까지 문을 열었습니다. 동대문디자인플라자(DDP)에서는 서울라이트 DDP 새해맞이 카운트다운으로 미디어파사드와 아티스트 공연, 불꽃쇼가 열렸습니다.",
-        sources: [SOURCES.countdownNews, SOURCES.marketAbout, SOURCES.lanternFaq, SOURCES.winter2026Culture, SOURCES.winterPrograms],
+        sources: [
+          SOURCES.countdownNews,
+          SOURCES.marketAbout,
+          SOURCES.lanternFaq,
+          SOURCES.winter2026Culture,
+          SOURCES.winterPrograms,
+          SOURCES.ddpCountdown,
+          SOURCES.ddpCountdownNews,
+        ],
       },
       {
-        text: "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분입니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보이고, 해발 100m에서는 약 2분 이릅니다. 서울시는 인왕산, 아차산, 응봉산, 하늘공원 같은 산과 공원 16곳을 해맞이 명소로 소개했고, 2026년 1월 1일에는 이곳에서 구청 해맞이 행사가 열렸습니다. 2027년 1월 1일 구청 해맞이 행사는 12월 5일 현재 발표 전입니다.",
+        text: "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분입니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보이고, 해발 100m에서는 약 2분 이릅니다. 2027년 1월 1일에는 인왕산, 아차산, 응봉산, 하늘공원 등 서울의 산과 공원 15곳에서 구청 해맞이 행사가 열립니다. 집에서는 서울시의 온라인 '랜선 해맞이'로 15곳 가운데 한 곳을 골라 해맞이를 체험할 수 있습니다.",
         endedText:
-          "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분이었습니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보였고, 해발 100m에서는 약 2분 일렀습니다. 서울시는 인왕산, 아차산, 응봉산, 하늘공원 같은 산과 공원 16곳을 해맞이 명소로 소개했고, 2026년 1월 1일에는 이곳에서 구청 해맞이 행사가 열렸습니다.",
-        sources: [SOURCES.kasiSunrise, SOURCES.sunriseSpotsNews, SOURCES.sunriseSpots],
+          "한국천문연구원 자료로 2027년 1월 1일 서울의 해 뜨는 시각은 오전 7시 47분이었습니다. 해발 0m 기준 값이라 높은 곳에서는 조금 더 일찍 보였고, 해발 100m에서는 약 2분 일렀습니다. 서울시는 2027년 1월 1일 구청 해맞이 행사 장소로 인왕산, 아차산, 응봉산, 하늘공원 등 서울의 산과 공원 15곳을 안내했습니다.",
+        sources: [SOURCES.kasiSunrise, SOURCES.sunrise2027],
       },
     ],
     facts: [
@@ -640,23 +677,66 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       },
       {
         label: "가까운 역",
-        text: "1호선 종각역이 행사장에 가장 가깝습니다. 2026년 행사 때 종각역 무정차 통과 여부는 발표 전입니다",
-        sources: [SOURCES.bell2025Traffic],
+        text: "1호선 종각역이 행사장에 가장 가깝습니다. 귀가할 때 이용할 역은 안국역, 종로3가역, 을지로입구역, 광화문역입니다",
+        sources: [SOURCES.bell2026, SOURCES.bell2025Traffic],
+      },
+      {
+        label: "종각역 무정차",
+        text: "2026년 12월 31일(목) 23:00 ~ 행사 종료 시점, 무정차 통과와 출입구 통제. 끝나는 시각은 현장 상황에 따라 바뀔 수 있습니다",
+        sources: [SOURCES.bell2026],
       },
       {
         label: "교통 통제",
-        text: "발표 전 (2026년 12월 5일 확인)",
-        sources: [SOURCES.pressReleases],
+        text: "전면 통제 2026년 12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 07:00. 종로(세종대로사거리~종로2가사거리), 청계천로(청계광장~청계2가사거리), 우정국로(공평로터리~광교사거리). 해제 시각은 행사 뒤 철거 상황에 따라 바뀔 수 있습니다",
+        sources: [SOURCES.bell2026],
       },
       {
-        label: "연장 운행",
-        text: "지하철·버스 연장 운행은 발표 전 (2026년 12월 5일 확인)",
-        sources: [SOURCES.pressReleases],
+        label: "지하철 연장",
+        text: "1~9호선(서울교통공사 구간)·우이신설선·신림선 12월 31일(목) 막차를 다음 날 02:00까지 연장, 10~30분 간격으로 99회 추가 운행. 주요 역의 막차 시간은 또타앱과 TOPIS 누리집에서 안내합니다",
+        sources: [SOURCES.bell2026],
+      },
+      {
+        label: "버스 연장",
+        text: "행사장 주변을 지나는 44개 노선 12월 31일(목) 막차를 다음 날 02:00까지 연장",
+        sources: [SOURCES.bell2026],
+      },
+      {
+        label: "버스 우회",
+        text: "서울 시내버스 56개, 마을버스 2개, 공항·투어버스 4개, 경기버스 36개 노선 2026년 12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 07:00 임시 우회. 우회 구간은 전면 통제하는 종로·청계천로·우정국로와 남대문로(을지로1가~한국은행 앞)",
+        sources: [SOURCES.bell2026],
+      },
+      {
+        label: "폐쇄 정류소",
+        text: "버스 정류소 25곳 임시 폐쇄. 이 가운데 7곳은 명동 쪽 중구 카운트다운 행사 구간",
+        sources: [SOURCES.bell2026],
+      },
+      {
+        label: "따릉이",
+        text: "대여소 15곳 2026년 12월 31일(목) 09:00 ~ 2027년 1월 1일(금) 09:00 임시 폐쇄",
+        sources: [SOURCES.bell2026],
+      },
+      {
+        label: "공유 PM·전기자전거",
+        text: "공유 개인형이동장치(PM)와 전기자전거 2026년 12월 31일(목) 18:00 ~ 2027년 1월 1일(금) 09:00 통제 구간에서 대여·반납 중지",
+        sources: [SOURCES.bell2026],
       },
       {
         label: "타종 인사",
-        text: "발표 전 (2026년 12월 5일 확인)",
-        sources: [SOURCES.pressReleases],
+        text: "배우 정준호(서울시 명예시장), 양궁 김우진 선수, 배우 김민 등 시민대표 12명",
+        details: [
+          { label: "정준호", text: "배우, 서울특별시 명예시장. 오랜 나눔·자선 활동" },
+          { label: "금기숙", text: "패션아트 작가, 홍대 교수(서울시민상 문화상)" },
+          { label: "이현정", text: "바이올리니스트. 국제 콩쿠르 최연소 우승·결선 진출" },
+          { label: "김우진", text: "양궁 선수(청주시청). 대한민국 역대 올림픽 최다 금메달(5개), 2026 아이치·나고야 아시안게임 남자 단체전 금메달" },
+          { label: "박인순", text: "자원봉사자(서울시민상 봉사상). 30여 년 어르신 이미용 봉사" },
+          { label: "홍영기·박성순", text: "종로구 창신동 '동행식당 옛촌' 대표 부부. 쪽방촌 주민 식사 나눔" },
+          { label: "하충식", text: "창원한마음병원 이사장, 의사. 소외계층 아동 진료·기부" },
+          { label: "나한희", text: "개인택시 운수종사자. 야간 운행과 함께 이웃 돌봄 봉사" },
+          { label: "김광연", text: "은평소방서 의용소방대원(서울시민상 안전상). 차량 화재 초기 진압" },
+          { label: "황인창", text: "금천경찰서 경감. 보이스피싱 피해금 전액 회수" },
+          { label: "김민", text: "배우. 강원 고성 임야 화재 때 신고·초기 진화·대피 유도" },
+        ],
+        sources: [SOURCES.bell2026],
       },
       {
         label: "서울 일출",
@@ -666,117 +746,156 @@ export const SEASON_HUBS: readonly SeasonHub[] = [
       { label: "서울 일몰", text: "2026년 12월 31일(목) 17:23", sources: [SOURCES.kasiSunrise] },
       {
         label: "구청 해맞이",
-        text: "2027년 1월 1일 구청 해맞이 행사는 발표 전 (2026년 12월 5일 확인). 행사는 날씨에 따라 바뀔 수 있습니다",
-        sources: [SOURCES.sunriseSpots, SOURCES.sunriseSpotsNews],
+        text: "2027년 1월 1일(금) 서울의 산과 공원 15곳. 시간과 프로그램은 구마다 다르고 해당 구청이 안내합니다",
+        sources: [SOURCES.sunrise2027],
       },
-      { label: "문의", text: "02-120", sources: [SOURCES.bellCulture] },
+      { label: "문의", text: "02-120", sources: [SOURCES.bell2026, SOURCES.bellCulture] },
     ],
     spots: {
-      heading: "서울 해돋이 명소 16곳",
+      heading: "2027 서울 해맞이 행사 15곳",
       items: [
         sunriseSpot({
           name: "인왕산(청운공원)",
           districtSlug: "jongno",
-          place: "종로구 인왕산 청운공원·분수광장·대고각(청운동 3-55, 효자동 116-2)",
-          lastEvent: "제25회 종로구 인왕산 해맞이 축제",
+          place: "종로구 인왕산 청운공원(청운동 3-55)",
+          event: "제26회 종로구 인왕산 해맞이 축제",
+          programs: "풍물패 길놀이, 난타·성악 민요공연, 새해 소원지 달기, 일출 관람",
+          contact: "청운효자동 02-2148-5002",
         }),
         sunriseSpot({
           name: "응봉산(팔각정)",
           districtSlug: "seongdong",
           place: "성동구 응봉산 팔각정(금호동4가 1540)",
-          lastEvent: "병오년 응봉산 해맞이 축제",
+          event: "2027 정미년 응봉산 해맞이 축제",
+          programs: "새해 첫 북 타고, 축하공연, 소원지 작성, 일출 감상",
+          contact: "문화체육과 02-2286-5203",
+          notice: {
+            text: "시간은 07:00입니다. 행사장 주변은 차량이 진입할 수 없어 대중교통을 이용해야 합니다. 팔각정 일대에 사람이 몰리면 행사장 진입을 통제할 수 있습니다.",
+            sources: [SOURCES.sunrise2027Seongdong],
+          },
         }),
         sunriseSpot({
           name: "아차산(어울림 광장)",
           districtSlug: "gwangjin",
-          place: "광진구 아차산 어울림 광장(광장동 370-3). 서울시와 광진구가 서울에서 가장 먼저 해를 볼 수 있는 곳으로 소개한 명소입니다",
-          lastEvent: "2026 아차산 해맞이 축제",
-          extra: [SOURCES.achasanFestival],
+          place: "광진구 아차산 어울림광장(광장동 370-3). 서울시와 광진구가 서울에서 가장 먼저 해를 볼 수 있는 곳으로 소개한 명소입니다",
+          event: "2027 광진구 아차산 새해맞이 축제",
+          programs: "축하공연, 일출 감상, 새해 덕담, 체험부스",
+          contact: "문화예술과 02-450-7596",
+          notice: {
+            text: "시간은 06:00~10:00입니다. 동의초~어울림정원 삼거리는 00:00~09:00에 차량 통행을 금지하고, 어울림정원 삼거리~광진숲나루와 워커힐호텔 일대는 03:00~09:00에 주정차를 단속합니다. 누적 입산객이 6천여 명을 넘으면 입산을 통제할 수 있습니다(통제 예상 06:30~07:30).",
+            sources: [SOURCES.sunrise2027Gwangjin],
+          },
+          extra: [SOURCES.sunriseSpotsNews, SOURCES.achasanFestival],
         }),
         sunriseSpot({
           name: "배봉산",
           districtSlug: "dongdaemun",
           place: "동대문구 배봉산 근린공원(전농동 산32-20)",
-          lastEvent: "2026 배봉산 해맞이 행사",
+          event: "2027 배봉산 해맞이 행사",
+          programs: "새해 기념 타징, 새해 희망 기원 공연, 일출 감상",
+          contact: "문화관광과 02-2127-4711",
         }),
         sunriseSpot({
-          name: "봉화산",
+          name: "용마산(5보루)",
           districtSlug: "jungnang",
-          place: "중랑구 봉화산 정상 일대(묵동 46-1)",
-          lastEvent: "2026 중랑구 해맞이 행사",
+          place: "중랑구 용마산 5보루(면목동 산 1-2)",
+          event: "2027 중랑 해맞이 행사",
+          programs: "축하공연, 구민 건강·행복 기원 퍼포먼스, 양띠 인형탈과 포토존, 전통놀이, 소원지 작성",
+          contact: "문화관광과 02-2094-1823",
+          movedFrom: "봉화산 정상 일대",
         }),
         sunriseSpot({
           name: "개운산(운동장)",
           districtSlug: "seongbuk",
           place: "성북구 개운산 운동장(종암동 산 2-141)",
-          lastEvent: "2026 병오년 성북 해맞이 행사",
+          event: "2027 정미년 성북 해맞이",
+          programs: "해맞이, 길놀이, 축하공연, 새해맞이 퍼포먼스, 따뜻한 차·어묵 나눔",
+          contact: "문화체육과 02-2241-2602",
         }),
         sunriseSpot({
-          name: "북서울꿈의숲(청운답원)",
+          name: "북한산(도선사)",
           districtSlug: "gangbuk",
-          place: "강북구 북서울꿈의숲 청운답원",
-          lastEvent: "2026 병오년 강북 해맞이 행사",
+          place: "강북구 북한산 도선사(도선사길 278)",
+          event: "2027 정미년 강북 해맞이 행사",
+          programs: "새해 덕담 나눔, 캘리그라피 퍼포먼스, 해맞이 카운트다운, 타종행사, 일출 감상",
+          contact: "자치행정과 02-901-6098",
+          movedFrom: "북서울꿈의숲 청운답원",
         }),
         sunriseSpot({
           name: "도봉산(천축사)",
           districtSlug: "dobong",
           place: "도봉구 도봉산 천축사(도봉동 549)",
-          lastEvent: "2026 도봉산 해맞이 행사",
+          event: "2027 도봉산 해맞이 행사",
+          programs: "사물놀이, 해맞이 카운트다운, 만세삼창, 구호 동시 제창, 떡국 나눔(천축사)",
+          contact: "문화체육과 02-2091-2533",
         }),
         sunriseSpot({
           name: "안산(봉수대)",
           districtSlug: "seodaemun",
           place: "서대문구 안산 봉수대 인근(봉원동 산1)",
-          lastEvent: "2026 서대문구 안산 해맞이",
+          event: "2027 서대문 안산 해맞이",
+          programs: "온차·핫팩 나눔, 새해 덕담, 만세삼창, 일출 감상, 포토존, 대북 타고, 윷으로 보는 신년운세",
+          contact: "문화체육과 02-330-1364",
         }),
         sunriseSpot({
           name: "월드컵공원(하늘공원)",
           districtSlug: "mapo",
           place: "마포구 하늘공원 동측 정상(하늘공원로 95)",
-          lastEvent: "2026 신년 해맞이 축제",
+          event: "2027 신년 해맞이 축제",
+          programs: "일출 감상, 대북 타고, 축하공연, 새해 소망 해맞이 퍼포먼스, 포토존",
+          contact: "문화예술과 02-3153-8353",
         }),
         sunriseSpot({
           name: "용왕산",
           districtSlug: "yangcheon",
-          place: "양천구 용왕산 근린공원 용왕정과 운동장",
-          lastEvent: "2026 용왕산 해맞이 축제",
+          place: "양천구 용왕산 일대(용왕정길 41)",
+          event: "2027년 용왕산 해맞이 축제",
+          programs: "퓨전 국악, 대북 타고, 해돋이 관람",
+          contact: "총무과 02-2620-3060",
         }),
         sunriseSpot({
           name: "개화산 해맞이공원",
           districtSlug: "gangseo",
           place: "강서구 개화산 해맞이공원(금낭화로17길 213)",
-          lastEvent: "2026 개화산 해맞이 행사",
+          event: "2027 개화산 해맞이 행사",
+          programs: "해맞이 퍼포먼스, 대북 타고, 길놀이, 팝페라 공연, 윷놀이 체험, 디지털 타투, 에어벌룬 소망 쓰기",
+          contact: "문화예술과 02-2600-6634",
         }),
         sunriseSpot({
           name: "매봉산",
           districtSlug: "guro",
           place: "구로구 매봉산 정상(개봉동 45-2)",
-          lastEvent: "2026 병오년 해맞이 행사",
-        }),
-        sunriseSpot({
-          name: "서달산(해맞이 광장)",
-          districtSlug: "dongjak",
-          place: "동작구 서달산 해맞이 광장",
-          lastEvent: "2026 신년 해맞이 행사",
+          event: "2027 정미년 해맞이 행사",
+          programs: "신년 덕담, 대북 타고, 축하공연",
+          contact: "총무과 02-860-3308",
         }),
         sunriseSpot({
           name: "삼성해맞이공원",
           districtSlug: "gangnam",
           place: "강남구 삼성해맞이공원(영동대로128길 39)",
-          lastEvent: "2026 강남구 해맞이 축제",
+          event: "2027 강남구 해맞이 축제",
+          programs: "해맞이 퍼포먼스 공연, 소원지 쓰기, 신년운세",
+          contact: "문화도시과 02-3423-5944",
         }),
         sunriseSpot({
           name: "올림픽공원(망월봉)",
           districtSlug: "songpa",
           place: "송파구 올림픽공원 몽촌토성 망월봉(올림픽로 424)",
-          lastEvent: "2026 새해맞이 한마당",
+          event: "2027 새해맞이 한마당",
+          programs: "축하공연, 주민 새해 소망 영상 감상, 희망의 종 타종, 소원지 작성, 신년휘호 작성",
+          contact: "문화예술과 02-2147-2800",
+          notice: {
+            text: "본행사는 07:00~08:30, 부대행사는 06:30~08:30입니다. 주차 공간이 좁아 송파구는 대중교통 이용을 권합니다.",
+            sources: [SOURCES.sunrise2027Songpa],
+          },
         }),
       ],
     },
     officialLinks: [
+      { label: "서울시 제야의 종 타종행사", url: SOURCES.bell2026.url },
       { label: "2026 서울윈터페스티벌 세부 축제", url: SOURCES.winterPrograms.url },
       { label: "서울시 2026 서울윈터페스티벌 안내", url: SOURCES.winter2026Culture.url },
-      { label: "서울 해맞이 명소 16선", url: SOURCES.sunriseSpots.url },
+      { label: "정원도시 서울 해맞이 명소 15곳 공지", url: SOURCES.sunrise2027.url },
       { label: "한국천문연구원 해/달 출몰시각", url: SOURCES.kasiSunrise.url },
     ],
   },
@@ -1603,6 +1722,7 @@ function getSeasonHubNotice(hub: Pick<SeasonHub, "name"> & { period: HubDatedPer
 export interface SpotCopy extends SourcedText {
   name: string;
   districtSlug: District["slug"];
+  memo?: string;
 }
 
 export interface SeasonHubCopy {
@@ -1643,9 +1763,7 @@ export function getSeasonHubCopy(
     }`,
     notice,
     intro: hub.intro.flatMap(({ endedText, sources }) => (endedText === null ? [] : [{ text: endedText, sources }])),
-    spots: spots.flatMap(({ name, districtSlug, endedText, sources }) =>
-      endedText === null ? [] : [{ name, districtSlug, text: endedText, sources }],
-    ),
+    spots: spots.flatMap(({ endedText, ...spot }) => (endedText === null ? [] : [{ ...spot, text: endedText }])),
     comparison: confirmed ? comparison : null,
     pastEvent: confirmed,
   };
