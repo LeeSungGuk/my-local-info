@@ -1,7 +1,8 @@
 import type { OfficialSource } from "./season-hubs.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
 
-// 행사 상세에 보이는 값만 덮어쓴다. 장소처럼 목록·검색·지도 링크에 보이는 값은 덮지 않는다. 대상은 검색 키워드에도 들어가지만 화면에는 상세에만 보인다.
+// 행사 상세에 보이는 값만 덮어쓴다. 운영 시간은 이번 주말 페이지(weekend.ts)에도 보여 그곳도 이 목록을 읽는다.
+// 장소처럼 목록·검색·지도 링크에 보이는 값은 덮지 않는다. 대상은 검색 키워드에도 들어가지만 화면에는 상세에만 보인다.
 export type OverridableEventField = "timeText" | "inquiry" | "target";
 
 export interface EventFieldOverride {
