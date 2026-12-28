@@ -1,3 +1,5 @@
+import { isOpenOnDate, type OpenDaysEvent } from "./event-open-days.ts";
+
 export interface EventDateRange {
   startDate: string;
   endDate: string;
@@ -131,33 +133,46 @@ export interface TodayAndWeekDigest<T> {
   highlights: { event: T; group: TodayAndWeekGroup }[];
 }
 
-const TODAY_AND_WEEK_HIGHLIGHT_LIMIT = 4;
+const TODAY_AND_WEEK_HIGHLIGHT_LIMIT = 6;
+// 강좌와 갈래가 분명하지 않은 행사는 수에는 넣고, 골라 보이는 행사에서만 뺀다.
+const HIGHLIGHT_EXCLUDED_CATEGORIES = new Set(["교육/체험", "기타"]);
 
-function getTodayAndWeekGroup(event: EventDateRange, today: string, weekEnd: string): TodayAndWeekGroup | null {
+function startsThisWeek(event: EventDateRange, today: string, weekEnd: string) {
   const start = firstDay(event);
-
-  if (isOngoingEvent(event, today)) {
-    return start === today ? "startsToday" : "ongoing";
-  }
-
-  return start > today && start <= weekEnd ? "startsThisWeek" : null;
+  return start > today && start <= weekEnd;
 }
 
-export function selectTodayAndWeekDigest<T extends EventDateRange & { district?: string; title?: string }>(
-  events: T[],
-  today: string,
-): TodayAndWeekDigest<T> {
+// 골라 보이는 순서. 첫날이 오늘인지, 전인지, 뒤인지로 나뉘어 한 행사는 한 묶음에만 든다.
+// 오래 이어지는 전시가 자리를 다 채우지 않도록 "진행 중"은 이번 주에 끝나는 행사만 고른다.
+const HIGHLIGHT_GROUPS: {
+  group: TodayAndWeekGroup;
+  matches: (event: OpenDaysEvent, today: string, weekEnd: string) => boolean;
+}[] = [
+  { group: "startsToday", matches: (event, today) => firstDay(event) === today && isOpenOnDate(event, today) },
+  {
+    group: "ongoing",
+    matches: (event, today, weekEnd) =>
+      firstDay(event) < today && lastDay(event) <= weekEnd && isOpenOnDate(event, today),
+  },
+  { group: "startsThisWeek", matches: startsThisWeek },
+];
+
+export function selectTodayAndWeekDigest<
+  T extends OpenDaysEvent & { category: string; district?: string; title?: string },
+>(events: T[], today: string): TodayAndWeekDigest<T> {
   const weekEnd = getEndOfWeekInSeoul(today);
-  const grouped = sortEventsForListing(events, today).flatMap((event) => {
-    const group = getTodayAndWeekGroup(event, today, weekEnd);
-    return group ? [{ event, group }] : [];
-  });
-  const startsThisWeekCount = grouped.filter(({ group }) => group === "startsThisWeek").length;
+  const candidates = sortEventsForListing(
+    events.filter((event) => !HIGHLIGHT_EXCLUDED_CATEGORIES.has(event.category)),
+    today,
+  );
 
   return {
     today,
-    openTodayCount: grouped.length - startsThisWeekCount,
-    startsThisWeekCount: weekEnd > today ? startsThisWeekCount : null,
-    highlights: grouped.slice(0, TODAY_AND_WEEK_HIGHLIGHT_LIMIT),
+    openTodayCount: events.filter((event) => isOpenOnDate(event, today)).length,
+    startsThisWeekCount:
+      weekEnd > today ? events.filter((event) => startsThisWeek(event, today, weekEnd)).length : null,
+    highlights: HIGHLIGHT_GROUPS.flatMap(({ group, matches }) =>
+      candidates.filter((event) => matches(event, today, weekEnd)).map((event) => ({ event, group })),
+    ).slice(0, TODAY_AND_WEEK_HIGHLIGHT_LIMIT),
   };
 }

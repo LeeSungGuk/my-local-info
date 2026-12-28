@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isClosedOnWeekday, isOpenOnDate } from "./event-open-days.ts";
 import { EVENTS_MESSAGES } from "./messages/events.ts";
 import { fitPageTitle } from "./page-metadata.ts";
 import type { SeasonHub } from "./season-hubs.ts";
@@ -14,10 +15,8 @@ import {
   getWeekendHeading,
   getWeekendIntro,
   getWeekendTarget,
-  isClosedOnWeekday,
   isKidFriendlyEvent,
   isLongRunningEvent,
-  isOpenOnDate,
   LONG_RUNNING_SHOW_LIMIT,
   WEEKEND_GROUP_LABELS,
   WEEKEND_MIN_EVENTS,

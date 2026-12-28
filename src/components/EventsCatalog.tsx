@@ -4,7 +4,6 @@ import Link from "@/components/SiteLink";
 import LineIcon from "@/components/design/LineIcon";
 import EventPoster from "./design/EventPoster";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { isOngoingEvent } from "@/lib/event-visibility";
 import { isIndoorEvent } from "@/lib/home-summary";
 import { fillMessage, formatMessage } from "@/lib/i18n-format";
 import type { LocalizedEventListItem } from "@/lib/i18n-view";
@@ -22,6 +21,8 @@ interface EventItem {
   isFree: boolean;
   summary: string;
   imageUrl?: string;
+  // 오늘 여는지는 운영 시간의 한국어 원문으로 정하므로 서버가 정해 넘긴다.
+  isOpenToday: boolean;
 }
 
 // 외국어판 행사는 번역한 칸과 함께 구 이름, 실내 여부, 그 언어의 기간 표기를 들고 온다(i18n-view.ts). 구는 필터 값이라 한국어 그대로다.
@@ -104,7 +105,7 @@ export default function EventsCatalog({
   const selectedView = searchParams.get("view") || "";
   const baseEvents = events.filter((event) => {
     if (selectedView === "ongoing") {
-      return isOngoingEvent(event, today);
+      return event.isOpenToday;
     }
 
     if (selectedView === "free") {
