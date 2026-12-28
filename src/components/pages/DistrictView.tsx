@@ -559,7 +559,7 @@ function HeroStat({ label, value, note }: { label: string; value: string; note?:
 
 function EmptyState({ title, text }: { title: string; text: string }) {
   return (
-    <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
+    <div data-change-ignore className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
       <p className="font-bold text-slate-950">{title}</p>
       <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
     </div>

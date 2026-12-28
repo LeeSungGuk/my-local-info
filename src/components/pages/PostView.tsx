@@ -180,7 +180,7 @@ export default function PostView({ localeCode, koreanPath }: { localeCode: strin
                 </svg>
                 {formatLocaleDate(localeCode, post.date)}
               </time>
-              <span className="flex items-center text-sm text-slate-500">
+              <span data-change-ignore className="flex items-center text-sm text-slate-500">
                 {fillMessage(t("blog.updatedAt"), { date: formatLocaleDate(localeCode, post.updatedAt) })}
               </span>
               <div className="flex flex-wrap gap-2">
