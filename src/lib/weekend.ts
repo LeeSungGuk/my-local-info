@@ -6,7 +6,7 @@ import { sortEventsForListing } from "./event-visibility.ts";
 import { isIndoorEvent } from "./home-summary.ts";
 import { formatMessage } from "./i18n-format.ts";
 import { EVENTS_MESSAGES } from "./messages/events.ts";
-import { hasHubDates, SEASON_HUBS, type HubDatedPeriod, type SeasonHub } from "./season-hubs.ts";
+import { getSeasonHubPath, hasHubDates, SEASON_HUBS, type HubDatedPeriod, type SeasonHub } from "./season-hubs.ts";
 import type { SeoulEventSummary } from "./seoul-events.ts";
 import { getSituationBySlug } from "./situations.ts";
 
@@ -37,12 +37,13 @@ export const LONG_RUNNING_MIN_DAYS = 93;
 export const WEEKEND_MIN_EVENTS = 8;
 export const LONG_RUNNING_SHOW_LIMIT = 12;
 
-// 소개 문단 틀(숏티 문구, 2026-12-18). "이번 주"는 표준 맞춤법대로 띄어 쓴다.
+// 소개 문단 틀.
 // 자리 표시: {range} "12월 19~20일", {date} "12월 20일(일)", {count} 행사 수, {free} 무료 행사 수, {long} 긴 전시 수
 export const WEEKEND_INTRO_TEMPLATES = {
-  weekend: "{range} 서울 주말 행사 {count}개를 모았습니다. 이번 주 서울 행사와 축제 가운데 토요일이나 일요일에 열리는 것만 골랐습니다.",
-  sunday: "이번 주말 마지막 날인 오늘 {date} 서울에서 열리는 행사 {count}개를 모았습니다. 이번 주 서울 행사와 축제 가운데 오늘 갈 수 있는 것만 남겼습니다.",
-  free: "그중 {free}개는 무료입니다.",
+  weekend: "{range} 이번 주말 서울에서는 행사 {count}개가 열리고, 그중 {free}개는 무료입니다.",
+  sunday: "오늘 {date} 서울에서는 행사 {count}개가 열리고, 그중 {free}개는 무료입니다.",
+  weekendNoFree: "{range} 이번 주말 서울에서는 행사 {count}개가 열립니다.",
+  sundayNoFree: "오늘 {date} 서울에서는 행사 {count}개가 열립니다.",
   longRunning: "열리는 행사가 적은 주말이라 지금 진행 중인 긴 전시·상설 행사 {long}개도 함께 실었습니다.",
   // 이번 주말 행사가 하나도 없고 긴 전시·상설 행사만 있을 때.
   // 빈 주말 문장들은 축제가 없다고 말하지 않는다. 아래에 시즌 허브(축제)가 따로 보일 수 있다.
@@ -53,6 +54,17 @@ export const WEEKEND_INTRO_TEMPLATES = {
   // 일요일 빌드에서 오늘 행사가 없을 때. 일요일 배포는 토요일에 끝난 행사를 지우므로 토요일은 말하지 않는다.
   emptySunday: "오늘 {date} 서울에서 열리는 행사는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.",
 } as const;
+
+// 소개 문단 바로 아래에서 행사 이름을 답하는 줄의 이름
+const WEEKEND_ANSWER_LABELS = {
+  hubs: "지금 열리는 축제:",
+  ending: "이번 주말에 끝나는 행사 {count}개:",
+  endingToday: "오늘 끝나는 행사 {count}개:",
+  free: "무료로 볼 전시와 공연:",
+  kids: "아이와 갈 곳:",
+} as const;
+const ANSWER_NAME_LIMIT = 3;
+const HOURS_TEMPLATE = "운영 시간 {timeText}";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -97,10 +109,15 @@ export function formatWeekendRange({ saturday, sunday }: Pick<WeekendTarget, "sa
     : `${start.month}월 ${start.day}일~${end.month}월 ${end.day}일`;
 }
 
+// "12월 20일"
+function formatMonthDay(date: string) {
+  const { month, day } = monthDay(date);
+  return `${month}월 ${day}일`;
+}
+
 // "12월 20일(일)"
 export function formatWeekendDate(date: string) {
-  const { month, day } = monthDay(date);
-  return `${month}월 ${day}일(${WEEKDAYS[weekdayOf(date)]})`;
+  return `${formatMonthDay(date)}(${WEEKDAYS[weekdayOf(date)]})`;
 }
 
 // 행사 기간 짧은 표기. 올해 날짜는 "12.19(토)", 다른 해는 "2027.3.28"
@@ -115,6 +132,10 @@ export function formatWeekendEventPeriod(event: Pick<WeekendEvent, "startDate" |
   const first = event.startDate || event.endDate;
   const last = event.endDate || event.startDate;
   return first === last ? format(first) : `${format(first)} ~ ${format(last)}`;
+}
+
+export function formatWeekendHours({ timeText }: Pick<WeekendEvent, "timeText">) {
+  return timeText.trim() ? formatMessage(HOURS_TEMPLATE, { timeText }) : null;
 }
 
 function periodDays(event: Pick<WeekendEvent, "startDate" | "endDate">) {
@@ -143,13 +164,15 @@ export interface WeekendItem<T> {
   openDays: string[];
 }
 
+type DatedSeasonHub = SeasonHub & { period: HubDatedPeriod };
+
 export interface WeekendGuide<T> {
   today: string;
   target: WeekendTarget;
   range: string;
   // 이번 주말 행사(긴 전시·상설 행사 제외), 행사 목록과 같은 순서
   events: WeekendItem<T>[];
-  hubs: SeasonHub[];
+  hubs: DatedSeasonHub[];
   free: WeekendItem<T>[];
   kids: WeekendItem<T>[];
   indoor: WeekendItem<T>[];
@@ -193,7 +216,7 @@ export function buildWeekendGuide<T extends WeekendEvent>(
     events: weekendEvents,
     // 일정 발표 전(날짜 없음) 허브는 이번 주말에 열리는지 몰라 넣지 않는다.
     hubs: hubs
-      .filter((hub): hub is SeasonHub & { period: HubDatedPeriod } => hasHubDates(hub.period))
+      .filter((hub): hub is DatedSeasonHub => hasHubDates(hub.period))
       .filter((hub) => hub.period.startDate <= lastTarget && hub.period.endDate >= firstTarget)
       .sort((a, b) => a.period.startDate.localeCompare(b.period.startDate) || a.slug.localeCompare(b.slug)),
     free: weekendEvents.filter(({ event }) => event.isFree),
@@ -237,9 +260,11 @@ export function getWeekendIntro(guide: WeekendGuide<unknown>) {
     );
   }
 
+  const [withFree, noFree] = isSundayView(guide)
+    ? [WEEKEND_INTRO_TEMPLATES.sunday, WEEKEND_INTRO_TEMPLATES.sundayNoFree]
+    : [WEEKEND_INTRO_TEMPLATES.weekend, WEEKEND_INTRO_TEMPLATES.weekendNoFree];
   return [
-    isSundayView(guide) ? WEEKEND_INTRO_TEMPLATES.sunday : WEEKEND_INTRO_TEMPLATES.weekend,
-    guide.free.length > 0 ? WEEKEND_INTRO_TEMPLATES.free : "",
+    guide.free.length > 0 ? withFree : noFree,
     guide.longRunning.length > 0 ? WEEKEND_INTRO_TEMPLATES.longRunning : "",
   ]
     .filter(Boolean)
@@ -290,4 +315,98 @@ export function getWeekendDescription(guide: WeekendGuide<unknown>) {
 export function getOpenDaysLabel(item: WeekendItem<unknown>, target: WeekendTarget) {
   if (target.days.length < 2 || item.openDays.length === target.days.length) return null;
   return item.openDays[0] === target.saturday ? "토요일만" : "일요일만";
+}
+
+export interface WeekendAnswerEntry {
+  name: string;
+  path: string;
+  notes: string[];
+}
+
+export interface WeekendAnswer {
+  label: string;
+  entries: WeekendAnswerEntry[];
+}
+
+// "10:00", "10: 00", "14시". "24시간"처럼 길이를 적은 말은 시각이 아니다.
+const CLOCK_TIME = /\d\s*(?:[:：]\s*\d{2}|시(?!간))/;
+const NOT_A_SHOW = ["교육/체험", "기타"];
+const CHILD_WORDS = /어린이|유아|초등/;
+
+function byLastDay(a: WeekendItem<WeekendEvent>, b: WeekendItem<WeekendEvent>) {
+  return lastDay(a.event).localeCompare(lastDay(b.event));
+}
+
+function namesChildren({ event }: WeekendItem<WeekendEvent>) {
+  return CHILD_WORDS.test(`${event.title} ${event.target}`);
+}
+
+function toHubEntry(hub: DatedSeasonHub, today: string): WeekendAnswerEntry {
+  const { period } = hub;
+  const until = `${formatMonthDay(period.endDate)}까지`;
+  return {
+    name: hub.name,
+    path: getSeasonHubPath(hub),
+    notes: [
+      period.startDate > today ? `${formatMonthDay(period.startDate)}부터 ${until}` : until,
+      ...(period.confirmed ? [] : [period.memo]),
+    ],
+  };
+}
+
+// 줄 이름이 이미 말한 것(saidByLabel)은 괄호에 다시 적지 않는다.
+function toEventEntry(
+  item: WeekendItem<WeekendEvent>,
+  target: WeekendTarget,
+  saidByLabel?: "lastDay" | "free",
+): WeekendAnswerEntry {
+  const { event } = item;
+  return {
+    name: event.title.trim(),
+    path: `/events/${event.id}`,
+    notes: [
+      event.district,
+      event.isFree && saidByLabel !== "free" ? EVENTS_MESSAGES["events.free"] : "",
+      saidByLabel !== "lastDay" && firstDay(event) !== lastDay(event) ? `${formatMonthDay(lastDay(event))}까지` : "",
+      getOpenDaysLabel(item, target) ?? "",
+    ].filter(Boolean),
+  };
+}
+
+// 소개 문단 아래의 답 줄. 앞줄에 나온 행사는 뒷줄에 다시 적지 않는다.
+export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAnswer[] {
+  const { target } = guide;
+  const ending = guide.events.filter(({ event }) => target.days.includes(lastDay(event)));
+  const eventLines: { label: string; items: WeekendItem<WeekendEvent>[]; saidByLabel?: "lastDay" | "free" }[] = [
+    {
+      // 이름을 다 적지 않아도 수는 끝나는 행사 전체다.
+      label: formatMessage(isSundayView(guide) ? WEEKEND_ANSWER_LABELS.endingToday : WEEKEND_ANSWER_LABELS.ending, {
+        count: ending.length,
+      }),
+      items: ending.sort(byLastDay),
+      saidByLabel: "lastDay",
+    },
+    {
+      label: WEEKEND_ANSWER_LABELS.free,
+      items: guide.free.filter(({ event }) => !NOT_A_SHOW.includes(event.category)).sort(byLastDay),
+      saidByLabel: "free",
+    },
+    {
+      label: WEEKEND_ANSWER_LABELS.kids,
+      items: [...guide.kids].sort((a, b) => Number(namesChildren(b)) - Number(namesChildren(a)) || byLastDay(a, b)),
+    },
+  ];
+
+  const used = new Set(guide.hubs.map((hub) => hub.eventId));
+  const answers = [
+    { label: WEEKEND_ANSWER_LABELS.hubs, entries: guide.hubs.map((hub) => toHubEntry(hub, guide.today)) },
+    ...eventLines.map(({ label, items, saidByLabel }) => {
+      const named = items
+        .filter(({ event }) => !used.has(event.id) && CLOCK_TIME.test(event.timeText))
+        .slice(0, ANSWER_NAME_LIMIT);
+      for (const { event } of named) used.add(event.id);
+      return { label, entries: named.map((item) => toEventEntry(item, target, saidByLabel)) };
+    }),
+  ];
+  return answers.filter(({ entries }) => entries.length > 0);
 }

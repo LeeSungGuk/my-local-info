@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "@/components/SiteLink";
 import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
 import { getTodayInSeoul } from "@/lib/event-visibility";
@@ -14,13 +15,16 @@ import { absolutePageUrl } from "@/lib/site-config";
 import {
   buildWeekendGuide,
   formatWeekendEventPeriod,
+  formatWeekendHours,
   getOpenDaysLabel,
+  getWeekendAnswers,
   getWeekendDescription,
   getWeekendHeading,
   getWeekendIntro,
   WEEKEND_GROUP_LABELS,
   WEEKEND_PATH,
   WEEKEND_TITLE,
+  type WeekendAnswer,
   type WeekendGuide,
   type WeekendItem,
 } from "@/lib/weekend";
@@ -81,7 +85,7 @@ export default async function WeekendView() {
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
             {WEEKEND_TITLE} <span className="whitespace-nowrap">({guide.range})</span>
           </h1>
-          <WeekendIntro text={getWeekendIntro(guide)} />
+          <WeekendIntro text={getWeekendIntro(guide)} answers={getWeekendAnswers(guide)} />
 
           {jumpLinks.length > 0 ? (
             <nav aria-label="이 페이지의 묶음" className="mt-6 flex flex-wrap gap-2">
@@ -186,9 +190,31 @@ export default async function WeekendView() {
   );
 }
 
-// 페이지 위쪽 소개 문단 자리. 문구 틀은 src/lib/weekend.ts WEEKEND_INTRO_TEMPLATES에 있다.
-function WeekendIntro({ text }: { text: string }) {
-  return <p className="mt-4 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">{text}</p>;
+// 페이지 위쪽 소개 문단과 답 줄 자리. 문구는 src/lib/weekend.ts에 있다.
+function WeekendIntro({ text, answers }: { text: string; answers: WeekendAnswer[] }) {
+  return (
+    <>
+      <p className="mt-4 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">{text}</p>
+      {answers.length > 0 ? (
+        <ul className="mt-4 max-w-3xl space-y-2 break-words text-base leading-relaxed text-gray-600">
+          {answers.map(({ label, entries }) => (
+            <li key={label}>
+              <strong className="font-bold text-gray-900">{label}</strong>{" "}
+              {entries.map(({ name, path, notes }, index) => (
+                <Fragment key={path}>
+                  {index > 0 ? ", " : null}
+                  <Link href={path} className="font-semibold text-sky-700 underline underline-offset-4 hover:text-sky-900">
+                    {name}
+                  </Link>
+                  ({notes.join(", ")})
+                </Fragment>
+              ))}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
 }
 
 function EventGroupCard({ group, guide, limit }: { group: EventGroup; guide: Guide; limit?: number }) {
@@ -218,6 +244,7 @@ function EventGroupCard({ group, guide, limit }: { group: EventGroup; guide: Gui
 function EventRow({ item, guide }: { item: Item; guide: Guide }) {
   const { event } = item;
   const daysLabel = getOpenDaysLabel(item, guide.target);
+  const hours = formatWeekendHours(event);
 
   return (
     <li>
@@ -227,6 +254,7 @@ function EventRow({ item, guide }: { item: Item; guide: Guide }) {
           <span className="mt-0.5 block truncate text-xs leading-5 text-slate-500">
             {formatWeekendEventPeriod(event, guide.today)} · {event.district} · {event.venue}
           </span>
+          {hours ? <span className="block truncate text-xs leading-5 text-slate-500">{hours}</span> : null}
         </span>
         {event.isFree || daysLabel ? (
           <span className="flex shrink-0 flex-col items-end gap-1">
