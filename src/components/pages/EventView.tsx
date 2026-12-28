@@ -290,7 +290,7 @@ export default async function EventView({ localeCode, koreanPath }: { localeCode
                   </p>
                 )}
 
-                <dl className="mt-5 space-y-3 text-sm text-gray-700">
+                <dl data-change-ignore className="mt-5 space-y-3 text-sm text-gray-700">
                   <div>
                     <dt className="font-semibold text-gray-900">{t("event.sourceBasis")}</dt>
                     <dd className="mt-1">{t("event.sourceBasisValue")}</dd>

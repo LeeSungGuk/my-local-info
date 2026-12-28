@@ -43,6 +43,7 @@
 | --- | --- | --- |
 | 비공개 | `SEOUL_OPEN_DATA_API_KEY`, `PUBLIC_DATA_API_KEY`, `GEMINI_API_KEY` | `.env.local`, GitHub Actions secrets |
 | 비공개 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secrets |
+| 비공개 | `INDEXNOW_KEY`(배포 직전에 운영 사이트의 키 파일로만 만듦) | GitHub Actions secrets |
 | 공개 가능 | `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_ADSENSE_*`, `NEXT_PUBLIC_COUPANG_PARTNER_ID` | `.env.local`, GitHub Actions secrets |
 
 - 비밀값은 Git에 커밋하지 않습니다. `.env*`와 Cloudflare 로컬 비밀값 파일 `.dev.vars*`는 `.gitignore`로 추적에서 제외합니다.

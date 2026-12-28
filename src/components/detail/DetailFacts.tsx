@@ -70,7 +70,7 @@ export default function DetailFacts({
 
 function FactSourceNote({ source }: { source: DetailFactSource }) {
   return (
-    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
+    <span data-change-ignore className="mt-1 block text-xs font-normal leading-5 text-slate-500">
       <a
         href={source.url}
         target="_blank"
@@ -87,7 +87,7 @@ function FactSourceNote({ source }: { source: DetailFactSource }) {
 
 function LocalizedFactSourceNote({ source, text }: { source: DetailFactSource; text: FactSourceText }) {
   return (
-    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
+    <span data-change-ignore className="mt-1 block text-xs font-normal leading-5 text-slate-500">
       {fillMessage(text.sourceNote, {
         source: (
           <a

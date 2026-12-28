@@ -358,7 +358,7 @@ export default async function HomeView({ localeCode }: { localeCode: string }) {
               })}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div data-change-ignore className="flex flex-wrap items-center justify-center gap-2">
             {L.isKorean ? (
               <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-green-500" />

@@ -1,0 +1,43 @@
+name: IndexNow submit all URLs (manual)
+
+# 운영 사이트맵의 모든 주소를 IndexNow로 한 번에 보낸다. 사람이 직접 켤 때만 돈다(예약·push 실행 없음).
+# 그냥 실행하면 목록만 출력한다. confirm에 SEND-ALL을 적을 때만 실제로 보낸다.
+# IndexNow FAQ는 모든 주소를 한꺼번에 보내는 용도가 아니라고 한다. 사이트를 크게 고친 뒤에만 쓴다(docs/works/indexnow/spec.md).
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 실제로 보내려면 SEND-ALL을 적는다. 비우면 보낼 목록만 출력한다
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  submit-all:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: List or submit all URLs
+        run: |
+          if [ "$CONFIRM" = "SEND-ALL" ]; then
+            node scripts/indexnow.mjs submit-all --send
+          else
+            node scripts/indexnow.mjs submit-all
+          fi
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          INDEXNOW_DISABLED: ${{ vars.INDEXNOW_DISABLED }}
