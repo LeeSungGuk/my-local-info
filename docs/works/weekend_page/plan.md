@@ -1,6 +1,6 @@
 # 이번 주말 서울(`/weekend/`)
 
-- 상태: [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 병합(main `5716254bd`, 2026-12-18, 키키). 소개 문단 숏티 문구 [PR #64](https://github.com/LeeSungGuk/my-local-info/pull/64)는 #62에 함께 들어감. #62 Bugbot 지적 2건(빈 주말 소개 문장)은 [PR #72](https://github.com/LeeSungGuk/my-local-info/pull/72)로 고쳐 병합(2026-12-18). 이름으로 답하는 소개 문단과 운영 시간(5-2절, 2026-12-28)은 [PR #105](https://github.com/LeeSungGuk/my-local-info/pull/105) 리뷰 대기
+- 상태: [PR #62](https://github.com/LeeSungGuk/my-local-info/pull/62) 병합(main `5716254bd`, 2026-12-18, 키키). 소개 문단 숏티 문구 [PR #64](https://github.com/LeeSungGuk/my-local-info/pull/64)는 #62에 함께 들어감. #62 Bugbot 지적 2건(빈 주말 소개 문장)은 [PR #72](https://github.com/LeeSungGuk/my-local-info/pull/72)로 고쳐 병합(2026-12-18). 이름으로 답하는 소개 문단과 운영 시간(5-2절, 2026-12-28)은 [PR #105](https://github.com/LeeSungGuk/my-local-info/pull/105) 병합(main `3250ef777`)
 - 작성일: 2026-12-18
 - 상위 목록: [works 현황](../README.md)
 - 입력: 키키 요청(2026-12-18, 계획 마감 1/9, 원문은 작업자 spec), 라온 결정(A1~A7)과 변경 알림(다국어 PR #54~#60 병합 뒤 main `c0ab01f6d`에서 시작), 숏티 소개 문단 초안(2026-12-18)과 키키 결정(`emptySunday` 추가, "이번 주" 띄어쓰기 유지)
@@ -32,7 +32,7 @@
 - [x] 소개 문장 수정 PR #72 병합(2026-12-18)
 - [x] 소개 문단 아래에 행사 이름과 링크를 적은 답 네 줄, 행사 줄마다 운영 시간(5-2절)
 - [x] 날짜로 적은 휴관을 쉬는 날로 읽음. 쉬는 날 계산은 수집 값을 그대로 씀(키키 결정, 5-2절)
-- [ ] 5-2절 PR #105 리뷰·병합
+- [x] 5-2절 PR #105 병합(2026-12-28)
 - [ ] (운영자) 배포 뒤 쇼츠·카카오톡 도착 주소로 `https://seoulcities.net/weekend/` 사용
 
 ## 1. 주소: `/weekend/` (A1)
