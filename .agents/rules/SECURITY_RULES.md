@@ -5,7 +5,7 @@
 ## 1. 비밀값은 서버·CI 경계 밖으로 내보내지 않는다
 
 - 실제 API 키는 `.env.local`, GitHub Actions secrets, Cloudflare 설정에만 둔다.
-- `SEOUL_OPEN_DATA_API_KEY`, `PUBLIC_DATA_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`는 코드, Markdown, 로그 예시, 테스트 fixture에 쓰지 않는다.
+- `SEOUL_OPEN_DATA_API_KEY`, `PUBLIC_DATA_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `INDEXNOW_KEY`는 코드, Markdown, 로그 예시, 테스트 fixture에 쓰지 않는다.
 - 브라우저에 노출되는 `NEXT_PUBLIC_*` 값에는 공개되어도 되는 측정 ID와 광고 슬롯만 둔다. 토큰, 비공개 키, 관리자용 값은 절대 `NEXT_PUBLIC_*`로 만들지 않는다.
 - 키가 로그나 커밋에 들어갔다면 삭제 커밋만으로 끝내지 말고 즉시 폐기·재발급한다.
 
