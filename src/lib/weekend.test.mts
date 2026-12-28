@@ -399,11 +399,9 @@ test("a Sunday with no events today says only today is empty", () => {
 });
 
 const LANTERN = hub("lantern", "2026-12-11", "2027-01-10");
-// 기본 끝나는 날을 주말 뒤로 두어 "끝나는 행사" 줄에 들지 않게 한다.
-const later = (overrides: Partial<WeekendEvent> & Pick<WeekendEvent, "id">) =>
+const endsAfterWeekend = (overrides: Partial<WeekendEvent> & Pick<WeekendEvent, "id">) =>
   event({ startDate: "2026-12-01", endDate: "2026-12-31", ...overrides });
 
-// 답 줄을 화면에 보이는 글처럼 읽는다. "이름: 행사 a(종로구), 행사 b(중구, 무료)"
 function answerLines(events: WeekendEvent[], today = "2026-12-18", hubs: SeasonHub[] = []) {
   return getWeekendAnswers(buildWeekendGuide(events, today, hubs)).map(
     ({ label, entries }) => `${label} ${entries.map(({ name, notes }) => `${name}(${notes.join(", ")})`).join(", ")}`,
@@ -414,8 +412,8 @@ test("a normal weekend answers in four lines with district, free, end date and o
   const events = [
     event({ id: "ends", startDate: "2026-12-01", isFree: true }),
     event({ id: "one-day", startDate: "2026-12-19", endDate: "2026-12-19", district: "중구" }),
-    later({ id: "free", isFree: true, timeText: "화-토 11:00~18:00 (일, 월 휴관)" }),
-    later({ id: "kids", target: "어린이", timeText: "매주 일요일 14:00" }),
+    endsAfterWeekend({ id: "free", isFree: true, timeText: "화-토 11:00~18:00 (일, 월 휴관)" }),
+    endsAfterWeekend({ id: "kids", target: "어린이", timeText: "매주 일요일 14:00" }),
   ];
   assert.deepEqual(answerLines(events, "2026-12-18", [LANTERN]), [
     "지금 열리는 축제: lantern(1월 10일까지)",
@@ -438,7 +436,7 @@ test("a one-day event leaves out its end date outside the ending line too", () =
 test("a line names three events while the ending count covers all of them", () => {
   const ending = ["a", "b", "c", "d", "e"].map((id) => event({ id }));
   assert.deepEqual(answerLines(ending), [
-    "이번 주말에 끝나는 행사 5개: 행사 a(종로구), 행사 b(종로구), 행사 c(종로구)",
+    "이번 주말에 끝나는 행사 5개 가운데: 행사 a(종로구), 행사 b(종로구), 행사 c(종로구)",
   ]);
 });
 
@@ -448,7 +446,7 @@ test("each line names the events that end first", () => {
     event({ id: "ends-sat", startDate: "2026-12-01", endDate: "2026-12-19" }),
     // 행사 목록은 이번 주말에 시작하는 행사를 먼저 두지만 답 줄은 끝나는 날만 본다.
     event({ id: "new", startDate: "2026-12-19", endDate: "2027-01-20", isFree: true }),
-    later({ id: "old", endDate: "2026-12-24", isFree: true }),
+    endsAfterWeekend({ id: "old", endDate: "2026-12-24", isFree: true }),
   ];
   assert.deepEqual(answerLines(events), [
     "이번 주말에 끝나는 행사 2개: 행사 ends-sat(종로구, 토요일만), 행사 ends-sun(종로구)",
@@ -459,8 +457,8 @@ test("each line names the events that end first", () => {
 test("an event is named once, and a festival's own event is not named again", () => {
   const events = [
     event({ id: "everywhere", isFree: true, target: "어린이" }),
-    later({ id: "free-kids", isFree: true, target: "어린이" }),
-    later({ id: "lantern-event", isFree: true, target: "어린이" }),
+    endsAfterWeekend({ id: "free-kids", isFree: true, target: "어린이" }),
+    endsAfterWeekend({ id: "lantern-event", isFree: true, target: "어린이" }),
   ];
   const lantern = { ...LANTERN, eventId: "lantern-event" } as SeasonHub;
   assert.deepEqual(answerLines(events, "2026-12-18", [lantern]), [
@@ -468,7 +466,6 @@ test("an event is named once, and a festival's own event is not named again", ()
     "이번 주말에 끝나는 행사 1개: 행사 everywhere(종로구, 무료)",
     "무료로 볼 전시와 공연: 행사 free-kids(종로구, 12월 31일까지)",
   ]);
-  // 허브가 보이지 않으면 그 행사도 이름이 나온다.
   assert.match(answerLines(events).join("\n"), /행사 lantern-event/);
 });
 
@@ -478,34 +475,63 @@ test("events without a clock time are not named but still count as ending", () =
   const toEvents = (texts: string[]) => texts.map((timeText, index) => event({ id: `${timeText}#${index}`, title: timeText, timeText }));
   assert.deepEqual(answerLines(toEvents(vague)), []);
   assert.deepEqual(answerLines(toEvents([...vague, ...clear.slice(0, 2)])), [
-    "이번 주말에 끝나는 행사 7개: 10:00(종로구), 9:30~17:00(종로구)",
+    "이번 주말에 끝나는 행사 7개 가운데: 10:00(종로구), 9:30~17:00(종로구)",
   ]);
   assert.deepEqual(answerLines(toEvents(clear.slice(2))), ["이번 주말에 끝나는 행사 2개: 10: 00(종로구), 14시(종로구)"]);
 });
 
 test("the free line leaves out classes and uncategorised events", () => {
-  const events = ["교육/체험", "기타", "콘서트"].map((category) => later({ id: category, category, isFree: true }));
+  const events = ["교육/체험", "기타", "콘서트"].map((category) => endsAfterWeekend({ id: category, category, isFree: true }));
   assert.deepEqual(answerLines(events), ["무료로 볼 전시와 공연: 행사 콘서트(종로구, 12월 31일까지)"]);
 });
 
 test("the kids line puts events that name children before other family events", () => {
   const events = [
-    later({ id: "family", target: "가족", endDate: "2026-12-22" }),
-    later({ id: "school", target: "초등학생 이상", endDate: "2026-12-30" }),
-    later({ id: "toddler", target: "유아", endDate: "2026-12-29" }),
+    endsAfterWeekend({ id: "family", target: "가족", endDate: "2026-12-22" }),
+    endsAfterWeekend({ id: "school", target: "초등학생 이상", endDate: "2026-12-30" }),
+    endsAfterWeekend({ id: "toddler", target: "유아", endDate: "2026-12-29" }),
   ];
-  const child = later({ id: "title", title: "어린이 인형극", endDate: "2026-12-28" });
+  const child = endsAfterWeekend({ id: "title", title: "어린이 인형극", target: "", endDate: "2026-12-28" });
   assert.deepEqual(answerLines(events), [
     "아이와 갈 곳: 행사 toddler(종로구, 12월 29일까지), 행사 school(종로구, 12월 30일까지), 행사 family(종로구, 12월 22일까지)",
   ]);
   assert.match(answerLines([...events, child])[0], /^아이와 갈 곳: 어린이 인형극.*행사 toddler.*행사 school\([^)]*\)$/);
 });
 
+test("the kids line leaves out events only for members, and they stay in the kids group", () => {
+  const members = endsAfterWeekend({ id: "members", target: "도서관 정회원, 회원으로 등록한 초등학생" });
+  const open = endsAfterWeekend({ id: "open", target: "초등학생 (사전 등록)" });
+  assert.deepEqual(answerLines([members, open]), ["아이와 갈 곳: 행사 open(종로구, 12월 31일까지)"]);
+  assert.deepEqual(buildWeekendGuide([members, open], "2026-12-18", []).kids.map(({ event }) => event.id), ["members", "open"]);
+});
+
+test("the kids line puts events for anyone last", () => {
+  const events = [
+    endsAfterWeekend({ id: "anyone", target: "누구나, 성인, 어린이, 청소년 등", endDate: "2026-12-22" }),
+    endsAfterWeekend({ id: "family", target: "가족", endDate: "2026-12-30" }),
+    endsAfterWeekend({ id: "school", target: "초등학생", endDate: "2026-12-31" }),
+  ];
+  assert.deepEqual(answerLines(events), [
+    "아이와 갈 곳: 행사 school(종로구, 12월 31일까지), 행사 family(종로구, 12월 30일까지), 행사 anyone(종로구, 12월 22일까지)",
+  ]);
+});
+
+test("a Sunday that names only some of today's last events says so", () => {
+  const events = ["a", "b", "c", "d"].map((id) => event({ id, startDate: "2026-12-01", endDate: "2026-12-20" }));
+  assert.deepEqual(answerLines(events, "2026-12-20"), [
+    "오늘 끝나는 행사 4개 가운데: 행사 a(종로구), 행사 b(종로구), 행사 c(종로구)",
+  ]);
+});
+
+test("a festival that ends before the weekend is not in the festival line", () => {
+  assert.deepEqual(answerLines([], "2026-12-17", [hub("ends-friday", "2026-12-01", "2026-12-18")]), []);
+});
+
 test("the Sunday build counts and names only what ends today", () => {
   const events = [
     event({ id: "sat", startDate: "2026-12-01", endDate: "2026-12-19" }),
     event({ id: "sun", startDate: "2026-12-01", endDate: "2026-12-20" }),
-    later({ id: "free", isFree: true, timeText: "매주 일요일 14:00" }),
+    endsAfterWeekend({ id: "free", isFree: true, timeText: "매주 일요일 14:00" }),
   ];
   assert.deepEqual(answerLines(events, "2026-12-20"), [
     "오늘 끝나는 행사 1개: 행사 sun(종로구)",

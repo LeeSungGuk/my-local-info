@@ -55,11 +55,12 @@ export const WEEKEND_INTRO_TEMPLATES = {
   emptySunday: "오늘 {date} 서울에서 열리는 행사는 아직 등록되지 않았습니다. 행사 목록에서 지금 열리는 서울 행사를 확인해 주세요.",
 } as const;
 
-// 소개 문단 바로 아래에서 행사 이름을 답하는 줄의 이름
 const WEEKEND_ANSWER_LABELS = {
   hubs: "지금 열리는 축제:",
   ending: "이번 주말에 끝나는 행사 {count}개:",
+  endingSome: "이번 주말에 끝나는 행사 {count}개 가운데:",
   endingToday: "오늘 끝나는 행사 {count}개:",
+  endingTodaySome: "오늘 끝나는 행사 {count}개 가운데:",
   free: "무료로 볼 전시와 공연:",
   kids: "아이와 갈 곳:",
 } as const;
@@ -109,7 +110,6 @@ export function formatWeekendRange({ saturday, sunday }: Pick<WeekendTarget, "sa
     : `${start.month}월 ${start.day}일~${end.month}월 ${end.day}일`;
 }
 
-// "12월 20일"
 function formatMonthDay(date: string) {
   const { month, day } = monthDay(date);
   return `${month}월 ${day}일`;
@@ -332,13 +332,22 @@ export interface WeekendAnswer {
 const CLOCK_TIME = /\d\s*(?:[:：]\s*\d{2}|시(?!간))/;
 const NOT_A_SHOW = ["교육/체험", "기타"];
 const CHILD_WORDS = /어린이|유아|초등/;
+// 처음 온 사람은 참여하지 못하는 행사. "마포구립도서관 정회원, 해봄이로 등록한 초등학생"
+const MEMBERS_ONLY = /정회원|등록한/;
 
 function byLastDay(a: WeekendItem<WeekendEvent>, b: WeekendItem<WeekendEvent>) {
   return lastDay(a.event).localeCompare(lastDay(b.event));
 }
 
-function namesChildren({ event }: WeekendItem<WeekendEvent>) {
-  return CHILD_WORDS.test(`${event.title} ${event.target}`);
+function isMembersOnly({ event }: WeekendItem<WeekendEvent>) {
+  return MEMBERS_ONLY.test(event.target ?? "");
+}
+
+// 대상이 "누구나"인 행사에는 아이만을 위한 행사가 아닌 것이 섞여 있어 맨 뒤에 둔다.
+function kidsLineRank({ event }: WeekendItem<WeekendEvent>) {
+  const target = event.target ?? "";
+  if (target.includes("누구나")) return 2;
+  return CHILD_WORDS.test(`${event.title} ${target}`) ? 0 : 1;
 }
 
 function toHubEntry(hub: DatedSeasonHub, today: string): WeekendAnswerEntry {
@@ -354,11 +363,10 @@ function toHubEntry(hub: DatedSeasonHub, today: string): WeekendAnswerEntry {
   };
 }
 
-// 줄 이름이 이미 말한 것(saidByLabel)은 괄호에 다시 적지 않는다.
 function toEventEntry(
   item: WeekendItem<WeekendEvent>,
   target: WeekendTarget,
-  saidByLabel?: "lastDay" | "free",
+  labelAlreadySays?: "lastDay" | "free",
 ): WeekendAnswerEntry {
   const { event } = item;
   return {
@@ -366,47 +374,48 @@ function toEventEntry(
     path: `/events/${event.id}`,
     notes: [
       event.district,
-      event.isFree && saidByLabel !== "free" ? EVENTS_MESSAGES["events.free"] : "",
-      saidByLabel !== "lastDay" && firstDay(event) !== lastDay(event) ? `${formatMonthDay(lastDay(event))}까지` : "",
+      event.isFree && labelAlreadySays !== "free" ? EVENTS_MESSAGES["events.free"] : "",
+      labelAlreadySays !== "lastDay" && firstDay(event) !== lastDay(event) ? `${formatMonthDay(lastDay(event))}까지` : "",
       getOpenDaysLabel(item, target) ?? "",
     ].filter(Boolean),
   };
 }
 
-// 소개 문단 아래의 답 줄. 앞줄에 나온 행사는 뒷줄에 다시 적지 않는다.
+function getEndingLabel(guide: WeekendGuide<unknown>, count: number, namedCount: number) {
+  const { ending, endingSome, endingToday, endingTodaySome } = WEEKEND_ANSWER_LABELS;
+  const [all, some] = isSundayView(guide) ? [endingToday, endingTodaySome] : [ending, endingSome];
+  return formatMessage(count > namedCount ? some : all, { count });
+}
+
 export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAnswer[] {
   const { target } = guide;
-  const ending = guide.events.filter(({ event }) => target.days.includes(lastDay(event)));
-  const eventLines: { label: string; items: WeekendItem<WeekendEvent>[]; saidByLabel?: "lastDay" | "free" }[] = [
-    {
-      // 이름을 다 적지 않아도 수는 끝나는 행사 전체다.
-      label: formatMessage(isSundayView(guide) ? WEEKEND_ANSWER_LABELS.endingToday : WEEKEND_ANSWER_LABELS.ending, {
-        count: ending.length,
-      }),
-      items: ending.sort(byLastDay),
-      saidByLabel: "lastDay",
-    },
-    {
-      label: WEEKEND_ANSWER_LABELS.free,
-      items: guide.free.filter(({ event }) => !NOT_A_SHOW.includes(event.category)).sort(byLastDay),
-      saidByLabel: "free",
-    },
-    {
-      label: WEEKEND_ANSWER_LABELS.kids,
-      items: [...guide.kids].sort((a, b) => Number(namesChildren(b)) - Number(namesChildren(a)) || byLastDay(a, b)),
-    },
-  ];
+  const alreadyNamed = new Set(guide.hubs.map((hub) => hub.eventId));
+  const pickNames = (items: WeekendItem<WeekendEvent>[]) => {
+    const picked = items
+      .filter(({ event }) => !alreadyNamed.has(event.id) && CLOCK_TIME.test(event.timeText))
+      .slice(0, ANSWER_NAME_LIMIT);
+    for (const { event } of picked) alreadyNamed.add(event.id);
+    return picked;
+  };
 
-  const used = new Set(guide.hubs.map((hub) => hub.eventId));
-  const answers = [
+  const ending = guide.events.filter(({ event }) => target.days.includes(lastDay(event))).sort(byLastDay);
+  const freeShows = guide.free.filter(({ event }) => !NOT_A_SHOW.includes(event.category)).sort(byLastDay);
+  const kids = guide.kids
+    .filter((item) => !isMembersOnly(item))
+    .sort((a, b) => kidsLineRank(a) - kidsLineRank(b) || byLastDay(a, b));
+
+  // 앞줄에 나온 행사를 뒷줄에서 빼므로 화면에 보이는 순서대로 고른다.
+  const namedEnding = pickNames(ending);
+  const namedFree = pickNames(freeShows);
+  const namedKids = pickNames(kids);
+
+  return [
     { label: WEEKEND_ANSWER_LABELS.hubs, entries: guide.hubs.map((hub) => toHubEntry(hub, guide.today)) },
-    ...eventLines.map(({ label, items, saidByLabel }) => {
-      const named = items
-        .filter(({ event }) => !used.has(event.id) && CLOCK_TIME.test(event.timeText))
-        .slice(0, ANSWER_NAME_LIMIT);
-      for (const { event } of named) used.add(event.id);
-      return { label, entries: named.map((item) => toEventEntry(item, target, saidByLabel)) };
-    }),
-  ];
-  return answers.filter(({ entries }) => entries.length > 0);
+    {
+      label: getEndingLabel(guide, ending.length, namedEnding.length),
+      entries: namedEnding.map((item) => toEventEntry(item, target, "lastDay")),
+    },
+    { label: WEEKEND_ANSWER_LABELS.free, entries: namedFree.map((item) => toEventEntry(item, target, "free")) },
+    { label: WEEKEND_ANSWER_LABELS.kids, entries: namedKids.map((item) => toEventEntry(item, target)) },
+  ].filter(({ entries }) => entries.length > 0);
 }
