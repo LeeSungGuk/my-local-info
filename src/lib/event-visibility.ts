@@ -1,4 +1,4 @@
-import { isOpenOnDate, type OpenDaysEvent } from "./event-open-days.ts";
+import { endsBeforeMorning, isOpenOnDate, type OpenDaysEvent } from "./event-open-days.ts";
 
 export interface EventDateRange {
   startDate: string;
@@ -164,7 +164,7 @@ export function selectTodayAndWeekDigest<
 >(events: T[], today: string): TodayAndWeekDigest<T> {
   const weekEnd = getEndOfWeekInSeoul(today);
   const candidates = sortEventsForListing(
-    events.filter((event) => !HIGHLIGHT_EXCLUDED_CATEGORIES.has(event.category)),
+    events.filter((event) => !HIGHLIGHT_EXCLUDED_CATEGORIES.has(event.category) && !endsBeforeMorning(event, today)),
     today,
   );
 

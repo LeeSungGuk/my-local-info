@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isClosedOnWeekday, isOpenOnDate } from "./event-open-days.ts";
+import { endsBeforeMorning, isClosedOnWeekday, isOpenOnDate } from "./event-open-days.ts";
 
 // Date.getUTCDay 순서
 const DAY_NAMES = "일월화수목금토";
@@ -77,4 +77,25 @@ test("the holiday closing is not used for Seollal or other public holidays", () 
   // 2027-02-07(일)은 설날, 2027-03-01(월)은 삼일절이다.
   assert.equal(isOpenOn("2027-02-07", "10:00~18:00 (공휴일 휴관)"), true);
   assert.equal(isOpenOn("2027-03-01", "10:00~18:00 (공휴일 휴관)"), true);
+});
+
+test("an overnight event that ends before 06:00 is over by the morning of its last day", () => {
+  const isOver = (timeText: string, date = "2027-01-01") =>
+    endsBeforeMorning({ startDate: "2026-12-31", endDate: "2027-01-01", timeText }, date);
+
+  assert.equal(isOver("2026.12.31.(목) 23:15 ~ 2027.1.1.(금) 00:25"), true);
+  assert.equal(isOver("26. 12. 31.(목) 22:00 ~ 27.1.1.(금) 01:00"), true);
+  assert.equal(isOver("12.31.(목) 22:00 ~ 1.1.(금) 05:59"), true);
+  assert.equal(isOver("12.31.(목) 22:00 ~ 1.1.(금) 06:00"), false);
+  assert.equal(isOver("2026.12.31.(목) 23:15 ~ 2027.1.1.(금) 00:25", "2026-12-31"), false);
+});
+
+test("an event that opens again in the daytime of its last day is not over by the morning", () => {
+  const isOver = (timeText: string, endDate = "2027-01-01") =>
+    endsBeforeMorning({ startDate: "2026-12-01", endDate, timeText }, "2027-01-01");
+
+  for (const timeText of ["10:00~18:00", "00:00~24:00", "18:00 ~ 01:00", "12.1.(화) ~ 1.1.(금) 00:00~24:00", "12.1.(화) ~ 1.1.(금) 10:00~18:00", ""]) {
+    assert.equal(isOver(timeText), false, timeText);
+  }
+  assert.equal(isOver("12.31.(목) 22:00 ~ 1.1.(금) 01:00", "2027-01-31"), false);
 });

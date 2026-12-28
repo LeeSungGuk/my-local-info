@@ -175,3 +175,16 @@ export function isOpenOnDate(event: OpenDaysEvent, date: string) {
   if (date.endsWith("-01-01") && isClosedOnNewYearsDay(event.timeText)) return false;
   return !isClosedOnWeekday(event.timeText, weekdayOf(date));
 }
+
+// 끝나는 날짜와 시각을 함께 적은 기간. "2026.12.31.(목) 23:15 ~ 2027.1.1.(금) 00:25"
+// 시각 뒤에 "~"가 또 오면 끝나는 시각이 아니라 날마다 여는 시각이다. "12.1.(화) ~ 1.1.(금) 00:00~24:00"
+const DATED_END = /~\s*(?:\d{2,4}\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.?\s*(?:\([월화수목금토일]\))?\s*(\d{1,2}):\d{2}(?!\s*[~\-–])/;
+const MORNING_HOUR = 6;
+
+// 밤을 넘겨 그날 새벽에 끝난 행사. 기간에는 그날이 들어 있지만 아침에는 이미 끝났다.
+export function endsBeforeMorning(event: OpenDaysEvent, date: string) {
+  const end = DATED_END.exec(event.timeText);
+  if (!end || lastDay(event) !== date) return false;
+  const [, month, day, hour] = end;
+  return `${month.padStart(2, "0")}-${day.padStart(2, "0")}` === date.slice(5) && Number(hour) < MORNING_HOUR;
+}
