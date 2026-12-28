@@ -1,6 +1,6 @@
 # 행사 목록의 "오늘·이번 주" 묶음과 검색 문구
 
-- 상태: 처음 묶음 [PR #50](https://github.com/LeeSungGuk/my-local-info/pull/50) 병합(2026-12-09). 오늘 실제로 여는 행사로 고치기(6절, 2026-12-28)는 [PR #104](https://github.com/LeeSungGuk/my-local-info/pull/104) 리뷰 대기
+- 상태: 처음 묶음 [PR #50](https://github.com/LeeSungGuk/my-local-info/pull/50) 병합(2026-12-09). 오늘 실제로 여는 행사로 고치기(6절, 2026-12-28)는 [PR #104](https://github.com/LeeSungGuk/my-local-info/pull/104) 병합(main `581860d28`)
 - 작성일: 2026-12-05
 - 상위 목록: [works 현황](../README.md)
 - 입력: 키키 요청(2026-12-05, 서울시티 PR 4개 중 PR 2), 라온 변경안과 조정(묶음 위치, 이름과 숫자, 첫 화면, description)
@@ -25,7 +25,7 @@
 
 남은 작업:
 
-- [ ] 6절 PR 리뷰·병합
+- [x] 6절 PR #104 병합(2026-12-28)
 - [ ] 홈 구 지도의 "진행 중 N개"도 같은 규칙으로 바꿀지 결정
 
 ## 1. 묶음 이름과 숫자
