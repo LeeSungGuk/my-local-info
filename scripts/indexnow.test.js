@@ -34,18 +34,19 @@ function tempDir() {
   return dir;
 }
 
-// pages: { "/주소/": 본문 HTML 또는 { main, noindex, unlisted, chrome } }
+// pages: { "/주소/": 본문 HTML 또는 { main, noindex, unlisted, chrome, data } }. data는 Next.js가 본문 뒤에 두는 브라우저용 데이터 조각이다.
 function writeSite(pages) {
   const outDir = tempDir();
   const listed = [];
   for (const [urlPath, value] of Object.entries(pages)) {
-    const { main, noindex = false, unlisted = false, chrome = "" } = typeof value === "string" ? { main: value } : value;
+    const { main, noindex = false, unlisted = false, chrome = "", data = [] } = typeof value === "string" ? { main: value } : value;
     if (!noindex && !unlisted) listed.push(urlPath);
     fs.mkdirSync(path.join(outDir, urlPath), { recursive: true });
     fs.writeFileSync(
       path.join(outDir, urlPath, "index.html"),
       `<!DOCTYPE html><html lang="ko"><head>${noindex ? '<meta name="robots" content="noindex, follow"/>' : ""}${chrome}</head>` +
-        `<body><header>메뉴 ${chrome}</header><main id="main-content" class="min-h-screen">${main}</main><footer>바닥글 ${chrome}</footer></body></html>`,
+        `<body><header>메뉴 ${chrome}</header><main id="main-content" class="min-h-screen">${main}</main><footer>바닥글 ${chrome}</footer>` +
+        `${data.map((piece) => `<script>self.__next_f.push([1,${JSON.stringify(piece)}])</script>`).join("")}</body></html>`,
     );
   }
   fs.writeFileSync(
@@ -116,15 +117,21 @@ const event = (title, collectedAt = "12월 27일") =>
   `<h1>${title}</h1><p>본문 ${title}</p><dl data-change-ignore="true"><dt>수집 시각</dt><dd>${collectedAt}</dd></dl>`;
 const card = (urlPath, title, note = "") => `<article><p>${note}</p><h3><a href="${urlPath}">${title}</a></h3></article>`;
 
+// 실제 행사 목록처럼 카드는 앞 2개만 그리고, 모든 행사는 아무 데서나 끊긴 데이터 조각에 둔다.
+const eventList = (numbers, note = "") => ({
+  main: `<h1>행사</h1><p>${note}</p>${numbers.slice(0, 2).map((n) => card(`/events/seoul-event-${n}/`, `행사 ${n}`, note)).join("")}`,
+  data: JSON.stringify(numbers.map((n) => ({ id: `seoul-event-${n}`, title: `행사 ${n}` }))).match(/.{1,25}/g),
+});
+
 const SITE = {
-  "/": `<h1>서울시티</h1><p>오늘 열리는 행사 3개</p>${card("/events/a/", "A")}`,
-  "/events/": `<h1>행사</h1><p>12월 27일 기준</p>${card("/events/a/", "A")}${card("/events/b/", "B")}`,
-  "/districts/mapo/": `<h1>마포구</h1><p>마포 소개</p><p>12건</p>${card("/events/b/", "B", "12월 20일")}`,
-  "/events/a/": event("A"),
-  "/events/b/": event("B"),
+  "/": `<h1>서울시티</h1><p>오늘 열리는 행사 3개</p>${card("/events/seoul-event-1/", "A")}`,
+  "/events/": `<h1>행사</h1><p>12월 27일 기준</p>${card("/events/seoul-event-1/", "A")}${card("/events/seoul-event-2/", "B")}`,
+  "/districts/mapo/": `<h1>마포구</h1><p>마포 소개</p><p>12건</p>${card("/events/seoul-event-2/", "B", "12월 20일")}`,
+  "/events/seoul-event-1/": event("A"),
+  "/events/seoul-event-2/": event("B"),
   "/blog/x/": '<h1>글</h1><p>글 본문</p><h2>함께 읽을 글</h2><a href="/blog/y/">다른 글</a>',
-  "/en/events/": `<h1>Events</h1>${card("/en/events/a/", "A")}`,
-  "/en/events/a/": { main: event("A"), noindex: true },
+  "/en/events/": `<h1>Events</h1>${card("/en/events/seoul-event-1/", "A")}`,
+  "/en/events/seoul-event-1/": { main: event("A"), noindex: true },
 };
 
 test("첫 배포와 깨진 기준에서는 0개를 보내고 기준만 만든다", async (t) => {
@@ -136,24 +143,24 @@ test("첫 배포와 깨진 기준에서는 0개를 보내고 기준만 만든다
 
   for (const broken of ["{", "{}", '{"rules":1,"pages":{}}', '{"rules":1,"pages":{"/":3}}', '{"rules":0,"pages":{"/":"a"}}']) {
     fs.writeFileSync(site.baselineFile, broken);
-    const again = await site.deploy({ ...SITE, "/events/new/": event("새 행사") });
+    const again = await site.deploy({ ...SITE, "/events/seoul-event-9/": event("새 행사") });
     assert.deepEqual(again.server.requests, [], broken);
     assert.match(again.log, /보낸 주소 0개: .*기준만 새로 만듭니다/);
   }
-  const next = await site.deploy({ ...SITE, "/events/new/": event("새 행사") });
+  const next = await site.deploy({ ...SITE, "/events/seoul-event-9/": event("새 행사") });
   assert.deepEqual(next.server.requests, []);
   assert.match(next.log, /보낸 주소 0개: 바뀐 주소가 없습니다/);
 });
 
-test("새로 생긴 주소, 본문이 바뀐 주소, 없어진 주소, 새 항목이 들어온 목록만 한 번에 보낸다", async (t) => {
+test("새로 생긴 주소, 본문이 바뀐 주소, 없어진 주소, 바뀐 목록만 한 번에 보낸다", async (t) => {
   const site = await createDeployer(t);
   await site.deploy(SITE);
-  const next = { ...SITE, "/events/c/": event("C"), "/events/a/": event("A 장소 변경") };
-  next["/events/"] += card("/events/c/", "C");
-  delete next["/events/b/"];
+  const next = { ...SITE, "/events/seoul-event-3/": event("C"), "/events/seoul-event-1/": event("A 장소 변경") };
+  next["/events/"] += card("/events/seoul-event-3/", "C");
+  delete next["/events/seoul-event-2/"];
 
   const { sent, log, server } = await site.deploy(next);
-  assert.deepEqual(sent, [["/events/", "/events/a/", "/events/b/", "/events/c/"]]);
+  assert.deepEqual(sent, [["/events/", "/events/seoul-event-1/", "/events/seoul-event-2/", "/events/seoul-event-3/"]]);
   assert.equal(server.posts[0].contentType, "application/json; charset=utf-8");
   assert.equal(server.posts[0].body.host, new URL(server.siteUrl).host);
   assert.equal(server.posts[0].body.key, KEY);
@@ -166,34 +173,50 @@ test("날짜, 수, 순서, 카드, 스크립트, 머리글·바닥글, 태그 �
   const site = await createDeployer(t);
   await site.deploy(SITE);
   const { sent } = await site.deploy({
-    "/": `<h1>서울시티</h1><p>오늘 열리는 행사 21개</p>${card("/events/b/", "B", "진행 중")}<script>self.build="b2"</script>`,
-    "/events/": `<h1>행사</h1><p>12월 28일 기준</p><p>이번 주 새로 시작 2건</p>${card("/events/b/", "B")}${card("/events/a/", "A")}`,
-    "/districts/mapo/": `<h1>마포구</h1><p>마포 소개</p><p>9건</p>${card("/events/a/", "A", "12월 28일")}`,
-    "/events/a/": event("A", "12월 28일"),
-    "/events/b/": { main: event("B"), chrome: '<link rel="stylesheet" href="/_next/static/new.css"/>' },
+    "/": `<h1>서울시티</h1><p>오늘 열리는 행사 21개</p>${card("/events/seoul-event-2/", "B", "진행 중")}<script>self.build="b2"</script>`,
+    "/events/": `<h1>행사</h1><p>12월 28일 기준</p><p>이번 주 새로 시작 2건</p>${card("/events/seoul-event-2/", "B")}${card("/events/seoul-event-1/", "A")}`,
+    "/districts/mapo/": `<h1>마포구</h1><p>마포 소개</p><p>9건</p>${card("/events/seoul-event-1/", "A", "12월 28일")}`,
+    "/events/seoul-event-1/": event("A", "12월 28일"),
+    "/events/seoul-event-2/": { main: event("B"), chrome: '<link rel="stylesheet" href="/_next/static/new.css"/>' },
     "/blog/x/": '<h1 class="new"><b>글</b></h1>\n<p>글 <!-- -->본문</p><h2>함께 읽을 글</h2><a href="/blog/z/">또 다른 글</a>',
     "/en/events/": SITE["/en/events/"],
-    "/en/events/a/": SITE["/en/events/a/"],
+    "/en/events/seoul-event-1/": SITE["/en/events/seoul-event-1/"],
   });
   assert.deepEqual(sent, []);
 });
 
-test("목록 페이지는 종류와 언어에 상관없이 새 항목이 들어올 때만 보낸다", async (t) => {
+test("행사 목록과 이번 주말은 들어 있는 행사가 달라질 때만 보낸다", async (t) => {
+  const lists = (numbers, note) => ({ "/events/": eventList(numbers, note), "/en/events/": eventList(numbers, note), "/weekend/": eventList(numbers, note) });
+  const all = ["/en/events/", "/events/", "/weekend/"];
+  const before = lists([101, 102, 103, 104, 105], "12월 27일 기준 5개 · 진행 중");
+
+  for (const [name, after, expected] of [
+    ["순서만 바뀜", lists([105, 104, 103, 102, 101], "12월 27일 기준 5개 · 진행 중"), []],
+    ["날짜, 개수, 상태, 안내 문장만 바뀜", lists([101, 102, 103, 104, 105], "12월 28일 기준 4개 · D-3 · 오늘 · 새 안내"), []],
+    ["행사 하나 빠짐", lists([101, 102, 103, 104], "12월 27일 기준 5개 · 진행 중"), [all]],
+    ["이미 있던 행사 하나 들어옴", lists([101, 102, 103, 104, 105, 106], "12월 27일 기준 5개 · 진행 중"), [all]],
+    ["행사 수는 같고 하나가 다름", lists([101, 102, 103, 104, 106], "12월 27일 기준 5개 · 진행 중"), [all]],
+    ["모두 빠짐", lists([], "행사가 없습니다"), [all]],
+    ["주말이 바뀜", { ...before, "/weekend/": eventList([103, 201, 202], "1월 2~3일") }, [["/weekend/"]]],
+  ]) {
+    const site = await createDeployer(t);
+    await site.deploy({ ...SITE, ...before });
+    assert.deepEqual((await site.deploy({ ...SITE, ...after })).sent, expected, name);
+    assert.deepEqual((await site.deploy({ ...SITE, ...after })).sent, [], name);
+  }
+});
+
+test("구 페이지와 블로그 목록은 새 항목이 들어올 때만 보낸다", async (t) => {
   const site = await createDeployer(t);
   const row = (urlPath, period) => `<li><a href="${urlPath}">혜택</a><p>${period}</p></li>`;
   const pager = (count) => Array.from({ length: count }, (_, i) => `<a href="/blog/page/${i + 2}/">${i + 2}</a>`).join("");
-  const before = {
-    "/weekend/": `<h1>12월 26~27일</h1><p>토요일 안내</p>${card("/events/a/", "A")}`,
-    "/en/events/": `<h1>Events</h1><p>Sunday</p>${card("/en/events/a/", "A")}`,
-    "/districts/mapo/": `<h1>마포구</h1><ul>${row("/benefits/a/", "상시신청")}${row("/benefits/b/", "3월까지")}</ul>`,
+  await site.deploy({
+    "/en/districts/mapo/": `<h1>Mapo</h1><ul>${row("/benefits/a/", "Always")}${row("/benefits/b/", "Until March")}</ul>`,
     "/blog/": `<h1>블로그</h1>${card("/blog/x/", "X")}${pager(1)}`,
     "/blog/page/2/": `<h1>블로그</h1>${card("/blog/y/", "Y")}${pager(1)}`,
-  };
-  await site.deploy(before);
+  });
   const after = {
-    "/weekend/": `<h1>1월 2~3일</h1><p>일요일 안내</p>${card("/events/b/", "B")}`,
-    "/en/events/": `<h1>Events</h1><p>Monday</p>${card("/en/events/b/", "B")}`,
-    "/districts/mapo/": `<h1>마포구</h1><ul>${row("/benefits/b/", "3월까지")}${row("/benefits/a/", "연중")}</ul>`,
+    "/en/districts/mapo/": `<h1>Mapo</h1><ul>${row("/benefits/b/", "Until March")}${row("/benefits/a/", "All year")}</ul>`,
     "/blog/": `<h1>블로그</h1>${card("/blog/y/", "Y")}${pager(2)}`,
     "/blog/page/2/": `<h1>블로그</h1>${card("/blog/x/", "X")}${pager(2)}`,
     "/blog/page/3/": { main: "<h1>블로그</h1>", noindex: true },
@@ -202,11 +225,10 @@ test("목록 페이지는 종류와 언어에 상관없이 새 항목이 들어�
 
   const added = {
     ...after,
-    "/events/new/": { main: event("새 행사"), noindex: true },
-    "/weekend/": after["/weekend/"] + card("/events/new/", "새 행사"),
-    "/blog/page/2/": after["/blog/page/2/"] + card("/events/new/", "새 행사"),
+    "/blog/z/": { main: "새 글", noindex: true },
+    "/blog/page/2/": after["/blog/page/2/"] + card("/blog/z/", "새 글"),
   };
-  assert.deepEqual((await site.deploy(added)).sent, [["/blog/page/2/", "/weekend/"]]);
+  assert.deepEqual((await site.deploy(added)).sent, [["/blog/page/2/"]]);
 });
 
 test("구 페이지의 소개 글이 바뀌면 보낸다", async (t) => {
@@ -223,28 +245,28 @@ test("noindex 페이지와 사이트맵에 없는 페이지는 보내지 않고,
   const ended = {
     ...SITE,
     "/about/": { main: "새 소개", unlisted: true },
-    "/en/events/a/": { main: event("바뀐 A"), noindex: true },
-    "/en/events/b/": { main: event("새 B"), noindex: true },
+    "/en/events/seoul-event-1/": { main: event("바뀐 A"), noindex: true },
+    "/en/events/seoul-event-2/": { main: event("새 B"), noindex: true },
     "/blog/x/": { main: SITE["/blog/x/"], noindex: true },
-    "/events/b/": { main: SITE["/events/b/"], unlisted: true },
+    "/events/seoul-event-2/": { main: SITE["/events/seoul-event-2/"], unlisted: true },
   };
   const { sent, log } = await site.deploy(ended);
   assert.deepEqual(sent, []);
   assert.match(log, /noindex로 바뀜 1, 사이트맵에서만 빠짐 1/);
 
-  delete ended["/events/b/"];
+  delete ended["/events/seoul-event-2/"];
   delete ended["/blog/x/"];
-  assert.deepEqual((await site.deploy(ended)).sent, [["/events/b/"]]);
+  assert.deepEqual((await site.deploy(ended)).sent, [["/events/seoul-event-2/"]]);
 });
 
-test("본문이 바뀐 페이지가 100개를 넘으면 그 페이지는 빼고 새 주소만 보내고, 다음 배포에서도 다시 보내지 않는다", async (t) => {
+test("본문이 바뀐 페이지가 100개를 넘으면 그 페이지는 빼고 새 주소와 바뀐 목록만 보내고, 다음 배포에서도 다시 보내지 않는다", async (t) => {
   const site = await createDeployer(t);
   const posts = (count, notice) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`/blog/p${i}/`, `<p>글 ${i}</p><p>${notice}</p>`]));
   await site.deploy({ ...SITE, ...posts(101, "옛 안내") });
 
-  const changed = { ...SITE, ...posts(101, "새 안내"), "/events/c/": event("C") };
+  const changed = { ...SITE, ...posts(101, "새 안내"), "/events/seoul-event-3/": event("C"), "/events/": card("/events/seoul-event-2/", "B") };
   const { sent, log } = await site.deploy(changed);
-  assert.deepEqual(sent, [["/events/c/"]]);
+  assert.deepEqual(sent, [["/events/", "/events/seoul-event-3/"]]);
   assert.match(log, /상한\(100개\) 넘음 101/);
   assert.deepEqual((await site.deploy(changed)).sent, []);
 
@@ -272,7 +294,7 @@ test("보내지 못한 주소는 다음 배포의 상한에 세지 않는다", a
 });
 
 test("202도 받은 것으로 보고, 429와 5xx는 다시 시도한다", async (t) => {
-  const changed = { ...SITE, "/events/a/": event("A 변경") };
+  const changed = { ...SITE, "/events/seoul-event-1/": event("A 변경") };
   for (const [answers, attempts] of [
     [[{ status: 202 }], 1],
     [[{ status: 429, headers: { "retry-after": "0" } }, { status: 200 }], 2],
@@ -281,17 +303,17 @@ test("202도 받은 것으로 보고, 429와 5xx는 다시 시도한다", async 
     const site = await createDeployer(t);
     await site.deploy(SITE);
     const { sent, log } = await site.deploy(changed, { server: { answers } });
-    assert.deepEqual(sent, Array(attempts).fill(["/events/a/"]));
+    assert.deepEqual(sent, Array(attempts).fill(["/events/seoul-event-1/"]));
     assert.match(log, new RegExp(`보낸 주소 1개, 응답 코드 ${answers.at(-1).status}`));
     assert.deepEqual((await site.deploy(changed)).sent, []);
   }
 });
 
 test("보내기가 실패해도 오류 없이 끝나고, 그 주소를 다음 배포에서 다시 보낸다", async (t) => {
-  const changed = { ...SITE, "/events/a/": event("A 변경"), "/events/c/": event("C") };
-  changed["/events/"] += card("/events/c/", "C");
-  delete changed["/events/b/"];
-  const expected = ["/events/", "/events/a/", "/events/b/", "/events/c/"];
+  const changed = { ...SITE, "/events/seoul-event-1/": event("A 변경"), "/events/seoul-event-3/": event("C") };
+  changed["/events/"] += card("/events/seoul-event-3/", "C");
+  delete changed["/events/seoul-event-2/"];
+  const expected = ["/events/", "/events/seoul-event-1/", "/events/seoul-event-2/", "/events/seoul-event-3/"];
   const closed = await startServer();
   closed.close();
   const refused = { endpoint: closed.endpoint };
@@ -326,7 +348,7 @@ test("다시 시도를 기다리다가도 전체 시간 제한이 되면 끝낸�
   t.mock.method(console, "log", () => {});
   const started = Date.now();
   const written = await runDeploy({
-    outDir: writeSite({ ...SITE, "/events/a/": event("A 변경") }),
+    outDir: writeSite({ ...SITE, "/events/seoul-event-1/": event("A 변경") }),
     baselineFile: site.baselineFile,
     env: PRODUCTION,
     endpoint: server.endpoint,
@@ -339,19 +361,19 @@ test("다시 시도를 기다리다가도 전체 시간 제한이 되면 끝낸�
 });
 
 test("운영 키 파일이 200이 아니거나 내용이 다르면 보내지 않고 다음 배포에서 다시 보낸다", async (t) => {
-  const changed = { ...SITE, "/events/a/": event("A 변경") };
+  const changed = { ...SITE, "/events/seoul-event-1/": event("A 변경") };
   for (const keyFile of [{ status: 404, body: "" }, { status: 302, body: KEY }, { status: 200, body: "<html>다른 내용</html>" }]) {
     const site = await createDeployer(t);
     await site.deploy(SITE);
     const { sent, log } = await site.deploy(changed, { server: { keyFile } });
     assert.deepEqual(sent, []);
     assert.match(log, /보낸 주소 0개: 운영 키 파일을 확인하지 못했습니다/);
-    assert.deepEqual((await site.deploy(changed)).sent, [["/events/a/"]]);
+    assert.deepEqual((await site.deploy(changed)).sent, [["/events/seoul-event-1/"]]);
   }
 });
 
 test("키가 없거나 비었거나 형식이 틀리거나 꺼 두면 요청하지 않고, 그 변경은 나중에도 보내지 않는다", async (t) => {
-  const changed = { ...SITE, "/events/a/": event("A 변경") };
+  const changed = { ...SITE, "/events/seoul-event-1/": event("A 변경") };
   for (const [env, reason] of [
     [{ INDEXNOW_KEY: undefined }, "비밀값 INDEXNOW_KEY가 없습니다"],
     [{ INDEXNOW_KEY: "" }, "비밀값 INDEXNOW_KEY가 없습니다"],
@@ -372,7 +394,7 @@ test("키가 없거나 비었거나 형식이 틀리거나 꺼 두면 요청하�
 test("키 끝의 줄바꿈과 빈칸은 지우고 쓴다", async (t) => {
   const site = await createDeployer(t);
   await site.deploy(SITE);
-  const { server } = await site.deploy({ ...SITE, "/events/a/": event("A 변경") }, { env: { INDEXNOW_KEY: `${KEY} \n` } });
+  const { server } = await site.deploy({ ...SITE, "/events/seoul-event-1/": event("A 변경") }, { env: { INDEXNOW_KEY: `${KEY} \n` } });
   assert.deepEqual(server.requests, [`GET /${KEY}.txt`, "POST /indexnow"]);
   assert.equal(server.posts[0].body.key, KEY);
 });
@@ -387,7 +409,7 @@ test("main의 GitHub Actions가 아니면 요청하지 않고 기준도 바꾸�
     { GITHUB_REF: "refs/pull/1/merge" },
     { GITHUB_REF: "refs/heads/other" },
   ]) {
-    const { server, log, written } = await site.deploy({ ...SITE, "/events/a/": event("A 변경") }, { env });
+    const { server, log, written } = await site.deploy({ ...SITE, "/events/seoul-event-1/": event("A 변경") }, { env });
     assert.deepEqual(server.requests, []);
     assert.equal(written, false);
     assert.match(log, /보낼 주소 1개/);

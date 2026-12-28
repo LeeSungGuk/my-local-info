@@ -104,14 +104,14 @@ export function readBaseline(file) {
 
 export function planChanges(known, build, textChangeLimit = TEXT_CHANGE_LIMIT) {
   const isNewPage = (urlPath) => build.has(urlPath) && !Object.hasOwn(known, urlPath);
-  const plan = { added: [], textChanged: [], newItems: [], removed: [], overLimit: [], noindexed: [], unlisted: [] };
+  const plan = { added: [], textChanged: [], listChanged: [], removed: [], overLimit: [], noindexed: [], unlisted: [] };
 
   for (const [urlPath, page] of build) {
     const before = known[urlPath];
     if (page.role !== "indexed") {
       if (before) plan[page.role === "noindex" ? "noindexed" : "unlisted"].push(urlPath);
     } else if (!before) plan.added.push(urlPath);
-    else if (page.links.some(isNewPage)) plan.newItems.push(urlPath);
+    else if (page.links.some(isNewPage) || (page.isEventList && before !== page.hash)) plan.listChanged.push(urlPath);
     else if (before !== page.hash) plan.textChanged.push(urlPath);
   }
   for (const [urlPath, before] of Object.entries(known)) {
@@ -126,8 +126,8 @@ export function planChanges(known, build, textChangeLimit = TEXT_CHANGE_LIMIT) {
   return plan;
 }
 
-export function urlsToSubmit({ added, textChanged, newItems, removed }) {
-  return [...added, ...textChanged, ...newItems, ...removed].sort();
+export function urlsToSubmit({ added, textChanged, listChanged, removed }) {
+  return [...added, ...textChanged, ...listChanged, ...removed].sort();
 }
 
 // 이번 배포가 끝난 뒤의 기준. 보내지 못한 주소는 다음 배포에서 다시 바뀐 것으로 나오게 적는다.
@@ -154,7 +154,7 @@ function logPlan(plan) {
   const urls = urlsToSubmit(plan);
   log(
     `보낼 주소 ${urls.length}개: 새로 생김 ${plan.added.length}, 본문 바뀜 ${plan.textChanged.length}, ` +
-      `목록에 새 항목 ${plan.newItems.length}, 없어짐 ${plan.removed.length}`,
+      `목록 바뀜 ${plan.listChanged.length}, 없어짐 ${plan.removed.length}`,
   );
   log(
     `보내지 않는 주소: noindex로 바뀜 ${plan.noindexed.length}, 사이트맵에서만 빠짐 ${plan.unlisted.length}, ` +
@@ -166,7 +166,7 @@ function logPlan(plan) {
   for (const [label, paths] of [
     ["새로 생김", plan.added],
     ["본문 바뀜", plan.textChanged],
-    ["목록에 새 항목", plan.newItems],
+    ["목록 바뀜", plan.listChanged],
     ["없어짐", plan.removed],
     ["noindex로 바뀜(보내지 않음)", plan.noindexed],
   ]) {

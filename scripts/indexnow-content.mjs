@@ -1,5 +1,5 @@
 // IndexNow에 알릴 "바뀜"을 페이지 본문으로 판단한다. 규칙 표와 까닭은 docs/works/indexnow/spec.md에 있다.
-// 빌드한 HTML의 <main> 글자만 읽는다. 머리글·바닥글·스크립트·태그 모양·클래스 이름은 보지 않는다.
+// 행사 목록과 이번 주말은 들어 있는 행사로, 나머지는 빌드한 HTML의 <main> 글자로 판단한다.
 import { createHash } from "node:crypto";
 import { splitLocalePath } from "../src/lib/i18n-locales.ts";
 
@@ -7,12 +7,13 @@ import { splitLocalePath } from "../src/lib/i18n-locales.ts";
 export const RULES_VERSION = 1;
 
 // 위에서부터 처음 맞는 규칙을 쓴다(외국어 주소는 한국어 주소로 바꿔 본다).
-// text "all": 본문 글자 전부. "frame": 목록 항목(ITEM_TAGS)을 빼고 숫자를 지운 글자. "none": 글자를 보지 않는다.
-// newItems: 지난 배포에 없던 페이지로 가는 링크가 생기면 바뀐 것으로 센다(다음 쪽 링크는 빼고).
+// "events": 페이지에 든 행사의 집합만 본다. 순서, 개수, 날짜, 안내 문장은 보지 않는다.
+// "frame": 목록 항목(ITEM_TAGS)을 빼고 숫자를 지운 글자. 지난 배포에 없던 페이지로 가는 링크가 생겨도 바뀐 것으로 센다(다음 쪽 링크는 빼고).
+// "all": 본문 글자 전부.
 const PAGE_RULES = [
-  { match: /^\/(events|weekend)\/$/, text: "none", newItems: true },
-  { match: /^\/$|^\/(districts|benefits|blog)\/$|^\/(benefits|blog)\/page\/\d+\/$|^\/districts\/[^/]+\/$/, text: "frame", newItems: true },
-  { match: /^\//, text: "all", newItems: false },
+  { match: /^\/(events|weekend)\/$/, judge: "events" },
+  { match: /^\/$|^\/(districts|benefits|blog)\/$|^\/(benefits|blog)\/page\/\d+\/$|^\/districts\/[^/]+\/$/, judge: "frame" },
+  { match: /^\//, judge: "all" },
 ];
 
 // 사이트 안 링크가 들어 있으면 목록 항목으로 본다.
@@ -21,6 +22,8 @@ const PAGINATION_LINK = /\/page\/\d+\/$/;
 
 const TOKEN = /<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+
+const hashOf = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
 
 function internalPath(attributes) {
   const href = attributes.match(/\shref="(\/(?!\/)[^"?#]*)/)?.[1];
@@ -69,13 +72,19 @@ function readMain(html, { dropItems }) {
   return { text: text.join("").replace(/\s+/g, ""), links: [...links] };
 }
 
+// 행사 목록은 카드를 24개만 그리고 나머지는 "더 보기"용 데이터(self.__next_f)로 둔다. 카드만 보면 순서가 바뀔 때마다 달라지므로
+// 데이터까지 읽는다. 데이터는 여러 <script>에 나뉘고 id 가운데서도 끊길 수 있어 먼저 이어 붙인다.
+function readEventIds(html) {
+  const joined = html.replaceAll('"])</script><script>self.__next_f.push([1,"', "");
+  return [...new Set(joined.match(/seoul-event-[\w-]+/g))].sort();
+}
+
 export function readPageContent(html, urlPath) {
   const { koreanPath } = splitLocalePath(urlPath);
-  const rule = PAGE_RULES.find(({ match }) => match.test(koreanPath));
-  const { text, links } = readMain(html, { dropItems: rule.text === "frame" });
-  const judged = { all: text, frame: text.replace(/\d[\d,.]*/g, "#"), none: "" }[rule.text];
-  return {
-    hash: createHash("sha256").update(judged).digest("hex").slice(0, 16),
-    links: rule.newItems ? links.filter((link) => !PAGINATION_LINK.test(link)) : [],
-  };
+  const { judge } = PAGE_RULES.find(({ match }) => match.test(koreanPath));
+  if (judge === "events") return { hash: hashOf(readEventIds(html).join(" ")), links: [], isEventList: true };
+
+  const { text, links } = readMain(html, { dropItems: judge === "frame" });
+  if (judge === "all") return { hash: hashOf(text), links: [] };
+  return { hash: hashOf(text.replace(/\d[\d,.]*/g, "#")), links: links.filter((link) => !PAGINATION_LINK.test(link)) };
 }
