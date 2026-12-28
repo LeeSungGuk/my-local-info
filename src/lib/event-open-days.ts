@@ -29,6 +29,56 @@ const LIST_BETWEEN = /^[\s,·・、/&및와과]*$/;
 const EVERY_DAY = /매일|상시|연중|24시간/;
 const UNCERTAIN = /홈페이지|참고|참조|상이|별도|변동|협의|문의/;
 
+// ── 날짜로 적은 휴관 ──
+// "12.31.(목)-1.2.(토) 휴관"처럼 날짜 바로 뒤에 휴관이 오거나,
+// "/ 12.31.(목)-1.2.(토), 매주 일, 월 휴관"처럼 새 구절을 여는 날짜에 쉬는 요일이 이어지는 경우다.
+const MONTH_DAY = String.raw`(?:\d{2,4}[.년]\s*)?(0?[1-9]|1[0-2])[.월]\s*(0?[1-9]|[12]\d|3[01])(?!\d)[.일]?\s*(?:\(([월화수목금토일])\))?`;
+const WRITTEN_DATES = new RegExp(String.raw`(?<![\d:])${MONTH_DAY}(?:\s*[-~–]\s*${MONTH_DAY})?`, "g");
+const CLOSED_RIGHT_AFTER = /^\s*[은는]?\s*휴[관무장]/;
+const CLOSED_WITH_WEEKDAYS = /^\s*(?:,|및)\s*(?:매주\s*)?[월화수목금토일요,·및\-~\s]+휴[관무장]/;
+const PHRASE_START = /(?:^|[/※*|(])\s*$/;
+
+interface ClosedDates {
+  written: string;
+  // "12-31"
+  from: string;
+  to: string;
+  // from에 적힌 요일. "목"
+  weekday?: string;
+  isListedWithWeekdays: boolean;
+}
+
+function findClosedDates(text: string): ClosedDates[] {
+  return [...text.matchAll(WRITTEN_DATES)].flatMap((match) => {
+    const [written, month, day, weekday, endMonth = month, endDay = day] = match;
+    const after = text.slice(match.index + written.length);
+    const isListedWithWeekdays = CLOSED_WITH_WEEKDAYS.test(after) && PHRASE_START.test(text.slice(0, match.index));
+    if (!isListedWithWeekdays && !CLOSED_RIGHT_AFTER.test(after)) return [];
+    const monthDay = (m: string, d: string) => `${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+    return [{ written, from: monthDay(month, day), to: monthDay(endMonth, endDay), weekday, isListedWithWeekdays }];
+  });
+}
+
+// date는 행사 기간 안의 날이다. 적히지 않은 연도는 date에서 얻고, 적힌 요일이 맞는 해만 본다.
+function isClosedOnWrittenDate(event: OpenDaysEvent, date: string) {
+  const year = Number(date.slice(0, 4));
+  return findClosedDates(event.timeText).some(({ from, to, weekday, isListedWithWeekdays }) =>
+    [year - 1, year].some((startYear) => {
+      const start = `${startYear}-${from}`;
+      const end = `${to < from ? startYear + 1 : startYear}-${to}`;
+      if (date < start || date > end) return false;
+      if (weekday && DAY_ORDER[(weekdayOf(start) + 6) % 7] !== weekday) return false;
+      // "12.9.(수)-1.30.(토), 매주 월 휴관"의 날짜는 쉬는 날이 아니라 전시 기간이다.
+      return !isListedWithWeekdays || (start > firstDay(event) && end < lastDay(event));
+    }),
+  );
+}
+
+// 휴관 날짜에 붙은 "(목)"은 매주 쉬거나 여는 요일이 아니다.
+function withoutClosedDateWeekdays(text: string) {
+  return findClosedDates(text).reduce((rest, { written }) => rest.replace(written, written.replace(/\([월화수목금토일]\)/g, "")), text);
+}
+
 interface DayToken {
   day: number;
   start: number;
@@ -104,7 +154,8 @@ interface DayRules {
   listsOpenDays: boolean;
 }
 
-function readDayRules(text: string): DayRules {
+function readDayRules(timeText: string): DayRules {
+  const text = withoutClosedDateWeekdays(timeText);
   const rules: DayRules = { open: new Set(), openSingly: new Set(), closed: new Set(), listsOpenDays: false };
   const spans = findDaySpans(text);
 
@@ -167,12 +218,13 @@ export function lastDay(event: Pick<OpenDaysEvent, "startDate" | "endDate">) {
   return event.endDate || event.startDate;
 }
 
-// 그날이 행사 기간 안이고, 운영 시간 문구가 그 요일이나 1월 1일에 닫는다고 하지 않으면 연다.
+// 그날이 행사 기간 안이고, 운영 시간 문구가 그날이나 그 요일이나 1월 1일에 닫는다고 하지 않으면 연다.
 export function isOpenOnDate(event: OpenDaysEvent, date: string) {
   const first = firstDay(event);
   const last = lastDay(event);
   if (!first || first > date || last < date) return false;
   if (date.endsWith("-01-01") && isClosedOnNewYearsDay(event.timeText)) return false;
+  if (isClosedOnWrittenDate(event, date)) return false;
   return !isClosedOnWeekday(event.timeText, weekdayOf(date));
 }
 

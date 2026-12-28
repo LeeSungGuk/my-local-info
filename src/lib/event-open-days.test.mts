@@ -79,6 +79,58 @@ test("the holiday closing is not used for Seollal or other public holidays", () 
   assert.equal(isOpenOn("2027-03-01", "10:00~18:00 (공휴일 휴관)"), true);
 });
 
+// 행사 기간 안에서 쉬는 날을 "12-31"처럼 늘어놓는다.
+function closedDates(timeText: string, startDate: string, endDate: string) {
+  const dates: string[] = [];
+  for (let time = Date.parse(startDate); time <= Date.parse(endDate); time += 86_400_000) {
+    const date = new Date(time).toISOString().slice(0, 10);
+    if (!isOpenOnDate({ startDate, endDate, timeText }, date)) dates.push(date.slice(5));
+  }
+  return dates.join(" ");
+}
+
+test("dates written before a closing word are closed, and their weekdays stay open in other weeks", () => {
+  // 2026-12-31은 목요일, 2027-01-02는 토요일이다.
+  const doosan = "화-토 11:00~19:00 / 12.31.(목)-1.2.(토), 매주 일, 월 휴관";
+  assert.equal(closedDays(doosan), "일월");
+  assert.equal(closedDates(doosan, "2026-12-29", "2027-01-11"), "12-31 01-01 01-02 01-03 01-04 01-10 01-11");
+
+  for (const timeText of [
+    "10:00~18:00 / 12.31.(목)-1.2.(토) 휴관",
+    "10:00~18:00 (2026.12.31.(목)~2027.1.2.(토) 휴무)",
+    "10:00~18:00, 12월 31일~1월 2일은 휴관",
+  ]) {
+    assert.equal(closedDays(timeText), "", timeText);
+    assert.equal(closedDates(timeText, "2026-12-24", "2027-01-09"), "12-31 01-01 01-02", timeText);
+  }
+  assert.equal(closedDates("10:00~18:00 (12월 25일 휴관)", "2026-12-18", "2027-01-01"), "12-25");
+});
+
+test("a closing date with a weekday is closed only in the year that has that weekday", () => {
+  assert.equal(closedDates("10:00~18:00 / 7.4.(토) 휴관", "2026-07-01", "2027-07-31"), "07-04");
+});
+
+test("dates of shows, runs and longer hours are not closing dates", () => {
+  const cases: [timeText: string, startDate: string, endDate: string, closed: string][] = [
+    ["매일 18:00~23:00. 12월 24일, 12월 31일은 다음 날 01:00까지", "2026-12-18", "2027-01-09", ""],
+    ["18:00~22:00 / 금·토 12.24.(목)은 23시까지 연장운영", "2026-12-17", "2026-12-31", ""],
+    ["26. 12. 31.(목) 22:00 ~ 27.1.1.(금) 01:00", "2026-12-31", "2027-01-01", ""],
+    ["평일 19:30 / 24,25,26일 15:30,18:30 / 27일 15:30 / 월요일 공연없음", "2026-12-24", "2026-12-25", ""],
+    ["평일 19:30 / 24,25,26일 15:30,18:30 / 27일 15:30 / 월요일 공연없음", "2026-12-28", "2026-12-31", "12-28"],
+    ["01.02(토) 1회차 18:00 / 01.03(일) 1회차 17:00", "2027-01-02", "2027-01-03", ""],
+    ["화-일요일 9:00~18:00 / 휴관일: 월요일, 1월 1일", "2026-12-29", "2027-01-05", "01-01 01-04"],
+  ];
+  for (const [timeText, startDate, endDate, closed] of cases) {
+    assert.equal(closedDates(timeText, startDate, endDate), closed, timeText);
+  }
+  assert.equal(isOpenOn("2027-01-06", "10:00~18:00 / 특별공연 1.6.(수), 매주 월 휴관"), true);
+});
+
+test("a run that is followed by a weekly closing day is not a closing period", () => {
+  const timeText = "11:00~19:00 / 12.9.(수)-1.30.(토), 매주 월 휴관";
+  assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), "12-14 12-21 12-28 01-04 01-11 01-18 01-25");
+});
+
 test("an overnight event that ends before 06:00 is over by the morning of its last day", () => {
   const isOver = (timeText: string, date = "2027-01-01") =>
     endsBeforeMorning({ startDate: "2026-12-31", endDate: "2027-01-01", timeText }, date);
