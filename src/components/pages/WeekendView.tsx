@@ -254,7 +254,7 @@ function EventRow({ item, guide }: { item: Item; guide: Guide }) {
           <span className="mt-0.5 block truncate text-xs leading-5 text-slate-500">
             {formatWeekendEventPeriod(event, guide.today)} · {event.district} · {event.venue}
           </span>
-          {hours ? <span className="block truncate text-xs leading-5 text-slate-500">{hours}</span> : null}
+          {hours ? <span className="block break-words text-xs leading-5 text-slate-500">{hours}</span> : null}
         </span>
         {event.isFree || daysLabel ? (
           <span className="flex shrink-0 flex-col items-end gap-1">

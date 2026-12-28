@@ -2,6 +2,7 @@
 // 한국어판만 있는 페이지라 문구를 번역 원문 목록(i18n-messages.ts·i18n-sources.ts)에 넣지 않는다.
 // 묶음 이름은 행사 목록 필터와 상황 카드의 문구를 그대로 가져다 쓴다.
 import { firstDay, isOpenOnDate, lastDay, weekdayOf } from "./event-open-days.ts";
+import { applyEventFieldOverrides } from "./event-overrides.ts";
 import { sortEventsForListing } from "./event-visibility.ts";
 import { isIndoorEvent } from "./home-summary.ts";
 import { formatMessage } from "./i18n-format.ts";
@@ -14,7 +15,7 @@ export const WEEKEND_PATH = "/weekend/";
 
 export type WeekendEvent = Pick<
   SeoulEventSummary,
-  "id" | "title" | "category" | "district" | "venue" | "startDate" | "endDate" | "timeText" | "target" | "isFree" | "summary"
+  "id" | "title" | "category" | "district" | "venue" | "startDate" | "endDate" | "timeText" | "inquiry" | "target" | "isFree" | "summary"
 >;
 
 // 묶음 순서와 이름. 이름은 행사 목록(/events/)과 홈 상황 카드에 이미 있는 말이다.
@@ -56,7 +57,8 @@ export const WEEKEND_INTRO_TEMPLATES = {
 } as const;
 
 const WEEKEND_ANSWER_LABELS = {
-  hubs: "지금 열리는 축제:",
+  hubs: "이번 주말에 열리는 축제:",
+  hubsToday: "오늘 열리는 축제:",
   ending: "이번 주말에 끝나는 행사 {count}개:",
   endingSome: "이번 주말에 끝나는 행사 {count}개 가운데:",
   endingToday: "오늘 끝나는 행사 {count}개:",
@@ -134,7 +136,14 @@ export function formatWeekendEventPeriod(event: Pick<WeekendEvent, "startDate" |
   return first === last ? format(first) : `${format(first)} ~ ${format(last)}`;
 }
 
-export function formatWeekendHours({ timeText }: Pick<WeekendEvent, "timeText">) {
+// 화면에는 행사 상세와 같은 공식 값을 쓴다. 쉬는 날은 수집 값(event.timeText)으로 계산한다.
+// "실내 공간 출입 제한. 방문 전 문의" 같은 공식 안내에는 수집 값에 있던 쉬는 요일이 없을 수 있다.
+function getShownTimeText(event: WeekendEvent) {
+  return applyEventFieldOverrides(event).timeText;
+}
+
+export function formatWeekendHours(event: WeekendEvent) {
+  const timeText = getShownTimeText(event);
   return timeText.trim() ? formatMessage(HOURS_TEMPLATE, { timeText }) : null;
 }
 
@@ -350,11 +359,16 @@ function kidsLineRank({ event }: WeekendItem<WeekendEvent>) {
   return CHILD_WORDS.test(`${event.title} ${target}`) ? 0 : 1;
 }
 
-function toHubEntry({ name, slug, period }: DatedSeasonHub): WeekendAnswerEntry {
+function toHubEntry(hub: DatedSeasonHub, today: string): WeekendAnswerEntry {
+  const { period } = hub;
+  const until = `${formatMonthDay(period.endDate)}까지`;
   return {
-    name,
-    path: getSeasonHubPath({ slug }),
-    notes: [`${formatMonthDay(period.endDate)}까지`, ...(period.confirmed ? [] : [period.memo])],
+    name: hub.name,
+    path: getSeasonHubPath(hub),
+    notes: [
+      period.startDate > today ? `${formatMonthDay(period.startDate)}부터 ${until}` : until,
+      ...(period.confirmed ? [] : [period.memo]),
+    ],
   };
 }
 
@@ -384,12 +398,10 @@ function getEndingLabel(guide: WeekendGuide<unknown>, count: number, namedCount:
 
 export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAnswer[] {
   const { target } = guide;
-  // guide.hubs에는 이번 주말에 시작하는 축제도 있다. "지금 열리는" 줄에는 이미 시작한 것만 적는다.
-  const startedHubs = guide.hubs.filter((hub) => hub.period.startDate <= guide.today);
-  const alreadyNamed = new Set(startedHubs.map((hub) => hub.eventId));
+  const alreadyNamed = new Set(guide.hubs.map((hub) => hub.eventId));
   const pickNames = (items: WeekendItem<WeekendEvent>[]) => {
     const picked = items
-      .filter(({ event }) => !alreadyNamed.has(event.id) && CLOCK_TIME.test(event.timeText))
+      .filter(({ event }) => !alreadyNamed.has(event.id) && CLOCK_TIME.test(getShownTimeText(event)))
       .slice(0, ANSWER_NAME_LIMIT);
     for (const { event } of picked) alreadyNamed.add(event.id);
     return picked;
@@ -407,7 +419,10 @@ export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAns
   const namedKids = pickNames(kids);
 
   return [
-    { label: WEEKEND_ANSWER_LABELS.hubs, entries: startedHubs.map(toHubEntry) },
+    {
+      label: isSundayView(guide) ? WEEKEND_ANSWER_LABELS.hubsToday : WEEKEND_ANSWER_LABELS.hubs,
+      entries: guide.hubs.map((hub) => toHubEntry(hub, guide.today)),
+    },
     {
       label: getEndingLabel(guide, ending.length, namedEnding.length),
       entries: namedEnding.map((item) => toEventEntry(item, target, "lastDay")),
