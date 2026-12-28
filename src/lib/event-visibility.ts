@@ -32,17 +32,6 @@ export function isVisibleEvent(event: EventDateRange, today = getTodayInSeoul())
   return Boolean(lastDay) && lastDay >= today;
 }
 
-export function isOngoingEvent(event: EventDateRange, today = getTodayInSeoul()) {
-  const effectiveStartDate = event.startDate || event.endDate;
-  const effectiveEndDate = event.endDate || event.startDate;
-
-  if (!effectiveStartDate || !effectiveEndDate) {
-    return false;
-  }
-
-  return effectiveStartDate <= today && effectiveEndDate >= today;
-}
-
 export function filterVisibleEvents<T extends EventDateRange>(events: T[], today = getTodayInSeoul()) {
   return events.filter((event) => isVisibleEvent(event, today));
 }
