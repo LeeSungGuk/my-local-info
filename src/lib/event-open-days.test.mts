@@ -127,8 +127,83 @@ test("dates of shows, runs and longer hours are not closing dates", () => {
 });
 
 test("a run that is followed by a weekly closing day is not a closing period", () => {
-  const timeText = "11:00~19:00 / 12.9.(수)-1.30.(토), 매주 월 휴관";
-  assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), "12-14 12-21 12-28 01-04 01-11 01-18 01-25");
+  for (const timeText of ["11:00~19:00 / 12.9.(수)-1.30.(토), 매주 월 휴관", "11:00~19:00 / 12.9.(수)-12.30.(수), 매주 월 휴관"]) {
+    assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), "12-14 12-21 12-28 01-04 01-11 01-18 01-25", timeText);
+  }
+});
+
+test("a run followed by a labelled closing day or by no closing day is not a closing period", () => {
+  const mondays = "12-14 12-21 12-28 01-04 01-11 01-18 01-25";
+  for (const timeText of [
+    "12.9.(수)~1.30.(토) 휴관일: 월요일",
+    "12.9.(수)~1.30.(토) 휴관일은 월요일",
+    "12.9.(수)~1.30.(토) 10:00~18:00 / 휴관일: 매주 월요일",
+  ]) {
+    assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), mondays, timeText);
+  }
+  for (const timeText of [
+    "2026.12.9.~2027.1.30. 휴관 없음",
+    "12.9.~1.30. 휴관일 없이 운영 10:00~18:00",
+    "12.9.(수)~1.30.(토) 휴무 없음",
+    "12.9.(수)~1.30.(토) 휴관일이 없습니다",
+  ]) {
+    assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), "", timeText);
+    assert.equal(closedDates(timeText, "2026-12-01", "2027-02-28"), "", timeText);
+  }
+});
+
+test("weekdays before a closing label or before no closing day are not closed", () => {
+  assert.equal(closedDays("화~일요일 / 휴관일: 월요일"), "월");
+  assert.equal(closedDays("10:00~18:00, 월~일 휴관 없음"), "");
+  assert.equal(closedDays("10:00~18:00, 월요일 휴관 없음"), "");
+});
+
+test("dates tied to a closing word before them are closed", () => {
+  // 2027-02-07은 일요일이다. "8일"은 앞의 2월을 이어받는다.
+  const chungmu = "매주 화-일 10:30~18:30 ※매주 월요일 휴관, 설연휴 휴관(2월7일, 8일)";
+  assert.equal(closedDates(chungmu, "2027-02-02", "2027-02-16"), "02-07 02-08 02-15");
+
+  const cases: [timeText: string, closed: string][] = [
+    ["10:00~18:00 설연휴 휴관(2.6.(토)~2.8.(월))", "02-06 02-07 02-08"],
+    ["10:00~18:00 / 휴관일: 2월 6일~8일, 10일", "02-06 02-07 02-08 02-10"],
+    ["10:00~18:00 / 휴관일: 2.7.(일), 2.9.(화) / 무료", "02-07 02-09"],
+    ["10:00~18:00 / 휴관일은 2월 9일, 매주 월요일", "02-08 02-09 02-15"],
+    ["10:00~18:00 / 휴관(2월 15일(월), 16일(화))", "02-15 02-16"],
+  ];
+  for (const [timeText, closed] of cases) {
+    assert.equal(closedDates(timeText, "2027-02-02", "2027-02-16"), closed, timeText);
+  }
+  assert.equal(closedDates("10:00~18:00 / 휴관(12월 31일, 1일)", "2026-11-25", "2027-01-31"), "12-31");
+});
+
+test("dates near a closing word stay open when it is not clear that they are closed", () => {
+  const tuesdays = "12-15 12-22 12-29 01-05 01-12 01-19 01-26";
+  const cases: [timeText: string, closed: string][] = [
+    ["11:00~19:00 화요일 휴관 (1.5.~1.20.)", tuesdays],
+    ["11:00~19:00 매주 화요일 휴관(1월 6일은 정상 운영)", tuesdays],
+    ["11:00~19:00 휴관 (12.9.~1.30.)", ""],
+    ["11:00~19:00 휴관(1월 5일 오후)", ""],
+    ["11:00~19:00 / 휴관일: 1월 5일, 1월 9일 네트워킹", "01-05"],
+    ["11:00~19:00 / 12월 31일~1일 휴관", ""],
+    ["12.9.~1.30. 휴관하지 않습니다", ""],
+  ];
+  for (const [timeText, closed] of cases) {
+    assert.equal(closedDates(timeText, "2026-12-09", "2027-01-30"), closed, timeText);
+  }
+});
+
+test("a date with other notes next to a weekly closing day is not closed", () => {
+  const cases: [timeText: string, closed: string][] = [
+    ["화-일 10:00~18:00 ※ 월 휴관, 9.15.(화)부터 화,수,금,토,일 21:00까지", "08-31 09-07 09-14"],
+    ["매주 월요일 휴무, 12:00~19:00, 9월 12일 네트워킹 프로그램", "08-31 09-07 09-14"],
+    ["11:00~18:00, 매주 월요일 정기휴관 *2026.9.2(수) 휴관 *2026.9.3(목) 1F 관람제한", "08-31 09-02 09-07 09-14"],
+  ];
+  for (const [timeText, closed] of cases) {
+    assert.equal(closedDates(timeText, "2026-08-28", "2026-09-17"), closed, timeText);
+  }
+  for (const timeText of ["화-일요일 9:00~18:00 *17:30 입장마감 / 휴관일: 월요일, 1월 1일", "화-일요일 10:00~17:00 ※ 월요일, 1월 1일, 설날과 추석 당일 휴관"]) {
+    assert.equal(closedDates(timeText, "2026-12-18", "2027-01-12"), "12-21 12-28 01-01 01-04 01-11", timeText);
+  }
 });
 
 test("an overnight event that ends before 06:00 is over by the morning of its last day", () => {
