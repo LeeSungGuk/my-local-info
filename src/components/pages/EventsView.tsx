@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import EventsCatalog from "@/components/EventsCatalog";
 import EventsTodayWeekDigest from "@/components/EventsTodayWeekDigest";
 import SeasonHubLinks from "@/components/seasons/SeasonHubLinks";
+import { isOpenOnDate } from "@/lib/event-open-days";
 import {
   filterVisibleEvents,
   getTodayInSeoul,
@@ -20,18 +21,23 @@ import { WEEKEND_PATH, WEEKEND_TITLE } from "@/lib/weekend";
 
 export const EVENTS_PATH = "/events/";
 
+// 한국어판 문구. 번역 원문 목록에 넣으면 번역이 없는 외국어 목록 페이지가 빠지므로 여기에 둔다.
+const KOREAN_META_DESCRIPTION =
+  "오늘 서울에서 열리는 전시, 공연, 축제를 매일 새로 모읍니다. 무료 행사나 우리 구 행사만 골라 볼 수 있습니다. 출처는 서울시 문화행사 정보입니다.";
+const KOREAN_HEADING = "오늘 서울에서 열리는 행사와 축제";
+
 export function buildEventsMetadata(localeCode: string): Metadata {
-  const { t } = getLocaleView(localeCode);
+  const { t, isKorean } = getLocaleView(localeCode);
   return buildLocalizedPageMetadata(localeCode, EVENTS_PATH, {
     title: t("events.metaTitle"),
-    description: t("events.metaDescription"),
+    description: isKorean ? KOREAN_META_DESCRIPTION : t("events.metaDescription"),
   });
 }
 
 const EVENT_LIST_ANCHOR = "event-list";
 
 // 외국어판 목록 카드에 넘길 행사. 번역된 행사만 남기고, 브라우저 필터가 쓰는 칸만 넘긴다.
-function localizeListEvents(L: LocaleView, events: SeoulEventSummary[]) {
+function localizeListEvents(L: LocaleView, events: SeoulEventSummary[], today: string) {
   const noSchedule = L.t("card.eventNoSchedule");
   return events.flatMap((event) => {
     const localized = localizeEventListItem(L.localeCode, event, {
@@ -42,8 +48,9 @@ function localizeListEvents(L: LocaleView, events: SeoulEventSummary[]) {
     if (!localized) return [];
     const { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl } = localized;
     const { href, districtLabel, isIndoor, periodText } = localized;
+    const isOpenToday = isOpenOnDate(event, today);
     return [
-      { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl, href, districtLabel, isIndoor, periodText },
+      { id, title, category, district, venue, startDate, endDate, fee, isFree, summary, imageUrl, href, districtLabel, isIndoor, periodText, isOpenToday },
     ];
   });
 }
@@ -79,7 +86,7 @@ export default async function EventsView({ localeCode }: { localeCode: string })
   const visibleEvents = filterVisibleEvents(await getAllEvents(), today);
   const events = sortEventsForListing(visibleEvents, today);
   const koreanDigest = selectTodayAndWeekDigest(visibleEvents, today);
-  const localizedEvents = L.isKorean ? null : localizeListEvents(L, events);
+  const localizedEvents = L.isKorean ? null : localizeListEvents(L, events, today);
   const digest = localizedEvents ? localizeDigest(koreanDigest, visibleEvents, localizedEvents, today) : koreanDigest;
   const listHref = L.href("/events");
 
@@ -91,9 +98,15 @@ export default async function EventsView({ localeCode }: { localeCode: string })
             {t("events.eyebrow")}
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
-            {t("events.headingLine1")}
-            <br />
-            {t("events.headingLine2")}
+            {L.isKorean ? (
+              KOREAN_HEADING
+            ) : (
+              <>
+                {t("events.headingLine1")}
+                <br />
+                {t("events.headingLine2")}
+              </>
+            )}
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-gray-600 sm:text-lg">
             {t("events.introLine1")}
@@ -123,7 +136,7 @@ export default async function EventsView({ localeCode }: { localeCode: string })
           localeCode={localeCode}
         />
         {(localizedEvents ?? events).length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-sky-200 bg-white p-10 text-center">
+          <div id={EVENT_LIST_ANCHOR} className="rounded-3xl border border-dashed border-sky-200 bg-white p-10 text-center">
             <h2 className="text-xl font-bold text-gray-900">{t("events.emptyTitle")}</h2>
             <p className="mt-3 text-gray-600">
               {t("events.emptyBody")}
@@ -146,7 +159,10 @@ export default async function EventsView({ localeCode }: { localeCode: string })
                 }}
               />
             ) : (
-              <EventsCatalog events={events} today={today} />
+              <EventsCatalog
+                events={events.map((event) => ({ ...event, isOpenToday: isOpenOnDate(event, today) }))}
+                today={today}
+              />
             )}
           </div>
         )}

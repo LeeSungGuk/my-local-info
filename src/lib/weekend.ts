@@ -1,6 +1,7 @@
 // 이번 주말 서울(/weekend/) 페이지의 행사 고르기와 문구. docs/works/weekend_page/plan.md
 // 한국어판만 있는 페이지라 문구를 번역 원문 목록(i18n-messages.ts·i18n-sources.ts)에 넣지 않는다.
 // 묶음 이름은 행사 목록 필터와 상황 카드의 문구를 그대로 가져다 쓴다.
+import { firstDay, isOpenOnDate, lastDay, weekdayOf } from "./event-open-days.ts";
 import { sortEventsForListing } from "./event-visibility.ts";
 import { isIndoorEvent } from "./home-summary.ts";
 import { formatMessage } from "./i18n-format.ts";
@@ -54,10 +55,6 @@ export const WEEKEND_INTRO_TEMPLATES = {
 } as const;
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-function weekdayOf(date: string) {
-  return new Date(`${date}T00:00:00Z`).getUTCDay();
-}
 
 function addDays(date: string, days: number) {
   const next = new Date(`${date}T00:00:00Z`);
@@ -118,129 +115,6 @@ export function formatWeekendEventPeriod(event: Pick<WeekendEvent, "startDate" |
   const first = event.startDate || event.endDate;
   const last = event.endDate || event.startDate;
   return first === last ? format(first) : `${format(first)} ~ ${format(last)}`;
-}
-
-// ── 운영 시간 문구로 그 요일에 닫는지 보기 ──
-// 운영 시간(timeText)은 서울시 데이터의 자유 문장이라, 그 요일에 닫는다고 분명히 적은 경우만 닫는 것으로 본다.
-// 요일을 늘어놓고 그 요일이 없거나("매주 수요일"), 그 요일 뒤에 휴관·휴무가 붙은 경우다.
-// "매일", "주말", "홈페이지 참고", "프로그램별 상이"처럼 다른 날이 있을 수 있는 문구는 연다고 본다.
-
-// 범위("화-일")를 펼치는 요일 순서. 월=0 … 일=6
-const DAY_ORDER = "월화수목금토일";
-const SATURDAY = 5;
-const SUNDAY = 6;
-const HANGUL = /[가-힣]/;
-const DIGIT = /\d/;
-// 요일 뒤에 숫자(시각) 없이 바로 휴관·휴무가 오면 닫는 날이다. "매주 월 정기휴무", "(※매주 일요일 휴관)", "일·월요일, 공휴일 휴무"
-const CLOSED_AFTER = /^[^\d]{0,12}?(?:휴관|휴무|휴장|공연\s*없음)/;
-const RANGE_BETWEEN = /^\s*[-~–]\s*$/;
-const LIST_BETWEEN = /^[\s,·・、/&및와과]*$/;
-const EVERY_DAY = /매일|상시|연중|24시간/;
-const UNCERTAIN = /홈페이지|참고|참조|상이|별도|변동|협의|문의/;
-
-interface DayToken {
-  day: number;
-  start: number;
-  end: number;
-}
-
-// 낱말 안의 글자("평일", "1월", "일반")가 아닌 요일 글자. 뒤에 "요일"이 붙으면 함께 읽는다.
-function findDayTokens(text: string): DayToken[] {
-  const tokens: DayToken[] = [];
-  for (let index = 0; index < text.length; index += 1) {
-    const day = DAY_ORDER.indexOf(text[index]);
-    if (day < 0) continue;
-    const prev = text[index - 1] ?? "";
-    const next = text[index + 1] ?? "";
-    if (HANGUL.test(prev) || DIGIT.test(prev)) continue;
-    if (HANGUL.test(next) && next !== "요" && next !== "휴") continue;
-    tokens.push({ day, start: index, end: text.startsWith("요일", index + 1) ? index + 3 : index + 1 });
-  }
-  return tokens;
-}
-
-function expandDayRange(from: number, to: number) {
-  const days = [from];
-  for (let day = from; day !== to; ) {
-    day = (day + 1) % 7;
-    days.push(day);
-  }
-  return days;
-}
-
-interface DaySpan {
-  days: number[];
-  start: number;
-  end: number;
-}
-
-// 요일 묶음과 그 위치. "화-일"은 한 묶음이다.
-function groupDayTokens(text: string, tokens: DayToken[]) {
-  const groups: DaySpan[] = [];
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index];
-    const next = tokens[index + 1];
-    if (next && RANGE_BETWEEN.test(text.slice(token.end, next.start))) {
-      groups.push({ days: expandDayRange(token.day, next.day), start: token.start, end: next.end });
-      index += 1;
-    } else {
-      groups.push({ days: [token.day], start: token.start, end: token.end });
-    }
-  }
-  return groups;
-}
-
-// 요일 묶음과 "주말", "평일·주중"을 글 순서대로
-function findDaySpans(text: string) {
-  const spans = groupDayTokens(text, findDayTokens(text));
-  const addWord = (pattern: RegExp, days: number[]) => {
-    for (const match of text.matchAll(pattern)) spans.push({ days, start: match.index, end: match.index + match[0].length });
-  };
-  addWord(/주말/g, [SATURDAY, SUNDAY]);
-  addWord(/평일|주중/g, [0, 1, 2, 3, 4]);
-  return spans.sort((a, b) => a.start - b.start);
-}
-
-// day: 0=일 … 6=토 (Date.getUTCDay)
-export function isClosedOnWeekday(timeText: string, weekday: number): boolean {
-  const text = timeText ?? "";
-  const target = (weekday + 6) % 7;
-  const open = new Set<number>();
-  const closed = new Set<number>();
-  const spans = findDaySpans(text);
-
-  // 구분 기호로만 이어진 요일("토·일", "일·월요일", "토요일과 일요일")은 한 목록이다.
-  // 휴관·휴무는 바로 앞 목록에만 붙는다. 다음 요일이 나오면 거기서 끊어 "화~토 운영 / 일·월 휴관"의 토요일을 닫지 않는다.
-  let listStart = 0;
-  for (let index = 0; index < spans.length; index += 1) {
-    const next = spans[index + 1];
-    if (next && LIST_BETWEEN.test(text.slice(spans[index].end, next.start))) continue;
-    const tail = text.slice(spans[index].end, next ? next.start : text.length);
-    const bucket = CLOSED_AFTER.test(tail) ? closed : open;
-    for (const span of spans.slice(listStart, index + 1)) for (const day of span.days) bucket.add(day);
-    listStart = index + 1;
-  }
-
-  if (open.has(target)) return false;
-  if (closed.has(target)) return true;
-  // 요일을 늘어놓았는데 그 요일이 없으면 닫는 날이다. 다른 날이 있을 수 있는 문구면 연다고 본다.
-  return open.size > 0 && !EVERY_DAY.test(text) && !UNCERTAIN.test(text);
-}
-
-function firstDay(event: Pick<WeekendEvent, "startDate" | "endDate">) {
-  return event.startDate || event.endDate;
-}
-
-function lastDay(event: Pick<WeekendEvent, "startDate" | "endDate">) {
-  return event.endDate || event.startDate;
-}
-
-// 그날이 행사 기간 안이고, 운영 시간 문구가 그 요일에 닫는다고 하지 않으면 연다.
-export function isOpenOnDate(event: Pick<WeekendEvent, "startDate" | "endDate" | "timeText">, date: string) {
-  const first = firstDay(event);
-  const last = lastDay(event);
-  if (!first || first > date || last < date) return false;
-  return !isClosedOnWeekday(event.timeText, weekdayOf(date));
 }
 
 function periodDays(event: Pick<WeekendEvent, "startDate" | "endDate">) {

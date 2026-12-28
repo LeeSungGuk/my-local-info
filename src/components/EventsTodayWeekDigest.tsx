@@ -15,6 +15,9 @@ interface DigestEvent {
   endDate: string;
 }
 
+// 한국어판에만 보이는 문구라 번역 원문 목록에 넣지 않는다.
+const CLOSED_TODAY_NOTE = "오늘 쉰다고 적힌 곳은 뺐습니다.";
+
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 function parseDate(date: string) {
@@ -55,13 +58,14 @@ export default function EventsTodayWeekDigest({
   listAnchor: string;
   localeCode?: string;
 }) {
-  if (digest.highlights.length === 0) {
+  const { today, openTodayCount, startsThisWeekCount, highlights } = digest;
+
+  if (highlights.length === 0 && openTodayCount === 0 && !startsThisWeekCount) {
     return null;
   }
 
   const L = getLocaleView(localeCode);
   const { t } = L;
-  const { today, openTodayCount, startsThisWeekCount } = digest;
 
   return (
     <section aria-labelledby="today-week-heading" className="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-6">
@@ -81,24 +85,27 @@ export default function EventsTodayWeekDigest({
             </>
           ) : null}
         </p>
-        <ul className="mt-2 divide-y divide-slate-100">
-          {digest.highlights.map(({ event, group }) => (
-            <li key={event.id}>
-              <Link href={L.href(`/events/${event.id}`)} className="flex items-center gap-3 py-2 hover:text-sky-800">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-slate-900 sm:text-base">{event.title}</span>
-                  <span className="block text-xs text-slate-500">
-                    {formatShortPeriod(localeCode, event.startDate || event.endDate, event.endDate || event.startDate, today)} ·{" "}
-                    {event.districtLabel ?? event.district}
+        {L.isKorean ? <p className="text-xs text-slate-500">{CLOSED_TODAY_NOTE}</p> : null}
+        {highlights.length > 0 ? (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {highlights.map(({ event, group }) => (
+              <li key={event.id}>
+                <Link href={L.href(`/events/${event.id}`)} className="flex items-center gap-3 py-2 hover:text-sky-800">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-slate-900 sm:text-base">{event.title}</span>
+                    <span className="block text-xs text-slate-500">
+                      {formatShortPeriod(localeCode, event.startDate || event.endDate, event.endDate || event.startDate, today)} ·{" "}
+                      {event.districtLabel ?? event.district}
+                    </span>
                   </span>
-                </span>
-                <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700">
-                  {formatGroupLabel(L, group, event.startDate)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-700">
+                    {formatGroupLabel(L, group, event.startDate)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <a href={`#${listAnchor}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-sky-700 hover:text-sky-900">
           {t("events.digestSeeAll")}
         </a>
