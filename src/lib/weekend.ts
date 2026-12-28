@@ -350,16 +350,11 @@ function kidsLineRank({ event }: WeekendItem<WeekendEvent>) {
   return CHILD_WORDS.test(`${event.title} ${target}`) ? 0 : 1;
 }
 
-function toHubEntry(hub: DatedSeasonHub, today: string): WeekendAnswerEntry {
-  const { period } = hub;
-  const until = `${formatMonthDay(period.endDate)}까지`;
+function toHubEntry({ name, slug, period }: DatedSeasonHub): WeekendAnswerEntry {
   return {
-    name: hub.name,
-    path: getSeasonHubPath(hub),
-    notes: [
-      period.startDate > today ? `${formatMonthDay(period.startDate)}부터 ${until}` : until,
-      ...(period.confirmed ? [] : [period.memo]),
-    ],
+    name,
+    path: getSeasonHubPath({ slug }),
+    notes: [`${formatMonthDay(period.endDate)}까지`, ...(period.confirmed ? [] : [period.memo])],
   };
 }
 
@@ -389,7 +384,9 @@ function getEndingLabel(guide: WeekendGuide<unknown>, count: number, namedCount:
 
 export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAnswer[] {
   const { target } = guide;
-  const alreadyNamed = new Set(guide.hubs.map((hub) => hub.eventId));
+  // guide.hubs에는 이번 주말에 시작하는 축제도 있다. "지금 열리는" 줄에는 이미 시작한 것만 적는다.
+  const startedHubs = guide.hubs.filter((hub) => hub.period.startDate <= guide.today);
+  const alreadyNamed = new Set(startedHubs.map((hub) => hub.eventId));
   const pickNames = (items: WeekendItem<WeekendEvent>[]) => {
     const picked = items
       .filter(({ event }) => !alreadyNamed.has(event.id) && CLOCK_TIME.test(event.timeText))
@@ -410,7 +407,7 @@ export function getWeekendAnswers(guide: WeekendGuide<WeekendEvent>): WeekendAns
   const namedKids = pickNames(kids);
 
   return [
-    { label: WEEKEND_ANSWER_LABELS.hubs, entries: guide.hubs.map((hub) => toHubEntry(hub, guide.today)) },
+    { label: WEEKEND_ANSWER_LABELS.hubs, entries: startedHubs.map(toHubEntry) },
     {
       label: getEndingLabel(guide, ending.length, namedEnding.length),
       entries: namedEnding.map((item) => toEventEntry(item, target, "lastDay")),

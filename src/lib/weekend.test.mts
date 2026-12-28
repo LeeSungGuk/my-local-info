@@ -544,10 +544,19 @@ test("an empty weekend has no answer lines except a festival", () => {
   assert.deepEqual(answerLines([], "2026-12-18", [LANTERN]), ["지금 열리는 축제: lantern(1월 10일까지)"]);
 });
 
-test("a festival that has not started shows both dates until its first day", () => {
+test("a festival is named from its first day, while the festival group shows it all week", () => {
   const skating = hub("skating", "2026-12-18", "2027-02-09");
-  assert.deepEqual(answerLines([], "2026-12-17", [skating]), ["지금 열리는 축제: skating(12월 18일부터 2월 9일까지)"]);
+  assert.deepEqual(answerLines([], "2026-12-17", [skating]), []);
+  assert.deepEqual(buildWeekendGuide([], "2026-12-17", [skating]).hubs, [skating]);
   assert.deepEqual(answerLines([], "2026-12-18", [skating]), ["지금 열리는 축제: skating(2월 9일까지)"]);
+});
+
+test("the spring flower festival is named only on the days it is on", () => {
+  // 2027-04-01(목)~04-05(월). 4월 3~4일이 그 주말이다.
+  const spring = hub("spring-flower", "2027-04-01", "2027-04-05");
+  const days = Array.from({ length: 11 }, (_, index) => new Date(Date.UTC(2027, 2, 26 + index)).toISOString().slice(0, 10));
+  const named = days.filter((today) => answerLines([], today, [spring]).length > 0);
+  assert.deepEqual(named, ["2027-04-01", "2027-04-02", "2027-04-03", "2027-04-04"]);
 });
 
 test("a festival with a planned period says that it may change", () => {
