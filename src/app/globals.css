@@ -266,6 +266,8 @@ button:not(:disabled), summary { cursor: pointer; }
   .food-hero .hero-flyer .seoul-cover-title { font-size: .75rem; }
   .food-count { min-height: 32px; padding-inline: 9px; font-size: .65rem; }
   .food-place-card { padding: 22px; }
+  /* 블로그 글의 표가 좁은 화면보다 넓으면 페이지가 아니라 표 안에서만 좌우로 민다 */
+  .prose table { display: block; overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
