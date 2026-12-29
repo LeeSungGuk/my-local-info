@@ -10,9 +10,9 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-29T00:10:35.600Z",
+    "collectedAt": "2026-12-29T21:52:51.212Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10855,
+    "availableCount": 10843,
     "fetchedCount": 1135,
     "activeCount": 1101,
     "expiredCount": 34,
@@ -21,6 +21,485 @@
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-305000000286",
+      "sourceId": "305000000286",
+      "title": "임산부 및 배우자 백일해 예방접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 동대문구",
+      "providerType": "자치구",
+      "district": "동대문구",
+      "userType": "개인",
+      "deadlineText": "2027. 1. 6.  ~ 2027. 12. 31.",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 동대문구민(주민등록상 주소지, 외국인의 경우 등록된 체류지 기준) 중\n - 임신 27~36주 임신부 또는 출산 후 2개월 이내 산모\n - 해당 임산부의 배우자(부부 모두 동대문구민인 경우에 한함)\n※ 외국인의 경우 부부 중 1명 이상이 대한민국 국적이어야 지원 가능",
+      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임산부와 배우자에게 백일해(Tdap) 예방접종을 지원하여 가정 내 백일해 감염 위험을 줄이고, 산모와 신생아를 보호함으로써 안전한 출산·양육 환경을 조성하고자 함",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 임산부 및 배우자 백일해(Tdap) 무료 예방접종 지원\n - 임신부 : 매 임신 시 1회\n - 산모 및 배우자 : 최근 10년 이내 백일해(Tdap) 백신 접종력이 없는 경우 1회\n\n○ 접종기관\n - 관내 지정 위탁의료기관",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
+      "onlineUrl": "",
+      "inquiry": [
+        "동대문구보건소 예방접종실/02-2127-5421",
+        "동대문구보건소 예방접종실/02-2127-4942"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-10"
+    },
+    {
+      "id": "gov-benefit-318000000414",
+      "sourceId": "318000000414",
+      "title": "취약계층을 위한 공공일자리 제공",
+      "field": "고용·창업",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상반기 사업(전년도 11~12월 중), 하반기 사업(당해년도 5월 중)",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 사업대상: 청년, 중장년, 어르신, 장애인, 노숙인, 취약계층 등\n   - 만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소득이 기준중위소득 85%이하인 자",
+      "summary": "서울특별시 영등포구에서 제공하는 고용·창업 혜택입니다. 근로능력이 있는 저소득 취업취약계층을 대상으로 공공분야 일자리를 제공하여 최소한의 생계 보장 및 민간 취업기회 확대를 통한 주민생활 안정 도모\n사업 참야자가 다른 사회적 약자를 돕는 ‘자조·자립’기반을 마련함으로서 사회안전망을 강화하고 공공성을 실현",
+      "supportType": "서비스(일자리)",
+      "supportSummary": "○ 추진근거: 2026년 서울 동행일자리 사업 종합지침(2025.11.)\n○ 사업기간: 2026. 1. ~ 12.(상․하반기)\n○ 사업대상: 청년, 중장년, 어르신, 장애인, 노숙인, 취약계층 등\n   - 만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167719&bnefType=all&svcId=318000000414",
+      "onlineUrl": "",
+      "inquiry": [
+        "일자리경제과/02-2670-4124"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-24"
+    },
+    {
+      "id": "gov-benefit-318000000110",
+      "sourceId": "318000000110",
+      "title": "취약계층 독감 무료접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "2026년 하반기 예정",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "14~64세(1962년생~2012년생) 주민등록상 영등포구민 중\n       1) 생계ˑ의료급여 수급권자\n       2) 정도가 심한 장애인\n       3) 국가유공자 및 그 배우자\n       4) 희귀질환 의료비 지원대상자\n       5) 보훈보상대상자(재해)",
+      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 건강 취약계층에게 무료 독감 백신 접종지원",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 건강 취약계층 독감 무료접종 지원사업\n     - 지원내용: 인플루엔자(독감) 무료접종\n     - 지원기간: 2026년 하반기 예정\n     - 지원 대상자: 14~64세(1962년생~2012년생) 주민등록상 영등포구민 중\n      1) 생계ˑ의료급여 수급권자…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001773&bnefType=all&svcId=318000000110",
+      "onlineUrl": "",
+      "inquiry": [
+        "생활건강과/02-2670-4879"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-318000000428",
+      "sourceId": "318000000428",
+      "title": "1인가구 안부살핌서비스",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구 스마트 안부확인 서비스",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "\"전력, 통신데이터 사용 패턴 분석으로 1인 가구의 사용패턴을 인공지능 등으로 분석, 평상시와 다른 사용 패턴 감지시 동복지플래너에게 알림 전송하여 대상자의 안부확인 서비스\n\"",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168546&bnefType=all&svcId=318000000428",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 복지정책과/02-2670-3944"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-03"
+    },
+    {
+      "id": "gov-benefit-318000000411",
+      "sourceId": "318000000411",
+      "title": "교통약자를 위한 무료셔틀버스 지원(어르신)",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "영등포노인종합복지관 이용 어르신(복지관 회원)",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 영등포노인종합복지관 무료 셔틀 버스 이용",
+      "supportType": "시설이용",
+      "supportSummary": "영등포노인종합복지관 무료 셔틀 버스 이용",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167425&bnefType=all&svcId=318000000411",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포노인종합복지관/2068-5326"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-21"
+    },
+    {
+      "id": "gov-benefit-318000000429",
+      "sourceId": "318000000429",
+      "title": "복지등기우편서비스",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "해당없음",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "복지 사각지대 위기 의심가구",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 복지사각지대 발굴대상자 중 위기의심가구 발굴 및 복지정보 제공",
+      "supportType": "기타(상담)",
+      "supportSummary": "\" .사업기간 : 연중\n .사업대상 : 복지 사각지대 의심 가구\n .사업내용 : 복지사업 안내정보를 담은 등기우편을 집배원이 배달하면서 해당 가구의 상황을 파악해 지자체에 전달하는 서비스\n. 사업주관 : 영등포구청, 영등포우체국\"",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "신청불필요"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168547&bnefType=all&svcId=318000000429",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 복지정책과/02-2670-3944"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-03"
+    },
+    {
+      "id": "gov-benefit-318000000427",
+      "sourceId": "318000000427",
+      "title": "스마트플러그",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구 스마트 안부확인 서비스",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "전력량·조도량을 측정하여 일정시간 변화 없을 시 복지플래너에게 알림을 전송하여 대상자의 안부확인",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168545&bnefType=all&svcId=318000000427",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 복지정책과/02-2670-3944"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-03"
+    },
+    {
+      "id": "gov-benefit-318000000426",
+      "sourceId": "318000000426",
+      "title": "AI안부확인서비스",
+      "field": "보호·돌봄",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
+      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구의 스마트 안부확인 서비스",
+      "supportType": "서비스(돌봄)",
+      "supportSummary": "AI시스템이 주1회 모니터링 전화 발신, 특이대상자·미수신자에 상담원이 추가 전화·긴급 대응 수행",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168544&bnefType=all&svcId=318000000426",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 복지정책과/02-2670-3944"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-03"
+    },
+    {
+      "id": "gov-benefit-318000000118",
+      "sourceId": "318000000118",
+      "title": "국가보훈대상자 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 의거한 국가보훈대상자",
+      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자를 위해 보훈예우수당, 사망위로금, 위문금 지원",
+      "supportType": "현금",
+      "supportSummary": "○ 「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 따른 국가보훈대상자 보훈예우수당, 사망위로금, 위문금 지원",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004755&bnefType=all&svcId=318000000118",
+      "onlineUrl": "",
+      "inquiry": [
+        "복지정책과/02-2670-3963"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-318000000419",
+      "sourceId": "318000000419",
+      "title": "무인민원발급기 증명서 발급 수수료 면제",
+      "field": "생활안정",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "무인민원발급기 이용자",
+      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. ? 사회 여러 분야의 비대면서비스 전환 추세에 따라 무인민원발급기      이용 활성화\n ? 구민의 수수료 경제적 부담을 덜어주는 다가가는 행정 서비스 제공",
+      "supportType": "현금(감면)",
+      "supportSummary": "무인민원발급기 등/초본 및 가족관계 제증명 발급 수수료 면제",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "신청불필요"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168128&bnefType=all&svcId=318000000419",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구청 민원여권과/02-2670-3106"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-26"
+    },
+    {
+      "id": "gov-benefit-318000000432",
+      "sourceId": "318000000432",
+      "title": "유실·유기동물 입양비 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "입양 후 1년 이내. 예산 소진시까지",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "영등포구 지정 동물보호센터에서 유실·유기동물을 반려의 목적으로 입양하려는 자로서 아래의 조건을 모두 충족하는 자\n- 동물등록(내장형) 완료\n- 동물사랑배움터(apms.epis.or.kr) '입양예정자 교육'을 입양 전(또는 입양비 신청 전)에 이수한 자\n- 입양 후…",
+      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 유실·유기동물 입양으로 소요된 소유자 부담비용에 대한 지원으로 동물의 적정한 사육관리 유도 및 입양 활성화",
+      "supportType": "현금",
+      "supportSummary": "영등포구 지정 동물보호센터의 유실·유기동물 입양시 소유자 부담비용 지원\n- 소유자 부담비용의 60%, 최대 15만원 지원\n- 지원범위: 질병진단비, 치료비, 예방접종, 중성화수술비, 내장형 동물등록비, 미용비, 펫보험 가입비(신청일 기준 유효한 보험에 한함), 사회화…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170438&bnefType=all&svcId=318000000432",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구보건소 생활건강과/02-2670-4720"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-24"
+    },
+    {
+      "id": "gov-benefit-318000000408",
+      "sourceId": "318000000408",
+      "title": "장수축하금 지급",
+      "field": "생활안정",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "장수어르신의 생일이 속한 달에 자동지급",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "○ 지원대상: 관내 거주하는 95세 이상 어르신\n - 관내 주민등록이 되어있고 실제 거주하는 95세 이상 어르신\n - 사망, 전출, 국외 거주 제외\n - 장기입원자 인정\n - 2021년부터 대상자 확대(100세 이상→95세 이상)",
+      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 장수축하수당 지급을 통해 고령화 시대 어르신들의 안정적인 삶의 기반을 마련하고 건강하고 활기찬 노후를 응원",
+      "supportType": "현금",
+      "supportSummary": "○ 지원대상: 관내 거주하는 95세 이상 어르신\n○ 지원금액: 연령별 차등지원(연 1회)\n - 95세~99세: 50,000원\n - 100세 이상: 100,000원\n○ 지원방법: 동주민센터에서 대상 어르신의 거주여부 등을 확인 후 생일이 속한 달에 계좌로 지원금 입금(…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "신청불필요"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166933&bnefType=all&svcId=318000000408",
+      "onlineUrl": "",
+      "inquiry": [
+        "어르신복지과/0226703401"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-19"
+    },
+    {
+      "id": "gov-benefit-318000000417",
+      "sourceId": "318000000417",
+      "title": "취약계층을 위한 우리동네 동물병원 안내",
+      "field": "생활안정",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "예산소진시까지",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "관내 주민등록을 두고 개 또는 고양이를 기르는 취약계층(기초생활수급자, 차상위계층, 한부모가족)\n(가구당 2마리까지 신청 가능)",
+      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 취약계층의 반려동물 의료비 지원",
+      "supportType": "서비스(의료)",
+      "supportSummary": "- 신청기간: 예산소진시까지\n- 전화문의: 영등포구보건소 생활건강과(02-2670-4720)\n- 신청방법: 동물등록자(취약계층) 본인이 구비서류를 준비하여 반려동물과 함께 관내 지정 동물병원에 방문하여 신청\n- 접수기관: 관내 '우리동네 동물병원' 지정병원\n\n<지원내…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167920&bnefType=all&svcId=318000000417",
+      "onlineUrl": "",
+      "inquiry": [
+        "영등포구보건소 생활건강과/02-2670-4720"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-25"
+    },
+    {
+      "id": "gov-benefit-318000000431",
+      "sourceId": "318000000431",
+      "title": "청년 중개보수 감면 사업",
+      "field": "주거·자립",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "접수기관 별 상이",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구",
+      "summary": "서울특별시 영등포구에서 제공하는 주거·자립 혜택입니다. 청년 부동산 중개보수 지원",
+      "supportType": "현금(감면)",
+      "supportSummary": "○ 사 업 명: 청년 부동산 중개보수 및 이사비 지원사업\n○ 지원대상: 서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구\n○ 지원내용: 부동산 중개보수, 이사비 최대 40만원 실비 지원 *생애1회\n○ 신청기간: 별도공고\n○ 신청방법: 청년몽땅정보통(y…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169518&bnefType=all&svcId=318000000431",
+      "onlineUrl": "http://youth.seoul.go.kr",
+      "inquiry": [
+        "콜센터/1877-9358"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-12-09"
+    },
+    {
+      "id": "gov-benefit-318000000109",
+      "sourceId": "318000000109",
+      "title": "영등포사랑상품권",
+      "field": "행정·안전",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○  본인명의 핸드폰 및 입출금계좌 보유한 누구든지 구매 가능",
+      "summary": "서울특별시 영등포구에서 제공하는 행정·안전 혜택입니다. 소비자에게 할인 및 소득공제 혜택, 가맹점에 수수료 절감 혜택 등 제공",
+      "supportType": "이용권",
+      "supportSummary": "○ 영등포사랑상품권 발행에 따른 혜택 지원\n\n○ 소비자 : 구매 시 구매금액의 5% 내외  할인, 연말정산 시 소득공제 혜택\n\n○ 가맹점 : 결제수수료 면제",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001772&bnefType=all&svcId=318000000109",
+      "onlineUrl": "",
+      "inquiry": [
+        "일자리경제과/02-2670-3425"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2021-09-23"
+    },
+    {
+      "id": "gov-benefit-318000000416",
+      "sourceId": "318000000416",
+      "title": "지방세 불복청구 선정대리인 무료지원",
+      "field": "행정·안전",
+      "provider": "서울특별시 영등포구",
+      "providerType": "자치구",
+      "district": "영등포구",
+      "userType": "개인||가구||소상공인||법인/시설/단체",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "신청세액 2천만원이하\n-(개인) 소유재산 5억원/ 종합소득금액 5천만원이하\n-(법인) 자산가액 5억원/매출액 3억원 이하\n ※ 단, 고액 · 상습체납자 제외",
+      "summary": "서울특별시 영등포구에서 제공하는 행정·안전 혜택입니다. 지방세 불복청구 선정대리인 무료지원\n\n- 지방세 과세전적부심사청구,이의신청서 작성 및 의견 진술",
+      "supportType": "현금",
+      "supportSummary": "신청세액 2천만원이하\n-(개인) 소유재산 5억원/ 종합소득금액 5천만원이하\n-(법인) 자산가액 5억원/매출액 3억원 이하\n ※ 단, 고액 · 상습체납자 제외",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167629&bnefType=all&svcId=318000000416",
+      "onlineUrl": "",
+      "inquiry": [
+        "감사담당관/02-2670-3026"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2025-11-25"
+    },
+    {
+      "id": "gov-benefit-302000000126",
+      "sourceId": "302000000126",
+      "title": "임산부 및 배우자 백일해 예방접종 지원",
+      "field": "보건·의료",
+      "provider": "서울특별시 용산구",
+      "providerType": "자치구",
+      "district": "용산구",
+      "userType": "개인",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 용산구에 주민등록을 두고 거주하는 임산부(분만 후 2개월까지 지원 가능)\n○ 용산구에 주민등록을 두고 거주하는 임산부의 배우자(※배우자의 경우 타구민도 접종 가능)\n※ 임산부는 e보건소 임산부 신청 필요 ( 문의 : 02-2199-6056 )",
+      "summary": "서울특별시 용산구에서 제공하는 보건·의료 혜택입니다. 임신부 및 배우자 대상 백일해 예방접종 지원을 통해 태어날 아기를 감염병으로부터 보호",
+      "supportType": "서비스(의료)",
+      "supportSummary": "○ 임신부 및 배우자 백일해 예방접종 지원\n  - 용산구에 주민등록을 두고 거주하는 임신 27~36주 임신부와 그 배우자 대상 백일해 예방접종 지원\n  - 임신부: 임신 시마다 \n  - 배우자: 과거 접종력 확인 후 접종 여부 결정(Tdap 접종간격 10년)",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "정부24온라인신청",
+        "방문신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2175820&bnefType=all&svcId=302000000126",
+      "onlineUrl": "",
+      "inquiry": [
+        "건강관리과/02-2199-6056"
+      ],
+      "updatedAt": "2026-12-29",
+      "registeredAt": "2026-02-26"
+    },
     {
       "id": "gov-benefit-324000000109",
       "sourceId": "324000000109",
@@ -664,35 +1143,6 @@
       ],
       "updatedAt": "2026-12-28",
       "registeredAt": "2025-08-06"
-    },
-    {
-      "id": "gov-benefit-305000000286",
-      "sourceId": "305000000286",
-      "title": "임산부 및 배우자 백일해 예방접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 동대문구",
-      "providerType": "자치구",
-      "district": "동대문구",
-      "userType": "개인",
-      "deadlineText": "2027. 1. 6.  ~ 2027. 12. 31.",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 동대문구민(주민등록상 주소지, 외국인의 경우 등록된 체류지 기준) 중\n - 임신 27~36주 임신부 또는 출산 후 2개월 이내 산모\n - 해당 임산부의 배우자(부부 모두 동대문구민인 경우에 한함)\n※ 외국인의 경우 부부 중 1명 이상이 대한민국 국적이어야 지원 가능",
-      "summary": "서울특별시 동대문구에서 제공하는 보건·의료 혜택입니다. 임산부와 배우자에게 백일해(Tdap) 예방접종을 지원하여 가정 내 백일해 감염 위험을 줄이고, 산모와 신생아를 보호함으로써 안전한 출산·양육 환경을 조성하고자 함",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 임산부 및 배우자 백일해(Tdap) 무료 예방접종 지원\n - 임신부 : 매 임신 시 1회\n - 산모 및 배우자 : 최근 10년 이내 백일해(Tdap) 백신 접종력이 없는 경우 1회\n\n○ 접종기관\n - 관내 지정 위탁의료기관",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
-      "onlineUrl": "",
-      "inquiry": [
-        "동대문구보건소 예방접종실/02-2127-5421",
-        "동대문구보건소 예방접종실/02-2127-4942"
-      ],
-      "updatedAt": "2026-12-24",
-      "registeredAt": "2025-12-10"
     },
     {
       "id": "gov-benefit-320000000122",
@@ -11965,36 +12415,6 @@
       ],
       "updatedAt": "2026-11-10",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-302000000126",
-      "sourceId": "302000000126",
-      "title": "임산부 및 배우자 백일해 예방접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 용산구",
-      "providerType": "자치구",
-      "district": "용산구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 용산구에 주민등록을 두고 거주하는 임산부(분만 후 2개월까지 지원 가능)\n○ 용산구에 주민등록을 두고 거주하는 임산부의 배우자(※배우자의 경우 타구민도 접종 가능)\n※ 임산부는 e보건소 임산부 신청 필요 ( 문의 : 02-2199-6056 )",
-      "summary": "서울특별시 용산구에서 제공하는 보건·의료 혜택입니다. 임신부 및 배우자 대상 백일해 예방접종 지원을 통해 태어날 아기를 감염병으로부터 보호",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 임신부 및 배우자 백일해 예방접종 지원\n  - 용산구에 주민등록을 두고 거주하는 임신 27~36주 임신부와 그 배우자 대상 백일해 예방접종 지원\n  - 임신부: 임신 시마다 \n  - 배우자: 과거 접종력 확인 후 접종 여부 결정(Tdap 접종간격 10년)",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "정부24온라인신청",
-        "방문신청",
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2175820&bnefType=all&svcId=302000000126",
-      "onlineUrl": "",
-      "inquiry": [
-        "건강관리과/02-2199-6056"
-      ],
-      "updatedAt": "2026-11-10",
-      "registeredAt": "2026-02-26"
     },
     {
       "id": "gov-benefit-O00024000052",
@@ -27563,34 +27983,6 @@
       "registeredAt": "2025-12-17"
     },
     {
-      "id": "gov-benefit-318000000419",
-      "sourceId": "318000000419",
-      "title": "무인민원발급기 증명서 발급 수수료 면제",
-      "field": "생활안정",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "무인민원발급기 이용자",
-      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. ? 사회 여러 분야의 비대면서비스 전환 추세에 따라 무인민원발급기      이용 활성화\n ? 구민의 수수료 경제적 부담을 덜어주는 다가가는 행정 서비스 제공",
-      "supportType": "현금(감면)",
-      "supportSummary": "무인민원발급기 등/초본 및 가족관계 제증명 발급 수수료 면제",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "신청불필요"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168128&bnefType=all&svcId=318000000419",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 민원여권과/02-2670-3106"
-      ],
-      "updatedAt": "2026-09-10",
-      "registeredAt": "2025-11-26"
-    },
-    {
       "id": "gov-benefit-611000019625",
       "sourceId": "611000019625",
       "title": "서울청년문화패스",
@@ -27617,34 +28009,6 @@
       ],
       "updatedAt": "2026-09-09",
       "registeredAt": "2025-07-15"
-    },
-    {
-      "id": "gov-benefit-318000000411",
-      "sourceId": "318000000411",
-      "title": "교통약자를 위한 무료셔틀버스 지원(어르신)",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "영등포노인종합복지관 이용 어르신(복지관 회원)",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 영등포노인종합복지관 무료 셔틀 버스 이용",
-      "supportType": "시설이용",
-      "supportSummary": "영등포노인종합복지관 무료 셔틀 버스 이용",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167425&bnefType=all&svcId=318000000411",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포노인종합복지관/2068-5326"
-      ],
-      "updatedAt": "2026-09-05",
-      "registeredAt": "2025-11-21"
     },
     {
       "id": "gov-benefit-611000000111",
@@ -27789,34 +28153,6 @@
       ],
       "updatedAt": "2026-08-26",
       "registeredAt": "2025-07-07"
-    },
-    {
-      "id": "gov-benefit-318000000431",
-      "sourceId": "318000000431",
-      "title": "청년 중개보수 감면 사업",
-      "field": "주거·자립",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "접수기관 별 상이",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구",
-      "summary": "서울특별시 영등포구에서 제공하는 주거·자립 혜택입니다. 청년 부동산 중개보수 지원",
-      "supportType": "현금(감면)",
-      "supportSummary": "○ 사 업 명: 청년 부동산 중개보수 및 이사비 지원사업\n○ 지원대상: 서울시로 전입 또는 서울시 내에서 이사한 만 19~39세 청년가구\n○ 지원내용: 부동산 중개보수, 이사비 최대 40만원 실비 지원 *생애1회\n○ 신청기간: 별도공고\n○ 신청방법: 청년몽땅정보통(y…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "기타 온라인신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2169518&bnefType=all&svcId=318000000431",
-      "onlineUrl": "http://youth.seoul.go.kr",
-      "inquiry": [
-        "콜센터/1877-9358"
-      ],
-      "updatedAt": "2026-08-18",
-      "registeredAt": "2025-12-09"
     },
     {
       "id": "gov-benefit-306000000106",
@@ -28360,34 +28696,6 @@
       "registeredAt": "2021-09-23"
     },
     {
-      "id": "gov-benefit-318000000417",
-      "sourceId": "318000000417",
-      "title": "취약계층을 위한 우리동네 동물병원 안내",
-      "field": "생활안정",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "예산소진시까지",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "관내 주민등록을 두고 개 또는 고양이를 기르는 취약계층(기초생활수급자, 차상위계층, 한부모가족)\n(가구당 2마리까지 신청 가능)",
-      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 취약계층의 반려동물 의료비 지원",
-      "supportType": "서비스(의료)",
-      "supportSummary": "- 신청기간: 예산소진시까지\n- 전화문의: 영등포구보건소 생활건강과(02-2670-4720)\n- 신청방법: 동물등록자(취약계층) 본인이 구비서류를 준비하여 반려동물과 함께 관내 지정 동물병원에 방문하여 신청\n- 접수기관: 관내 '우리동네 동물병원' 지정병원\n\n<지원내…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167920&bnefType=all&svcId=318000000417",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구보건소 생활건강과/02-2670-4720"
-      ],
-      "updatedAt": "2026-08-07",
-      "registeredAt": "2025-11-25"
-    },
-    {
       "id": "gov-benefit-304000000134",
       "sourceId": "304000000134",
       "title": "광진119주택 지원",
@@ -28496,146 +28804,6 @@
       "onlineUrl": "",
       "inquiry": [
         "생활보장과/02-2241-2383"
-      ],
-      "updatedAt": "2026-08-06",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-318000000428",
-      "sourceId": "318000000428",
-      "title": "1인가구 안부살핌서비스",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구 스마트 안부확인 서비스",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "\"전력, 통신데이터 사용 패턴 분석으로 1인 가구의 사용패턴을 인공지능 등으로 분석, 평상시와 다른 사용 패턴 감지시 동복지플래너에게 알림 전송하여 대상자의 안부확인 서비스\n\"",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168546&bnefType=all&svcId=318000000428",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 복지정책과/02-2670-3944"
-      ],
-      "updatedAt": "2026-08-06",
-      "registeredAt": "2025-12-03"
-    },
-    {
-      "id": "gov-benefit-318000000429",
-      "sourceId": "318000000429",
-      "title": "복지등기우편서비스",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "해당없음",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "복지 사각지대 위기 의심가구",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 복지사각지대 발굴대상자 중 위기의심가구 발굴 및 복지정보 제공",
-      "supportType": "기타(상담)",
-      "supportSummary": "\" .사업기간 : 연중\n .사업대상 : 복지 사각지대 의심 가구\n .사업내용 : 복지사업 안내정보를 담은 등기우편을 집배원이 배달하면서 해당 가구의 상황을 파악해 지자체에 전달하는 서비스\n. 사업주관 : 영등포구청, 영등포우체국\"",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "신청불필요"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168547&bnefType=all&svcId=318000000429",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 복지정책과/02-2670-3944"
-      ],
-      "updatedAt": "2026-08-06",
-      "registeredAt": "2025-12-03"
-    },
-    {
-      "id": "gov-benefit-318000000427",
-      "sourceId": "318000000427",
-      "title": "스마트플러그",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구 스마트 안부확인 서비스",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "전력량·조도량을 측정하여 일정시간 변화 없을 시 복지플래너에게 알림을 전송하여 대상자의 안부확인",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168545&bnefType=all&svcId=318000000427",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 복지정책과/02-2670-3944"
-      ],
-      "updatedAt": "2026-08-06",
-      "registeredAt": "2025-12-03"
-    },
-    {
-      "id": "gov-benefit-318000000426",
-      "sourceId": "318000000426",
-      "title": "AI안부확인서비스",
-      "field": "보호·돌봄",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "가구",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "고독사 위험 등 안부 확인이 필요한 고립위험가구",
-      "summary": "서울특별시 영등포구에서 제공하는 보호·돌봄 혜택입니다. 고독사 위험 등 안부 확인이 필요한 고립위험가구의 스마트 안부확인 서비스",
-      "supportType": "서비스(돌봄)",
-      "supportSummary": "AI시스템이 주1회 모니터링 전화 발신, 특이대상자·미수신자에 상담원이 추가 전화·긴급 대응 수행",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168544&bnefType=all&svcId=318000000426",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구청 복지정책과/02-2670-3944"
-      ],
-      "updatedAt": "2026-08-06",
-      "registeredAt": "2025-12-03"
-    },
-    {
-      "id": "gov-benefit-318000000118",
-      "sourceId": "318000000118",
-      "title": "국가보훈대상자 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○ 「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 의거한 국가보훈대상자",
-      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 국가보훈대상자를 위해 보훈예우수당, 사망위로금, 위문금 지원",
-      "supportType": "현금",
-      "supportSummary": "○ 「서울특별시 영등포구 국가보훈대상자 예우 및 지원에 관한 조례」에 따른 국가보훈대상자 보훈예우수당, 사망위로금, 위문금 지원",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1004755&bnefType=all&svcId=318000000118",
-      "onlineUrl": "",
-      "inquiry": [
-        "복지정책과/02-2670-3963"
       ],
       "updatedAt": "2026-08-06",
       "registeredAt": "2021-09-23"
@@ -28836,34 +29004,6 @@
       ],
       "updatedAt": "2026-08-05",
       "registeredAt": "2022-07-15"
-    },
-    {
-      "id": "gov-benefit-318000000432",
-      "sourceId": "318000000432",
-      "title": "유실·유기동물 입양비 지원",
-      "field": "생활안정",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "입양 후 1년 이내. 예산 소진시까지",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "영등포구 지정 동물보호센터에서 유실·유기동물을 반려의 목적으로 입양하려는 자로서 아래의 조건을 모두 충족하는 자\n- 동물등록(내장형) 완료\n- 동물사랑배움터(apms.epis.or.kr) '입양예정자 교육'을 입양 전(또는 입양비 신청 전)에 이수한 자\n- 입양 후…",
-      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 유실·유기동물 입양으로 소요된 소유자 부담비용에 대한 지원으로 동물의 적정한 사육관리 유도 및 입양 활성화",
-      "supportType": "현금",
-      "supportSummary": "영등포구 지정 동물보호센터의 유실·유기동물 입양시 소유자 부담비용 지원\n- 소유자 부담비용의 60%, 최대 15만원 지원\n- 지원범위: 질병진단비, 치료비, 예방접종, 중성화수술비, 내장형 동물등록비, 미용비, 펫보험 가입비(신청일 기준 유효한 보험에 한함), 사회화…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2170438&bnefType=all&svcId=318000000432",
-      "onlineUrl": "",
-      "inquiry": [
-        "영등포구보건소 생활건강과/02-2670-4720"
-      ],
-      "updatedAt": "2026-08-05",
-      "registeredAt": "2025-12-24"
     },
     {
       "id": "gov-benefit-316000000109",
@@ -29124,34 +29264,6 @@
       "registeredAt": "2025-07-28"
     },
     {
-      "id": "gov-benefit-318000000408",
-      "sourceId": "318000000408",
-      "title": "장수축하금 지급",
-      "field": "생활안정",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "장수어르신의 생일이 속한 달에 자동지급",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 지원대상: 관내 거주하는 95세 이상 어르신\n - 관내 주민등록이 되어있고 실제 거주하는 95세 이상 어르신\n - 사망, 전출, 국외 거주 제외\n - 장기입원자 인정\n - 2021년부터 대상자 확대(100세 이상→95세 이상)",
-      "summary": "서울특별시 영등포구에서 제공하는 생활안정 혜택입니다. 장수축하수당 지급을 통해 고령화 시대 어르신들의 안정적인 삶의 기반을 마련하고 건강하고 활기찬 노후를 응원",
-      "supportType": "현금",
-      "supportSummary": "○ 지원대상: 관내 거주하는 95세 이상 어르신\n○ 지원금액: 연령별 차등지원(연 1회)\n - 95세~99세: 50,000원\n - 100세 이상: 100,000원\n○ 지원방법: 동주민센터에서 대상 어르신의 거주여부 등을 확인 후 생일이 속한 달에 계좌로 지원금 입금(…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "신청불필요"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2166933&bnefType=all&svcId=318000000408",
-      "onlineUrl": "",
-      "inquiry": [
-        "어르신복지과/0226703401"
-      ],
-      "updatedAt": "2026-07-31",
-      "registeredAt": "2025-11-19"
-    },
-    {
       "id": "gov-benefit-611000000173",
       "sourceId": "611000000173",
       "title": "사립 박물관, 미술관 활성화 사업",
@@ -29267,118 +29379,6 @@
       ],
       "updatedAt": "2026-07-30",
       "registeredAt": "2025-07-10"
-    },
-    {
-      "id": "gov-benefit-318000000414",
-      "sourceId": "318000000414",
-      "title": "취약계층을 위한 공공일자리 제공",
-      "field": "고용·창업",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상반기 사업(전년도 11~12월 중), 하반기 사업(당해년도 5월 중)",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "○ 사업대상: 청년, 중장년, 어르신, 장애인, 노숙인, 취약계층 등\n   - 만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소득이 기준중위소득 85%이하인 자",
-      "summary": "서울특별시 영등포구에서 제공하는 고용·창업 혜택입니다. 근로능력이 있는 저소득 취업취약계층을 대상으로 공공분야 일자리를 제공하여 최소한의 생계 보장 및 민간 취업기회 확대를 통한 주민생활 안정 도모\n사업 참야자가 다른 사회적 약자를 돕는 ‘자조·자립’기반을 마련함으로서 사회안전망을 강화하고 공공성을 실현",
-      "supportType": "서비스(일자리)",
-      "supportSummary": "○ 추진근거: 2026년 서울 동행일자리 사업 종합지침(2025.11.)\n○ 사업기간: 2026. 1. ~ 12.(상․하반기)\n○ 사업대상: 청년, 중장년, 어르신, 장애인, 노숙인, 취약계층 등\n   - 만18세 이상 구민으로 재산이 4억9,900만원 이하이면서 소…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167719&bnefType=all&svcId=318000000414",
-      "onlineUrl": "",
-      "inquiry": [
-        "일자리경제과/02-2670-4124"
-      ],
-      "updatedAt": "2026-07-30",
-      "registeredAt": "2025-11-24"
-    },
-    {
-      "id": "gov-benefit-318000000110",
-      "sourceId": "318000000110",
-      "title": "취약계층 독감 무료접종 지원",
-      "field": "보건·의료",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "2026년 하반기 예정",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": false,
-      "targetSummary": "14~64세(1962년생~2012년생) 주민등록상 영등포구민 중\n       1) 생계ˑ의료급여 수급권자\n       2) 정도가 심한 장애인\n       3) 국가유공자 및 그 배우자\n       4) 희귀질환 의료비 지원대상자\n       5) 보훈보상대상자(재해)",
-      "summary": "서울특별시 영등포구에서 제공하는 보건·의료 혜택입니다. 건강 취약계층에게 무료 독감 백신 접종지원",
-      "supportType": "서비스(의료)",
-      "supportSummary": "○ 건강 취약계층 독감 무료접종 지원사업\n     - 지원내용: 인플루엔자(독감) 무료접종\n     - 지원기간: 2026년 하반기 예정\n     - 지원 대상자: 14~64세(1962년생~2012년생) 주민등록상 영등포구민 중\n      1) 생계ˑ의료급여 수급권자…",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001773&bnefType=all&svcId=318000000110",
-      "onlineUrl": "",
-      "inquiry": [
-        "생활건강과/02-2670-4879"
-      ],
-      "updatedAt": "2026-07-30",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-318000000109",
-      "sourceId": "318000000109",
-      "title": "영등포사랑상품권",
-      "field": "행정·안전",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "○  본인명의 핸드폰 및 입출금계좌 보유한 누구든지 구매 가능",
-      "summary": "서울특별시 영등포구에서 제공하는 행정·안전 혜택입니다. 소비자에게 할인 및 소득공제 혜택, 가맹점에 수수료 절감 혜택 등 제공",
-      "supportType": "이용권",
-      "supportSummary": "○ 영등포사랑상품권 발행에 따른 혜택 지원\n\n○ 소비자 : 구매 시 구매금액의 5% 내외  할인, 연말정산 시 소득공제 혜택\n\n○ 가맹점 : 결제수수료 면제",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "직접입력"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1001772&bnefType=all&svcId=318000000109",
-      "onlineUrl": "",
-      "inquiry": [
-        "일자리경제과/02-2670-3425"
-      ],
-      "updatedAt": "2026-07-29",
-      "registeredAt": "2021-09-23"
-    },
-    {
-      "id": "gov-benefit-318000000416",
-      "sourceId": "318000000416",
-      "title": "지방세 불복청구 선정대리인 무료지원",
-      "field": "행정·안전",
-      "provider": "서울특별시 영등포구",
-      "providerType": "자치구",
-      "district": "영등포구",
-      "userType": "개인||가구||소상공인||법인/시설/단체",
-      "deadlineText": "상시신청",
-      "deadlineSortKey": "9999-12-31",
-      "isAlwaysOpen": true,
-      "targetSummary": "신청세액 2천만원이하\n-(개인) 소유재산 5억원/ 종합소득금액 5천만원이하\n-(법인) 자산가액 5억원/매출액 3억원 이하\n ※ 단, 고액 · 상습체납자 제외",
-      "summary": "서울특별시 영등포구에서 제공하는 행정·안전 혜택입니다. 지방세 불복청구 선정대리인 무료지원\n\n- 지방세 과세전적부심사청구,이의신청서 작성 및 의견 진술",
-      "supportType": "현금",
-      "supportSummary": "신청세액 2천만원이하\n-(개인) 소유재산 5억원/ 종합소득금액 5천만원이하\n-(법인) 자산가액 5억원/매출액 3억원 이하\n ※ 단, 고액 · 상습체납자 제외",
-      "receptionAgency": "접수기관 정보 없음",
-      "applicationMethodTypes": [
-        "방문신청"
-      ],
-      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2167629&bnefType=all&svcId=318000000416",
-      "onlineUrl": "",
-      "inquiry": [
-        "감사담당관/02-2670-3026"
-      ],
-      "updatedAt": "2026-07-29",
-      "registeredAt": "2025-11-25"
     },
     {
       "id": "gov-benefit-611000019628",
