@@ -27,8 +27,11 @@ jobs:
       queue: max
 
     steps:
+      # 차례를 기다리는 동안 다른 커밋이 올라갈 수 있어, 실행을 시작한 커밋(github.sha)이 아니라 이 브랜치의 최신 커밋을 받는다.
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -185,6 +188,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          base="$(git rev-parse HEAD)"
           committed=false
           git add -- \
             data/seoul-blog-topic-queue.json \
@@ -206,11 +210,32 @@ jobs:
             git commit -m "자동 번역: 새 원문 번역"
             committed=true
           fi
-          if [ "$committed" = true ]; then
-            git push
-          else
+          if [ "$committed" != true ]; then
             echo "변경사항 없음"
+            exit 0
           fi
+          if git push; then
+            exit 0
+          fi
+
+          # 수집하는 동안 다른 커밋이 먼저 올라가면 push가 거절된다. 이 실행의 커밋(base 다음부터)만 최신 커밋 위에 올리고 한 번만 더 push한다.
+          # 얕은 복제라 공통 조상을 찾을 수 없어 base를 직접 준다. 이름 바꾸기를 따라가면 수정이 비슷한 다른 데이터 파일로 옮겨 갈 수 있어 끈다.
+          echo "::warning::push가 실패해 데이터 커밋을 최신 커밋 위에 올리고 한 번 더 push합니다."
+          if ! git fetch --depth=1 origin "refs/heads/$TARGET_BRANCH"; then
+            echo "::error::최신 커밋을 받지 못해 데이터 커밋을 올리지 못했습니다."
+            exit 1
+          fi
+          if ! git rebase -X no-renames --onto FETCH_HEAD "$base"; then
+            echo "::error::먼저 올라간 커밋과 같은 곳을 바꿔 충돌했습니다. 덮어쓰지 않고 멈춥니다. 원격 브랜치는 그대로입니다."
+            git -c core.quotepath=false diff --name-only --diff-filter=U
+            exit 1
+          fi
+          if ! git push; then
+            echo "::error::두 번째 push도 실패해 데이터 커밋을 올리지 못했습니다."
+            exit 1
+          fi
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
 
   # ─── Cloudflare Pages 배포: push 실행, 그리고 예약·수동 실행의 데이터 커밋 뒤 → main 최신 받기 → 검증 → 빌드 → 배포 ───
   deploy:
