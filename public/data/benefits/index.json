@@ -10,17 +10,74 @@
     "region": "서울특별시",
     "officialUrl": "https://www.data.go.kr/data/15113968/openapi.do",
     "apiBase": "https://api.odcloud.kr/api/gov24/v3",
-    "collectedAt": "2026-12-29T21:52:51.212Z",
+    "collectedAt": "2026-12-30T21:29:01.096Z",
     "syncSchedule": "매일 오전 7시 30분",
-    "availableCount": 10843,
-    "fetchedCount": 1135,
-    "activeCount": 1101,
+    "availableCount": 10847,
+    "fetchedCount": 1137,
+    "activeCount": 1103,
     "expiredCount": 34,
     "deduplicatedCount": 0,
     "filterMode": "서울 소관기관",
     "pageSize": 1000
   },
   "items": [
+    {
+      "id": "gov-benefit-315000000291",
+      "sourceId": "315000000291",
+      "title": "안심장비 지원",
+      "field": "생활안정",
+      "provider": "서울특별시 강서구",
+      "providerType": "자치구",
+      "district": "강서구",
+      "userType": "개인||가구",
+      "deadlineText": "접수기관 별 상이",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": false,
+      "targetSummary": "1인거주가구\n스토킹범죄피해자\n주거안전취약가구 (주거침입범죄 피해자, 여성, 노인, 아동 등)",
+      "summary": "서울특별시 강서구에서 제공하는 생활안정 혜택입니다. 안심장비 지원을 통해 안전한 주거환경 조성",
+      "supportType": "현물",
+      "supportSummary": "안심장비 지원\n-스마트홈카메라\n-도어락지문방지필름\n-스마트문열림센서\n-창문잠금장치 등",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "방문신청"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168596&bnefType=all&svcId=315000000291",
+      "onlineUrl": "",
+      "inquiry": [
+        "강서구청 출산보육과/02-2600-6039"
+      ],
+      "updatedAt": "2026-12-31",
+      "registeredAt": "2025-12-09"
+    },
+    {
+      "id": "gov-benefit-315000000263",
+      "sourceId": "315000000263",
+      "title": "강서 생활민원기동대 서비스",
+      "field": "주거·자립",
+      "provider": "서울특별시 강서구",
+      "providerType": "자치구",
+      "district": "강서구",
+      "userType": "개인||가구",
+      "deadlineText": "상시신청",
+      "deadlineSortKey": "9999-12-31",
+      "isAlwaysOpen": true,
+      "targetSummary": "○ 지원대상: 사회적 취약계층 지원\n\n    - 재료비 지원대상자: 국민기초생활보장법에 따른 수급자. 법정차상위계층, 장애정도가 심한 장애인, 한부모가족 지원법에 의한 한부모가족,\n                                      65세이상 독거노인…",
+      "summary": "서울특별시 강서구에서 제공하는 주거·자립 혜택입니다. 사회적 취약계층을 대상으로 혼자서는 해결하기 어려운 생활 속 소규모 주거 불편 사항을 신속하게 해결하기 위한 서비스 지원",
+      "supportType": "현물",
+      "supportSummary": "○ 지원대상: 사회적 취약계층 지원\n\n    - 재료비 지원대상자: 국민기초생활보장법에 따른 수급자. 법정차상위계층, 장애정도가 심한 장애인, 한부모가족 지원법에 의한 한부모가족,\n                                      65세이상 독거노인…",
+      "receptionAgency": "접수기관 정보 없음",
+      "applicationMethodTypes": [
+        "기타 온라인신청",
+        "직접입력"
+      ],
+      "detailUrl": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2112702&bnefType=all&svcId=315000000263",
+      "onlineUrl": "https://www.gangseo.seoul.kr",
+      "inquiry": [
+        "02-2600-1104/02-2600-6695"
+      ],
+      "updatedAt": "2026-12-31",
+      "registeredAt": "2023-10-23"
+    },
     {
       "id": "gov-benefit-305000000286",
       "sourceId": "305000000286",
